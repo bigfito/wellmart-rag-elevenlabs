@@ -18,34 +18,65 @@
     </div>
   </header>
 
-  <!-- Barra superior autenticada del operador (RF-24, RF-29 y RF-37) -->
+  <!-- Adaptador transitorio solo para plantillas v1: la navegación compone el carril
+       para conservar sus dos llamadas Thymeleaf independientes. Este bloque permanece
+       en <body> únicamente durante la coexistencia de v1 y v2.
+       Las vistas migradas a v2 en E3–E5 deben enlazar base.css y acceso.js en <head>,
+       declarar class="app" en <body> e invocar directamente
+       fragments/navigation :: navegacion-principal(...), sin incluir cabecera-operador
+       ni duplicar esos recursos. -->
   <th:block th:fragment="cabecera-operador">
-    <link rel="stylesheet" th:href="@{/css/acceso.css}">
-    <header class="topbar app-topbar">
-      <div class="topbar-start">
-        <button class="btn btn-secondary nav-toggle"
-                id="nav-toggle"
-                type="button"
-                aria-expanded="false"
-                aria-controls="app-nav"
-                data-icon="menu-2">
-          <span>Menú</span>
-        </button>
-        <a class="brand" th:href="@{/home}" aria-label="Wellmart ROC, espacio de atención">
-          <span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
-        </a>
-      </div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <style>
+      /* Compatibilidad transitoria con cuerpos v1 que todavía no declaran class="app". */
+      @media (min-width: 64rem) {
+        body:has(> .carril) {
+          display: grid;
+          grid-template-columns: var(--wm-ancho-carril) minmax(0, 1fr);
+          min-height: 100dvh;
+        }
+        body:has(> .carril) > .home-footer { grid-column: 1 / -1; }
+      }
+      /* Sin JavaScript, la navegación móvil permanece disponible. */
+      @media (max-width: 63.99rem) {
+        body:not(.js-acceso) .app-nav {
+          position: static;
+          width: auto;
+          visibility: visible;
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
+    </style>
+    <script th:src="@{/js/acceso.js}" defer></script>
+  </th:block>
 
-      <div class="topbar-actions">
-        <p class="session-status" id="session-status">
-          <span data-icon="circle-check"></span>
-          <span>Sesión activa</span>
-        </p>
+  <!-- Contenido de la cabecera que navigation.html coloca dentro de .carril. -->
+  <header class="topbar app-topbar" th:fragment="cabecera-operador-contenido">
+    <div class="topbar-start">
+      <button class="btn btn-secondary nav-toggle"
+              id="nav-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="app-nav"
+              data-icon="menu-2">
+        <span>Menú</span>
+      </button>
+      <a class="brand" th:href="@{/home}" aria-label="Wellmart ROC, espacio de atención">
+        <span class="brand-reducida" aria-hidden="true">W</span><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
+      </a>
+    </div>
+
+    <details class="cuenta">
+      <summary th:attr="aria-label=${'Cuenta de ' + (operadorNombre != null ? operadorNombre : 'Operador')}">
+        <span class="initials"
+              id="agent-initials"
+              aria-hidden="true"
+              th:text="${operadorIniciales != null ? operadorIniciales : 'OP'}">ML</span>
+      </summary>
+      <div class="cuenta-panel">
         <div class="operator" id="operator" th:fragment="perfil-operador">
-          <span class="initials"
-                id="agent-initials"
-                aria-hidden="true"
-                th:text="${operadorIniciales != null ? operadorIniciales : 'OP'}">ML</span>
           <span class="operator-text">
             <span class="operator-name"
                   id="agent-name"
@@ -56,14 +87,17 @@
                   th:text="${operadorUsuario}">maria.lopez</span>
           </span>
         </div>
+        <p class="session-status" id="session-status">
+          <span data-icon="circle-check" aria-hidden="true"></span>
+          <span>Sesión activa</span>
+        </p>
         <form class="logout-form" method="post" th:action="@{/logout}">
           <button class="btn btn-tertiary" id="logout-submit" type="submit" data-icon="logout">
             <span>Cerrar sesión</span>
           </button>
         </form>
       </div>
-    </header>
-    <script th:src="@{/js/acceso.js}" defer></script>
-  </th:block>
+    </details>
+  </header>
 </body>
 </html>
