@@ -12,6 +12,7 @@ target/
 .vscode/
 .idea/
 .kimi-code/
+.qwen/
 .claude/settings.local.json
 
 # Salida de graphify: caché local que se regenera
