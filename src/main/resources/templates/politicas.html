@@ -5,25 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Políticas | Wellmart ROC</title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
-  <link rel="stylesheet" th:href="@{/css/mockups.css}">
-  <link rel="stylesheet" th:href="@{/css/catalogo.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/paginas.css}">
   <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/acceso.js}" defer></script>
   <script th:src="@{/js/interfaz.js}" defer></script>
   <script th:src="@{/js/catalogo.js}" defer></script>
 </head>
-<body class="pagina-catalogo" data-page="politicas" data-catalogo="politicas">
+<body class="app" data-page="politicas" data-catalogo="politicas">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <th:block th:replace="~{fragments/header :: cabecera-operador}"></th:block>
   <th:block th:replace="~{fragments/navigation :: navegacion-principal('politicas')}"></th:block>
   <main class="page" id="contenido">
     <header class="page-header">
-      <h1>Políticas</h1>
-      <p>Políticas de la base de conocimiento. Solo consulta.</p>
+      <div>
+        <h1>Políticas</h1>
+        <p>Políticas de la base de conocimiento. Solo consulta.</p>
+      </div>
     </header>
-    <form class="surface catalogo-busqueda" id="busqueda" method="get" th:action="@{/politicas}" role="search" novalidate>
+    <form class="catalogo-busqueda" id="busqueda" method="get" th:action="@{/politicas}" role="search" aria-label="Buscar en Políticas" novalidate>
       <div class="field">
         <label for="consulta">Consulta</label>
-        <input id="consulta" name="consulta" type="search" th:value="${vista.criterios().consulta()}"
+        <input id="consulta" name="consulta" type="search" autocomplete="off" th:value="${vista.criterios().consulta()}"
+               placeholder="Ejemplo: plazo de devolución" aria-describedby="consulta-ayuda consulta-error"
                th:attr="aria-invalid=${vista.criterios().consultaVacia()} ? 'true' : null">
         <p class="field-error" id="consulta-error" role="alert" th:hidden="${!vista.criterios().consultaVacia()}">Escribe una consulta para buscar.</p>
       </div>
@@ -31,20 +34,21 @@
         <fieldset class="opciones">
           <legend>Tipo de búsqueda</legend>
           <div class="opciones-lista">
-            <label class="opcion"><input type="radio" name="tipo" value="texto" th:checked="${vista.criterios().tipo().name() == 'TEXTO'}"><span>Texto completo</span></label>
-            <label class="opcion"><input type="radio" name="tipo" value="semantica" th:checked="${vista.criterios().tipo().name() == 'SEMANTICA'}"><span>Semántica</span></label>
-            <label class="opcion"><input type="radio" name="tipo" value="hibrida" th:checked="${vista.criterios().tipo().name() == 'HIBRIDA'}"><span>Híbrida</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="texto" th:checked="${vista.criterios().tipo().name() == 'TEXTO'}" data-ayuda="Busca las palabras que escribes. Es la mejor para códigos e identificadores, como BIENVENIDA."><span>Texto completo</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="semantica" th:checked="${vista.criterios().tipo().name() == 'SEMANTICA'}" data-ayuda="Busca por significado, aunque el documento use otras palabras."><span>Semántica</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="hibrida" th:checked="${vista.criterios().tipo().name() == 'HIBRIDA'}" data-ayuda="Combina las dos: palabras y significado."><span>Híbrida</span></label>
           </div>
+          <p class="help" id="consulta-ayuda" th:text="${T(cloud.bigfito.rag.model.catalogo.TextosFaq).ayuda(vista.criterios().tipo())}">Combina las dos: palabras y significado.</p>
         </fieldset>
         <div class="catalogo-acciones">
-          <a class="btn btn-tertiary" id="limpiar" th:href="@{/politicas}" th:hidden="${!vista.criterios().buscando()}">Limpiar</a>
-          <button class="btn btn-primary" type="submit">Buscar</button>
+          <a class="btn btn-tertiary" id="limpiar" th:href="@{/politicas}" th:hidden="${!vista.criterios().buscando()}" data-icon="x">Limpiar</a>
+          <button class="btn btn-primary" id="buscar" type="submit" data-icon="search">Buscar</button>
         </div>
       </div>
     </form>
-    <section class="catalogo-resultados">
+    <section class="catalogo-resultados" aria-labelledby="resumen">
       <div class="catalogo-controles">
-        <h2 id="resumen" th:text="${vista.resumen()}">Políticas</h2>
+        <h2 id="resumen" aria-live="polite" th:text="${vista.resumen()}">Políticas</h2>
         <form th:if="${vista.tabla()}" class="catalogo-selectores" id="criterios" method="get" th:action="@{/politicas}">
           <input type="hidden" name="consulta" th:if="${vista.criterios().buscando()}" th:value="${vista.criterios().consulta()}">
           <input type="hidden" name="tipo" th:value="${vista.criterios().tipo().codigo()}">
@@ -61,16 +65,16 @@
             <option value="secciones" th:selected="${vista.criterios().orden().codigo() == 'secciones'}">Número de secciones</option>
             <option value="tamano" th:selected="${vista.criterios().orden().codigo() == 'tamano'}">Tamaño</option>
             <option value="estado" th:selected="${vista.criterios().orden().codigo() == 'estado'}">Estado</option>
-          </select><span data-icon="chevron-down"></span></div></div>
+          </select><span data-icon="chevron-down" aria-hidden="true"></span></div></div>
           <div class="field"><label for="direccion">Dirección</label><div class="select-wrap"><select id="direccion" name="direccion">
             <option value="asc" th:selected="${vista.criterios().direccion().codigo() == 'asc'}">Ascendente</option>
             <option value="desc" th:selected="${vista.criterios().direccion().codigo() == 'desc'}">Descendente</option>
-          </select><span data-icon="chevron-down"></span></div></div>
+          </select><span data-icon="chevron-down" aria-hidden="true"></span></div></div>
           <div class="field"><label for="tamano">Por página</label><div class="select-wrap"><select id="tamano" name="tamano">
             <option value="25" th:selected="${vista.criterios().tamano() == 25}">25</option>
             <option value="50" th:selected="${vista.criterios().tamano() == 50}">50</option>
             <option value="100" th:selected="${vista.criterios().tamano() == 100}">100</option>
-          </select><span data-icon="chevron-down"></span></div></div>
+          </select><span data-icon="chevron-down" aria-hidden="true"></span></div></div>
           <div class="field"><button class="btn btn-secondary" id="aplicar" type="submit">Aplicar</button></div>
         </form>
       </div>
@@ -79,11 +83,11 @@
         <p th:text="${vista.avisoTexto()}">Detalle</p>
         <a th:if="${vista.avisoEnlace() != null}" class="btn btn-secondary" th:href="${vista.avisoEnlace()}" th:text="${vista.avisoEnlaceTexto()}">Continuar</a>
       </div>
-      <div th:if="${vista.tabla()}" class="table-scroll">
+      <div th:if="${vista.tabla()}" class="table-scroll" id="tabla-contenedor" tabindex="0" role="region" aria-label="Lista de Políticas">
         <table class="data-table catalogo-tabla">
           <caption class="sr-only">Políticas</caption>
           <thead><tr>
-            <th th:if="${vista.lugar()}">Lugar</th><th>Identificador</th><th>Política</th><th>Categoría</th><th>Tipo</th><th>Canal</th><th>Vigencia</th><th class="num">Secciones</th><th class="num">Tamaño</th><th>Estado</th>
+            <th th:if="${vista.lugar()}">Lugar</th><th scope="col">Identificador</th><th scope="col">Política</th><th scope="col">Categoría</th><th scope="col">Tipo</th><th scope="col">Canal</th><th scope="col">Vigencia</th><th scope="col" class="der">Secciones</th><th scope="col" class="der">Tamaño</th><th scope="col">Estado</th>
           </tr></thead>
           <tbody>
             <tr th:each="fila : ${vista.filas()}">
@@ -106,11 +110,12 @@
           </tbody>
         </table>
       </div>
-      <nav th:if="${vista.paginacion() != null}" class="pagination" aria-label="Páginas de políticas">
+      <nav th:if="${vista.paginacion() != null}" class="pagination" id="paginacion" aria-label="Páginas de políticas">
         <p class="pagination-summary" th:text="${vista.paginacion()}"></p>
         <div th:if="${!vista.numeros().isEmpty()}" class="pagination-buttons">
           <a th:each="n : ${vista.numeros()}" class="btn btn-tertiary page-number" th:text="${n.numero()}"
-             th:href="${n.href()}">1</a>
+             th:href="${n.href()}" th:aria-label="${'Página ' + n.numero()}"
+             th:attr="aria-current=${n.numero() == vista.criterios().pagina()} ? 'page' : null">1</a>
         </div>
       </nav>
     </section>

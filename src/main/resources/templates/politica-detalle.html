@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Documento completo de una política de Wellmart.">
   <title th:text="${vista.encontrado() ? vista.id() + ' | Wellmart ROC' : 'Detalle de política | Wellmart ROC'}">Política</title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
-  <link rel="stylesheet" th:href="@{/css/mockups.css}">
-  <link rel="stylesheet" th:href="@{/css/catalogo.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/paginas.css}">
   <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/acceso.js}" defer></script>
   <script th:src="@{/js/interfaz.js}" defer></script>
 </head>
-<body class="pagina-catalogo" data-page="politicas">
+<body class="app" data-page="politicas">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <th:block th:replace="~{fragments/header :: cabecera-operador}"></th:block>
   <th:block th:replace="~{fragments/navigation :: navegacion-principal('politicas')}"></th:block>
   <main class="page" id="contenido">
-    <a class="btn btn-secondary" id="volver" th:href="${vista.hrefVolver()}">Volver a políticas</a>
+    <a class="btn btn-secondary" id="volver" data-icon="arrow-left" th:href="${vista.hrefVolver()}">Volver a políticas</a>
     <div id="detalle">
       <h1 th:unless="${vista.encontrado()}" th:text="${vista.titulo()}">Detalle</h1>
       <header th:if="${vista.encontrado()}" class="detalle-encabezado">

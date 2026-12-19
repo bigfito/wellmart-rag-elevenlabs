@@ -6,15 +6,14 @@
   <meta name="description" content="Documento completo de una pregunta frecuente de Wellmart.">
   <title th:text="${vista.tituloPestana()}">Detalle de FAQ | Wellmart ROC</title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
-  <link rel="stylesheet" th:href="@{/css/mockups.css}">
-  <link rel="stylesheet" th:href="@{/css/catalogo.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/paginas.css}">
   <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/acceso.js}" defer></script>
   <script th:src="@{/js/interfaz.js}" defer></script>
-  <script th:src="@{/js/catalogo.js}" defer></script>
 </head>
-<body class="pagina-catalogo" data-page="faqs" data-catalogo="faqs">
+<body class="app" data-page="faqs" data-catalogo="faqs">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <th:block th:replace="~{fragments/header :: cabecera-operador}"></th:block>
   <th:block th:replace="~{fragments/navigation :: navegacion-principal('faqs')}"></th:block>
   <main class="page" id="contenido">
     <a class="btn btn-secondary" id="volver" data-icon="arrow-left"

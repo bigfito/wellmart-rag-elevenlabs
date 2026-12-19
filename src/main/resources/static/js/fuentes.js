@@ -1,28 +1,22 @@
 /*
- * Copia la consulta y el tipo escritos al formulario GET de fuentes.
- * El botón es type="submit" y pertenece a ese formulario, así que Enter y Espacio también lo envían.
- * Si este archivo no carga, el botón abre /fuentes con la consulta y el tipo que ya venían en la página,
- * no con lo que el operador acaba de cambiar en la caja.
+ * Mejora progresiva de la búsqueda de fuentes.
+ * El formulario GET ya conserva consulta, tipo y órdenes sin JavaScript; aquí solo se
+ * evita un segundo envío mientras el navegador sigue la petición actual.
  */
 (function () {
   "use strict";
 
-  var formulario = document.getElementById("form-fuentes");
+  var formulario = document.querySelector("form.fuentes-busqueda");
   if (!formulario) {
     return;
   }
 
-  var consultaEscrita = document.getElementById("customer-query");
-  var tipoElegido = document.getElementById("search-mode");
-  var consulta = document.getElementById("fuentes-consulta");
-  var tipo = document.getElementById("fuentes-tipo");
-
   formulario.addEventListener("submit", function () {
-    if (consultaEscrita && consulta) {
-      consulta.value = consultaEscrita.value;
+    var boton = formulario.querySelector("button[type='submit']");
+    if (!boton) {
+      return;
     }
-    if (tipoElegido && tipo) {
-      tipo.value = tipoElegido.value;
-    }
+    boton.disabled = true;
+    boton.setAttribute("aria-busy", "true");
   });
 })();
