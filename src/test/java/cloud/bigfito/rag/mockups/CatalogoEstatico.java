@@ -16,7 +16,7 @@ import static cloud.bigfito.rag.mockups.ExportadorMockups.*;
 
 /** Convierte las vistas ya renderizadas en una colección navegable mediante file://. */
 final class CatalogoEstatico {
-    private static final Path DESTINO = Path.of("frontend-mockups", "v1");
+    private static final Path DESTINO = Path.of("target", "mockups-v2");
     private static final Path ESTATICOS = Path.of("src/main/resources/static");
     private static final String ADAPTADOR = "js/mockups-estatico.js";
     private static final Set<String> DIRECTORIOS = Set.of("assets", "css", "js", "fragments", "capturas");
@@ -177,8 +177,10 @@ final class CatalogoEstatico {
     }
 
     private static void limpiar() throws IOException {
+        Files.createDirectories(DESTINO);
+        Path baseRepo = Path.of("").toRealPath();
         Path raiz = DESTINO.toRealPath();
-        if (!raiz.equals(Path.of("").toRealPath().resolve(DESTINO)) || !Files.isRegularFile(raiz.resolve("package.json"))) {
+        if (!raiz.equals(baseRepo.resolve(DESTINO)) || !raiz.startsWith(baseRepo.resolve("target"))) {
             throw new IOException("Directorio de mockups inesperado");
         }
         try (var entradas = Files.list(raiz)) {

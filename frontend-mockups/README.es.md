@@ -6,10 +6,10 @@ Este directorio organiza las maquetas estáticas del frontend por versión para 
 
 | Versión | Estado | Catálogo | Notas |
 |---|---|---|---|
-| [v1](v1/README.es.md) | Vigente | [v1/index.html](v1/index.html) | 23 vistas en español exportadas desde las plantillas Thymeleaf productivas con MockMvc aislado, CSS, tipografías, iconos y adaptador estático |
-| [v2](v2/README.es.md) | Completa, pendiente de integrar | [v2/index.html](v2/index.html) | Las 23 vistas con la nueva dirección visual y un concepto de voz. Todavía no está integrada en la aplicación |
+| [v1](v1/README.es.md) | Histórica (archivada) | [v1/index.html](v1/index.html) | 23 vistas en español exportadas de la primera versión del frontend con MockMvc aislado, CSS, tipografías, iconos y adaptador estático |
+| [v2](v2/README.es.md) | Vigente (integrada) | [v2/index.html](v2/index.html) | Las 23 vistas operativas con la nueva dirección visual ya integradas en `src/main/resources/`, más un concepto futuro de voz sin backend |
 
-Para regenerar `v1` desde la raíz del repositorio:
+Para exportar una copia navegable de las 23 vistas productivas actuales hacia `target/mockups-v2/` (sin sobreescribir `v1` ni `v2`):
 
 ```powershell
 .\mvnw.cmd -q -Pexportar-mockups test-compile exec:java
