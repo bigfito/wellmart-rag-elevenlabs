@@ -43,3 +43,6 @@ data/*/*
 
 # Plan local de integración con ElevenLabs: se conserva en local, no se publica.
 /11labs-plan/
+
+# Coordinación local de migración frontend v2: se conserva en local, no se publica.
+/frontend-migration-v2/
