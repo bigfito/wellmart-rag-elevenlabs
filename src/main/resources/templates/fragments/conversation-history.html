@@ -33,7 +33,7 @@
                     th:text="${m.etiqueta()}"
                     th:selected="${tipo != null and m == tipo}">Híbrida</option>
           </select>
-          <span data-icon="chevron-down"></span>
+          <span data-icon="chevron-down" aria-hidden="true"></span>
         </div>
       </div>
       <div class="field">
@@ -42,12 +42,12 @@
           <select id="tamano-historial" name="tamano">
             <option th:each="n : ${tamanos}" th:value="${n}" th:text="${n}" th:selected="${n == tamano}">50</option>
           </select>
-          <span data-icon="chevron-down"></span>
+          <span data-icon="chevron-down" aria-hidden="true"></span>
         </div>
       </div>
       <input type="hidden" name="orden" th:if="${orden != null}" th:value="${orden.codigo()}">
       <button class="btn btn-primary" type="submit" data-icon="search">Buscar</button>
-      <a class="btn btn-secondary"
+      <a class="btn btn-tertiary"
          th:href="${enPanel} ? @{/historial/panel(orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})} : @{/historial(orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})}">Limpiar</a>
     </form>
 
@@ -67,7 +67,7 @@
     <section th:if="${pagina != null}" aria-labelledby="lista-titulo">
       <div class="between">
         <h2 id="lista-titulo" th:text="${pagina.busqueda} ? 'Resultados de la búsqueda' : 'Conversaciones'">Conversaciones</h2>
-        <p class="muted" th:text="${pagina.total} + ' conversaciones'">0 conversaciones</p>
+        <p class="muted small" th:text="${pagina.total} + ' conversaciones'">0 conversaciones</p>
       </div>
       <nav class="historial-orden" aria-label="Orden por fecha" th:if="${!pagina.busqueda}">
         <a th:each="opcion : ${ordenes}"
@@ -92,7 +92,7 @@
         <div class="pagination-buttons">
           <a class="btn btn-tertiary" th:if="${pagina.tieneAnterior()}"
              th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.anterior()})} : @{/historial(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.anterior()})}">Anterior</a>
-          <a class="btn btn-tertiary" th:each="n : ${pagina.numeros()}"
+          <a class="btn btn-tertiary page-number" th:each="n : ${pagina.numeros()}"
              th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${n})} : @{/historial(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${n})}"
              th:text="${n}"
              th:attr="aria-current=${n == pagina.pagina ? 'page' : null}">1</a>
