@@ -10,7 +10,7 @@ Pick whichever option matches how much time you have.
 
 If you just want to see what Wellmart ROC looks and feels like:
 
-1. Go to [github.com/bigfito/wellmart-roc](https://github.com/bigfito/wellmart-roc), click **Code → Download ZIP**, and unzip it.
+1. Go to [github.com/bigfito/rag-mongodb-atlas-11labs](https://github.com/bigfito/rag-mongodb-atlas-11labs), click **Code → Download ZIP**, and unzip it.
 2. Double-click `frontend-mockups/v1/index.html` to open it in your browser.
 3. Click any of the **23 interactive sample screens** (sign-in, Ana Solís's conversation, order `WM-0016`, cited policies, agent activity, and error states).
 
@@ -20,7 +20,7 @@ If you just want to see what Wellmart ROC looks and feels like:
 
 ## Option 2 · Run the Real App on Your Computer (Docker + Preloaded Data)
 
-The repository ships with **ready-to-use database snapshots** in [`data-backup/`](https://github.com/bigfito/wellmart-roc/blob/main/data-backup/README.md) so you can start the real app locally with PostgreSQL 18 and MongoDB Community Server—**no cloud account required**.
+The repository ships with **ready-to-use database snapshots** in [`data-backup/`](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/data-backup/README.md) so you can start the real app locally with PostgreSQL 18 and MongoDB Community Server—**no cloud account required**.
 
 ### What You Need
 - **Git** (or the downloaded ZIP)
@@ -98,6 +98,6 @@ docker compose stop
 ---
 
 ## Option 3 · Connect to Your Own MongoDB Atlas Cluster (Cloud)
-Want to try the cloud setup? Follow our beginner-friendly step-by-step guide: [ATLAS-MIGRATION-GUIDE.md](https://github.com/bigfito/wellmart-roc/blob/main/data-backup/ATLAS-MIGRATION-GUIDE.md).
+Want to try the cloud setup? Follow our beginner-friendly step-by-step guide: [ATLAS-MIGRATION-GUIDE.md](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/data-backup/ATLAS-MIGRATION-GUIDE.md).
 
 Next: [FAQ and Glossary →](FAQ-and-Glossary.md)

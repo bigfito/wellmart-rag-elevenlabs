@@ -7,7 +7,7 @@ This guide describes the [`.github/workflows/ci.yml`](../.github/workflows/ci.ym
 The workflow runs automatically on `main` (6/6 jobs green), following the historical [validation branch run](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213). The README and technical guide badges track `main`:
 
 ```markdown
-[![CI](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml)
+[![CI](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml)
 ```
 
 Branch protection for `main` should require the `Resumen` job. This job reads results and totals from the other jobs’ outputs without checking out the repository again. It prints the run URL, `github.sha`, Java classes and tests, Node files and cases for Linux and Windows, tests in each Python group, and documents checked. It fails if any job finishes with a status other than `success` or if any of those nine totals is missing, zero, or otherwise fails the positive integer check. PowerShell contracts contribute no total to the summary because they can legitimately be absent before P07. When the inventory includes P07, its contracts are mandatory. The Windows job fails if any contract fails, is missing, or reports no count.

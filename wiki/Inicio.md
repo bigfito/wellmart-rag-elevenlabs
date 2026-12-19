@@ -6,7 +6,7 @@
 
 > **Importante desde el inicio:** Wellmart es una empresa ficticia y todos los clientes, pedidos y conversaciones de este proyecto son **datos sintéticos (inventados)**. Es un proyecto académico de portafolio, no una tienda real en operación.
 
-![Wellmart ROC mostrando una política de devoluciones citada junto a la respuesta](https://raw.githubusercontent.com/bigfito/wellmart-roc/main/guided-demo/img/demo-01-plazo-politica.png)
+![Wellmart ROC mostrando una política de devoluciones citada junto a la respuesta](https://raw.githubusercontent.com/bigfito/rag-mongodb-atlas-11labs/main/guided-demo/img/demo-01-plazo-politica.png)
 
 ## Elige tu recorrido
 
@@ -26,4 +26,4 @@
 - **Promesa central:** Respuestas útiles respaldadas por fuentes vigentes y verificables — sin inventar fechas, precios ni políticas.
 - **Resultados medidos (datos sintéticos):** **30/30** preguntas aprobadas (incluidas **9/9** pruebas críticas de seguridad) y **0** citas a reglas vencidas.
 - **Transparencia de costos:** El gasto total en llamadas al modelo de IA para la evaluación final fue de **6,06 USD** (sin incluir el hospedaje de la base de datos en la nube).
-- **Para lectura técnica:** Quienes quieran el detalle de ingeniería pueden ir al [Caso de estudio](https://github.com/bigfito/wellmart-roc/blob/main/docs/case-study.es.md) o a la [Guía técnica](https://github.com/bigfito/wellmart-roc/blob/main/docs/guia-tecnica.es.md).
+- **Para lectura técnica:** Quienes quieran el detalle de ingeniería pueden ir al [Caso de estudio](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/case-study.es.md) o a la [Guía técnica](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/guia-tecnica.es.md).

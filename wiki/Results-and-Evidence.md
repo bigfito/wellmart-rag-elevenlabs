@@ -34,6 +34,6 @@ Before using this approach with real shoppers, a business would add:
 - Production backup and log deletion policies beyond the MongoDB deletion command.
 - Live monitoring of cloud database costs, uptime, and latency.
 
-Want the full audit trail? See the [Case Study](https://github.com/bigfito/wellmart-roc/blob/main/docs/case-study.md) or [68-requirement traceability matrix](https://github.com/bigfito/wellmart-roc/blob/main/docs/matriz-trazabilidad.md).
+Want the full audit trail? See the [Case Study](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/case-study.md) or [68-requirement traceability matrix](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/matriz-trazabilidad.md).
 
 Next: [Try It Yourself →](Try-It-Yourself.md)

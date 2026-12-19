@@ -2,13 +2,13 @@
 
 **English** · [Español (México)](README.es.md)
 
-[![CI](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml) [![Version v0.1.0](https://img.shields.io/badge/version-v0.1.0-294F72)](pom.xml)
+[![CI](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml) [![Version v0.1.0](https://img.shields.io/badge/version-v0.1.0-294F72)](pom.xml)
 
 **Bought 35 days ago. Delivered 21 days ago. Can I still request a return?** Yes. The 30 calendar days start at delivery. Eligibility still depends on the item and its condition.
 
 Wellmart ROC (Retail Operations Copilot) helps support staff at a fictional retailer check the policy and the order. **Adolfo Orozco chose PostgreSQL for orders (D1)**. The application restricts each lookup to the customer in the session. MongoDB supplies the current policy. On synthetic data, **30/30 cases passed** after the judge reassessed the original answers once.
 
-[Case study](docs/case-study.md) · [Wiki (Non-technical guide)](https://github.com/bigfito/wellmart-roc/wiki) · [Executive demo](guided-demo/demos.md#video-1--executive-demo-117-s) · [Technical demo](guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s) · [Quick start](#quick-start)
+[Case study](docs/case-study.md) · [Wiki (Non-technical guide)](https://github.com/bigfito/rag-mongodb-atlas-11labs/wiki) · [Executive demo](guided-demo/demos.md#video-1--executive-demo-117-s) · [Technical demo](guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s) · [Quick start](#quick-start)
 
 [Interactive architecture (Spanish)](docs/wellmart-roc-architecture.html) · [Technical guide](docs/guia-tecnica.md) · [Test results](docs/guia-tecnica.md#-test-results) · [Database snapshots](data-backup/README.md) · [UI mockups](frontend-mockups/README.md) · [Atlas setup](docs/guia-tecnica.md#setting-up-atlas-m10-from-scratch)
 

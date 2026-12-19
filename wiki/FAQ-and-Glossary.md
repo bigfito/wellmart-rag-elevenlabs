@@ -30,10 +30,10 @@ Yes—Docker Compose and Java 25 run on Windows, macOS, and Linux. The helper sc
 
 **Where do I go if I want the full technical engineering docs?**
 
-- [Case Study (EN)](https://github.com/bigfito/wellmart-roc/blob/main/docs/case-study.md)
-- [Technical Guide (EN)](https://github.com/bigfito/wellmart-roc/blob/main/docs/guia-tecnica.md)
-- [Database Snapshots & Atlas Guide](https://github.com/bigfito/wellmart-roc/blob/main/data-backup/README.md)
-- [Architecture Decisions (D1, D6, D7)](https://github.com/bigfito/wellmart-roc/blob/main/docs/operacion-y-decisiones.md)
+- [Case Study (EN)](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/case-study.md)
+- [Technical Guide (EN)](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/guia-tecnica.md)
+- [Database Snapshots & Atlas Guide](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/data-backup/README.md)
+- [Architecture Decisions (D1, D6, D7)](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/operacion-y-decisiones.md)
 
 **Can this pattern be adapted to a real business (healthcare, banking, retail, HR)?**
 

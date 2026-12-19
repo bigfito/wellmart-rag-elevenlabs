@@ -2,13 +2,13 @@
 
 [English](README.md) · **Español (México)**
 
-[![CI](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml) [![Versión v0.1.0](https://img.shields.io/badge/versi%C3%B3n-v0.1.0-294F72)](pom.xml)
+[![CI](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml) [![Versión v0.1.0](https://img.shields.io/badge/versi%C3%B3n-v0.1.0-294F72)](pom.xml)
 
 **Compré hace 35 días y recibí el pedido hace 21. ¿Aún puedo pedir la devolución?** Sí. Los 30 días naturales cuentan desde la entrega. La aceptación depende del producto y de su estado.
 
 Wellmart ROC (Retail Operations Copilot) ayuda al personal de una tienda ficticia a comprobar la política y el pedido. **Adolfo Orozco eligió PostgreSQL para los pedidos (D1)**. La aplicación limita cada consulta al cliente de la sesión. MongoDB aporta la política vigente. Con datos sintéticos, **30/30 casos aprobados** tras un único rejuicio de las respuestas originales.
 
-[Caso de estudio](docs/case-study.es.md) · [Wiki (Guía no técnica)](https://github.com/bigfito/wellmart-roc/wiki/Inicio) · [Demo ejecutiva](guided-demo/demos.es.md#pieza-1--ejecutiva-117-s) · [Demo técnica](guided-demo/demos.es.md#pieza-2--técnica-592-s--9-min-52-s) · [Arranque rápido](#arranque-rápido)
+[Caso de estudio](docs/case-study.es.md) · [Wiki (Guía no técnica)](https://github.com/bigfito/rag-mongodb-atlas-11labs/wiki/Inicio) · [Demo ejecutiva](guided-demo/demos.es.md#pieza-1--ejecutiva-117-s) · [Demo técnica](guided-demo/demos.es.md#pieza-2--técnica-592-s--9-min-52-s) · [Arranque rápido](#arranque-rápido)
 
 [Arquitectura interactiva](docs/wellmart-roc-architecture.html) · [Guía técnica](docs/guia-tecnica.es.md) · [Resultados de pruebas](docs/guia-tecnica.es.md#-resultados-de-pruebas) · [Snapshots de datos](data-backup/README.es.md) · [Maquetas UI](frontend-mockups/README.es.md) · [Instalación de Atlas](docs/guia-tecnica.es.md#atlas-m10-desde-cero)
 

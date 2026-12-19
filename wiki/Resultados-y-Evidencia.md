@@ -34,6 +34,6 @@ Antes de llevar este enfoque a clientes reales, una empresa añadiría:
 - Políticas de borrado en respaldos y bitácoras de producción más allá de MongoDB.
 - Monitoreo continuo de costos, disponibilidad y latencia de la base en la nube.
 
-¿Quieres ver el respaldo completo? Consulta el [Caso de estudio](https://github.com/bigfito/wellmart-roc/blob/main/docs/case-study.es.md) o la [Matriz de trazabilidad (68 requerimientos)](https://github.com/bigfito/wellmart-roc/blob/main/docs/matriz-trazabilidad.es.md).
+¿Quieres ver el respaldo completo? Consulta el [Caso de estudio](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/case-study.es.md) o la [Matriz de trazabilidad (68 requerimientos)](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/matriz-trazabilidad.es.md).
 
 Siguiente: [Pruébalo tú mismo →](Pruebalo-Tu-Mismo.md)

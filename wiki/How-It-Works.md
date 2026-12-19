@@ -12,7 +12,7 @@ Think of Wellmart ROC as a **careful support assistant working behind a counter 
 
 The AI model (**Claude**) helps read the question and draft a clear reply—**but it never holds the keys to any binder**.
 
-![Diagram showing how one Wellmart ROC support question moves through the app, databases, AI model, and checker](https://raw.githubusercontent.com/bigfito/wellmart-roc/main/docs/img/arquitectura.png)
+![Diagram showing how one Wellmart ROC support question moves through the app, databases, AI model, and checker](https://raw.githubusercontent.com/bigfito/rag-mongodb-atlas-11labs/main/docs/img/arquitectura.png)
 
 ## Step by Step: Following One Question
 

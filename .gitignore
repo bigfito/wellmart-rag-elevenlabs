@@ -40,3 +40,6 @@ data/*/*
 # Coordinación y auditoría internas del proyecto original: se conservan en local, no se publican.
 /closing-plan/
 /auditoria/
+
+# Plan local de integración con ElevenLabs: se conserva en local, no se publica.
+/11labs-plan/

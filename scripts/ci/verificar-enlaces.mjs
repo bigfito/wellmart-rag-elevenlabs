@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-const REPOSITORIO = /^https:\/\/github\.com\/bigfito\/wellmart-roc\/blob\/([^/]+)\/([^#\s]+)(?:#(\S+))?$/;
+const REPOSITORIO = /^https:\/\/github\.com\/bigfito\/rag-mongodb-atlas-11labs\/blob\/([^/]+)\/([^#\s]+)(?:#(\S+))?$/;
 
 function normalizar(ruta) {
   return ruta.replaceAll("\\", "/");

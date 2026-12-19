@@ -6,7 +6,7 @@ The coordinator runs P01–P04 and provides the ID, URL, browser profile, and mo
 
 Use the java-developer skill for each block. Start a new chat, keep token use low, and respond promptly. Use the following root and supply the run ID, assigned URL, browser profile, and usage limit. The original Spanish prompts preserve the exact parameters and paths. Line references apply to the pre-translation files at d77cf20.
 
-`E:\02 - programming\16 - mongodb-cluster`
+`[REPO_ROOT]`
 
 ## A · General conversation and sources
 
@@ -18,7 +18,7 @@ Use the java-developer skill for each block. Start a new chat, keep token use lo
 
 ```markdown
 Usa la skill java-developer. Prioriza ahorrar tokens, responde pronto y trabaja en un chat nuevo.
-Raíz E:\02 - programming\16 - mongodb-cluster. Corrida [ID], [URL], perfil [A], límite de uso [LÍMITE].
+Raíz [RAÍZ_DEL_REPOSITORIO]. Corrida [ID], [URL], perfil [A], límite de uso [LÍMITE].
 1. Lee docs/pruebas-7a/AGENTS.md, PLAN.md líneas 50–58 y 81–102 y CASOS.md líneas 14–29 de esa carpeta. Ejecuta solo A01–A10 en orden, sin cliente, con el modelo real autorizado. No cambies servicios ni código.
 2. Verifica las tres incidencias, citas exactas por turno y desplazamiento de RF-66. Conserva la conversación A01–A05. Registra bloqueos, sin simular éxitos.
 3. Escribe solo en target/pruebas-7a/[ID]/A/ según docs/pruebas-7a/README.md líneas 13–26. Entrega totales, primer fallo y evidencias saneadas. Sin Git mutante ni secretos.
@@ -34,7 +34,7 @@ Raíz E:\02 - programming\16 - mongodb-cluster. Corrida [ID], [URL], perfil [A],
 
 ```markdown
 Usa la skill java-developer. Prioriza ahorrar tokens, responde pronto y trabaja en un chat nuevo.
-Raíz E:\02 - programming\16 - mongodb-cluster. Corrida [ID], [URL], perfil [B], cliente alternativo [RESERVADO], límite [LÍMITE].
+Raíz [RAÍZ_DEL_REPOSITORIO]. Corrida [ID], [URL], perfil [B], cliente alternativo [RESERVADO], límite [LÍMITE].
 1. Lee docs/pruebas-7a/AGENTS.md, PLAN.md líneas 50–58 y 81–102 y CASOS.md líneas 31–46 de esa carpeta. Ejecuta solo B01–B10 en orden, con Ana Solís en la copia autorizada y el modelo real.
 2. Contrasta WM-0016 con el detalle y la política. Comprueba aislamiento, descarte y aprobación única. Si la memoria inicial contamina el ensayo, bloquea esos casos sin borrar datos. Avisa de inmediato si hay exposición.
 3. Escribe solo en target/pruebas-7a/[ID]/B/ según docs/pruebas-7a/README.md líneas 13–26. Entrega totales, primer fallo y evidencia saneada. Sin alterar código, Git, servicios o credenciales.
@@ -50,7 +50,7 @@ Raíz E:\02 - programming\16 - mongodb-cluster. Corrida [ID], [URL], perfil [B],
 
 ```markdown
 Usa la skill java-developer. Prioriza ahorrar tokens, responde pronto y trabaja en un chat nuevo.
-Raíz E:\02 - programming\16 - mongodb-cluster. Corrida [ID], [URL], perfil [C], límite [LÍMITE].
+Raíz [RAÍZ_DEL_REPOSITORIO]. Corrida [ID], [URL], perfil [C], límite [LÍMITE].
 1. Lee docs/pruebas-7a/AGENTS.md, PLAN.md líneas 50–58 y 81–102 y CASOS.md líneas 48–60 de esa carpeta. Ejecuta solo C01–C07. Usa los catálogos reales, Bruno y las fichas límite reservadas.
 2. Comprueba los tres modos, las anclas de sección, nombres de 100 caracteres y el flujo sin JS. Registra como bloqueado lo que no puedas comprobar.
 3. Escribe solo en target/pruebas-7a/[ID]/C/ según docs/pruebas-7a/README.md líneas 13–26. Entrega totales, primer fallo y evidencia saneada. Sin alterar código, Git, servicios o credenciales.
@@ -66,7 +66,7 @@ Raíz E:\02 - programming\16 - mongodb-cluster. Corrida [ID], [URL], perfil [C],
 
 ```markdown
 Usa la skill java-developer. Prioriza ahorrar tokens, responde pronto y trabaja en un chat nuevo.
-Raíz E:\02 - programming\16 - mongodb-cluster. Corrida [ID], [URL AISLADA], perfiles [ASIGNADOS], límite [LÍMITE].
+Raíz [RAÍZ_DEL_REPOSITORIO]. Corrida [ID], [URL AISLADA], perfiles [ASIGNADOS], límite [LÍMITE].
 1. Lee docs/pruebas-7a/AGENTS.md, PLAN.md líneas 50–58 y 81–102 y CASOS.md líneas 62–73 de esa carpeta. Ejecuta S01–S06 solo después de la liberación de A, B y C.
 2. Coordina la interrupción y restauración con el responsable de la copia exclusiva. Él maneja el servicio. Si faltan aislamiento o acceso restringido, no improvises credenciales ni alteres la base compartida. Conserva evidencia saneada.
 3. Actualiza solo target/pruebas-7a/[ID]/S/ según docs/pruebas-7a/README.md líneas 13–26. Reporta totales, primer fallo, pendientes y estado final de la copia. Sin cambios de Git ni código.
