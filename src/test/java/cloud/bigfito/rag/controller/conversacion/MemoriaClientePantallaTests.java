@@ -38,6 +38,7 @@ import cloud.bigfito.rag.service.memoriacliente.ResumenConversacionService;
 import cloud.bigfito.rag.service.pedido.PresentadorEstados;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.client.ChatClient;
@@ -271,7 +272,11 @@ class MemoriaClientePantallaTests {
                 .as("la memoria va dentro de su pestaña del panel lateral")
                 .isGreaterThan(html.indexOf("id=\"panel-memoria\""));
         String panel = fragmento(html, "id=\"memorias-cliente\"", "</section>");
-        assertThat(panel).contains("Memoria del cliente").contains("memoria-cliente.css")
+        var doc = Jsoup.parse(html);
+        assertThat(doc.select("head link[rel=stylesheet]").eachAttr("href")).contains("/css/conversacion.css");
+        assertThat(doc.select("#panel-lateral #panel-memoria[aria-labelledby=tab-memoria] #memorias-cliente .memory-item"))
+                .hasSize(2);
+        assertThat(panel).contains("Memoria del cliente")
                 .contains("Dato o preferencia").contains("Prefiere devolver sus compras en la tienda física de su país.")
                 .contains("Resumen de conversación").contains("Preguntó por el envío a Chile.")
                 .contains("teresa.aguilar").contains("10 dic 2026, 17:44:52").contains("Vigente hasta")

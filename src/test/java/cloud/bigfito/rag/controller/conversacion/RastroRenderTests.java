@@ -89,7 +89,7 @@ class RastroRenderTests {
                 .andReturn()
                 .getResponse()
                 .getContentAsString(StandardCharsets.UTF_8);
-        String css = Files.readString(Path.of("src/main/resources/static/css/rastro.css"), StandardCharsets.UTF_8);
+        String css = Files.readString(Path.of("src/main/resources/static/css/conversacion.css"), StandardCharsets.UTF_8);
 
         assertThat(html)
                 .contains("Memoria de corto plazo")
@@ -103,7 +103,9 @@ class RastroRenderTests {
                 .doesNotContain("knowledge_search")
                 .doesNotContain("short_term_memory")
                 .doesNotContain("order_tool");
-        assertThat(css).contains(".trail-nombre-neutro").contains("var(--wm-color-texto-secundario)");
+        assertThat(css).contains(".trail-nombre-neutro { color: var(--wm-color-texto-secundario);")
+                .contains(".trail > summary {", ".trail[open] > summary .icon { transform: rotate(90deg);")
+                .contains(".trail-pasos { display: grid;", ".trail-ok { color: var(--wm-color-exito-texto);");
     }
 
     @Test

@@ -958,9 +958,10 @@
 
   // En móvil el panel cubre el botón de apertura. Reutiliza su gestión del foco.
   var cerrarLateral = document.getElementById("cerrar-lateral");
-  if (cerrarLateral) {
+  var abrirLateral = document.getElementById("abrir-lateral");
+  if (cerrarLateral && abrirLateral) {
     cerrarLateral.addEventListener("click", function () {
-      document.getElementById("abrir-lateral").click();
+      abrirLateral.click();
     });
   }
   texto.addEventListener("input", function () {

@@ -87,7 +87,7 @@
         <table class="data-table catalogo-tabla">
           <caption class="sr-only">Políticas</caption>
           <thead><tr>
-            <th th:if="${vista.lugar()}">Lugar</th><th scope="col">Identificador</th><th scope="col">Política</th><th scope="col">Categoría</th><th scope="col">Tipo</th><th scope="col">Canal</th><th scope="col">Vigencia</th><th scope="col" class="der">Secciones</th><th scope="col" class="der">Tamaño</th><th scope="col">Estado</th>
+            <th scope="col" th:if="${vista.lugar()}">Lugar</th><th scope="col">Identificador</th><th scope="col">Política</th><th scope="col">Categoría</th><th scope="col">Tipo</th><th scope="col">Canal</th><th scope="col">Vigencia</th><th scope="col" class="der">Secciones</th><th scope="col" class="der">Tamaño</th><th scope="col">Estado</th>
           </tr></thead>
           <tbody>
             <tr th:each="fila : ${vista.filas()}">
@@ -102,7 +102,7 @@
               <td><span th:text="${fila.categoria()}"></span><span th:if="${fila.subcategoria() != null}" class="celda-secundaria" th:text="${fila.subcategoria()}"></span></td>
               <td><span th:text="${fila.tipo()}"></span><span th:if="${fila.autoridad() != null}" class="celda-secundaria" th:text="${fila.autoridad()}"></span></td>
               <td th:text="${fila.canal()}">Todos</td>
-              <td><span th:text="${fila.desde()}"></span><span class="celda-secundaria" th:text="${fila.hasta()}"></span></td>
+              <td><span class="celda-fecha" th:text="${fila.desde()}"></span><span class="celda-secundaria" th:text="${fila.hasta()}"></span></td>
               <td class="num" th:text="${fila.secciones()}">1</td>
               <td class="num"><span th:text="${fila.tamano()}"></span><span class="celda-secundaria">caracteres</span></td>
               <td><span th:class="${fila.estadoClase()}" th:text="${fila.estado()}">Vigente</span></td>

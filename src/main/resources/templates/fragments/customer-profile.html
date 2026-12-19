@@ -2,7 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
   <!-- CMP-01: identificación del cliente; los formularios usan POST y recarga completa. -->
-  <section class="client-panel" style="min-width: 0" th:classappend="${clienteSeleccionado != null} ? 'cliente-activo'"
+  <section class="client-panel" th:classappend="${clienteSeleccionado != null} ? 'cliente-activo'"
            id="cliente" aria-labelledby="identify-title" th:fragment="perfil-cliente">
     <!-- RF-67. El contacto y las acciones también funcionan sin JavaScript. -->
     <th:block th:if="${clienteSeleccionado != null}">
@@ -12,7 +12,7 @@
             <span data-icon="circle-check" aria-hidden="true"></span>Cliente identificado
             <span class="cliente-numero" th:text="|N.º ${clienteSeleccionado.clienteId}|">N.º 1</span>
           </h2>
-          <strong style="overflow: hidden; text-overflow: ellipsis" class="cliente-nombre"
+          <strong class="cliente-nombre"
                   th:text="${clienteSeleccionado.nombreCompleto()}">Ana Solís</strong>
         </div>
         <div class="cliente-herramientas">
@@ -38,7 +38,7 @@
           </details>
         </div>
       </div>
-      <dl id="datos-contacto" style="overflow-wrap: anywhere">
+      <dl id="datos-contacto">
         <div><dt>Nombre</dt><dd th:text="${clienteSeleccionado.nombreCompleto()}">Ana Solís</dd></div>
         <div><dt><span data-icon="mail" aria-hidden="true"></span>Correo</dt><dd th:text="${clienteSeleccionado.correo}">ana.solis@correo.demo</dd></div>
         <div><dt><span data-icon="phone" aria-hidden="true"></span>Teléfono</dt><dd th:text="${clienteSeleccionado.telefono}">+525500010001</dd></div>
@@ -84,7 +84,7 @@
                th:text="${resultadoIdentificacion != null and resultadoIdentificacion.estado.name() == 'INVALIDO' ? resultadoIdentificacion.mensaje : ''}"></p>
             <p class="help">Sin cliente identificado, la consulta será general.</p>
           </div>
-          <button class="btn btn-secondary client-identificar" id="client-submit" type="submit" data-icon="search">Identificar cliente</button>
+          <button class="btn btn-primary client-identificar" id="client-submit" type="submit" data-icon="search">Identificar cliente</button>
         </form>
 
         <div class="alert alert-error" id="client-error-anterior" role="alert" th:if="${errorIdentificacion != null}">

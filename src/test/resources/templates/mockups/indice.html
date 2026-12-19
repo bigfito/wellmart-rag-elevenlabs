@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catálogo de pantallas | Wellmart ROC</title>
   <link rel="stylesheet" href="css/wellmart.css">
-  <link rel="stylesheet" href="css/mockups.css">
+  <link rel="stylesheet" href="css/base.css">
   <style>
     main { max-width: 76rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
     .portada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-    h1 { font-size: clamp(2rem, 4vw, 3rem); margin-block: .5rem; }
+    h1 { font-family: var(--wm-fuente-titulo); font-size: clamp(2rem, 4vw, 3rem); margin-block: .5rem; }
     .grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.25rem; margin-top: 2rem; }
-    section { background: white; border: 1px solid var(--wm-color-borde); border-radius: 1rem; padding: 1.25rem; }
+    section { background: var(--wm-color-fondo-superficie); border: 1px solid var(--wm-color-borde); border-radius: 1rem; padding: 1.25rem; }
     h2 { display: flex; align-items: center; gap: .75rem; font-size: 1.35rem; margin-bottom: .75rem; }
-    h2 [data-icon] { display: grid; place-items: center; padding: .6rem; border-radius: 50%; background: #dfede2; }
-    section a { display: flex; align-items: center; justify-content: space-between; padding: .8rem .25rem; border-top: 1px solid #dfede2; text-decoration: none; }
-    section a:hover { background: #f1f6f2; text-decoration: underline; }
+    h2 [data-icon] { display: grid; place-items: center; padding: .6rem; border-radius: 50%; background: var(--wm-color-primario-100); }
+    section a { display: flex; align-items: center; justify-content: space-between; padding: .8rem .25rem; border-top: 1px solid var(--wm-color-borde-suave); text-decoration: none; }
+    section a:hover { background: var(--wm-color-primario-50); text-decoration: underline; }
   </style>
 </head>
 <body>

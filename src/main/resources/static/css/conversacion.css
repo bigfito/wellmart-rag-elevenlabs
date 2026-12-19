@@ -5,10 +5,10 @@ body.app-chat { height: 100dvh; overflow: hidden; }
 body.app-chat .phase1-main { grid-template-rows: auto minmax(0, 1fr); height: calc(100dvh - 3.5rem); }
 
 /* Línea del cliente */
-.client-panel { position: relative; z-index: 2; background: var(--wm-color-fondo-superficie); border-bottom: 1px solid var(--wm-color-borde-suave); }
+.client-panel { min-width: 0; position: relative; z-index: 2; background: var(--wm-color-fondo-superficie); border-bottom: 1px solid var(--wm-color-borde-suave); }
 .cliente-banda { display: flex; align-items: center; justify-content: space-between; gap: var(--wm-espacio-3); min-height: 3.5rem; padding-inline: var(--wm-espacio-4); }
 .cliente-identidad { display: flex; flex-direction: row-reverse; align-items: baseline; gap: var(--wm-espacio-3); min-width: 0; }
-.cliente-nombre { font: var(--wm-peso-seminegrita) var(--wm-tamano-h3)/var(--wm-interlineado-h3) var(--wm-fuente-titulo); letter-spacing: var(--wm-tracking-ajustado); white-space: nowrap; }
+.cliente-nombre { overflow: hidden; text-overflow: ellipsis; font: var(--wm-peso-seminegrita) var(--wm-tamano-h3)/var(--wm-interlineado-h3) var(--wm-fuente-titulo); letter-spacing: var(--wm-tracking-ajustado); white-space: nowrap; }
 .cliente-identidad h2 { display: flex; align-items: center; gap: var(--wm-espacio-1); font-size: var(--wm-tamano-cuerpo-sm); line-height: var(--wm-interlineado-cuerpo-sm); font-weight: var(--wm-peso-regular); color: var(--wm-color-texto-secundario); }
 .cliente-identidad h2 .icon { width: var(--wm-icono-sm); height: var(--wm-icono-sm); color: var(--wm-color-exito-texto); }
 .cliente-herramientas { display: flex; align-items: center; }
@@ -22,7 +22,7 @@ body.app-chat .phase1-main { grid-template-rows: auto minmax(0, 1fr); height: ca
 .cliente-acciones { position: relative; }
 .cliente-acciones > div { position: absolute; right: 0; top: 100%; width: 12rem; padding: var(--wm-espacio-2); background: var(--wm-color-fondo-superficie); border: 1px solid var(--wm-color-borde); border-radius: var(--wm-radio-lg); box-shadow: var(--wm-sombra-md); }
 .cliente-acciones button { width: 100%; min-height: var(--wm-toque-min); padding-inline: var(--wm-espacio-3); border: 0; border-radius: var(--wm-radio-md); background: none; text-align: left; cursor: pointer; }
-#datos-contacto { display: none; gap: var(--wm-espacio-2) var(--wm-espacio-8); padding: 0 var(--wm-espacio-4) var(--wm-espacio-4); font-size: var(--wm-tamano-cuerpo-sm); }
+#datos-contacto { display: none; overflow-wrap: anywhere; gap: var(--wm-espacio-2) var(--wm-espacio-8); padding: 0 var(--wm-espacio-4) var(--wm-espacio-4); font-size: var(--wm-tamano-cuerpo-sm); }
 .client-panel:has(.cliente-contacto input:checked) #datos-contacto { display: flex; flex-wrap: wrap; }
 #datos-contacto > div, #datos-contacto dt { display: flex; align-items: center; gap: var(--wm-espacio-2); }
 #datos-contacto dt { color: var(--wm-color-texto-secundario); }
@@ -110,7 +110,7 @@ span.cite-inline { color: var(--wm-color-texto-secundario); }
 .trail-pasos { display: grid; gap: var(--wm-espacio-3); }
 .trail-ok, .trail-fuentes li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wm-espacio-1) var(--wm-espacio-2); }
 .trail-ok { color: var(--wm-color-exito-texto); }
-.trail-ok time { color: var(--wm-color-texto-secundario); }
+.trail-ok time, .trail-nombre-neutro { color: var(--wm-color-texto-secundario); }
 .trail-nombre { font-weight: var(--wm-peso-seminegrita); }
 .trail .icon { width: var(--wm-icono-sm); height: var(--wm-icono-sm); }
 
@@ -129,7 +129,7 @@ span.cite-inline { color: var(--wm-color-texto-secundario); }
 #actividad-nota { max-width: 60ch; margin-top: var(--wm-espacio-2); color: var(--wm-color-texto-secundario); }
 #actividad-vista .icon { transition: transform var(--wm-duracion-base) var(--wm-curva-estandar); }
 #actividad-vista[aria-expanded="true"] .icon { transform: rotate(180deg); }
-.actividad-cancelada { display: inline-flex; gap: var(--wm-espacio-2); margin-top: var(--wm-espacio-2); color: var(--wm-color-advertencia-texto); }
+.actividad-cancelada { color: var(--wm-color-advertencia-texto); }
 .chat-espera-puntos { display: inline-flex; gap: var(--wm-espacio-1); margin-left: var(--wm-espacio-2); }
 .chat-espera-puntos i { width: 0.375rem; height: 0.375rem; border-radius: var(--wm-radio-pill); background: var(--wm-color-primario-600); }
 @keyframes girar { to { transform: rotate(1turn); } }

@@ -17,6 +17,7 @@ import cloud.bigfito.rag.repository.acceso.OperadorLecturaRepository;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
 import cloud.bigfito.rag.service.acceso.OperadorUserDetailsService;
 import cloud.bigfito.rag.service.copiloto.CopilotoService;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -104,6 +105,11 @@ class AccesoPantallaYNavegacionTests {
                 .getResponse()
                 .getContentAsString(StandardCharsets.UTF_8);
 
+        var acceso = Jsoup.parse(htmlNormal);
+        assertThat(acceso.select("head link[rel=stylesheet]").eachAttr("href"))
+                .containsExactly("/css/wellmart.css", "/css/base.css", "/css/acceso.css");
+        assertThat(acceso.select("a.skip-link[href=#login-form]")).hasSize(1);
+        assertThat(acceso.select("#login-form input[name=_csrf]")).hasSize(1);
         assertThat(htmlNormal).doesNotContain("http://").doesNotContain("https://");
 
         // Estado B: campos incompletos
@@ -149,6 +155,9 @@ class AccesoPantallaYNavegacionTests {
         Path rutaCssAcceso = Path.of("src/main/resources/static/css/acceso.css");
         assertThat(rutaCssAcceso).isRegularFile();
         String cssAcceso = Files.readString(rutaCssAcceso, StandardCharsets.UTF_8);
+        assertThat(cssAcceso).contains(".login-card { width: min(100%, 24rem); margin-inline: auto;",
+                        "var(--wm-tamano-portada)")
+                .containsSubsequence("@media (min-width: 64rem)", ".acceso { grid-template-columns:");
         assertThat(COLOR_LITERAL_EN_VALOR_CSS.matcher(cssAcceso).find())
                 .as("acceso.css no debe usar colores hexadecimales ni rgb() fuera de BRANDING.md")
                 .isFalse();
@@ -188,6 +197,10 @@ class AccesoPantallaYNavegacionTests {
                 .getResponse()
                 .getContentAsString(StandardCharsets.UTF_8);
 
+        var home = Jsoup.parse(htmlHome);
+        assertThat(home.select(".carril nav#app-nav a[aria-current=page]").eachAttr("id"))
+                .containsExactly("nav-home");
+        assertThat(home.select("#nav-toggle[aria-controls=app-nav][aria-expanded=false]")).hasSize(1);
         assertThat(htmlHome)
                 .contains("id=\"nav-home\"")
                 .contains("aria-current=\"page\"")
