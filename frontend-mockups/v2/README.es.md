@@ -15,7 +15,7 @@ La idea que organiza la interfaz es que **cada afirmación se lee junto a su pru
 | Acceso y errores | [Inicio de sesión](login.html), [credenciales incorrectas](login-error.html), [cuenta bloqueada](login-bloqueado.html), [error](error.html) | El acceso explica el producto con una afirmación y su política |
 | Propuesta futura | [Concepto de voz](concepto-voz.html) | El backend actual no tiene voz y la maqueta no usa audio ni micrófono |
 
-Los cambios que superan la guía de marca están en [AMPLIACIONES-MARCA.es.md](AMPLIACIONES-MARCA.es.md).
+Los cambios de marca de v2 están incorporados en [BRANDING.es.md](../../branding/BRANDING.es.md) versión 1.3. El detalle de esas ampliaciones sigue en [AMPLIACIONES-MARCA.es.md](AMPLIACIONES-MARCA.es.md).
 
 ## Conexión con el backend
 
@@ -24,15 +24,15 @@ Los cambios que superan la guía de marca están en [AMPLIACIONES-MARCA.es.md](A
 - **Script nuevo para la aplicación:** [evidencia.js](js/evidencia.js). Lee los datos que ya emiten las plantillas y no llama al servidor. Si falta, la cita abre el diálogo actual.
 - **Solo para las maquetas:** [estatico.js](js/estatico.js) detiene los envíos y [voz.js](js/voz.js) mueve el concepto de voz.
 
-`chat.js` e `historial.js` necesitan el servidor y no se cargan aquí. Su comportamiento con v2 debe probarse al integrar.
+`chat.js` e `historial.js` necesitan el servidor y no se cargan aquí.
 
-## Qué implicaría la integración
+## Integración
 
-1. Cambiar las plantillas Thymeleaf: el contenedor `carril`, el contenedor `lateral`, la pestaña Evidencia, el menú de cuenta y el formulario desplegable para identificar al cliente. Este debe abrirse cuando el servidor devuelva un error o varias coincidencias.
-2. Sustituir las hojas de estilo de las pantallas y añadir `evidencia.js`.
-3. Actualizar las pruebas que fijan estilos, como `ColoresChatTests` y `MargenesFuentesTests`.
+Las 23 vistas operativas y [evidencia.js](js/evidencia.js) ya están integradas en `src/main/resources/`. Las plantillas usan el carril, el panel `lateral`, la pestaña Evidencia, el menú de cuenta y el formulario desplegable para identificar al cliente. Las hojas vigentes son `wellmart.css`, `base.css`, `conversacion.css`, `paginas.css`, `pedido.css` y `acceso.css`.
 
-No requiere cambios en controladores, servicios ni bases de datos.
+`concepto-voz.html` permanece como concepto futuro, sin backend, audio ni micrófono.
+
+La integración no cambió controladores, servicios ni bases de datos.
 
 ## Datos
 

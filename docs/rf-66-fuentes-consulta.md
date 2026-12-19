@@ -4,11 +4,11 @@
 
 **Closed · Approved December 13, 2026 · Wave 7**
 
-[Base document, sections 6.2 and 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.md) · [Approved mockup (Spanish)](../frontend-mockups/v1/home.html)
+[Base document, sections 6.2 and 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.md) · [v2 mockup (Spanish)](../frontend-mockups/v2/home.html)
 
 ## Objective
 
-The operator can check why a source appears at the bottom of `/home`, how it relates to the question, and whether it supports the agent's answer. The operator can browse one collection without losing their place in the other.
+The operator can check why a source appears in the Evidence tab of the `/home` side panel, how it relates to the question, and whether it supports the agent's answer. From 1024 px the panel sits to the right of the thread. Below that width, the sources remain in that panel. The operator can browse one collection without losing their place in the other.
 
 ## Acceptance criteria
 

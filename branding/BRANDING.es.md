@@ -2,7 +2,7 @@
 
 [English](BRANDING.md) · **Español (México)**
 
-**Versión:** 1.2 · **Idioma de interfaz:** español · **Modo:** claro únicamente
+**Versión:** 1.3 · **Idioma de interfaz:** español · **Modo:** claro únicamente
 
 Las reglas de esta guía son obligatorias. Los valores en píxeles se basan en `1 rem = 16 px`. No se redondean ni se sustituyen por aproximaciones. Las variables CSS se consolidan en la sección 17.
 
@@ -64,8 +64,8 @@ El logotipo es **exclusivamente tipográfico**. No se crea un símbolo nuevo ni 
 
 | Versión | Composición exacta | Uso |
 |---|---|---|
-| **Completa** | `Wellmart` en Fraunces 600, `--wm-tamano-logotipo` (24 px), `--wm-interlineado-logotipo` (28 px), `--wm-color-primario-800`; separación de `--wm-espacio-2` (8 px); `ROC` en Source Sans 3 700, 16 px/24 px, `--wm-tracking-mayusculas`, `--wm-color-acento-700`. Altura total 32 px; ancho automático. | Barra superior sobre `--wm-color-fondo-superficie`. |
-| **Reducida** | `W` en Fraunces 600, 24 px/28 px, centrada en 32 × 32 px; fondo `--wm-color-primario-900`, letra `--wm-color-texto-invertido`, radio `--wm-radio-md`. | Navegación compacta, favicon tipográfico o espacios que no admitan la marca completa. |
+| **Completa** | `Wellmart` en Fraunces 600, `--wm-tamano-logotipo` (24 px), `--wm-interlineado-logotipo` (28 px), `--wm-color-primario-800`; separación de `--wm-espacio-2` (8 px); `ROC` en Source Sans 3 700, 16 px/24 px, `--wm-tracking-mayusculas`, `--wm-color-acento-700`. Altura total 32 px; ancho automático. | Acceso y pantallas por debajo de 1024 px, sobre `--wm-color-fondo-superficie`. |
+| **Reducida** | `W` en Fraunces 600, 24 px/28 px, centrada en 32 × 32 px; fondo `--wm-color-primario-900`, letra `--wm-color-texto-invertido`, radio `--wm-radio-md`. | Carril de escritorio (`≥ 1024 px`), favicon tipográfico o espacios que no admitan la marca completa. |
 
 - **Proporción:** conservar métricas tipográficas; no fijar una relación ancho/alto distinta ni estirar. En la versión completa, `ROC` equivale a 2/3 del tamaño de `Wellmart` y comparte su línea base.
 - **Zona de respeto:** `--wm-espacio-2` (8 px) libres como mínimo en los cuatro lados; de preferencia, `--wm-espacio-4` (16 px). Ningún borde, icono o texto puede invadirla.
@@ -83,16 +83,16 @@ Usar los tonos 50–400 para fondos, ilustraciones o elementos de apoyo no textu
 
 | Tono | HEX | Variable | Uso |
 |---|---|---|---|
-| 50 | `#F1F6F2` | `--wm-color-primario-50` | Fondo de navegación seleccionada y botones secundarios al pasar. |
+| 50 | `#F1F6F2` | `--wm-color-primario-50` | Botones secundarios al pasar y superficies de apoyo. |
 | 100 | `#DFEDE2` | `--wm-color-primario-100` | Etiqueta de envío y superficies destacadas suaves. |
 | 200 | `#C0DCC6` | `--wm-color-primario-200` | Ilustración botánica secundaria. |
-| 300 | `#96BEA1` | `--wm-color-primario-300` | Gráficas no críticas; nunca texto. |
+| 300 | `#96BEA1` | `--wm-color-primario-300` | Indicador de la sección activa del carril y gráficas no críticas; nunca texto. |
 | 400 | `#6A9B79` | `--wm-color-primario-400` | Iconografía decorativa grande. |
 | 500 | `#4B7D5C` | `--wm-color-primario-500` | Iconos grandes sobre blanco; no texto pequeño. |
 | 600 | `#39654A` | `--wm-color-primario-600` | Botón primario normal y controles seleccionados. |
-| 700 | `#2D523D` | `--wm-color-primario-700` | Botón al pasar, enlaces y mensaje del operador. |
-| 800 | `#254232` | `--wm-color-primario-800` | Botón presionado, logotipo y texto sobre primario 100. |
-| 900 | `#1F362A` | `--wm-color-primario-900` | Versión reducida del logotipo y superficie de marca oscura puntual. |
+| 700 | `#2D523D` | `--wm-color-primario-700` | Botón al pasar, enlaces y sección activa del carril. |
+| 800 | `#254232` | `--wm-color-primario-800` | Botón presionado, logotipo, pregunta del operador y texto sobre primario 100. |
+| 900 | `#1F362A` | `--wm-color-primario-900` | Carril de escritorio, versión reducida del logotipo y superficie de marca oscura. |
 | 950 | `#102018` | `--wm-color-primario-950` | Solo ilustración de alto contraste; no fondo de pantalla. |
 
 ### 5.2 Secundario — Salvia
@@ -190,7 +190,7 @@ En una pantalla de trabajo representativa, medir el área visible sin contar el 
 | Grupo | Objetivo | Rango permitido | Regla |
 |---|---:|---:|---|
 | Neutros cálidos | 80 % | 75–90 % | Predominio de página, superficies y espacio entre datos. |
-| Primario + secundario | 16 % | 8–20 % | Navegación, acciones y etiquetas; no grandes paneles verdes. |
+| Primario + secundario | 16 % | 8–20 % | Carril de 80 px, acciones y etiquetas. El carril es la única superficie verde continua de navegación. |
 | Acento terracota | 2 % | 0–4 % | Foco, logotipo y énfasis breve; nunca fondo de página. |
 | Semánticos | 2 % | 0–5 % | Solo cuando existe un estado real; no usarlos decorativamente. |
 
@@ -282,7 +282,7 @@ Las fuentes se alojan localmente en `src/main/resources/static/assets/fonts/`. N
 | Familia | Función y justificación | Pesos | Disponibilidad y licencia verificadas |
 |---|---|---|---|
 | **Source Sans 3** | Texto de interfaz, formularios y tablas; formas abiertas para lectura prolongada. | 400, 500, 600, 700 | [Repositorio oficial](https://github.com/adobe-fonts/source-sans) y [distribución](https://github.com/google/fonts/tree/main/ofl/sourcesans3). **SIL OFL 1.1**; nombre reservado `Source`. |
-| **Fraunces** | Logotipo y h1–h3; tipografía con remates y curvas suaves que refuerza el carácter botánico. Se reserva para texto grande. | 600 | [Proyecto](https://github.com/undercasetype/Fraunces) y [distribución](https://github.com/google/fonts/tree/main/ofl/fraunces). **SIL OFL 1.1**. |
+| **Fraunces** | Logotipo, portada, pregunta del operador y h1–h3; tipografía con remates y curvas suaves que refuerza el carácter botánico. Se reserva para texto grande. | 600 | [Proyecto](https://github.com/undercasetype/Fraunces) y [distribución](https://github.com/google/fonts/tree/main/ofl/fraunces). **SIL OFL 1.1**. |
 | **IBM Plex Mono** | Folios, SKU, guías, referencias y código; evita confusiones entre caracteres. | 400, 500 | [Proyecto](https://github.com/IBM/plex) y [distribución](https://github.com/google/fonts/tree/main/ofl/ibmplexmono). **SIL OFL 1.1**; nombre reservado `Plex`. |
 
 La licencia permite alojar y redistribuir las fuentes con el software siempre que se conserven copyright y licencia. No vender los archivos por separado ni reutilizar nombres reservados en versiones modificadas.
@@ -301,12 +301,14 @@ Aplicar `font-display: swap`; no ocultar texto mientras carga. Los pesos disponi
 
 | Nivel | Familia | Tamaño | Peso | Interlineado | Espaciado entre letras |
 |---|---|---|---|---|---|
+| Portada | `--wm-fuente-titulo` | `--wm-tamano-portada` = 40 a 64 px | 600 | `--wm-interlineado-portada` = 1.08 | `--wm-tracking-titulo` = −0.02 em |
 | h1 | `--wm-fuente-titulo` | `--wm-tamano-h1` = 32 px | 600 | `--wm-interlineado-h1` = 40 px | `--wm-tracking-titulo` = −0.02 em |
 | h2 | `--wm-fuente-titulo` | `--wm-tamano-h2` = 26 px | 600 | `--wm-interlineado-h2` = 34 px | `--wm-tracking-ajustado` = −0.01 em |
 | h3 | `--wm-fuente-titulo` | `--wm-tamano-h3` = 22 px | 600 | `--wm-interlineado-h3` = 30 px | `--wm-tracking-ajustado` = −0.01 em |
 | h4 | `--wm-fuente-texto` | `--wm-tamano-h4` = 18 px | 600 | `--wm-interlineado-h4` = 26 px | `--wm-tracking-normal` = 0 |
 | h5 | `--wm-fuente-texto` | `--wm-tamano-h5` = 16 px | 600 | `--wm-interlineado-h5` = 24 px | `--wm-tracking-normal` = 0 |
 | h6 | `--wm-fuente-texto` | `--wm-tamano-h6` = 14 px | 700 | `--wm-interlineado-h6` = 20 px | `--wm-tracking-etiqueta` = 0.01 em |
+| Conclusión | `--wm-fuente-texto` | `--wm-tamano-conclusion` = 20 px | 400 | `--wm-interlineado-conclusion` = 30 px | `--wm-tracking-normal` = 0 |
 | Cuerpo | `--wm-fuente-texto` | `--wm-tamano-cuerpo` = 16 px | 400 | `--wm-interlineado-cuerpo` = 24 px | `--wm-tracking-normal` = 0 |
 | Cuerpo pequeño | `--wm-fuente-texto` | `--wm-tamano-cuerpo-sm` = 14 px | 400 | `--wm-interlineado-cuerpo-sm` = 20 px | `--wm-tracking-normal` = 0 |
 | Auxiliar | `--wm-fuente-texto` | `--wm-tamano-auxiliar` = 12 px | 500 | `--wm-interlineado-auxiliar` = 16 px | `--wm-tracking-etiqueta` = 0.01 em |
@@ -314,6 +316,12 @@ Aplicar `font-display: swap`; no ocultar texto mientras carga. Los pesos disponi
 | Dato numérico | `--wm-fuente-mono` | `--wm-tamano-dato` = 14 px | 500 | `--wm-interlineado-dato` = 20 px | `--wm-tracking-normal` = 0 |
 | Código | `--wm-fuente-mono` | `--wm-tamano-codigo` = 13 px | 400 | `--wm-interlineado-codigo` = 20 px | `--wm-tracking-normal` = 0 |
 | Logotipo | `--wm-fuente-titulo` | `--wm-tamano-logotipo` = 24 px | 600 | `--wm-interlineado-logotipo` = 28 px | `--wm-tracking-normal` = 0 |
+
+**Portada:** el titular de 40 a 64 px se usa solo en el inicio de sesión y la bienvenida. Las pantallas de trabajo conservan el h1 de 32 px.
+
+**Pregunta del operador:** Fraunces 26 px/34 px en `--wm-color-primario-800`. Por debajo de 768 px, 22 px/30 px.
+
+**Conclusión:** la respuesta directa del copiloto usa 20 px/30 px. El resto del cuerpo permanece en 16 px/24 px.
 
 **Mayúsculas breves:** solo categorías auxiliares de hasta 20 caracteres y `ROC`; 12 px/16 px, peso 700 y `--wm-tracking-mayusculas` = 0.08 em. No usar mayúsculas sostenidas en botones, encabezados o mensajes.
 
@@ -354,14 +362,17 @@ Base de 4 px. No introducir valores fuera de esta escala, salvo bordes, iconos y
 |---|---:|---|
 | `--wm-ancho-maximo` | 90 rem / 1440 px | Ancho máximo del área de trabajo centrada. |
 | `--wm-ancho-lectura` | 46.25 rem / 740 px | Contenedor de lectura; el texto conserva su límite en `ch`. |
-| `--wm-ancho-nav` | 15 rem / 240 px | Navegación expandida. |
-| `--wm-ancho-nav-compacta` | 4.5 rem / 72 px | Navegación de iconos con etiqueta accesible. |
-| `--wm-ancho-panel` | 22.5 rem / 360 px | Panel lateral de pedido o fuentes. |
+| `--wm-ancho-carril` | 5 rem / 80 px | Carril vertical de escritorio. |
+| `--wm-ancho-nav` | 15 rem / 240 px | Reserva histórica de la navegación expandida. |
+| `--wm-ancho-nav-compacta` | 4.5 rem / 72 px | Reserva histórica; la navegación vigente usa el carril de 80 px. |
+| `--wm-ancho-evidencia` | 27 rem / 432 px | Ancho máximo del panel lateral `.lateral`. |
+| `--wm-ancho-panel` | 22.5 rem / 360 px | Reserva histórica del panel de pedido o fuentes. |
 | `--wm-ancho-campo` | 32 rem / 512 px | Ancho máximo de campo de formulario. |
 | `--wm-ancho-tabla-min` | 48 rem / 768 px | Mínimo antes de desplazamiento horizontal. |
 | `--wm-ancho-modal` | 36 rem / 576 px | Modal estándar, limitado también a `calc(100vw - 32px)`. |
 | `--wm-ancho-toast` | 24 rem / 384 px | Mensaje emergente, limitado a `calc(100vw - 32px)`. |
-| `--wm-alto-topbar` | 4 rem / 64 px | Barra superior. |
+| `--wm-alto-topbar` | 4 rem / 64 px | Reserva histórica. Por debajo de 1024 px la barra mide 56 px. |
+| Buscador de catálogo | 3.5 rem / 56 px | Buscador principal de FAQs, Políticas y Fuentes. Radio `--wm-radio-xl`. |
 | `--wm-alto-control` | 2.75 rem / 44 px | Botones y campos estándar. |
 | `--wm-toque-min` | 2.75 rem / 44 px | Tamaño mínimo del área interactiva en ambos ejes. |
 | `--wm-logo-completo-min` | 7.5 rem / 120 px | Reserva mínima horizontal, sin forzar el ancho natural del logotipo. |
@@ -373,19 +384,19 @@ Las variables de punto de quiebre documentan los valores. CSS no admite variable
 
 | Nombre | Variable y valor | Margen | Columnas / hueco | Composición |
 |---|---|---|---|---|
-| Móvil | `--wm-bp-sm`: 640 px | 16 px | 4 / 16 px | `< 768 px`: una columna, navegación en cajón, panel debajo del contenido. |
-| Tableta | `--wm-bp-md`: 768 px | 24 px | 8 / 20 px | `768–1023 px`: navegación en cajón; panel contextual en cajón o debajo. |
-| Escritorio | `--wm-bp-lg`: 1024 px | 24 px | 12 / 24 px | `1024–1279 px`: navegación compacta de 72 px; panel superpuesto opcional. |
-| Amplio | `--wm-bp-xl`: 1280 px | 32 px | 12 / 24 px | `≥ 1280 px`: navegación de 240 px y panel lateral de 360 px si está activo. |
+| Móvil | `--wm-bp-sm`: 640 px | 16 px | 4 / 16 px | `< 768 px`: una columna, navegación en cajón verde, evidencia debajo de la frase. |
+| Tableta | `--wm-bp-md`: 768 px | 24 px | 8 / 20 px | `768–1023 px`: barra de 56 px y cajón verde; el panel `.lateral` se abre sobre el contenido. |
+| Escritorio | `--wm-bp-lg`: 1024 px | 24 px | 12 / 24 px | `≥ 1024 px`: carril de 80 px y panel `.lateral` de hasta 432 px. |
+| Amplio | `--wm-bp-xl`: 1280 px | 32 px | 12 / 24 px | `≥ 1280 px`: el mismo carril y el panel de evidencia junto al hilo. |
 | Máximo | `--wm-bp-2xl`: 1536 px | 32 px | 12 / 24 px | Contenido limitado a 1440 px; no estirar líneas de lectura. |
 
 ### Estructura de pantalla
 
-1. **Barra superior:** 64 px, superficie blanca, borde inferior 1 px; logotipo a la izquierda, búsqueda global al centro cuando exista, usuario y ayuda a la derecha. No contiene promociones.
-2. **Navegación:** inicia bajo la barra; elementos de 44 px, icono 20 px + texto. Orden: `Conversación`, `Pedidos`, `FAQs`, `Políticas`, `Historial`. La sección activa usa primario 50, texto primario 800 e indicador lateral de 3 px.
+1. **Carril de escritorio:** desde 1024 px, columna fija de 80 px en `--wm-color-primario-900`. Arriba, la marca reducida `W`. Debajo, icono y etiqueta de cada área. Abajo, la cuenta del operador. No contiene promociones.
+2. **Navegación:** elementos con icono 20 px y etiqueta. Orden: `Conversación`, `Pedidos`, `FAQs`, `Políticas`, `Historial`. En el carril, el texto inactivo usa `--wm-color-neutro-200`; la sección activa usa fondo `--wm-color-primario-700`, texto blanco e indicador de 3 px en `--wm-color-primario-300`. Por debajo de 1024 px, una barra blanca de 56 px muestra el logotipo completo y abre un cajón verde de 16 rem.
 3. **Área de trabajo:** fondo de página; cabecera con h1, descripción y acciones; contenido con hueco de 24 px. Máximo 1440 px, sin limitar tablas a 65ch.
-4. **Panel lateral:** 360 px en pantalla amplia, superficie blanca, borde izquierdo 1 px, relleno 24 px. Pedido y fuentes no se muestran en dos paneles simultáneos si el área principal queda por debajo de 480 px.
-5. **Orden en el diseño adaptable:** primero tarea y conversación, luego pedido, fuentes y metadatos. El desplazamiento horizontal se limita a tablas; la página no debe desplazarse lateralmente a 320 px de ancho.
+4. **Panel lateral:** `.lateral` de hasta 432 px (`--wm-ancho-evidencia`) en pantalla amplia, fondo `--wm-color-fondo-suave`, borde izquierdo 1 px, relleno 24 px. En `/home` reúne Evidencia, Historial y Memoria. Por debajo de 1024 px se abre sobre el contenido o, en la conversación, la prueba aparece debajo de la frase.
+5. **Orden en el diseño adaptable:** primero tarea y conversación, luego evidencia, pedido y metadatos. El desplazamiento horizontal se limita a tablas; la página no debe desplazarse lateralmente a 320 px de ancho.
 
 ### Capas
 
@@ -432,7 +443,8 @@ Las curvas son moderadas: amables en controles y tarjetas, nunca orgánicas ni i
 - Icono + texto: separación 8 px; en etiquetas densas, 4 px. Alinear al centro óptico de la primera línea.
 - Un icono junto a texto lleva `aria-hidden="true"`; un botón de solo icono requiere nombre accesible y ayuda visible al pasar o enfocar.
 - No girar, deformar, rellenar ni cambiar el trazo. No usar iconos como única señal de error, éxito, canal, vigencia o escalamiento.
-- Reserva de nombres funcionales: `search`, `x`, `chevron-down`, `chevron-left`, `chevron-right`, `copy`, `external-link`, `alert-triangle`, `alert-circle`, `info-circle`, `loader-2`, `send`, `paperclip`, `bookmark`, `brain`, `tool`, `book-2`, `arrow-up-right`, `user`, `sparkles` y los definidos en la sección 6. `sparkles` identifica al copiloto, nunca “respuesta correcta” por sí mismo.
+- Reserva de nombres funcionales: `search`, `x`, `chevron-down`, `chevron-left`, `chevron-right`, `copy`, `external-link`, `alert-triangle`, `alert-circle`, `info-circle`, `loader-2`, `send`, `paperclip`, `bookmark`, `brain`, `tool`, `book-2`, `arrow-up-right`, `user`, `sparkles`, `message-circle`, `package`, `help-circle`, `clock` y los definidos en la sección 6. `sparkles` identifica al copiloto, nunca “respuesta correcta” por sí mismo.
+- El icono `microphone` queda fuera de la versión 1.3. Pertenece al concepto futuro de voz y se documenta como propuesta pendiente de esa fase.
 
 ## 11. Imágenes e ilustración
 
@@ -455,24 +467,24 @@ Las curvas son moderadas: amables en controles y tarjetas, nunca orgánicas ni i
 - `Error`: icono + texto concreto en `role="alert"`; mantiene los datos válidos y ofrece reintento. Nunca se comunica únicamente cambiando un borde a rojo.
 - Los componentes estáticos marcan como **N/A** los estados que no tienen sentido; si se vuelven interactivos adoptan el contrato completo.
 
-### 12.2 Barra superior y navegación
+### 12.2 Carril, barra y navegación
 
 **Para qué sirven:** mantener orientación y acceso a las cinco áreas sin restar espacio a la consulta.
 
-**Anatomía:** barra de 64 px con logotipo, búsqueda global opcional, ayuda y usuario; navegación con icono de 20 px, etiqueta, indicador activo y cajón en pantallas pequeñas. Variables: `--wm-alto-topbar`, `--wm-ancho-nav`, `--wm-ancho-nav-compacta`, `--wm-color-fondo-superficie`, `--wm-color-borde-suave`, `--wm-espacio-4`, `--wm-radio-md`, `--wm-z-fija` y `--wm-z-nav`.
+**Anatomía:** desde 1024 px, carril `.carril` de `--wm-ancho-carril` (80 px) en `--wm-color-primario-900`, con marca reducida `W`, icono de 20 px y etiqueta de 12 px/16 px. Por debajo de 1024 px, barra blanca de 56 px con logotipo completo, disparador del menú y cuenta; el cajón verde mide 16 rem. Variables: `--wm-ancho-carril`, `--wm-color-primario-900`, `--wm-color-neutro-200`, `--wm-color-primario-700`, `--wm-color-primario-300`, `--wm-espacio-4`, `--wm-radio-md`, `--wm-z-fija` y `--wm-z-nav`.
 
 | Estado | Especificación |
 |---|---|
-| Normal | Barra blanca; navegación con texto `--wm-color-texto-secundario`, 44 px de alto y 8 px entre icono y texto. |
-| Al pasar el puntero | Elemento con fondo `--wm-color-primario-50` y texto `--wm-color-primario-800`. |
+| Normal | Carril verde; texto e icono `--wm-color-neutro-200`. En pantallas estrechas, barra blanca y el mismo cajón verde. |
+| Al pasar el puntero | Elemento con fondo `--wm-color-primario-800` y texto `--wm-color-texto-invertido`. |
 | Foco | Doble anillo `--wm-sombra-foco`, recortado solo dentro del elemento, nunca eliminado por `overflow`. |
-| Presionado | Fondo `--wm-color-primario-100`; el cajón conserva su posición. |
-| Activo | Fondo primario 50, texto primario 800, indicador lateral de 3 px y `aria-current="page"`. |
+| Presionado | Fondo `--wm-color-primario-800`; el cajón conserva su posición. |
+| Activo | Fondo `--wm-color-primario-700`, texto blanco, indicador de 3 px en `--wm-color-primario-300` y `aria-current="page"`. |
 | Deshabilitado | Solo para funciones no disponibles; neutro 100 + explicación. No se deshabilita la página actual. |
-| Cargando | La búsqueda muestra `loader-2` y `Buscando…`; la navegación ya conocida permanece usable. |
-| Error | Alerta de error bajo la barra, sin borrar la navegación ni la consulta. |
+| Cargando | La navegación ya conocida permanece usable. |
+| Error | Alerta de error en el área de trabajo, sin borrar la navegación ni la consulta. |
 
-**Variantes:** expandida 240 px, compacta 72 px con nombres accesibles, cajón modal bajo 1024 px. El cajón se cierra con `Escape`, devuelve foco al disparador y no pierde la sección activa.
+**Variantes:** carril de 80 px desde 1024 px; cajón modal bajo 1024 px. El cajón se cierra con `Escape`, devuelve foco al disparador y no pierde la sección activa. El logotipo completo queda en el acceso y por debajo de 1024 px.
 
 ### 12.3 Botones
 
@@ -495,7 +507,7 @@ Las curvas son moderadas: amables en controles y tarjetas, nunca orgánicas ni i
 | Tipo | Anatomía y variantes |
 |---|---|
 | Texto | Fondo blanco, relleno 10 px 12 px, texto 16 px/24 px; texto de ejemplo en color secundario. La etiqueta siempre debe estar visible. Variantes: estándar, obligatorio con `obligatorio` textual y opcional con `opcional`. |
-| Búsqueda | Icono `search` a 12 px del borde izquierdo, texto con sangría de 40 px, botón `x` para limpiar con nombre accesible. Admite folio, correo o teléfono; esperar al menos 300 ms después de cada pulsación antes de buscar. |
+| Búsqueda | Icono `search` a 12 px del borde izquierdo, texto con sangría de 40 px, botón `x` para limpiar con nombre accesible. Admite folio, correo o teléfono; esperar al menos 300 ms después de cada pulsación antes de buscar. En FAQs, Políticas y Fuentes, el buscador principal mide 56 px de alto, usa radio `--wm-radio-xl` (16 px) y texto de 18 px. Los demás campos conservan 44 px y radio 8 px. |
 | Selección | Elemento `select` nativo preferido, icono `chevron-down`, 44 px; el texto de ejemplo no es una opción válida. Variantes: simple y con grupo de opciones. |
 | Casilla | Caja visual 20 × 20 px dentro de un área interactiva de 44 px; seleccionada con fondo primario 600, icono `check` blanco, texto de etiqueta en carbón 900. Variantes: marcada, no marcada e indeterminada con línea blanca y significado textual. |
 | Opción | Círculo visual 20 × 20 px dentro de un área interactiva de 44 px; seleccionado con anillo primario 600 y punto central primario 600. Siempre en grupo con `fieldset` y `legend`. |
@@ -546,7 +558,7 @@ Las curvas son moderadas: amables en controles y tarjetas, nunca orgánicas ni i
 
 **Para qué sirven:** agrupar un pedido, una respuesta o un conjunto de acciones relacionadas; no convertir cada dato en una tarjeta.
 
-**Anatomía:** fondo blanco, borde 1 px `--wm-color-borde`, radio `--wm-radio-lg`; tarjeta densa con relleno 20 px y panel con 24 px; cabecera con h2/h3, metadatos y acciones; cuerpo con hueco 16 px. Variables: `--wm-espacio-5`, `--wm-espacio-6`, `--wm-ancho-panel`, `--wm-sombra-sm`.
+**Anatomía:** fondo blanco, borde 1 px `--wm-color-borde`, radio `--wm-radio-lg`; tarjeta densa con relleno 20 px y panel con 24 px; cabecera con h2/h3, metadatos y acciones; cuerpo con hueco 16 px. Variables: `--wm-espacio-5`, `--wm-espacio-6`, `--wm-ancho-evidencia`, `--wm-sombra-sm`.
 
 **Variantes:** tarjeta estática; tarjeta interactiva completa (un solo enlace que cubre la tarjeta); panel lateral; panel de metadatos con fondo suave. **Estados:** normal con borde; sombra `--wm-sombra-sm` al pasar el puntero solo si es interactiva; foco con doble anillo en el enlace completo; presionado con fondo primario 50; deshabilitado con neutro 100 y explicación; cargando con esqueleto interno y título estable; error con alerta dentro del panel y contenido válido conservado. Los paneles estáticos no responden al paso del puntero, al foco ni a la pulsación (**N/A**).
 
@@ -612,12 +624,12 @@ El aviso de escalamiento contiene, en este orden: **motivo**, **datos comprobado
 
 **Para qué sirve:** resolver una consulta conservando pregunta, respuesta, evidencia y acciones en un mismo hilo. Es la región principal, no una ventana de chat flotante.
 
-**Estructura:** cabecera con título `Nueva consulta` o asunto, estado de conexión en texto y acciones; historial en una sola columna; campo de texto fijo al final. Hueco vertical 16 px, relleno 24 px, ancho de lectura máximo 72ch. Si el operador está leyendo mensajes anteriores, mantener la posición al recibir mensajes nuevos y mostrar `Hay una respuesta nueva` con botón `Ir a la respuesta`.
+**Estructura:** línea del cliente, cabecera con título y estado de conexión en texto, historial en una sola columna y campo de texto al final. Hueco vertical 16 px, relleno 24 px, ancho de lectura máximo 72ch. Si el operador está leyendo mensajes anteriores, mantener la posición al recibir mensajes nuevos y mostrar `Hay una respuesta nueva` con botón `Ir a la respuesta`.
 
 | Elemento | Anatomía y variables | Variantes y estados |
 |---|---|---|
-| Mensaje del operador | Alineado a la derecha, máximo 72ch, fondo `--wm-color-primario-700`, texto `--wm-color-texto-invertido`, radio `--wm-radio-lg`, relleno 12 px 16 px; cuerpo 16 px/24 px; metadatos 12 px/16 px en el mismo verde con texto blanco. | Normal; foco en `Copiar` con doble anillo; presionado en acción; deshabilitado **N/A**; cargando `Enviando consulta…`; error conserva el mensaje y muestra `No se envió. Reintentar`. |
-| Respuesta del copiloto | Alineada a la izquierda, fondo blanco, borde `--wm-color-borde`, radio `--wm-radio-lg`, relleno 20 px; cabecera `ROC` + `sparkles`, hora y etiqueta `Respuesta generada con fuentes`; cuerpo `--wm-color-texto`. | Normal; acciones `Copiar respuesta`, `Guardar` siempre visibles; foco/presionado en acciones; deshabilitado solo si una acción no aplica; cargando según abajo; error conserva pregunta y fuentes válidas. |
+| Pregunta del operador | Titular Fraunces 26 px/34 px, peso 600, `--wm-tracking-ajustado`, color `--wm-color-primario-800`, máximo 34em. Por debajo de 768 px, 22 px/30 px. Metadatos 12 px/16 px en `--wm-color-texto-secundario`. | Normal; foco en acciones con doble anillo; deshabilitado **N/A**; cargando `Enviando consulta…`; error conserva el mensaje y muestra `No se envió. Reintentar`. |
+| Respuesta del copiloto | Alineada a la izquierda, sin burbuja. La conclusión directa usa `--wm-tamano-conclusion` (20 px/30 px). El resto del cuerpo permanece en 16 px/24 px y `--wm-color-texto`. Cada frase con prueba puede resaltarse junto a su cita. | Normal; acciones `Copiar respuesta`, `Guardar` siempre visibles; foco/presionado en acciones; deshabilitado solo si una acción no aplica; cargando según abajo; error conserva pregunta y fuentes válidas. |
 | Respuesta en generación | Misma superficie, icono `loader-2`, texto `Consultando pedidos y fuentes…`, etapa actual textual y `aria-live="polite"`. | No animar texto carácter por carácter ni inventar porcentaje. Si tarda más de 10 s: `La consulta está tardando más de lo habitual`; ofrecer `Cancelar consulta` solo si la operación lo permite. |
 | Campo para escribir | `textarea` con etiqueta visible `Consulta del cliente`, altura mínima 96 px y máxima 40vh; ayuda `No incluyas contraseñas, CVV ni números completos de tarjeta.`; botón primario `Enviar consulta` con `send`. | Normal/foco/error según formulario; `Enter` envía y `Shift+Enter` añade línea, excepto durante la composición con un IME; vacío deshabilita envío con nombre accesible `Escribe una consulta para enviar`; cargando conserva el texto; error lo restaura íntegro. |
 | Error de conversación | Alerta error después de la pregunta, nunca como respuesta del copiloto. | `No pudimos generar una respuesta. Tu consulta se conservó.` + `Reintentar`; si hubo fuentes parciales, marcarlas como tales y no redactar conclusión definitiva. |
@@ -628,9 +640,11 @@ El aviso de escalamiento contiene, en este orden: **motivo**, **datos comprobado
 
 **Para qué sirve:** identificar la política, FAQ o ficha que respalda cada afirmación.
 
-**Anatomía:** las citas se colocan inmediatamente después del párrafo o condición que respaldan. Cada una es un enlace de al menos 44 px de alto con icono `book-2`, texto `POL-DEVO-002, sección 3` o `FAQ-DEVO-001`, y `chevron-right`. El identificador usa `--wm-fuente-mono`; el enlace usa `--wm-color-enlace` y subrayado.
+**Anatomía:** las citas se colocan inmediatamente después del párrafo o condición que respaldan. Cada una es un enlace de al menos 44 px de alto con el identificador `POL-DEVO-002, sección 3` o `FAQ-DEVO-001`. El identificador usa `--wm-fuente-mono`; el enlace usa `--wm-color-enlace` y subrayado.
 
-Al activarla, se abre un panel con:
+**Hilo de evidencia:** al seleccionar una frase con prueba, la frase activa usa fondo `--wm-color-primario-100`. En escritorio, una línea de 2 px en `--wm-color-primario-600` une la frase con el pasaje del panel `.lateral`. El pasaje muestra la cita marcada con `mark` sobre `--wm-color-primario-100`. Por debajo de 1024 px, el pasaje se abre debajo de la frase con borde izquierdo de 3 px en `--wm-color-primario-600`. La ficha completa conserva el diálogo actual.
+
+Al abrir la ficha completa, el diálogo muestra:
 
 1. **Título oficial** de la fuente.
 2. **Identificador y sección** exactos; no renumerar secciones.
@@ -638,7 +652,7 @@ Al activarla, se abre un panel con:
 4. **Metadatos disponibles:** tipo, versión, mercado, idioma, última verificación y etiqueta de vigencia. Campo ausente: `No registrado`, nunca una fecha inferida.
 5. **Enlace de retorno** `Volver a la respuesta` que restaura foco y posición.
 
-**Variantes:** política, FAQ y ficha de producto por SKU. **Estados:** normal con fondo secundario 50; subrayado al pasar el puntero; foco con doble anillo; presionado con fondo secundario 100; deshabilitado con icono `archive` + `Fuente no disponible`; cargando `Abriendo fuente…`; error `No pudimos abrir la fuente. El identificador citado es…`. Una fuente `En revisión` u `Obsoleta` muestra su etiqueta y una advertencia; no se presenta como fundamento vigente.
+**Variantes:** política, FAQ y ficha de producto por SKU. **Estados:** normal; subrayado al pasar el puntero; foco con doble anillo; frase activa con fondo primario 100; deshabilitado con icono `archive` + `Fuente no disponible`; cargando `Abriendo fuente…`; error `No pudimos abrir la fuente. El identificador citado es…`. Una fuente `En revisión` u `Obsoleta` muestra su etiqueta y una advertencia; no se presenta como fundamento vigente. Si falta `evidencia.js`, la cita abre el diálogo de la ficha completa.
 
 ### 13.3 Rastro de la respuesta
 
@@ -659,7 +673,7 @@ Al activarla, se abre un panel con:
 
 **Para qué sirve:** contrastar la respuesta con los datos transaccionales sin abandonar la conversación.
 
-**Anatomía:** panel de `--wm-ancho-panel` en pantalla amplia o sección posterior al hilo en pantallas pequeñas; fondo blanco, borde `--wm-color-borde`, radio `--wm-radio-lg`; secciones separadas por 16 px.
+**Anatomía:** en la ficha de pedido, el resumen usa el ancho disponible de la página; `--wm-ancho-panel` queda como reserva histórica. En pantallas pequeñas, el resumen sigue al contenido principal. Fondo blanco, borde `--wm-color-borde`, radio `--wm-radio-lg`; secciones separadas por 16 px.
 
 1. **Cabecera:** h2 `Pedido` + folio mono 500, botón `Copiar folio`, etiqueta de estado y fecha del pedido.
 2. **Contexto:** canal, tipo de entrega, país y moneda con sus etiquetas en español; tienda solo cuando exista.
@@ -736,7 +750,7 @@ El movimiento confirma cambios y ayuda a mantener la orientación. Evitar que re
 
 ### 16.1 Contraste de texto
 
-Las 35 combinaciones de texto superan 4.5:1. El cálculo incluye el estado deshabilitado, aunque las WCAG lo eximen. La razón mínima es **5.82:1**.
+Las 37 combinaciones de texto superan 4.5:1. El cálculo incluye el estado deshabilitado, aunque las WCAG lo eximen. La razón mínima es **5.82:1**.
 
 | # | Texto / fondo | HEX texto | HEX fondo | Razón |
 |---:|---|---|---|---:|
@@ -768,17 +782,19 @@ Las 35 combinaciones de texto superan 4.5:1. El cálculo incluye el estado desha
 | 26 | Blanco / error destructivo | `#FFFFFF` | `#832A23` | 9.05:1 |
 | 27 | Blanco / error al pasar | `#FFFFFF` | `#6E211C` | 11.07:1 |
 | 28 | Blanco / error presionado | `#FFFFFF` | `#521914` | 13.93:1 |
-| 29 | Navegación activa / primario 50 | `#254232` | `#F1F6F2` | 10.09:1 |
+| 29 | Primario 800 / primario 50 | `#254232` | `#F1F6F2` | 10.09:1 |
 | 30 | Texto de fila / primario 50 | `#25211D` | `#F1F6F2` | 14.62:1 |
 | 31 | Texto de fila / primario 100 | `#25211D` | `#DFEDE2` | 13.20:1 |
 | 32 | Cita / secundario 50 | `#434F34` | `#F7F8F1` | 8.17:1 |
 | 33 | Enlace de cita / secundario 50 | `#2D523D` | `#F7F8F1` | 8.24:1 |
 | 34 | Titular secundario 700 / blanco | `#52633D` | `#FFFFFF` | 6.54:1 |
 | 35 | Bienvenida / acento 50 | `#25211D` | `#FDF5EE` | 14.82:1 |
+| 57 | Neutro 200 / primario 900 | `#DCD4C7` | `#1F362A` | 8.82:1 |
+| 58 | Primario 800 / superficie | `#254232` | `#FFFFFF` | 11.03:1 |
 
 ### 16.2 Contraste de elementos no textuales
 
-Las 21 combinaciones esenciales de interfaz superan 3:1; la mínima es **3.10:1**.
+Las 22 combinaciones esenciales de interfaz superan 3:1; la mínima es **3.10:1**.
 
 | # | Elemento / fondo | HEX elemento | HEX fondo | Razón |
 |---:|---|---|---|---:|
@@ -803,8 +819,9 @@ Las 21 combinaciones esenciales de interfaz superan 3:1; la mínima es **3.10:1*
 | 54 | Icono primario 500 / blanco | `#4B7D5C` | `#FFFFFF` | 4.79:1 |
 | 55 | Icono secundario 600 / blanco | `#697E4E` | `#FFFFFF` | 4.47:1 |
 | 56 | Icono acento 600 / blanco | `#A74E2D` | `#FFFFFF` | 5.57:1 |
+| 59 | Indicador activo / primario 900 | `#96BEA1` | `#1F362A` | 6.28:1 |
 
-**Total verificado: 56 combinaciones; razón mínima global 3.10:1.** Los separadores `--wm-color-borde-suave` y los esqueletos son decorativos o redundantes: no delimitan por sí solos un control ni transmiten estado.
+**Total verificado: 59 combinaciones; razón mínima global 3.10:1.** Los separadores `--wm-color-borde-suave` y los esqueletos son decorativos o redundantes: no delimitan por sí solos un control ni transmiten estado.
 
 ### 16.3 Requisitos de interacción y lectura
 
@@ -823,7 +840,7 @@ Las 21 combinaciones esenciales de interfaz superan 3:1; la mínima es **3.10:1*
 
 ## 17. Variables CSS
 
-Este es el **único bloque `:root`** de la guía. Copiarlo completo en la hoja de estilos principal; no crear variables con otros prefijos ni redefinirlas por pantalla. Las dimensiones en `rem` equivalen a los píxeles documentados con raíz de 16 px.
+Este es el bloque `:root` congelado de `wellmart.css`. Copiarlo completo en esa hoja; no crear variables con otros prefijos ni redefinir colores por pantalla. Las dimensiones en `rem` equivalen a los píxeles documentados con raíz de 16 px. Las ampliaciones de la versión 1.3 se declaran en `base.css` y se listan después de este bloque.
 
 ```css
 :root {
@@ -1028,13 +1045,26 @@ Este es el **único bloque `:root`** de la guía. Copiarlo completo en la hoja d
 }
 ```
 
+**Ampliaciones 1.3 en `base.css`.** Estas seis variables no forman parte del bloque congelado de `wellmart.css`. No añaden colores.
+
+```css
+:root {
+  --wm-tamano-portada: clamp(2.5rem, 1.5rem + 2.6vw, 4rem);
+  --wm-interlineado-portada: 1.08;
+  --wm-tamano-conclusion: 1.25rem;
+  --wm-interlineado-conclusion: 1.875rem;
+  --wm-ancho-evidencia: 27rem;
+  --wm-ancho-carril: 5rem;
+}
+```
+
 ## 18. Usos correctos e incorrectos
 
 | Tema | Correcto | Incorrecto |
 |---|---|---|
-| Color | Fondo marfil, superficie blanca y un botón primario verde por contexto. | Página verde completa o varios botones primarios compitiendo. |
+| Color | Fondo marfil, superficie blanca, carril de 80 px y un botón primario verde por contexto. | Página verde completa o varios botones primarios compitiendo. |
 | Acento | Terracota en foco y `ROC`, con área pequeña. | Terracota como fondo de error o en todos los encabezados. |
-| Tipografía | Fraunces en h1–h3 y Source Sans 3 en lectura operativa. | Fraunces en tablas o texto de 12 px; más de dos familias de interfaz. |
+| Tipografía | Fraunces en portada, pregunta del operador y h1–h3; Source Sans 3 en lectura operativa; conclusión en 20/30 px. | Fraunces en tablas o texto de 12 px; más de dos familias de interfaz. |
 | Datos | `1,234.56 MXN`, alineado a la derecha y con cifras tabulares. | `$1.234,56`, alineado a la izquierda o sin moneda. |
 | Encabezados | Un h1 y niveles consecutivos, aunque cambie el estilo visual. | Elegir h4 solo por su tamaño o usar texto en negrita como encabezado. |
 | Espaciado | Secciones separadas 32 px y grupos internos 16 px con la escala. | Valores arbitrarios de 7 px, 19 px o 31 px. |
@@ -1044,7 +1074,7 @@ Este es el **único bloque `:root`** de la guía. Copiarlo completo en la hoja d
 | Tablas | Cabecera visible, folio mono, cifras a la derecha y filas densas. | Convertir filas en tarjetas apiladas en escritorio o ocultar encabezados. |
 | Formularios | Etiqueta persistente, ayuda concreta y error junto al campo. | Texto de ejemplo como etiqueta o `Campo inválido` sin explicación. |
 | Respuesta | Conclusión, condiciones, fuentes y acciones; límite explícito. | Respuesta comercial extensa o una condición sin cita. |
-| Citas | `POL-DEVO-002, sección 3` enlazado al fragmento exacto. | `Fuente: documento interno` o una lista de citas no relacionada con el texto. |
+| Citas | `POL-DEVO-002, sección 3` enlazado al fragmento exacto; hilo de evidencia entre la frase y el pasaje. | `Fuente: documento interno` o una lista de citas no relacionada con el texto. |
 | Rastro | Herramienta, alcance de memoria y fuentes consultadas. | Mostrar prompts, SQL completo o una cadena de pensamiento. |
 | Escalamiento | Motivo, datos comprobados, siguiente paso y destino documentado. | Inventar un correo, prometer una excepción o esconder el aviso. |
 | Vacío | Explica el criterio y ofrece revisar folio o filtros. | Presentar un fallo de conexión como `0 pedidos`. |
@@ -1061,3 +1091,11 @@ No quedan decisiones visuales abiertas. Las siguientes dependen de información 
 |---|---|---|
 | **Matriz oficial de navegadores y tecnologías de asistencia para QA.** No se especifican versiones ni lectores de pantalla objetivo. | Producto + QA + Accesibilidad. | Implementar HTML semántico y WCAG 2.2 AA; no declarar compatibilidad certificada hasta ejecutar la matriz. |
 | **Producción y propiedad de fotografías de producto.** No se proporcionó un banco de imágenes propio ni su cobertura por SKU. | Marca + Catálogo + Legal. | No mostrar miniaturas ni usar imágenes de terceros; nombre, SKU y tamaño permanecen completos. |
+| **Icono `microphone` y concepto de voz.** El backend actual no tiene voz. | Producto + Marca. | No incorporar `microphone` a la reserva de iconos de la versión 1.3; `concepto-voz.html` permanece como propuesta futura sin backend. |
+
+## 20. Historial de versiones
+
+| Versión | Fecha | Cambio |
+|---|---|---|
+| 1.2 | Anterior a v2 | Guía vigente antes de integrar el frontend v2: barra superior, navegación de 72 o 240 px y panel de 360 px. |
+| 1.3 | 19 dic 2026 | Incorpora las ocho ampliaciones aprobadas: carril de 80 px, marca reducida en escritorio, portada de 40 a 64 px, pregunta del operador, conclusión en 20/30 px, hilo de evidencia, panel `.lateral` de hasta 432 px y buscador de catálogo de 56 px. `microphone` queda fuera. |

@@ -4,11 +4,11 @@
 
 **Closed · Approved December 13, 2026 · Wave 7 · Proposal B**
 
-[Base document, sections 6.2 and 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.md) · [Interactive customer bar (Spanish)](../frontend-mockups/v1/home.html)
+[Base document, sections 6.2 and 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.md) · [v2 customer line (Spanish)](../frontend-mockups/v2/home.html)
 
 ## Objective
 
-Once the operator identifies a customer on `/home`, the operator can see the customer's identity and open their orders without giving up space in the conversation. The approved design uses the green bar from proposal B. Open **Contacto** in the mockup to see the contact details.
+Once the operator identifies a customer on `/home`, the operator can see the customer's identity and open their orders without giving up space in the conversation. In v2 the identity sits on a compact line above the thread. Open **Contacto** in the mockup to see the contact details.
 
 ## Acceptance criteria
 

@@ -15,7 +15,7 @@ One idea organizes the interface: **every statement is read next to its evidence
 | Access and errors | [Sign-in](login.html), [wrong credentials](login-error.html), [locked account](login-bloqueado.html), [error](error.html) | Sign-in explains the product with one statement and its policy |
 | Future proposal | [Voice concept](concepto-voz.html) | The current backend has no voice, and the mockup uses no audio or microphone |
 
-Changes that go beyond the brand guide are listed in [AMPLIACIONES-MARCA.es.md](AMPLIACIONES-MARCA.es.md) (Spanish).
+The v2 brand changes are incorporated in [BRANDING.md](../../branding/BRANDING.md) version 1.3. The Spanish notes for those extensions remain in [AMPLIACIONES-MARCA.es.md](AMPLIACIONES-MARCA.es.md).
 
 ## Backend connection
 
@@ -24,15 +24,15 @@ Changes that go beyond the brand guide are listed in [AMPLIACIONES-MARCA.es.md](
 - **New application script:** [evidencia.js](js/evidencia.js). It reads data the templates already emit and never calls the server. Without it, a citation opens the current dialog.
 - **Mockups only:** [estatico.js](js/estatico.js) stops submissions and [voz.js](js/voz.js) drives the voice concept.
 
-`chat.js` and `historial.js` need the server and are not loaded here. Their behavior with v2 must be tested during integration.
+`chat.js` and `historial.js` need the server and are not loaded here.
 
-## What integration would involve
+## Integration
 
-1. Change the Thymeleaf templates: the `carril` and `lateral` containers, the Evidence tab, the account menu, and the collapsible customer identification form. That form must open when the server returns an error or several matches.
-2. Replace the screen stylesheets and add `evidencia.js`.
-3. Update the tests that pin styles, such as `ColoresChatTests` and `MargenesFuentesTests`.
+The 23 operational views and [evidencia.js](js/evidencia.js) are already integrated in `src/main/resources/`. The templates use the rail, the `lateral` panel, the Evidence tab, the account menu, and the collapsible customer identification form. The current stylesheets are `wellmart.css`, `base.css`, `conversacion.css`, `paginas.css`, `pedido.css`, and `acceso.css`.
 
-It requires no changes to controllers, services, or databases.
+`concepto-voz.html` remains a future concept, with no backend, audio, or microphone.
+
+Integration required no changes to controllers, services, or databases.
 
 ## Data
 

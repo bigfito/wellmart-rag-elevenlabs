@@ -184,7 +184,7 @@ posible y no cambia el flujo: cambia la herramienta del paso 5.
 ├── 🗄 data-models/            modelos de datos de PostgreSQL y de MongoDB
 ├── 📦 data-backup/            snapshots verificados (PostgreSQL y MongoDB) y guía de migración a Atlas
 ├── 📚 knowledge-base/         hechos, textos fuente y generador del corpus
-├── 🧪 frontend-mockups/       maquetas estáticas versionadas (v1/)
+├── 🧪 frontend-mockups/       maquetas estáticas versionadas (v1/ y v2/)
 ├── ☁ migration/              plan, herramientas, pruebas y resultados de la migración a Atlas
 ├── 🎨 branding/               guía de imagen corporativa
 ├── ☕ src/                    aplicación rag-mongodb-atlas-11labs
@@ -198,7 +198,7 @@ posible y no cambia el flujo: cambia la herramienta del paso 5.
 | 🐘 [`data-models/postgresql-model/`](../data-models/postgresql-model/) | Esquema `retail`, datos sintéticos, rol de solo lectura, consultas del copiloto, verificación y actualización automática de fechas; todo explicado en [MODELO-DATOS-POSTGRESQL.md](../data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.es.md) |
 | 🥬 [`data-models/mongodb-model/`](../data-models/mongodb-model/) | Colecciones, validadores, índices, consultas y pruebas de la [base de conocimiento](../data-models/mongodb-model/MODELO-DATOS-MONGODB.es.md), de la [memoria](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.es.md) y de los [operadores](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.es.md) |
 | 📦 [`data-backup/`](../data-backup/README.es.md) | Snapshots verificados de PostgreSQL 18 y MongoDB Community, guías de restauración y [guía para migrar a Atlas](../data-backup/ATLAS-MIGRATION-GUIDE.es.md) |
-| 🧪 [`frontend-mockups/`](../frontend-mockups/README.es.md) | Catálogo estático versionado (`v1/`) exportado desde las plantillas Thymeleaf productivas |
+| 🧪 [`frontend-mockups/`](../frontend-mockups/README.es.md) | Catálogo estático versionado (`v1/` y `v2/`). La aplicación usa el frontend v2 integrado en `src/main/resources/` |
 | 📚 [`knowledge-base/`](../knowledge-base/README.es.md) | [Hoja de hechos](../knowledge-base/hechos-wellmart.es.md), fichas de producto, textos fuente y los scripts que generan y verifican los PDF |
 | 🎨 [`branding/`](../branding/) | [BRANDING.md](../branding/BRANDING.es.md): colores, tipografía, componentes y variables CSS |
 | ☕ [`src/main/resources/`](../src/main/resources/) | Configuración común y perfiles `atlas` y `local`, 55 PDF en `policies/` y 5 PDF en `faqs/` |
@@ -905,8 +905,8 @@ La primera ejecución descarga Apache PDFBox 3.0.4 de Maven Central a
   <img src="img/paleta.svg" alt="Paleta de Wellmart ROC: verde hoja, salvia, terracota y neutros cálidos" width="100%">
 </p>
 
-La interfaz sigue [BRANDING.md](../branding/BRANDING.es.md): una identidad cálida y botánica, solo
-en modo claro, con CSS propio y 175 variables listas para usar.
+La interfaz sigue [BRANDING.md](../branding/BRANDING.es.md) versión 1.3: una identidad cálida y botánica, solo
+en modo claro, con CSS propio, 175 variables en `wellmart.css` y 6 ampliaciones en `base.css`. En escritorio la navegación es un carril verde de 80 px.
 
 1. 🟢 **Verde hoja** para la identidad y la acción principal de cada pantalla.
 2. 🫒 **Salvia** para organizar la información y las fuentes citadas.
@@ -1041,8 +1041,8 @@ que mezclan dos temas pasan 29 de 30 búsquedas válidas
 Si los vectores fallan, la página lo dice y ofrece texto, sin cambiar el tipo. «Este cliente no tiene
 conversaciones» y «La búsqueda no encontró ninguna conversación» son mensajes distintos.
 
-En `/home`, el panel lateral pide `GET /historial/panel` después de cargar. A 1280 px queda
-a la derecha del hilo y a 375 px debajo. Tiene las pestañas Historial y Memoria; Memoria
+En `/home`, el panel lateral `.lateral` pide `GET /historial/panel` después de cargar. Desde 1024 px queda
+a la derecha del hilo, con un máximo de 432 px; por debajo se abre sobre la conversación. Tiene las pestañas Evidencia, Historial y Memoria. Evidencia muestra el pasaje de la frase seleccionada; las fuentes de RF-66 siguen en ese panel. Memoria
 muestra las memorias vigentes del cliente (ver «Memoria del cliente»). Sin JavaScript se ven el
 enlace a `/historial` y las memorias. Si la sesión venció, el panel lleva a `/login`.
 
@@ -1285,8 +1285,9 @@ Todas las pantallas y rutas de la aplicación, salvo `/login` y los recursos est
 - 👤 **Autenticación sobre `USUARIO`.** La pantalla `/login` valida credenciales con Spring
   Security (formulario y BCrypt con costo 12). El usuario `wellmart_app` tiene permiso
   de lectura sobre la colección `USUARIO`. El servidor quita espacios al inicio y al final
-  del nombre y lo convierte a minúsculas. La barra superior muestra el `displayName`
-  del operador, la navegación de las cinco áreas y el cierre de sesión (`POST /logout` con CSRF).
+  del nombre y lo convierte a minúsculas. El carril de escritorio, o la barra de 56 px por debajo
+  de 1024 px, muestra el `displayName` del operador, la navegación de las cinco áreas y el cierre
+  de sesión (`POST /logout` con CSRF).
 - 🍪 **Sesión y bloqueo temporal.** Al iniciar sesión rota el identificador `JSESSIONID`
   (`HttpOnly`, `SameSite=Lax`, y `Secure` con `wellmart.acceso.cookie-segura=true`) con
   vencimiento tras **8 horas** de inactividad (`server.servlet.session.timeout: 8h`). El control
@@ -1479,7 +1480,7 @@ Una consulta general nunca lee ni escribe esa colección.
   completo: la revisión del operador antes de aprobar o guardar es siempre la última protección.**
 - 👀 **Ver.** El fragmento `memorias-cliente` de `src/main/resources/templates/fragments/customer-memory.html` muestra, solo
   para lectura, el tipo, el contenido, la fecha, el operador que aprobó y la vigencia de cada
-  memoria. Funciona por sí solo: trae su hoja `memoria-cliente.css` y solo necesita
+  memoria. Funciona por sí solo: sus estilos viven en `conversacion.css` y solo necesita
   `memoriasCliente` en el modelo.
 - ⬇ **Último turno.** Después de preguntar, la pantalla lleva al operador a la respuesta del
   último turno, con el foco en ella y sin animación si el sistema pide `prefers-reduced-motion`.

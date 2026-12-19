@@ -4,11 +4,11 @@
 
 **Cerrado · Aprobado el 13 de diciembre de 2026 · Ola 7 · Propuesta B**
 
-[Documento base, secciones 6.2 y 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.es.md) · [Barra interactiva del cliente](../frontend-mockups/v1/home.html)
+[Documento base, secciones 6.2 y 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.es.md) · [Línea del cliente en v2](../frontend-mockups/v2/home.html)
 
 ## Objetivo
 
-Una vez que se identifica al cliente en `/home`, el operador ve su identidad y puede abrir sus pedidos sin perder espacio de conversación. El diseño aprobado usa la barra verde de la propuesta B. En la maqueta, abre **Contacto** para ver el correo y el teléfono.
+Una vez que se identifica al cliente en `/home`, el operador ve su identidad y puede abrir sus pedidos sin perder espacio de conversación. En v2 la identidad ocupa una línea compacta sobre el hilo. En la maqueta, abre **Contacto** para ver el correo y el teléfono.
 
 ## Criterios de aceptación
 
