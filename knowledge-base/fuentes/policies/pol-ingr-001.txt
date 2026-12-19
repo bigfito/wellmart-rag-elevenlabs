@@ -1,0 +1,35 @@
+ID de política: POL-INGR-001
+Nombre: Ingredientes y formulación
+Tipo: policy
+Categoría: product_ingredients
+Subcategoría: composición de fórmulas
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Calidad y Seguridad de Producto de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-INGR-002, POL-USO-001, POL-USO-002
+Estado: active
+
+Sección 1. Publicación de ingredientes completos e ingredientes destacados
+Wellmart publica la lista completa y ordenada de ingredientes en la etiqueta adherida al envase físico de cada producto comercializado en sus siete países, la cual constituye la referencia definitiva de composición del lote adquirido. De manera complementaria, las fichas oficiales del catálogo y las respuestas informativas de atención a clientes difunden los ingredientes destacados y las notas aromáticas principales de cada referencia para orientarte sobre sus propiedades cosméticas o de ambientación, sin sustituir la lectura obligatoria del etiquetado físico antes de utilizar el producto.
+
+Sección 2. Componentes característicos por categoría del catálogo
+En la categoría Cuidado corporal las fórmulas combinan agentes humectantes y emolientes cosméticos como manteca de karité, glicerina vegetal, ácido hialurónico, jugo de aloe vera, provitamina B5, vitamina E y aceites vegetales suaves. En la categoría Fragancia las brumas emplean alcohol desnaturalizado de grado cosmético, agua purificada, humectantes ligeros y composiciones aromáticas. En la categoría Hogar las velas utilizan mezclas de cera vegetal de soya y cera aromática refinada con mechas de algodón 100 % sin núcleo metálico, mientras que difusores y sachets emplean vehículos aromáticos sin combustión.
+
+Sección 3. Actualizaciones periódicas de formulación entre lotes
+Con el fin de mejorar el desempeño sensorial o la estabilidad de sus líneas propias, Wellmart puede realizar ajustes puntuales en la formulación de un producto manteniendo su mismo nombre comercial y presentación. Cuando se registra un cambio documentado de formulación, pueden coexistir temporalmente unidades del lote anterior y del lote actualizado entre almacenes en línea y tiendas físicas. Por ello debes verificar siempre el listado impreso directamente en el envase recibido en cada compra, incluso si ya habías utilizado esa misma fragancia en pedidos anteriores.
+
+Sección 4. Consultas previas de ingredientes a través de soporte
+Si antes de realizar una compra en tienda.wellmart.example deseas confirmar los ingredientes destacados publicados de un producto del catálogo activo o necesitas apoyo para localizar en qué parte del envase figura el código de lote y la declaración de ingredientes, puedes escribir al chat en soporte.wellmart.example o al correo soporte@wellmart.example indicando el nombre o el SKU del artículo. El personal de atención solo proporciona la información documental publicada por Wellmart y nunca inventa porcentajes de concentración ni declara propiedades terapéuticas no documentadas.

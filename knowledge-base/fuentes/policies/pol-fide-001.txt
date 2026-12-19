@@ -1,0 +1,35 @@
+ID de política: POL-FIDE-001
+Nombre: Términos y condiciones del programa de fidelidad
+Tipo: terms
+Categoría: loyalty
+Subcategoría: términos generales
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente: miembro Círculo Aura
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial y de Fidelidad de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-002, POL-FIDE-003, POL-FIDE-004, POL-FIDE-006
+Estado: active
+
+Sección 1. Objeto y denominación oficial del programa Círculo Aura
+Círculo Aura es el programa oficial y gratuito de fidelidad de Wellmart Care Stores, creado para recompensar las compras minoristas de uso personal realizadas por sus miembros identificados en tienda.wellmart.example y en las cinco tiendas físicas propias de Wellmart. La unidad de acumulación del programa se denomina Puntos Aura y las recompensas emitidas al alcanzar la meta de acumulación se denominan Bonos Aura. La participación en Círculo Aura implica la aceptación íntegra de estos términos y de las políticas operativas vigentes del programa.
+
+Sección 2. Naturaleza no monetaria e intransferibilidad de puntos y bonos
+Los Puntos Aura y los Bonos Aura constituyen derechos promocionales internos de descuento sujetos a condiciones de vigencia y uso dentro de Wellmart; no representan dinero electrónico, saldo bancario, tarjeta de regalo ni propiedad transmisible. Queda prohibido vender, ceder, heredar, subastar o transferir Puntos Aura, Bonos Aura o beneficios de nivel a otro cliente, así como combinar saldos provenientes de dos correos electrónicos o perfiles distintos, incluso cuando pertenezcan a familiares o a una misma persona en países diferentes.
+
+Sección 3. Ámbito nacional de la cuenta y moneda de los beneficios
+Cada membresía de Círculo Aura queda vinculada al país de residencia seleccionado al momento de inscribirte dentro de los siete mercados donde opera Wellmart: México, Colombia, Perú, Chile, Argentina, España o Portugal. La acumulación de Puntos Aura y la emisión y el canje de Bonos Aura se procesan únicamente en compras efectuadas en ese mismo país y en su moneda oficial. En Argentina y Portugal todos los beneficios de Círculo Aura se acumulan y canjean a través de tienda.wellmart.example por no existir tiendas físicas en ambos países.
+
+Sección 4. Separación del sistema de pedidos y vía oficial de aclaraciones
+Los saldos de Puntos Aura, el nivel del miembro y los Bonos Aura disponibles se administran en la plataforma especializada de fidelidad de Wellmart y no forman parte de la base transaccional de pedidos que consultan los operadores de primera línea ni el copiloto de soporte. Por esta razón, ante cualquier duda sobre puntos no acreditados, ajuste de nivel o reposición justificada de un Bono Aura, atención a clientes escala obligatoriamente tu solicitud a Soporte de Fidelidad en aura@wellmart.example con tiempo de respuesta máximo de 3 días hábiles.

@@ -1,0 +1,41 @@
+ID de política: POL-DEVO-001
+Nombre: Política general de devoluciones
+Tipo: policy
+Categoría: returns
+Subcategoría: reglas generales
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 2
+Sustituye a: POL-DEVO-011
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-002, POL-DEVO-003, POL-DEVO-008
+Estado: active
+
+Sección 1. Alcance general y requisito de pedido entregado
+Esta política regula las devoluciones de productos adquiridos directamente en la tienda en línea o en las tiendas físicas propias de Wellmart en México, Colombia, Perú, Chile, Argentina, España y Portugal. Para iniciar cualquier devolución es indispensable que el pedido ya haya sido entregado al cliente; los pedidos que aún se encuentran recibidos, pagados, en preparación, enviados en tránsito o listos para recoger en sucursal no admiten trámite de devolución hasta que se registre su entrega efectiva. Toda compra en Wellmart queda vinculada al perfil de un cliente identificado, lo que permite verificar la operación original antes de autorizar cualquier solicitud.
+
+Sección 2. Plazo oficial para solicitar una devolución
+Dispones de un plazo único de 30 días naturales contados a partir de la fecha de entrega registrada del pedido para solicitar la devolución de uno o varios artículos elegibles. En compras presenciales de mostrador en tienda física, el cómputo de los 30 días naturales inicia el mismo día en que retiraste los productos en caja; en pedidos con envío a domicilio o recogida en tienda, inicia en la fecha efectiva de recepción. Cualquier solicitud presentada una vez transcurridos los 30 días naturales posteriores a la entrega se rechaza por extemporánea y no genera derecho a cambio ni a reembolso.
+
+Sección 3. Motivos válidos de devolución
+Toda solicitud de devolución en Wellmart debe registrarse bajo uno de cuatro motivos oficiales: cambio de opinión cuando decides no conservar el artículo sin que presente falla; producto defectuoso cuando existe un desperfecto de origen en la fórmula, el envase, el atomizador o la mecha; producto equivocado cuando recibiste una referencia distinta a la solicitada en tu pedido; o daño en tránsito cuando el artículo llegó roto, derramado o alterado por condiciones del transporte. El motivo declarado y verificado determina las condiciones de revisión física del artículo, la cobertura del envío de retorno y el tratamiento del reembolso aplicable.
+
+Sección 4. Condiciones físicas del producto y artículos excluidos
+Cuando solicitas una devolución voluntaria por cambio de opinión, el producto debe presentarse en su envase original sin roturas ni alteraciones y conservar al menos el 80 % de su contenido original, permitiéndose únicamente una aplicación mínima de prueba. Quedan excluidos de devolución por cambio de opinión las tarjetas de regalo Wellmart en formato físico o digital, los productos cuyo contenido restante sea inferior al 80 % y los paquetes integrados por varias piezas cuando se devuelvan incompletos, como los juegos de sachets de cajón de tres piezas con unidades faltantes. Si el artículo presenta defecto, error de surtido o daño en tránsito, no aplica el requisito del 80 % de contenido.
+
+Sección 5. Canales de devolución según el país de compra
+La devolución siempre debe gestionarse dentro del mismo país en que se realizó la compra original. En México, Colombia, Perú, Chile y España puedes entregar los artículos elegibles sin costo en el mostrador de la tienda física Wellmart del país correspondiente o tramitar el retorno por paquetería a través de atención a clientes. En Argentina y Portugal, mercados donde Wellmart opera exclusivamente en línea y no cuenta con tiendas físicas, no existe devolución ni cambio presencial en sucursal; en ambos países todas las devoluciones se solicitan en línea ante atención a clientes y se envían mediante la paquetería autorizada Rio Guía.
+
+Sección 6. Regla general sobre el importe reembolsable y el costo de envío
+El monto máximo reembolsable por cada producto devuelto corresponde al importe neto que pagaste efectivamente por las unidades aceptadas en esa línea del pedido, descontando cualquier rebaja promocional aplicada al comprar. En las devoluciones por cambio de opinión se reembolsa únicamente el valor neto de las unidades devueltas y nunca se reembolsa el costo de envío original pagado en el pedido. Cuando devuelves un producto defectuoso, un producto equivocado o un artículo con daño en tránsito, Wellmart reembolsa el importe neto de cada unidad afectada devuelta y cubre sin cargo para ti la guía de envío de retorno.

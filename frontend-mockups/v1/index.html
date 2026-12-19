@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de pantallas | Wellmart ROC</title>
+  <link rel="stylesheet" href="css/wellmart.css">
+  <link rel="stylesheet" href="css/mockups.css">
+  <style>
+    main { max-width: 76rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+    .portada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); margin-block: .5rem; }
+    .grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.25rem; margin-top: 2rem; }
+    section { background: white; border: 1px solid var(--wm-color-borde); border-radius: 1rem; padding: 1.25rem; }
+    h2 { display: flex; align-items: center; gap: .75rem; font-size: 1.35rem; margin-bottom: .75rem; }
+    h2 [data-icon] { display: grid; place-items: center; padding: .6rem; border-radius: 50%; background: #dfede2; }
+    section a { display: flex; align-items: center; justify-content: space-between; padding: .8rem .25rem; border-top: 1px solid #dfede2; text-decoration: none; }
+    section a:hover { background: #f1f6f2; text-decoration: underline; }
+  </style>
+<script src="js/mockups-estatico.js" defer></script></head>
+<body>
+  <header class="topbar home-topbar">
+    <div class="home-topbar-inner">
+      <div class="home-brand-block">
+        <a class="brand home-brand" href="login.html" aria-label="Wellmart ROC, inicio de sesión">
+          <span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
+        </a>
+        <span class="home-brand-sep" aria-hidden="true"></span>
+        <span class="home-product-name">Retail Operations Copilot</span>
+      </div>
+      <p class="badge badge-secondary home-internal-badge">
+        <span data-icon="shield-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" />
+  <path d="M15 19l2 2l4 -4" /></svg></span>
+        <span>Herramienta interna · Atención a clientes</span>
+      </p>
+    </div>
+  </header>
+  <main>
+    <div class="portada">
+      <div>
+        <p class="mono">23 vistas · Datos sintéticos</p>
+        <h1>Catálogo de pantallas</h1>
+        <p>Explora la atención a Ana Solís y los distintos estados del copiloto.</p>
+      </div>
+      <a class="btn btn-primary" href="home.html" data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg>Abrir conversación</a>
+    </div>
+    <div class="grupos">
+      <section>
+        <h2><span aria-hidden="true" data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg></span><span>Conversación</span></h2>
+        <a href="home.html">
+          <span>Ana Solís · Fuentes, rastro y memoria</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="home-sin-cliente.html">
+          <span>Sin cliente · Compra y recepción</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="home-escalamiento.html">
+          <span>Escalamiento por retraso</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="home-abstencion.html">
+          <span>Información insuficiente</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="home-acceso-pedidos.html">
+          <span>Acceso a un pedido ajeno</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a>
+      </section>
+      <section>
+        <h2><span aria-hidden="true" data-icon="clock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+  <path d="M12 7v5l3 3" /></svg></span><span>Actividad del agente</span></h2>
+        <a href="home-actividad-trabajando.html">
+          <span>Trabajando</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="home-actividad-expandido.html">
+          <span>Pasos del turno</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="home-actividad-fallida.html">
+          <span>Actividad fallida</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="home-actividad-cancelado.html">
+          <span>Pregunta cancelada</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="home-actividad-reconectando.html">
+          <span>Reconectando</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a>
+      </section>
+      <section>
+        <h2><span aria-hidden="true" data-icon="users"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
+  <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></svg></span><span>Clientes</span></h2>
+        <a href="pedidos.html">
+          <span>Pedidos de Ana Solís</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="pedido-detalle.html">
+          <span>Pedido WM-0016</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="historial.html">
+          <span>Historial de conversaciones</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="historial-detalle.html">
+          <span>Conversación anterior</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a>
+      </section>
+      <section>
+        <h2><span aria-hidden="true" data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg></span><span>Conocimiento</span></h2>
+        <a href="fuentes.html">
+          <span>Fuentes · Búsqueda híbrida</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="faqs.html">
+          <span>Preguntas frecuentes</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="faq-detalle.html">
+          <span>FAQ-DEVO-001</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="politicas.html">
+          <span>Políticas</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="politica-detalle.html">
+          <span>POL-DEVO-001</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a>
+      </section>
+      <section>
+        <h2><span aria-hidden="true" data-icon="lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" />
+  <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" />
+  <path d="M8 11v-4a4 4 0 1 1 8 0v4" /></svg></span><span>Acceso y errores</span></h2>
+        <a href="login.html">
+          <span>Inicio de sesión</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="login-error.html">
+          <span>Credenciales incorrectas</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="login-bloqueado.html">
+          <span>Cuenta bloqueada</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a><a href="error.html">
+          <span>Error controlado</span><span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+        </a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+ID de política: POL-PAGO-003
+Nombre: Incidencias de facturación y cobro
+Tipo: policy
+Categoría: payments
+Subcategoría: aclaraciones y cargos desconocidos
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Finanzas y Pagos de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-PAGO-002, POL-DEVO-008, POL-SEGU-002, POL-ATEN-002
+Estado: active
+
+Sección 1. Plazo de 30 días naturales para reportar errores o cobros duplicados
+Si identificas en tu estado de cuenta una diferencia entre el total de tu pedido WM-XXXX y el importe capturado, o detectas dos cargos capturados con distinto folio de autorización por una misma compra, cuentas con un plazo de 30 días naturales a partir de la fecha de la transacción para reportarlo en soporte.wellmart.example o en soporte@wellmart.example. Debes distinguir primero si uno de los movimientos corresponde solo a una retención temporal en estado autorizado, la cual se libera sola en 3 a 5 días hábiles sin constituir un cobro doble.
+
+Sección 2. Verificación y reembolso de cargos duplicados confirmados
+Cuando atención a clientes comprueba mediante los folios de autorización que efectivamente se capturaron dos cobros definitivos sobre un único pedido, o que se capturó un pago asociado a un intento de compra cancelado sin entrega, el operador escala la evidencia contable a Supervisión de Operaciones y Reembolsos en supervision@wellmart.example con resolución en un máximo de 2 días hábiles. Una vez validado el cobro excedente, Wellmart emite el reembolso íntegro del cargo duplicado al mismo medio de pago original en un plazo de 1 a 3 días naturales.
+
+Sección 3. Comprobantes de compra y datos fiscales de la orden
+Por cada pedido confirmado en tienda.wellmart.example o en las cinco tiendas físicas propias, Wellmart entrega un comprobante detallado en la moneda local del país con precios y costo de envío que ya incluyen los impuestos aplicables. Si necesitas reenviar tu comprobante de compra o corregir un dato de identificación fiscal dentro del mismo mes de la operación en los países que lo contemplan, puedes solicitarlo en soporte@wellmart.example indicando tu folio WM-XXXX y tu correo registrado, sin que ello permita alterar los artículos, importes ni fechas reales de la venta.
+
+Sección 4. Escalamiento obligatorio ante cargos desconocidos o posible fraude
+Si reportas un cargo a nombre de Wellmart en tu tarjeta de crédito o débito o en tu cuenta de PayPal que no reconoces haber realizado, ni el copiloto ni el operador de primera línea intentan resolver el caso de forma ordinaria. El operador registra de inmediato la fecha, el importe y la moneda del movimiento, te recomienda notificar preventivamente a tu banco emisor o a PayPal y escala obligatoriamente el reporte a Seguridad y Prevención de Fraude en seguridad@wellmart.example, equipo que brinda primera respuesta en un máximo de 4 horas y bloquea cualquier cuenta comprometida.

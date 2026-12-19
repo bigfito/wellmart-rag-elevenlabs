@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-004
+Nombre: Devolución de compras a vendedores autorizados
+Tipo: policy
+Categoría: returns
+Subcategoría: vendedores externos
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra: authorized_seller
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-007, POL-ATEN-002
+Estado: active
+
+Sección 1. Independencia comercial de compras hechas a terceros autorizados
+Los productos de marca Wellmart adquiridos ocasionalmente a través de tiendas departamentales o distribuidores minoristas externos autorizados constituyen transacciones celebradas directamente entre tú y ese establecimiento externo. Dichas operaciones no generan un folio WM-XXXX en el sistema de pedidos de Wellmart ni figuran asociadas a tu historial de compras directas. Por ello, las condiciones de plazo, comprobante, cambio y reembolso aplicables a esa compra son exclusivamente las publicadas por el comercio externo donde realizaste el pago, sin que apliquen las reglas comerciales de compra directa de Wellmart.
+
+Sección 2. Improcedencia de devoluciones y reembolsos cruzados en Wellmart
+Ni la tienda en línea tienda.wellmart.example ni las cinco tiendas físicas propias de Wellmart en México, Colombia, Perú, Chile y España reciben devoluciones, procesan cambios de fragancia ni emiten reembolsos en efectivo, tarjeta bancaria, PayPal o tarjeta de regalo respecto de artículos facturados por vendedores externos autorizados. Esta restricción aplica por igual en Argentina y Portugal a través de los canales digitales de atención a clientes. Si deseas devolver o cambiar un artículo adquirido con un tercero, debes acudir directamente a los canales de servicio posventa de ese vendedor presentando su comprobante de venta.
+
+Sección 3. Orientación al cliente para identificar el origen de su compra
+Cuando contactas a atención a clientes para devolver un producto y no cuentas con un folio WM-XXXX, el operador busca la transacción en el registro de clientes identificados de Wellmart mediante tu correo electrónico y tu número telefónico. Si la compra no existe en los registros de comercio electrónico ni de punto de venta propio de Wellmart y presentas un ticket emitido por un comercio externo, el operador te informa de manera expresa que debes gestionar la devolución o el reembolso directamente ante dicho vendedor autorizado conforme a sus propios términos comerciales.
+
+Sección 4. Reportes de calidad o seguridad sobre productos comprados a terceros
+Aunque Wellmart no reembolsa ni cambia compras facturadas por vendedores externos, sí atiende reportes relacionados con posibles defectos críticos de envase, alteraciones de origen o reacciones adversas de salud vinculadas a un artículo original de marca Wellmart adquirido con un distribuidor autorizado. En esos casos debes escribir a soporte@wellmart.example indicando el código de lote impreso en el envase, fotografías del artículo y el nombre del comercio donde lo adquiriste; atención a clientes registra la incidencia y la escala a Calidad y Seguridad de Producto con primera respuesta en 24 horas para seguimiento técnico de lote.

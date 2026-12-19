@@ -1,0 +1,169 @@
+/* Historial y panel lateral. Los colores salen de wellmart.css. */
+
+.historial-main {
+  width: min(100%, var(--wm-ancho-maximo));
+  margin-inline: auto;
+  padding: var(--wm-espacio-6) var(--wm-espacio-4) var(--wm-espacio-12);
+  display: grid;
+  gap: var(--wm-espacio-4);
+}
+
+@media (min-width: 48rem) {
+  .historial-main {
+    padding: var(--wm-espacio-8) var(--wm-espacio-6) var(--wm-espacio-16);
+  }
+}
+
+.historial-busqueda {
+  display: grid;
+  gap: var(--wm-espacio-3);
+  padding: var(--wm-espacio-4);
+  background: var(--wm-color-fondo-superficie);
+  border: var(--wm-borde-1) solid var(--wm-color-borde);
+  border-radius: var(--wm-radio-lg);
+}
+
+.historial-orden {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espacio-2);
+}
+
+.historial-orden a {
+  min-height: var(--wm-toque-min);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--wm-espacio-3);
+  border-radius: var(--wm-radio-md);
+  color: var(--wm-color-enlace);
+}
+
+.historial-orden a[aria-current="true"] {
+  background: var(--wm-color-primario-50);
+  color: var(--wm-color-primario-800);
+  font-weight: var(--wm-peso-seminegrita);
+}
+
+.historial-lista {
+  display: grid;
+  gap: var(--wm-espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.context-panel .historial-lista {
+  max-height: min(33rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: var(--wm-espacio-1);
+}
+
+.historial-lista a {
+  display: grid;
+  gap: var(--wm-espacio-1);
+  min-height: var(--wm-toque-min);
+  padding: var(--wm-espacio-3) var(--wm-espacio-4);
+  background: var(--wm-color-fondo-superficie);
+  border: var(--wm-borde-1) solid var(--wm-color-borde);
+  border-radius: var(--wm-radio-lg);
+  color: var(--wm-color-texto);
+}
+
+.historial-lista a span:first-child {
+  font-weight: var(--wm-peso-seminegrita);
+  color: var(--wm-color-enlace);
+}
+
+.context-panel {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  align-content: start;
+  gap: var(--wm-espacio-3);
+  padding: var(--wm-espacio-4);
+  background: var(--wm-color-fondo-superficie);
+  border: var(--wm-borde-1) solid var(--wm-color-borde);
+  border-radius: var(--wm-radio-lg);
+}
+
+.context-panel .historial-busqueda,
+.context-panel .historial-panel,
+.context-panel .historial-pestanas,
+.context-panel .historial-orden {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.context-panel .historial-busqueda {
+  grid-template-columns: 1fr 1fr;
+}
+
+.context-panel .historial-busqueda > .field:first-child {
+  grid-column: 1 / -1;
+}
+
+.historial-pestanas {
+  display: flex;
+  gap: var(--wm-espacio-2);
+  border-bottom: var(--wm-borde-1) solid var(--wm-color-borde);
+}
+
+.historial-pestanas [role="tab"] {
+  min-height: var(--wm-toque-min);
+  padding: var(--wm-espacio-2) var(--wm-espacio-4);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--wm-color-texto);
+  font: inherit;
+  font-size: var(--wm-tamano-cuerpo);
+  font-weight: var(--wm-peso-seminegrita);
+  cursor: pointer;
+}
+
+.historial-pestanas [role="tab"][aria-selected="true"] {
+  color: var(--wm-color-primario-800);
+  border-bottom-color: var(--wm-color-primario-600);
+}
+
+@media (min-width: 80rem) {
+  body[data-page="fase1"] .phase1-main {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    align-items: start;
+  }
+
+  body[data-page="fase1"] .phase1-main > :not(.thread-panel):not(.context-panel) {
+    grid-column: 1 / -1;
+  }
+
+  body[data-page="fase1"] .thread-panel {
+    align-self: start;
+  }
+
+  body[data-page="fase1"] .context-panel {
+    align-self: start;
+  }
+}
+
+.historial-main .thread-list {
+  display: grid;
+  gap: var(--wm-espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historial-main .page-header p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wm-espacio-2) var(--wm-espacio-4);
+}
+
+@media (min-width: 48rem) {
+  .historial-main .historial-busqueda {
+    grid-template-columns: minmax(0, 1fr) 12rem 8rem auto auto;
+    align-items: end;
+  }
+}

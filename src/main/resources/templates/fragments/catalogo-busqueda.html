@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Barra de búsqueda reutilizable por el catálogo de políticas (RF-61). -->
+  <form th:fragment="busqueda"
+        class="surface catalogo-busqueda"
+        id="busqueda"
+        role="search"
+        method="get"
+        th:action="@{/faqs}"
+        aria-label="Buscar en FAQs"
+        novalidate>
+    <div class="field">
+      <label for="consulta">Consulta</label>
+      <input id="consulta" name="consulta" type="search" autocomplete="off"
+             th:value="${vista.criterios().consulta()}"
+             placeholder="Ejemplo: ¿Cuánto tiempo tengo para devolver un producto?"
+             aria-describedby="consulta-ayuda consulta-error"
+             th:attr="aria-invalid=${vista.criterios().consultaVacia()} ? 'true' : null">
+      <p class="field-error" id="consulta-error" role="alert" th:hidden="${!vista.criterios().consultaVacia()}"
+         th:text="${T(cloud.bigfito.rag.model.catalogo.TextosFaq).AVISO_CONSULTA_VACIA}">Escribe una consulta para buscar.</p>
+    </div>
+    <div class="catalogo-busqueda-pie">
+      <fieldset class="opciones">
+        <legend>Tipo de búsqueda</legend>
+        <div class="opciones-lista">
+          <label class="opcion">
+            <input type="radio" name="tipo" value="texto"
+                   th:checked="${vista.criterios().tipo().name() == 'TEXTO'}"
+                   data-ayuda="Busca las palabras que escribes. Es la mejor para códigos e identificadores, como BIENVENIDA.">
+            <span>Texto completo</span>
+          </label>
+          <label class="opcion">
+            <input type="radio" name="tipo" value="semantica"
+                   th:checked="${vista.criterios().tipo().name() == 'SEMANTICA'}"
+                   data-ayuda="Busca por significado, aunque el documento use otras palabras.">
+            <span>Semántica</span>
+          </label>
+          <label class="opcion">
+            <input type="radio" name="tipo" value="hibrida"
+                   th:checked="${vista.criterios().tipo().name() == 'HIBRIDA'}"
+                   data-ayuda="Combina las dos: palabras y significado.">
+            <span>Híbrida</span>
+          </label>
+        </div>
+        <p class="help" id="consulta-ayuda" th:text="${vista.criterios().ayuda()}">Combina las dos: palabras y significado.</p>
+      </fieldset>
+      <div class="catalogo-acciones">
+        <a class="btn btn-tertiary" id="limpiar" href="/faqs" th:href="@{/faqs}" data-icon="x"
+           th:hidden="${!vista.criterios().mostrarLimpiar()}">Limpiar</a>
+        <button class="btn btn-primary" id="buscar" type="submit" data-icon="search">Buscar</button>
+      </div>
+    </div>
+  </form>
+</body>
+</html>

@@ -1,0 +1,35 @@
+ID de política: POL-FIDE-006
+Nombre: Suspensión y cancelación de cuentas, y cambios al programa
+Tipo: terms
+Categoría: loyalty
+Subcategoría: vigencia y terminación
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente: miembro Círculo Aura
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial y de Fidelidad de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-001, POL-FIDE-002, POL-PRIV-003, POL-SEGU-001
+Estado: active
+
+Sección 1. Caducidad total de puntos por 12 meses de inactividad
+Para conservar activos tus Puntos Aura debes registrar al menos 1 compra elegible en estado de orden entregada dentro de cada periodo continuo de 12 meses. Si transcurren 12 meses consecutivos sin que tu cuenta de Círculo Aura sume puntos por una compra entregada en línea o en tienda física, la totalidad de tu saldo acumulado de Puntos Aura caduca automáticamente sin posibilidad de reactivación, aunque tu perfil de cliente permanece abierto en Nivel Brisa para empezar a acumular desde cero en compras futuras.
+
+Sección 2. Baja voluntaria solicitada por el miembro
+Puedes darte de baja voluntariamente del programa Círculo Aura en cualquier momento sin penalización enviando tu solicitud desde tu correo registrado a soporte@wellmart.example o a aura@wellmart.example. Al procesarse tu baja voluntaria en un plazo máximo de 3 días hábiles, se cancelan de forma definitiva e irreversible todos los Puntos Aura acumulados, el nivel alcanzado y los Bonos Aura pendientes de canje asociados a tu membresía, sin que ello afecte las garantías o devoluciones en curso de tus pedidos ya realizados en Wellmart.
+
+Sección 3. Suspensión o cancelación de membresía por incumplimiento
+Wellmart se reserva la facultad de suspender preventivamente o cancelar de manera definitiva cualquier cuenta de Círculo Aura, anulando sin compensación sus Puntos Aura y Bonos Aura activos, cuando compruebe la creación de cuentas duplicadas por una misma persona, la comercialización o reventa no autorizada de mercancía o de recompensas, la manipulación fraudulenta de devoluciones o el suministro de información falsa. Cualquier aclaración sobre una cuenta suspendida se atiende por escalamiento ante Soporte de Fidelidad en aura@wellmart.example en un máximo de 3 días hábiles.
+
+Sección 4. Modificación de reglas o terminación del programa Círculo Aura
+Wellmart puede actualizar las tasas de acumulación, los umbrales de nivel, el valor de los Bonos Aura o las reglas operativas de Círculo Aura, así como dar por terminado el programa en uno o varios países. Cuando una modificación reduzca el valor de los puntos ya acumulados o implique el cierre del programa, Wellmart notificará a los miembros activos por correo electrónico y en tienda.wellmart.example con una anticipación mínima de 30 días naturales para que puedan canjear los Bonos Aura vigentes conforme a las condiciones publicadas.

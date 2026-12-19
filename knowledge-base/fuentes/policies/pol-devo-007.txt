@@ -1,0 +1,38 @@
+ID de política: POL-DEVO-007
+Nombre: Productos defectuosos, dañados o incorrectos
+Tipo: policy
+Categoría: returns
+Subcategoría: incidencias de calidad y entrega
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-008, POL-ENVI-004, POL-USO-002
+Estado: active
+
+Sección 1. Supuestos cubiertos como defecto, error de surtido o daño en tránsito
+Esta política protege las compras entregadas cuando recibes un producto defectuoso con falla de fabricación en su fórmula, envase, atomizador o mecha; un producto equivocado cuya referencia no coincide con la línea facturada en tu pedido; o un artículo con daño en tránsito por rotura, derrame o alteración física severa ocasionada por calor o frío extremos durante el transporte. En estos tres motivos no se exige que el artículo conserve el 80 % de su contenido para aceptar la reclamación, siempre que no se trate de desgaste normal o mal uso posterior a la recepción.
+
+Sección 2. Plazo de reclamación y evidencia requerida
+Dispones de 30 días naturales contados desde la fecha de entrega registrada del pedido para reportar un producto defectuoso, un producto equivocado o un daño en tránsito. Puedes presentar el artículo directamente en la tienda física Wellmart de tu país en México, Colombia, Perú, Chile o España, o iniciar el reporte en soporte.wellmart.example o en soporte@wellmart.example; en Argentina y Portugal el trámite se realiza siempre en línea. Al reportar a distancia debes indicar tu folio WM-XXXX, la referencia afectada, la cantidad de unidades y fotografías claras del producto, su etiqueta y la caja de envío.
+
+Sección 3. Guía de retorno prepagada sin costo para el cliente
+En todas las devoluciones aprobadas por producto defectuoso, producto equivocado o daño en tránsito, Wellmart asume íntegramente el costo del transporte de retorno en los siete países donde opera. Atención a clientes te envía por correo electrónico una guía prepagada sin cargo con la paquetería autorizada de tu mercado: Centro Envíos en México, Andes Express en Colombia, Perú y Chile, o Rio Guía en Argentina, España y Portugal. Si prefieres acudir en persona en los cinco países con sucursal física, también puedes entregar el artículo afectado sin costo directamente en mostrador.
+
+Sección 4. Reembolso de la unidad afectada, envío inicial y estado del pedido
+Por cada unidad devuelta debido a defecto, producto equivocado o daño en tránsito, el sistema de devoluciones reembolsa el importe neto efectivamente pagado por esa unidad en la línea del pedido, o bien Wellmart despacha una reposición idéntica sin cargo de envío si hay existencias. El pedido permanece como orden entregada mientras la devolución está solicitada o aprobada, y pasa a orden parcialmente devuelta o a orden devuelta cuando queda reembolsada. Si todas las unidades de un pedido con envío resultaron afectadas y solicitas además recuperar el costo de envío inicial, soporte escala ese ajuste complementario a Supervisión de Operaciones.
+
+Sección 5. Distinción frente a reacciones de salud por uso del producto
+Un defecto físico o de fabricación del artículo se tramita bajo esta política comercial de devoluciones, pero cualquier reporte en el que manifiestes irritación cutánea, molestia respiratoria u otra reacción adversa de salud asociada al uso de un producto recibe atención prioritaria de seguridad. En ese supuesto debes suspender de inmediato el uso del artículo y consultar a un profesional médico; el operador no emite diagnósticos ni valoraciones clínicas y escala obligatoriamente el caso a Calidad y Seguridad de Producto en calidad@wellmart.example con primera respuesta en 24 horas, además de gestionar la devolución correspondiente.

@@ -1,0 +1,41 @@
+ID de política: POL-DEVO-002
+Nombre: Devolución de compras en línea
+Tipo: policy
+Categoría: returns
+Subcategoría: compra en línea
+Mercado: global
+Idioma: es
+Canal: online
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-007, POL-DEVO-008
+Estado: active
+
+Sección 1. Elegibilidad de pedidos realizados en la tienda en línea
+Puedes devolver total o parcialmente los productos comprados en tienda.wellmart.example, tanto si elegiste envío estándar a domicilio como si seleccionaste recogida en tienda, siempre que el pedido figure como entregado y presentes tu solicitud dentro de los 30 días naturales siguientes a la fecha de entrega registrada. Para iniciar el trámite debes indicar el folio del pedido con formato WM-XXXX o permitir que atención a clientes localice la compra mediante el correo electrónico o el teléfono registrados en tu perfil de cliente. Los pedidos en línea aún en tránsito no pueden devolverse antes de su recepción.
+
+Sección 2. Solicitud de devolución a través de atención a clientes
+Para tramitar a distancia la devolución de una compra en línea debes comunicarte por el chat disponible en soporte.wellmart.example de lunes a domingo entre las 08:00 y las 22:00 en horario local, o escribir al correo soporte@wellmart.example donde recibirás primera respuesta en un máximo de 24 horas hábiles. En tu solicitud debes detallar el folio del pedido, el nombre o código de cada artículo que deseas devolver, el número de unidades y el motivo entre cambio de opinión, producto defectuoso, producto equivocado o daño en tránsito, adjuntando fotografías del artículo y del empaque si reportas defecto, error o daño.
+
+Sección 3. Envío de retorno por paquetería y cobertura del flete
+Cuando devuelves una compra en línea por producto defectuoso, producto equivocado o daño en tránsito, atención a clientes emite una guía prepagada sin costo para ti con el operador logístico autorizado de tu país: Centro Envíos en México; Andes Express en Colombia, Perú y Chile; o Rio Guía en Argentina, España y Portugal. Si solicitas devolver por paquetería una compra en línea debido a cambio de opinión, debes enviar el paquete debidamente protegido a la dirección nacional de retorno que te indique soporte cubriendo por tu cuenta el flete, sin que Wellmart descuente cargos logísticos del reembolso del producto.
+
+Sección 4. Devolución presencial en tienda física de compras en línea
+Si realizaste tu compra en línea en México, Colombia, Perú, Chile o España, puedes acudir directamente dentro del plazo de 30 días naturales desde la entrega a la tienda física del mismo país para devolver tus artículos sin costo de envío: Wellmart Reforma en Ciudad de México, Wellmart Chapinero en Bogotá, Wellmart Miraflores en Lima, Wellmart Providencia en Santiago o Wellmart Salamanca en Madrid, en horario de lunes a domingo de 11:00 a 20:00. En Argentina y Portugal no existen sucursales físicas, por lo que toda compra en línea se devuelve únicamente mediante guía de la paquetería Rio Guía.
+
+Sección 5. Devoluciones parciales y cambio de estado del pedido
+En un pedido en línea compuesto por varios artículos o por más de una unidad de la misma referencia puedes devolver únicamente las unidades que necesites sin obligación de regresar el resto de la compra. Mientras la devolución se encuentra solicitada o aprobada, el pedido conserva su estado de orden entregada, y únicamente cambia a orden parcialmente devuelta o a orden devuelta cuando la devolución queda reembolsada. Wellmart reembolsa exclusivamente el importe neto pagado por las unidades devueltas; el costo de envío original no se reembolsa en devoluciones parciales ni por cambio de opinión, dejando el pago como parcialmente reembolsado.
+
+Sección 6. Inspección del retorno y plazo de emisión del reembolso
+Una vez que el paquete devuelto llega al almacén receptor o que entregas los artículos en una tienda física habilitada, Wellmart verifica que las unidades coincidan con la solicitud registrada y cumplan las condiciones físicas aplicables según el motivo de devolución. Superada la revisión, Wellmart resuelve la solicitud y emite el reembolso al mismo método de pago original en un plazo de 1 a 3 días naturales desde la aprobación. Después de emitido el reembolso por Wellmart, la entidad bancaria emisora de tu tarjeta de crédito o débito o tu cuenta de PayPal puede tardar de 3 a 10 días hábiles adicionales en reflejar el abono.

@@ -1,0 +1,278 @@
+Preguntas frecuentes: proceso de compra
+Idioma: es
+
+ID: FAQ-COMP-001
+Categoría: purchase
+Subcategoría: checkout
+Intención: customer_account_requirement
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo comprar en Wellmart como invitado sin registrar mis datos de cliente?
+Preguntas alternativas: ¿Es obligatorio tener un perfil de cliente identificado para comprar en línea o en tienda? | ¿Permiten compras anónimas en mostrador o en la tienda web?
+Respuesta: No, toda compra en tienda.wellmart.example o en las cinco tiendas físicas propias debe asociarse obligatoriamente a un perfil de cliente identificado con nombre, apellido y correo electrónico único.
+Condiciones: No existen ventas anónimas en mostrador ni pedidos como invitado sin registro; agregar un número telefónico de contacto en tu perfil es opcional.
+Palabras clave: registro obligatorio, cliente identificado, compra sin cuenta, perfil de cliente
+Fuente: POL-PEDI-001, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-002
+Categoría: purchase
+Subcategoría: carrito
+Intención: order_quantity_limits
+Ámbito: general
+Producto:
+Pregunta: ¿Cuántas unidades puedo incluir como máximo en un mismo pedido?
+Preguntas alternativas: ¿Existe un límite de piezas por producto o por compra en Wellmart? | ¿Cuál es la cantidad máxima permitida de un mismo artículo por orden?
+Respuesta: En compras minoristas puedes adquirir hasta un máximo de 10 unidades por cada producto identificado por su SKU y hasta 30 unidades totales sumando todos los artículos de un mismo pedido.
+Condiciones: Si requieres volúmenes mayores para una compra corporativa, debes solicitar atención especial escribiendo a soporte@wellmart.example; además, agregar productos al carrito no reserva inventario hasta cerrar el pago.
+Palabras clave: límite de unidades, máximo por pedido, 10 unidades, 30 unidades, carrito
+Fuente: POL-PEDI-001, sección 2; POL-PEDI-003, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-003
+Categoría: purchase
+Subcategoría: checkout
+Intención: taxes_included_in_prices
+Ámbito: general
+Producto:
+Pregunta: ¿Los precios de los productos y del envío ya incluyen impuestos?
+Preguntas alternativas: ¿Me van a sumar impuestos adicionales al final del checkout? | ¿Cómo se calcula el total a pagar de mi pedido con impuestos?
+Respuesta: Sí, todos los precios de catálogo y las tarifas de envío estándar publicados por Wellmart en cada país ya incluyen los impuestos indirectos aplicables, sin cargos fiscales añadidos por separado al pagar.
+Condiciones: El total cobrado en tu orden equivale exactamente al subtotal de tus artículos menos los descuentos promocionales de línea más el costo de envío correspondiente.
+Palabras clave: impuestos incluidos, cálculo del total, precios finales, checkout
+Fuente: POL-PEDI-001, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-004
+Categoría: purchase
+Subcategoría: checkout
+Intención: order_confirmation_time
+Ámbito: general
+Producto:
+Pregunta: ¿Cuánto tarda en confirmarse mi pedido en línea después de completar la compra?
+Preguntas alternativas: ¿En cuánto tiempo recibo el correo de confirmación con mi folio WM-XXXX? | ¿Qué hago si pasados varios minutos no me llega la confirmación de mi compra?
+Respuesta: Una vez validados el cobro y la disponibilidad de inventario, Wellmart confirma tu pedido y te envía el correo con tu folio WM-XXXX en un plazo máximo de 30 minutos.
+Pasos: Si transcurren más de 30 minutos sin recibir el correo, entra primero a la sección de pedidos de tu cuenta en tienda.wellmart.example para verificar si se generó un folio antes de intentar pagar otra vez, y si figura recibido con pago pendiente consulta en soporte.wellmart.example.
+Condiciones: El registro inicial como orden recibida o una preautorización bancaria temporal no equivalen todavía a confirmación definitiva de despacho.
+Palabras clave: confirmación de pedido, 30 minutos, folio WM-XXXX, correo de confirmación
+Fuente: POL-PEDI-001, sección 4; POL-PEDI-003, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-005
+Categoría: purchase
+Subcategoría: métodos de pago
+Intención: accepted_payment_methods
+Ámbito: general
+Producto:
+Pregunta: ¿Qué métodos de pago aceptan en la tienda en línea y en las tiendas físicas?
+Preguntas alternativas: ¿Con qué formas de pago puedo liquidar mi pedido en Wellmart? | ¿Aceptan PayPal o efectivo en todos los canales de venta?
+Respuesta: En tienda.wellmart.example puedes pagar con tarjeta de crédito o débito, PayPal o tarjeta de regalo Wellmart, mientras que en las cinco tiendas físicas se acepta tarjeta de crédito o débito, tarjeta de regalo Wellmart y efectivo en tienda.
+Condiciones: En línea no se acepta efectivo ni pago contra entrega, y en tiendas físicas no se acepta PayPal. En Argentina y Portugal no hay tiendas físicas, por lo que no aplica el pago en efectivo. Todo cobro se realiza en la moneda oficial del país de compra.
+Palabras clave: métodos de pago, tarjeta de crédito o débito, PayPal, tarjeta de regalo, efectivo en tienda
+Fuente: POL-PAGO-001, sección 1; POL-PAGO-001, sección 2; POL-PAGO-001, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-006
+Categoría: purchase
+Subcategoría: métodos de pago
+Intención: combine_payment_methods
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo combinar dos métodos de pago en un mismo pedido?
+Preguntas alternativas: ¿Es posible pagar una parte con tarjeta de regalo y el resto con tarjeta bancaria? | ¿Puedo dividir una compra entre dos tarjetas o combinar PayPal con otro medio?
+Respuesta: Sí puedes combinar métodos de pago únicamente cuando usas una tarjeta de regalo Wellmart y cubres el saldo restante con una sola tarjeta de crédito o débito, o con efectivo en tienda si compras en una sucursal física.
+Condiciones: El sistema descuenta primero el saldo disponible de la tarjeta de regalo. No se permite dividir el pago entre dos tarjetas bancarias, aplicar más de una tarjeta de regalo por orden ni combinar PayPal con otro medio de pago.
+Palabras clave: combinar pagos, pago mixto, tarjeta de regalo, saldo restante
+Fuente: POL-PAGO-001, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-007
+Categoría: purchase
+Subcategoría: tarjetas de regalo
+Intención: gift_card_purchase_and_use
+Ámbito: general
+Producto:
+Pregunta: ¿Dónde puedo comprar y utilizar una tarjeta de regalo Wellmart?
+Preguntas alternativas: ¿En qué canales se adquieren y se canjean las tarjetas de regalo de Wellmart? | ¿Cómo funcionan la compra y el uso de tarjetas de regalo físicas y digitales?
+Respuesta: Puedes comprar tarjetas de regalo digitales en tienda.wellmart.example en los siete países y tarjetas físicas en las cinco tiendas propias, utilizándolas exclusivamente en compras dentro del mismo país y moneda en que fueron emitidas.
+Condiciones: Las tarjetas de regalo no tienen fecha de vencimiento ni comisiones, no son reembolsables ni canjeables por efectivo, no admiten códigos de descuento al adquirirlas y no sirven para comprar otra tarjeta de regalo.
+Palabras clave: tarjeta de regalo, compra y uso, moneda local, canales de canje
+Fuente: POL-PAGO-001, sección 4; POL-TARJ-001, sección 1; POL-TARJ-001, sección 2; POL-TARJ-001, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-008
+Categoría: purchase
+Subcategoría: tarjetas de regalo
+Intención: gift_card_lost_or_stolen
+Ámbito: general
+Producto:
+Pregunta: ¿Qué debo hacer si pierdo o me roban mi tarjeta de regalo Wellmart?
+Preguntas alternativas: ¿Pueden bloquear y reponer el saldo de una tarjeta de regalo extraviada o robada? | ¿Cómo protejo el saldo remanente si extravié mi tarjeta de regalo Wellmart?
+Respuesta: Debes reportarlo de inmediato en soporte.wellmart.example o en soporte@wellmart.example acreditando el folio WM-XXXX de compra original para que Wellmart bloquee la tarjeta y reemita únicamente el saldo remanente no utilizado.
+Condiciones: Wellmart no repone importes que ya hayan sido consumidos antes del bloqueo, y por seguridad nunca debes compartir el código PIN completo de tu tarjeta por teléfono, correo o mensajes externos.
+Palabras clave: pérdida o robo, tarjeta de regalo extraviada, bloqueo de saldo, folio original
+Fuente: POL-TARJ-002, sección 2; POL-TARJ-002, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-009
+Categoría: purchase
+Subcategoría: métodos de pago
+Intención: payment_preauthorization_release
+Ámbito: general
+Producto:
+Pregunta: ¿Cuánto tarda en liberarse una preautorización en mi tarjeta si mi pedido se cancela antes del cobro?
+Preguntas alternativas: ¿En cuántos días desaparece la retención bancaria de un pedido cancelado en estado autorizado? | ¿Cuál es el plazo para que mi banco libere un importe preautorizado no capturado?
+Respuesta: Si tu pedido se cancela mientras el pago con tarjeta de crédito o débito estaba únicamente preautorizado en estado autorizado, Wellmart anula la captura de inmediato y tu banco emisor libera el saldo retenido en un plazo de 3 a 5 días hábiles.
+Condiciones: Si el pedido se canceló mientras el pago seguía en estado pendiente, no se generó ninguna retención bancaria; si el pago ya había sido capturado, aplica un reembolso en 1 a 3 días naturales.
+Palabras clave: preautorización, liberación bancaria, pago autorizado, 3 a 5 días hábiles
+Fuente: POL-PEDI-002, sección 4; POL-PAGO-002, sección 1; POL-PAGO-002, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-010
+Categoría: purchase
+Subcategoría: envío
+Intención: standard_shipping_costs
+Ámbito: general
+Producto:
+Pregunta: ¿Cuánto cuesta el envío estándar a domicilio en cada país donde opera Wellmart?
+Preguntas alternativas: ¿Cuáles son las tarifas de envío estándar a domicilio por país? | ¿Cuál es el precio del envío a domicilio según el país de compra en Wellmart?
+Respuesta: Cuando tu pedido no alcanza el umbral de envío gratuito, la tarifa de envío estándar con impuestos incluidos es de 99.00 MXN en México, 12000.00 COP en Colombia, 15.00 PEN en Perú, 3990.00 CLP en Chile y 4500.00 ARS en Argentina; en España y Portugal es de 3.95 EUR para envíos ligeros de hasta 300 g sin velas ni difusores y de 4.50 EUR para pedidos mayores a 300 g o que incluyan velas de hogar o difusores de ambiente.
+Condiciones: Solo se realizan envíos nacionales dentro del mismo país de compra, tanto en pedidos de tienda.wellmart.example como en envíos contratados desde una tienda física. En España y Portugal el peso del pedido suma el peso neto de sus productos: 1 g por cada mililitro y 90 g el juego de 3 sachets de cajón.
+Palabras clave: costo de envío, tarifas por país, España, Portugal, tramo ligero, envío estándar
+Fuente: POL-ENVI-001, sección 1; POL-ENVI-001, sección 3
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-011
+Categoría: purchase
+Subcategoría: envío
+Intención: free_shipping_thresholds
+Ámbito: general
+Producto:
+Pregunta: ¿A partir de qué monto de compra obtengo envío estándar gratuito?
+Preguntas alternativas: ¿Cuál es el mínimo de compra por país para no pagar envío a domicilio? | ¿Qué importe debo alcanzar en mi pedido para tener envío estándar gratis?
+Respuesta: Obtienes envío estándar gratuito cuando el subtotal neto de tus productos, después de restar descuentos promocionales, iguala o supera 900.00 MXN en México, 250000.00 COP en Colombia, 180.00 PEN en Perú, 45000.00 CLP en Chile, 65000.00 ARS en Argentina o 50.00 EUR en España y Portugal.
+Condiciones: La compra de tarjetas de regalo no suma para alcanzar el umbral de envío gratuito.
+Palabras clave: envío gratuito, umbral por país, mínimo de compra, envío sin costo
+Fuente: POL-ENVI-001, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-012
+Categoría: purchase
+Subcategoría: envío
+Intención: standard_shipping_delivery_time
+Ámbito: general
+Producto:
+Pregunta: ¿Cuánto tiempo tarda en llegar un pedido con envío estándar a domicilio?
+Preguntas alternativas: ¿Cuál es el plazo estimado de entrega para los envíos a domicilio de Wellmart? | ¿En cuántos días naturales recibo mi compra enviada a domicilio?
+Respuesta: El plazo total estimado de entrega del envío estándar a domicilio es de 2 a 8 días naturales contados desde la fecha de compra, rango que incluye de 1 a 2 días naturales de preparación en almacén.
+Condiciones: El despacho se realiza mediante Centro Envíos en México, Andes Express en Colombia, Perú y Chile, y Rio Guía en Argentina, España y Portugal, asignando número de guía cuando el pedido pasa a orden enviada.
+Palabras clave: plazo de entrega, 2 a 8 días naturales, preparación, envío a domicilio
+Fuente: POL-ENVI-001, sección 2; POL-ENVI-002, sección 2
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-013
+Categoría: purchase
+Subcategoría: recogida en tienda
+Intención: store_pickup_process
+Ámbito: general
+Producto:
+Pregunta: ¿Cómo funciona el servicio de compra en línea con recogida en tienda?
+Preguntas alternativas: ¿Cuáles son las condiciones y pasos para comprar por internet y recoger en sucursal? | ¿Cómo opera la modalidad gratuita de recogida en tienda física de Wellmart?
+Respuesta: Es una modalidad sin costo para compras en tienda.wellmart.example en México, Colombia, Perú, Chile y España donde tu pedido queda listo para recoger entre el mismo día, en un máximo de 4 horas de horario de tienda, y 2 días naturales, permaneciendo resguardado por 7 días naturales.
+Pasos: Espera el correo que confirma que tu orden WM-XXXX está lista para recoger y acude de lunes a domingo de 11:00 a 20:00 a la tienda elegida con tu folio e identificación oficial vigente, o registra previamente a un tercero autorizado en soporte.wellmart.example.
+Condiciones: En Argentina y Portugal no hay tiendas físicas ni recogida en sucursal; si un pedido listo para recoger no se retira en 7 días naturales, se cancela automáticamente con reembolso en 1 a 3 días naturales.
+Palabras clave: recogida en tienda, 7 días naturales, lista para recoger, identificación, sin costo
+Fuente: POL-ENVI-005, sección 1; POL-ENVI-005, sección 2; POL-ENVI-005, sección 3; POL-ENVI-005, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-014
+Categoría: purchase
+Subcategoría: seguimiento del pedido
+Intención: delayed_order_in_transit
+Ámbito: general
+Producto:
+Pregunta: ¿Qué debo hacer si mi pedido enviado sigue en tránsito y ya venció su fecha estimada de entrega?
+Preguntas alternativas: ¿Cómo reporto un paquete en tránsito cuya fecha prometida de entrega ya pasó? | ¿Cuál es el procedimiento cuando mi envío de Wellmart presenta retraso en paquetería?
+Respuesta: Puedes reportar el retraso en soporte.wellmart.example o en soporte@wellmart.example a partir de 1 día natural después de vencida la fecha estimada de entrega para abrir una investigación con la paquetería, la cual se responde en un máximo de 5 días hábiles.
+Condiciones: Si la guía acumula 10 días naturales sin movimiento o la paquetería confirma extravío, soporte escala el caso a Supervisión de Operaciones con resolución en 2 días hábiles para ofrecerte reenvío sin costo o reembolso total incluyendo el envío.
+Palabras clave: pedido retrasado, fecha estimada vencida, paquete extraviado, 5 días hábiles
+Fuente: POL-ENVI-004, sección 1; POL-ENVI-004, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-015
+Categoría: purchase
+Subcategoría: modificación o cancelación
+Intención: modify_order_items_or_promo
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo agregar o quitar productos o aplicar un cupón olvidado después de crear mi pedido?
+Preguntas alternativas: ¿Es posible cambiar las cantidades o artículos de una orden ya confirmada? | ¿Pueden aplicar un código de descuento a mi pedido después de haber pagado?
+Respuesta: No, una vez creado el pedido con su folio WM-XXXX no es posible agregar ni eliminar artículos, cambiar cantidades, modificar el medio de pago ni aplicar códigos promocionales o Bonos Aura de manera retroactiva.
+Pasos: Si tu pedido aún se encuentra dentro de la ventana de cancelación permitida antes de preparación, cancélalo sin costo y realiza una nueva compra con los artículos y promociones correctos.
+Condiciones: La única corrección puntual permitida antes de que inicie la preparación es actualizar errores en la dirección de entrega dentro del mismo país a través de atención a clientes.
+Palabras clave: modificar pedido, cupón olvidado, cambiar productos, orden confirmada
+Fuente: POL-PEDI-002, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-016
+Categoría: purchase
+Subcategoría: modificación o cancelación
+Intención: change_shipping_address
+Ámbito: general
+Producto:
+Pregunta: ¿Cómo puedo corregir la dirección de entrega de un pedido que acabo de hacer?
+Preguntas alternativas: ¿Hasta qué momento puedo cambiar el domicilio de envío de mi compra? | ¿Qué procedimiento sigo para corregir la dirección de envío antes de que preparen mi pedido?
+Respuesta: Editar tu libreta de direcciones no cambia pedidos ya creados; solo puedes solicitar que soporte actualice el domicilio dentro del mismo país mientras tu pedido esté en estado recibido o pagado, antes de pasar a preparación.
+Pasos: Comunícate de inmediato al chat en soporte.wellmart.example o a la línea +00-800-000-0100 extensión 100 indicando tu folio WM-XXXX y la nueva dirección registrada en tu perfil de cliente.
+Condiciones: No se permite cambiar el país de entrega, cambiar de envío a recogida en tienda ni redirigir paquetes que ya están en preparación o enviados.
+Palabras clave: cambiar dirección, domicilio de entrega, copia histórica, antes de preparación
+Fuente: POL-ENVI-003, sección 1; POL-ENVI-003, sección 2; POL-ENVI-003, sección 3; POL-ENVI-003, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-017
+Categoría: purchase
+Subcategoría: modificación o cancelación
+Intención: order_cancellation_rules
+Ámbito: general
+Producto:
+Pregunta: ¿Hasta qué estado puedo cancelar mi pedido sin costo?
+Preguntas alternativas: ¿Cuándo todavía es posible cancelar una compra en línea o de tienda? | ¿Puedo cancelar un pedido que ya está listo para recoger o en preparación?
+Respuesta: En envíos a domicilio puedes cancelar sin costo solo mientras el pedido esté recibido o pagado antes de preparación; en recogida en tienda puedes cancelar en cualquier momento antes de retirarlo en sucursal; y en mostrador de tienda física solo antes de que te entreguen los productos.
+Condiciones: Si el pedido con envío ya pasó a preparación o enviado no admite cancelación y deberás esperar su entrega para devolverlo; en cancelaciones válidas con pago ya capturado, Wellmart emite el reembolso íntegro en 1 a 3 días naturales.
+Palabras clave: cancelar pedido, ventana de cancelación, envío a domicilio, recogida en tienda, reembolso
+Fuente: POL-PEDI-002, sección 2; POL-PEDI-002, sección 3; POL-PEDI-002, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo

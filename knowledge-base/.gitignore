@@ -1,0 +1,6 @@
+.tools/
+.carga/
+.venv/
+__pycache__/
+*.pyc
+*.class

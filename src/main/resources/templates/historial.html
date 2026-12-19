@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Historial de conversaciones del cliente identificado en Wellmart ROC.">
+  <title>Historial | Wellmart ROC</title>
+  <link rel="stylesheet" th:href="@{/css/wellmart.css}">
+  <link rel="stylesheet" th:href="@{/css/mockups.css}">
+  <link rel="stylesheet" th:href="@{/css/historial.css}">
+  <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/interfaz.js}" defer></script>
+</head>
+<body data-page="historial">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <th:block th:replace="~{fragments/header :: cabecera-operador}"></th:block>
+  <th:block th:replace="~{fragments/navigation :: navegacion-principal('historial')}"></th:block>
+
+  <main class="historial-main" id="contenido">
+    <div class="page-actions-top">
+      <a class="btn btn-secondary" th:href="@{/home}" data-icon="arrow-left">Volver a la consulta</a>
+    </div>
+    <header class="page-header">
+      <h1>Historial</h1>
+      <p>Conversaciones anteriores del cliente identificado. Solo lectura.</p>
+    </header>
+
+    <div th:replace="~{fragments/conversation-history :: panel}"></div>
+  </main>
+</body>
+</html>

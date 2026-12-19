@@ -1,0 +1,35 @@
+ID de política: POL-PEDI-003
+Nombre: Disponibilidad e incidencias al realizar un pedido
+Tipo: policy
+Categoría: orders
+Subcategoría: incidencias de compra
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PEDI-001, POL-PEDI-002, POL-PAGO-002, POL-DISP-001
+Estado: active
+
+Sección 1. Reserva de inventario al cierre de compra y carritos activos
+Agregar artículos a tu carrito de compra en tienda.wellmart.example no reserva existencias ni garantiza la conservación de precios o promociones temporales mientras navegas. La disponibilidad de cada producto se valida por país y canal en el momento de procesar el cierre de la orden. En compras con recogida en tienda en México, Colombia, Perú, Chile y España la existencia se verifica contra el inventario propio de la sucursal seleccionada, mientras que en envíos a domicilio de los siete países se valida contra el almacén nacional correspondiente.
+
+Sección 2. Cancelación por falta sobrevenida de inventario antes del envío
+En caso excepcional de que, tras registrarse tu pedido, el almacén o la sucursal detecten que un artículo se agotó o no supera el control físico de calidad antes del despacho, Wellmart no sustituye el producto por otra fragancia sin tu consentimiento. Si el pedido consta de un solo artículo agotado, la orden pasa a cancelada y se libera o reembolsa el total en 1 a 3 días naturales; si incluye otros artículos disponibles, atención a clientes te notifica por correo electrónico el reembolso íntegro de la unidad no surtida.
+
+Sección 3. Pedidos interrumpidos o sin correo de confirmación
+Si experimentas un cierre inesperado del navegador o una interrupción de red al pagar en tienda.wellmart.example y no recibes el correo de confirmación con tu folio WM-XXXX pasados 30 minutos, debes revisar primero la sección de pedidos de tu cuenta antes de intentar pagar de nuevo para evitar compras duplicadas. Si no aparece ningún folio registrado o figura una orden recibida con pago pendiente, puedes comunicarte al chat en soporte.wellmart.example para verificar si procede anular el intento incompleto antes de generar una nueva orden.
+
+Sección 4. Atención de errores técnicos al finalizar la compra
+Cuando el portal muestra un error al validar tu dirección nacional, la disponibilidad para recogida en tienda o el cálculo del envío estándar, atención a clientes en soporte.wellmart.example de lunes a domingo de 08:00 a 22:00 hora local o en soporte@wellmart.example verifica que tu domicilio pertenezca al mismo país del catálogo en que navegas y que no superes el límite de 10 unidades por SKU ni 30 unidades por pedido. Los operadores brindan asistencia guiada para que completes tu compra, pero no toman pagos con datos de tarjeta dictados por chat o correo.

@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-006
+Nombre: Cambios de producto y de fragancia
+Tipo: policy
+Categoría: returns
+Subcategoría: cambios
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-003, POL-DEVO-005
+Estado: active
+
+Sección 1. Condiciones para el cambio directo de fragancia en tienda física
+Dentro de los 30 días naturales posteriores a la fecha de entrega de tu pedido puedes acudir a la tienda física Wellmart del mismo país de compra en México, Colombia, Perú, Chile o España para realizar un cambio directo de fragancia sin diferencia de pago. Para que aplique el cambio directo, el artículo entregado debe conservar su envase original en buen estado con al menos el 80 % de su contenido, y el artículo nuevo elegido debe pertenecer exactamente a la misma línea y al mismo tamaño de presentación, con idéntico precio de lista vigente y disponibilidad inmediata en esa sucursal.
+
+Sección 2. Cambios por productos de distinta línea, tamaño o precio
+Si deseas sustituir un artículo elegible por un producto de otra categoría, otra línea, otro tamaño o distinto precio de lista, no procede el cambio directo uno a uno. En ese supuesto se tramita primero la devolución formal de la unidad entregada dentro del plazo de 30 días naturales desde la entrega, reembolsando el importe neto que pagaste efectivamente en la línea original conforme a las reglas de reembolso, y enseguida realizas una nueva compra del artículo deseado al precio vigente en ese momento, sin trasladar códigos promocionales de un solo uso ya consumidos.
+
+Sección 3. Procedimiento de cambio para compras en línea y mercados sin tienda
+Wellmart no realiza intercambios directos de una fragancia por otra a través de envíos por paquetería por cambio de opinión. Si compraste en línea y no deseas o no puedes acudir a una tienda física, o si resides en Argentina o Portugal donde Wellmart no cuenta con tiendas físicas, para cambiar de producto o de fragancia debes solicitar en soporte.wellmart.example o en soporte@wellmart.example la devolución con reembolso de tu pedido entregado dentro de los 30 días naturales, enviar el artículo por tu cuenta a la dirección nacional indicada y generar por separado un nuevo pedido en tienda.wellmart.example.
+
+Sección 4. Reposición sin cargo cuando el cambio se debe a defecto o error
+Cuando solicitas el cambio de una unidad porque llegó como producto defectuoso, producto equivocado o con daño en tránsito dentro de los 30 días naturales desde la entrega, puedes elegir entre el reembolso del importe neto pagado por la unidad afectada o el envío sin costo de una unidad nueva idéntica sujeta a inventario disponible en tu país. En cualquiera de los siete países, incluidos Argentina y Portugal, Wellmart emite una guía de retorno prepagada sin cargo con Centro Envíos, Andes Express o Rio Guía para recuperar el artículo dañado o incorrecto.

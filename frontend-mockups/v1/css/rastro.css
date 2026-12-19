@@ -1,0 +1,77 @@
+.trail {
+  margin-top: var(--wm-espacio-3);
+  padding: var(--wm-espacio-3) var(--wm-espacio-4);
+  background: var(--wm-color-fondo-suave);
+  border-radius: var(--wm-radio-md);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.trail summary {
+  min-height: var(--wm-toque-min);
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espacio-2);
+  cursor: pointer;
+  font-weight: var(--wm-peso-seminegrita);
+}
+
+.trail summary:hover {
+  color: var(--wm-color-primario-800);
+}
+
+.trail-pasos,
+.trail-fuentes {
+  display: grid;
+  gap: var(--wm-espacio-2);
+  margin: var(--wm-espacio-3) 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.trail-paso {
+  display: grid;
+  gap: var(--wm-espacio-1);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.trail-paso > p:first-child,
+.trail-fuentes > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espacio-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.trail svg.icon {
+  display: inline-block;
+  flex: none;
+}
+
+.trail-paso > p:first-child > span,
+.trail-paso > p:first-child time,
+.trail-fuentes > li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* El estado no se parte («Corr-ecto»); si no cabe, la fecha baja de línea. */
+.trail-paso > p:first-child > span:not([data-icon]) {
+  flex: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.trail-nombre-neutro {
+  color: var(--wm-color-texto-secundario);
+  font-weight: var(--wm-peso-regular);
+}
+
+.trail-ok { color: var(--wm-color-exito-texto); }
+.trail-empty { color: var(--wm-color-info-texto); }
+.trail-error { color: var(--wm-color-error-texto); }

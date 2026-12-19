@@ -1,0 +1,35 @@
+ID de política: POL-PROM-006
+Nombre: Campaña promocional Verano Botánico SOL20
+Tipo: promotion
+Categoría: discounts
+Subcategoría: campañas vencidas
+Mercado: global
+Idioma: es
+Canal: online
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto: Cuidado corporal
+Vigente desde: 2026-06-01
+Vigente hasta: 2026-08-31
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 3
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PROM-001, POL-PROM-002
+Estado: expired
+
+Sección 1. Vigencia concluida de la campaña Verano Botánico SOL20
+La campaña promocional de temporada Verano Botánico identificada con el código SOL20 estuvo vigente únicamente desde el 2026-06-01 hasta el 2026-08-31 en compras realizadas a través de tienda.wellmart.example en México, Colombia, Perú, Chile, Argentina, España y Portugal. Al haber superado su fecha oficial de finalización, esta promoción se encuentra expirada y el código SOL20 ya no es aceptado por el carrito digital ni puede reactivarse manualmente por atención a clientes en pedidos actuales.
+
+Sección 2. Beneficio histórico otorgado durante la campaña
+Mientras permaneció activa entre junio y agosto de 2026, el código promocional SOL20 otorgó un 20 % de descuento sobre el precio unitario de lista de los productos pertenecientes exclusivamente a las líneas Gel de Ducha y Loción de Manos dentro de la categoría Cuidado corporal. El descuento se calculaba por línea sobre las unidades elegibles de la orden en la moneda oficial de cada país con impuestos incluidos, dentro del límite minorista de 10 unidades por SKU y 30 unidades por pedido.
+
+Sección 3. Exclusiones aplicables a la promoción vencida
+Durante su periodo de operación el código SOL20 no aplicó descuentos sobre las líneas Crema Corporal Seda ni Bálsamo, ni sobre productos de las categorías Fragancia y Hogar, ni sobre la compra de tarjetas de regalo físicas o digitales, ni sobre las tarifas de envío estándar a domicilio. Tampoco fue acumulable con el código BIENVENIDA ni con otras promociones por cantidad, respetando la regla general de registrar como máximo un único código promocional por cada pedido confirmado en línea.
+
+Sección 4. Improcedencia de aplicación posterior al vencimiento
+Conforme a las reglas generales de promociones temporales de Wellmart, el beneficio del 20 % de la campaña Verano Botánico SOL20 concluyó de forma definitiva el 2026-08-31 y nunca constituyó un precio permanente de las líneas Gel de Ducha o Loción de Manos. Si un cliente consulta hoy por el código SOL20, atención a clientes le informa que la campaña ya expiró y puede orientarlo únicamente sobre los códigos o promociones que se encuentren activos en la fecha actual de compra.

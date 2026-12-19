@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Detalle de fuente citada o recuperada (BRANDING.md, sección 13.2) -->
+  <div id="source-dialog" class="source-dialog" hidden th:fragment="detalle-fuente(etiquetaRetorno)">
+    <div class="source-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="source-dialog-title">
+      <div class="source-dialog-top">
+        <h2 id="source-dialog-title" tabindex="-1">Detalle de fuente</h2>
+        <button class="btn btn-tertiary btn-icon" type="button" id="source-close" aria-label="Cerrar fuente">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="source-dialog-body">
+        <p id="source-identifier"></p>
+        <div id="source-fragment"></div>
+        <dl class="source-meta" id="source-meta"></dl>
+      </div>
+      <div class="source-actions">
+        <button class="btn btn-secondary" type="button" id="source-back" data-icon="arrow-left">
+          <span class="back-label" th:text="${etiquetaRetorno != null ? etiquetaRetorno : 'Volver a la respuesta'}">Volver a la respuesta</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

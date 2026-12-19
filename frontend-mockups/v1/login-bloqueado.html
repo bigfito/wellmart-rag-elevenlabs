@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inicio de sesión de operadores en Wellmart ROC (Retail Operations Copilot).">
+  <title>Iniciar sesión | Wellmart ROC</title>
+  <link rel="stylesheet" href="css/wellmart.css">
+  <link rel="stylesheet" href="css/mockups.css">
+  <link rel="stylesheet" href="css/acceso.css">
+
+<script src="js/mockups-estatico.js" defer></script></head>
+<body data-page="login">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="topbar home-topbar">
+    <div class="home-topbar-inner">
+      <div class="home-brand-block">
+        <a class="brand home-brand" href="login.html" aria-label="Wellmart ROC, inicio de sesión">
+          <span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
+        </a>
+        <span class="home-brand-sep" aria-hidden="true"></span>
+        <span class="home-product-name">Retail Operations Copilot</span>
+      </div>
+      <p class="badge badge-secondary home-internal-badge">
+        <span data-icon="shield-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" />
+  <path d="M15 19l2 2l4 -4" /></svg></span>
+        <span>Herramienta interna · Atención a clientes</span>
+      </p>
+    </div>
+  </header>
+
+  <main class="home-main" id="contenido">
+    <div class="home-layout">
+      <header class="home-intro">
+        <p class="home-kicker">
+          <span data-icon="sparkles"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></span>
+          <span>Wellmart Care Stores · Operaciones de retail</span>
+        </p>
+        <h1 id="home-title">Tu copiloto de operaciones de atención</h1>
+        <p class="home-lead">Consulta políticas y preguntas frecuentes vigentes con cita exacta, verifica pedidos en modo de solo lectura y conserva el contexto de cada cliente identificado.</p>
+      </header>
+
+      <section class="surface surface-lg login-card" aria-labelledby="login-title">
+        <div class="login-card-head">
+          <span class="login-card-icon" aria-hidden="true" data-icon="user"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></svg></span>
+          <div class="login-card-titles">
+            <h2 id="login-title">Acceso de operadores</h2>
+            <p class="muted">Ingresa con tus credenciales asignadas de Wellmart ROC.</p>
+          </div>
+        </div>
+
+        <div class="login-alerts" id="login-alerts">
+
+          <div class="alert alert-error" role="alert" id="alert-locked">
+            <span data-icon="alert-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+  <path d="M12 8v4" />
+  <path d="M12 16h.01" /></svg></span>
+            <div>
+              <strong class="alert-title">Demasiados intentos.</strong>
+              <p>Espera 15 minutos y vuelve a intentarlo.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <form class="stack login-form" id="login-form" method="post" action="#" novalidate>
+          <div class="field">
+            <label for="login-user">Usuario</label>
+            <input id="login-user" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" aria-describedby="login-user-help login-user-error" required>
+            <p class="help" id="login-user-help">Escribe tu usuario asignado de Atención a clientes.</p>
+            <p class="field-error" id="login-user-error" hidden>
+
+              <span></span>
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Contraseña</label>
+            <div class="password-wrap">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="72" aria-describedby="login-password-error" required>
+              <button class="btn btn-tertiary btn-icon password-toggle" id="toggle-password" type="button" aria-label="Mostrar contraseña" aria-pressed="false" data-icon="eye"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg></button>
+            </div>
+            <p class="field-error" id="login-password-error" hidden>
+
+              <span></span>
+            </p>
+          </div>
+
+          <button class="btn btn-primary full" id="login-submit" type="submit" data-icon="login" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" />
+  <path d="M21 12h-13l3 -3" />
+  <path d="M11 15l-3 -3" /></svg>
+            <span id="login-submit-label">Cuenta bloqueada temporalmente</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="home-context" aria-labelledby="home-pillars-title">
+        <h2 class="sr-only" id="home-pillars-title">Capacidades principales del sistema</h2>
+        <ul class="home-pillars">
+          <li class="home-pillar">
+            <span class="home-pillar-icon" aria-hidden="true" data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg></span>
+            <div class="home-pillar-body">
+              <h3>Respuestas fundamentadas</h3>
+              <p>Recuperación híbrida sobre políticas y preguntas frecuentes vigentes con cita verificable por sección.</p>
+            </div>
+          </li>
+          <li class="home-pillar">
+            <span class="home-pillar-icon" aria-hidden="true" data-icon="package"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+  <path d="M12 12l8 -4.5" />
+  <path d="M12 12l0 9" />
+  <path d="M12 12l-8 -4.5" />
+  <path d="M16 5.25l-8 4.5" /></svg></span>
+            <div class="home-pillar-body">
+              <h3>Pedidos por cliente identificado</h3>
+              <p>Consulta de folios, pagos, envíos y devoluciones en modo de solo lectura para el titular de la sesión.</p>
+            </div>
+          </li>
+          <li class="home-pillar">
+            <span class="home-pillar-icon" aria-hidden="true" data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg></span>
+            <div class="home-pillar-body">
+              <h3>Continuidad y memoria controlada</h3>
+              <p>Historial de conversaciones recientes y memoria del cliente sujeta a confirmación del operador.</p>
+            </div>
+          </li>
+        </ul>
+        <p class="home-security-note">
+          <span data-icon="clock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+  <path d="M12 7v5l3 3" /></svg></span>
+          <span>Uso exclusivo para operadores autorizados. Por seguridad, la sesión caduca tras 8 horas de inactividad.</span>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="home-footer">
+    <div class="home-footer-inner">
+      <p class="home-footer-entity">
+        <strong>Wellmart Care Stores</strong>
+        <span aria-hidden="true">·</span>
+        <span>Wellmart ROC (Retail Operations Copilot)</span>
+      </p>
+      <p class="home-footer-meta">
+        <span>Sistema interno de atención</span>
+        <span aria-hidden="true">·</span>
+        <span>2026</span>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

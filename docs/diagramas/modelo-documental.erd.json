@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Wellmart — base de conocimiento en MongoDB",
+    "locale": "es",
+    "output": "data-models/mongodb-model/modelo-documental.html",
+    "quality_profile": "showcase",
+    "translations": {
+      "legend.erd.pk": "Identificador del documento",
+      "legend.erd.fk": "Referencia a otra colección",
+      "legend.erd.uk": "Índice único"
+    },
+    "repository": {
+      "url": "https://github.com/bigfito/wellmart-roc.git",
+      "revision": "16b89d386ff9f7d329014ef931d0585574ff82da"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 150,
+    "gapY": 48
+  },
+  "entities": [
+    {
+      "id": "faq",
+      "label": "faq",
+      "sublabel": "una pregunta frecuente por documento",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "_id",
+          "type": "string",
+          "key": "pk"
+        },
+        {
+          "name": "content",
+          "type": "string · autoEmbed en Atlas"
+        },
+        {
+          "name": "faq_embedding",
+          "type": "double[1024] · solo local"
+        },
+        {
+          "name": "metadata.faq_id",
+          "type": "string"
+        },
+        {
+          "name": "metadata.category",
+          "type": "string"
+        },
+        {
+          "name": "metadata.subcategory",
+          "type": "string"
+        },
+        {
+          "name": "metadata.intent",
+          "type": "string"
+        },
+        {
+          "name": "metadata.scope",
+          "type": "string"
+        },
+        {
+          "name": "metadata.product_name",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.question",
+          "type": "string"
+        },
+        {
+          "name": "metadata.alt_questions",
+          "type": "string[]?"
+        },
+        {
+          "name": "metadata.answer",
+          "type": "string"
+        },
+        {
+          "name": "metadata.conditions",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.keywords",
+          "type": "string[]"
+        },
+        {
+          "name": "metadata.source",
+          "type": "string"
+        },
+        {
+          "name": "metadata.source_refs",
+          "type": "string[]?",
+          "key": "fk",
+          "references": "policy._id"
+        },
+        {
+          "name": "metadata.locale",
+          "type": "string"
+        },
+        {
+          "name": "metadata.is_time_sensitive",
+          "type": "bool"
+        },
+        {
+          "name": "metadata.last_verified",
+          "type": "string (fecha)"
+        },
+        {
+          "name": "metadata.status",
+          "type": "string"
+        }
+      ],
+      "sources": [
+        {
+          "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
+          "line": 60,
+          "end_line": 101
+        },
+        {
+          "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
+          "line": 158,
+          "end_line": 185
+        },
+        {
+          "path": "knowledge-base/carga/preparar_documentos.py",
+          "line": 201,
+          "end_line": 221
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "label": "policy",
+      "sublabel": "una sección de política por documento",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "_id",
+          "type": "string",
+          "key": "pk"
+        },
+        {
+          "name": "content",
+          "type": "string · autoEmbed en Atlas"
+        },
+        {
+          "name": "policy_embedding",
+          "type": "double[1024] · solo local"
+        },
+        {
+          "name": "metadata.policy_id",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "metadata.section_number",
+          "type": "int",
+          "key": "uk"
+        },
+        {
+          "name": "metadata.section_title",
+          "type": "string"
+        },
+        {
+          "name": "metadata.policy_name",
+          "type": "string"
+        },
+        {
+          "name": "metadata.policy_type",
+          "type": "string"
+        },
+        {
+          "name": "metadata.category",
+          "type": "string"
+        },
+        {
+          "name": "metadata.subcategory",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.market",
+          "type": "string"
+        },
+        {
+          "name": "metadata.locale",
+          "type": "string"
+        },
+        {
+          "name": "metadata.channel",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.customer_type",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.purchase_origin",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.product_category",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.effective_date",
+          "type": "string (fecha)?"
+        },
+        {
+          "name": "metadata.expiration_date",
+          "type": "string (fecha)?"
+        },
+        {
+          "name": "metadata.last_verified",
+          "type": "string (fecha)"
+        },
+        {
+          "name": "metadata.version",
+          "type": "int"
+        },
+        {
+          "name": "metadata.supersedes",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.source",
+          "type": "string"
+        },
+        {
+          "name": "metadata.source_type",
+          "type": "string"
+        },
+        {
+          "name": "metadata.authority_level",
+          "type": "int"
+        },
+        {
+          "name": "metadata.is_time_sensitive",
+          "type": "bool"
+        },
+        {
+          "name": "metadata.requires_human_escalation",
+          "type": "bool"
+        },
+        {
+          "name": "metadata.related_policy_ids",
+          "type": "string[]?"
+        },
+        {
+          "name": "metadata.related_faq_ids",
+          "type": "string[]?",
+          "key": "fk",
+          "references": "faq._id"
+        },
+        {
+          "name": "metadata.status",
+          "type": "string"
+        }
+      ],
+      "sources": [
+        {
+          "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
+          "line": 108,
+          "end_line": 155
+        },
+        {
+          "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
+          "line": 158,
+          "end_line": 185
+        },
+        {
+          "path": "knowledge-base/carga/preparar_documentos.py",
+          "line": 201,
+          "end_line": 221
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "faq_cita_policy",
+      "from": "faq",
+      "to": "policy",
+      "label": "cita como fuente",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Perfil atlas · predeterminado",
+      "items": [
+        "El índice autoEmbed genera vectores de voyage-4 a partir de content. La aplicación consulta con texto.",
+        "La carga omite faq_embedding y policy_embedding. Las dos filas marcadas como solo local describen el laboratorio."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Perfil local · Community",
+      "items": [
+        "La carga añade el vector de voyage-4-nano en la raíz del documento. Cada vector tiene 1024 dimensiones.",
+        "Los campos con ? son opcionales. Las fechas se guardan como texto AAAA-MM-DD. Cada sección combina policy_id y section_number en un índice único."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Recuperación y vigencia",
+      "items": [
+        "$search usa texto y $vectorSearch busca por significado. La modalidad híbrida combina los resultados con $rankFusion por colección.",
+        "El copiloto usa FAQ con estado activo y políticas con estado active. Las referencias entre documentos son listas de identificadores."
+      ]
+    }
+  ]
+}

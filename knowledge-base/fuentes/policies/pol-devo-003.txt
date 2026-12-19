@@ -1,0 +1,38 @@
+ID de política: POL-DEVO-003
+Nombre: Devolución de compras en tienda
+Tipo: policy
+Categoría: returns
+Subcategoría: compra en tienda
+Mercado: global
+Idioma: es
+Canal: store
+Tipo de cliente:
+Origen de la compra: store
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-005, POL-DEVO-008
+Estado: active
+
+Sección 1. Alcance y tiendas físicas habilitadas para devoluciones
+Esta política aplica a todas las compras realizadas en el punto de venta físico de las cinco sucursales de Wellmart: Wellmart Reforma en Ciudad de México, Wellmart Chapinero en Bogotá, Wellmart Miraflores en Lima, Wellmart Providencia en Santiago y Wellmart Salamanca en Madrid, tanto en entregas inmediatas de mostrador como en pedidos pagados en tienda con envío a domicilio. En Argentina y Portugal no existen tiendas físicas ni ventas de punto de venta, por lo que todas las compras y devoluciones de ambos mercados se rigen por la política de compras en línea.
+
+Sección 2. Plazo de 30 días naturales para devolver compras de tienda
+Cuentas con un plazo de 30 días naturales a partir de la fecha de entrega registrada del pedido para devolver en sucursal un producto adquirido en tienda física. Cuando retiraste los artículos directamente en mostrador, los 30 días naturales empiezan a correr el mismo día de la compra; si contrataste en tienda física un envío a domicilio dentro del mismo país, el plazo inicia en la fecha efectiva en que la paquetería entregó el paquete. Las solicitudes presentadas después de los 30 días naturales o sobre pedidos aún no entregados no proceden.
+
+Sección 3. Devolución presencial en mostrador y opción por paquetería
+Puedes entregar los artículos de una compra en tienda física directamente en el mostrador de la sucursal del mismo país donde compraste, en horario de lunes a domingo de 11:00 a 20:00 hora local, sin ningún costo logístico. Si no puedes acudir en persona a la sucursal de tu país, también puedes solicitar la devolución por paquetería dentro del mismo país comunicándote con atención a clientes en soporte.wellmart.example o en soporte@wellmart.example; si el motivo es cambio de opinión, tú cubres el envío de retorno, y si es defecto, error o daño, Wellmart emite guía prepagada.
+
+Sección 4. Revisión física en sucursal y transición de estado del pedido
+El personal de mostrador verifica tu compra mediante el folio WM-XXXX o localizando tu perfil de cliente identificado con tu correo electrónico o teléfono, e inspecciona cada artículo devuelto. Para devoluciones por cambio de opinión, el producto debe conservar su envase original íntegro y al menos el 80 % de su contenido original, quedando excluidas las tarjetas de regalo y los paquetes multipieza incompletos. Mientras la devolución se encuentra solicitada o aprobada, tu pedido conserva el estado de orden entregada, y solo cambia a orden parcialmente devuelta o a orden devuelta cuando queda reembolsada.
+
+Sección 5. Reembolso de compras realizadas en punto de venta
+Una vez aprobada la inspección de una compra de tienda física, Wellmart resuelve y emite el reembolso del importe neto pagado por las unidades devueltas en un plazo de 1 a 3 días naturales al mismo medio de pago original. Si pagaste con efectivo en tienda y acudes presencialmente a la sucursal del país, recibes el reembolso en efectivo; si devolviste por paquetería una compra pagada en efectivo, el importe se abona en una tarjeta de regalo Wellmart del mismo país. En devoluciones por cambio de opinión de pedidos de tienda con envío, el flete original no se reembolsa.

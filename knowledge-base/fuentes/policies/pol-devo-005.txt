@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-005
+Nombre: Devoluciones con recibo, con recibo de regalo y sin recibo
+Tipo: policy
+Categoría: returns
+Subcategoría: comprobantes de compra
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-006, POL-DEVO-008
+Estado: active
+
+Sección 1. Devoluciones con comprobante o localización en perfil de cliente
+Para tramitar una devolución estándar con derecho a reembolso en el método de pago original basta presentar el comprobante con el folio WM-XXXX dentro de los 30 días naturales siguientes a la entrega. Dado que toda venta en línea o en tienda física de Wellmart se registra obligatoriamente bajo un perfil de cliente identificado, si extraviaste tu recibo impreso o el correo de confirmación, el personal de tienda o de soporte localiza tu pedido usando tu correo electrónico o tu teléfono registrados y aplica las mismas condiciones que una devolución con recibo completo.
+
+Sección 2. Devoluciones acompañadas de recibo de regalo
+Si recibiste un producto Wellmart como obsequio y cuentas con un recibo de regalo asociado al pedido original, puedes solicitar la devolución o el cambio dentro de los 30 días naturales contados desde la fecha de entrega registrada del pedido. La devolución con recibo de regalo no otorga reembolso en efectivo, tarjeta de crédito o débito ni PayPal, y no notifica ni abona fondos al comprador original: en su lugar, puedes cambiar el artículo en tienda física o recibir el importe neto pagado de esa línea en una tarjeta de regalo Wellmart emitida en la moneda local del país.
+
+Sección 3. Reglas y límites para solicitudes sin recibo ni datos del comprador
+Cuando presentas un artículo obsequiado sin recibo de regalo y desconoces el folio WM-XXXX, el correo electrónico y el teléfono del comprador original, Wellmart no emite reembolsos en dinero ni en tarjeta de regalo bajo ninguna circunstancia. Únicamente en las cinco tiendas físicas propias de México, Colombia, Perú, Chile y España puede autorizarse un cambio presencial directo por otra fragancia de la misma línea y del mismo tamaño, siempre que el envase sea auténtico, esté vigente y conserve al menos el 80 % de su contenido, presentando identificación oficial y con límite de 1 cambio sin comprobante cada 90 días.
+
+Sección 4. Gestión en países sin tienda física cuando falta el comprobante
+En Argentina y Portugal, donde Wellmart no dispone de tiendas físicas y toda operación posventa se tramita a distancia con atención a clientes y mediante la paquetería Rio Guía, no existe la modalidad de cambio presencial sin comprobante. Por ello, para gestionar en Argentina o Portugal cualquier devolución de un pedido propio o de un obsequio recibido, es indispensable proporcionar a soporte en soporte.wellmart.example o en soporte@wellmart.example el folio WM-XXXX, un recibo de regalo válido o el correo electrónico del comprador registrado para verificar la compra y el plazo de 30 días naturales desde la entrega.

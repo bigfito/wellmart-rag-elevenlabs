@@ -1,0 +1,38 @@
+ID de política: POL-DEVO-008
+Nombre: Reembolsos y métodos de reembolso
+Tipo: policy
+Categoría: returns
+Subcategoría: reembolsos
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-010, POL-PAGO-002, POL-TARJ-003
+Estado: active
+
+Sección 1. Plazo oficial de resolución y reflejo bancario del reembolso
+Una vez que Wellmart recibe y aprueba la revisión del artículo devuelto, o cuando se confirma la cancelación procedente de un pedido ya cobrado antes de su entrega, Wellmart resuelve y emite el reembolso en un plazo de 1 a 3 días naturales desde la aprobación. Después de emitido el reembolso por Wellmart, los tiempos de acreditación dependen del proveedor financiero: en pagos con tarjeta de crédito o débito o mediante cuenta de PayPal el abono puede tardar entre 3 y 10 días hábiles adicionales en reflejarse, mientras que en tarjeta de regalo o efectivo presencial es inmediato al resolverse.
+
+Sección 2. Regla de devolución de fondos al método de pago original
+Todo reembolso se emite en la misma moneda de la orden y hacia el mismo método de pago utilizado en la compra original. Las compras cobradas con tarjeta de crédito o débito se reintegran a esa misma tarjeta; las pagadas con PayPal regresan a la misma cuenta de PayPal; y las pagadas con tarjeta de regalo regresan como saldo de tarjeta de regalo Wellmart del mismo país. En compras pagadas con efectivo en tienda, el reembolso se entrega en efectivo en la sucursal del país o en tarjeta de regalo si enviaste el retorno por paquetería.
+
+Sección 3. Orden de prelación en pedidos con pago combinado
+Cuando pagaste un mismo pedido combinando una tarjeta de regalo Wellmart con una tarjeta de crédito o débito, o en tienda física con efectivo en tienda, un reembolso total restituye a cada medio exactamente el importe que aportó en la compra. Si el reembolso es parcial, Wellmart abona los fondos en primer lugar a la tarjeta de crédito o débito, o al efectivo en sucursal, hasta cubrir el monto cobrado en ese segundo medio, y únicamente si existe un remanente a tu favor lo reintegra al saldo de la tarjeta de regalo utilizada.
+
+Sección 4. Relación entre el estado del pago y el estado del pedido
+El registro original del cobro conserva siempre el monto inicialmente pagado y refleja los reintegros mediante su estado. Cuando se devuelve la totalidad del importe cobrado en el pedido, como en una cancelación previa a la entrega o en una compra de mostrador sin envío devuelta por completo, el pago pasa a estado reembolsado. Si el reintegro es menor al total cobrado porque devolviste solo algunas unidades o porque no se reembolsa el costo de envío original, el pago figura como parcialmente reembolsado; por su parte, el pedido pasa a parcialmente devuelto o devuelto solo cuando la devolución queda reembolsada.
+
+Sección 5. Atención de discrepancias o demoras en un reembolso
+Si ya transcurrieron los 3 días naturales de resolución interna de Wellmart más los 10 días hábiles bancarios desde que tu devolución quedó aprobada y aún no visualizas el abono, o si identificas una diferencia respecto al importe neto de las unidades devueltas, debes contactar a atención a clientes en soporte.wellmart.example o en soporte@wellmart.example indicando tu folio WM-XXXX. El operador verifica el folio de autorización del pago y escala cualquier discrepancia contable a Supervisión de Operaciones y Reembolsos en supervision@wellmart.example, área que emite respuesta formal en un plazo máximo de 2 días hábiles.

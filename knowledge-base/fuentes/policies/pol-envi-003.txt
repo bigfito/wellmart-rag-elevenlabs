@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-003
+Nombre: Cambio de dirección de entrega
+Tipo: policy
+Categoría: shipping
+Subcategoría: dirección de envío
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Operaciones y Logística de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-001, POL-ENVI-002, POL-PEDI-002
+Estado: active
+
+Sección 1. Copia histórica de la dirección en el pedido al comprar
+Cada pedido con envío a domicilio guarda una copia histórica fija de la calle, interior, ciudad, región, código postal y país seleccionados de tu libreta de direcciones en el instante exacto de confirmar la compra. Si posteriormente agregas, editas o marcas otra dirección predeterminada dentro de tu perfil en tienda.wellmart.example, ese cambio se aplica únicamente a compras futuras y no modifica de manera automática los pedidos que ya fueron creados con anterioridad en el sistema de Wellmart.
+
+Sección 2. Ventana permitida para solicitar corrección de domicilio
+Si detectas un error en los datos de entrega de un pedido recién creado, puedes solicitar la actualización del domicilio exclusivamente mientras el pedido se encuentre en estado de orden recibida o de orden pagada, antes de que ingrese a preparación. Debes comunicarte de inmediato al chat en soporte.wellmart.example de lunes a domingo de 08:00 a 22:00 hora local o a la línea +00-800-000-0100 extensión 100 de lunes a sábado de 09:00 a 20:00, proporcionando tu folio WM-XXXX y la nueva dirección registrada bajo tu mismo perfil de cliente.
+
+Sección 3. Prohibición de cambio de país o de modalidad de entrega
+Cualquier actualización de domicilio autorizada antes de preparación debe ubicarse obligatoriamente dentro del mismo país en que se registró y cobró la orden original, ya que los precios, impuestos, moneda y paqueterías de Wellmart operan por mercado nacional. No se permite cambiar la dirección de entrega de un pedido de un país a otro, ni convertir un pedido con envío a domicilio en recogida en tienda o viceversa; si necesitas cambiar de modalidad en los países con tienda física, debes cancelar el pedido elegible y realizar una nueva compra.
+
+Sección 4. Pedidos que ya iniciaron preparación o salieron a ruta
+Una vez que el pedido pasa al estado de orden en preparación o de orden enviada con Centro Envíos, Andes Express o Rio Guía, ni tú ni atención a clientes pueden modificar la dirección de entrega ni redirigir el paquete hacia otro domicilio o sucursal. Si el operador logístico no logra concretar la entrega porque la dirección registrada era incompleta o incorrecta y el paquete retorna al almacén de Wellmart, el envío se procesa como entrega fallida y atención a clientes coordina contigo el reembolso de los productos descontando el flete utilizado.

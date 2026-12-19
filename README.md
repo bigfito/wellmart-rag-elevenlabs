@@ -1,0 +1,99 @@
+# Wellmart ROC
+
+**English** · [Español (México)](README.es.md)
+
+[![CI](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml) [![Version v0.1.0](https://img.shields.io/badge/version-v0.1.0-294F72)](pom.xml)
+
+**Bought 35 days ago. Delivered 21 days ago. Can I still request a return?** Yes. The 30 calendar days start at delivery. Eligibility still depends on the item and its condition.
+
+Wellmart ROC (Retail Operations Copilot) helps support staff at a fictional retailer check the policy and the order. **Adolfo Orozco chose PostgreSQL for orders (D1)**. The application restricts each lookup to the customer in the session. MongoDB supplies the current policy. On synthetic data, **30/30 cases passed** after the judge reassessed the original answers once.
+
+[Case study](docs/case-study.md) · [Wiki (Non-technical guide)](https://github.com/bigfito/wellmart-roc/wiki) · [Executive demo](guided-demo/demos.md#video-1--executive-demo-117-s) · [Technical demo](guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s) · [Quick start](#quick-start)
+
+[Interactive architecture (Spanish)](docs/wellmart-roc-architecture.html) · [Technical guide](docs/guia-tecnica.md) · [Test results](docs/guia-tecnica.md#-test-results) · [Database snapshots](data-backup/README.md) · [UI mockups](frontend-mockups/README.md) · [Atlas setup](docs/guia-tecnica.md#setting-up-atlas-m10-from-scratch)
+
+![The cited passage starts the return window at delivery](guided-demo/img/demo-01-plazo-politica.png)
+
+## Demos in Spanish
+
+2 silent MP4s with Spanish captions and 0 audio tracks. The [demo page](guided-demo/demos.md) includes stills and checksums. The videos are distributed separately.
+
+[Executive text guide · 117 s](guided-demo/guia-textual-ejecutiva.md) · [Technical text guide · 592 s](guided-demo/guia-textual-tecnica.md)
+
+[![Executive demo · the answer](guided-demo/img/miniatura-ejecutiva-respuesta.png)](guided-demo/demos.md#video-1--executive-demo-117-s)
+
+[![Technical demo · seven steps](guided-demo/img/miniatura-tecnica-siete-pasos.png)](guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s)
+
+<picture>
+  <source media="(max-width: 720px)" srcset="docs/img/rf-66-movil.png">
+  <img src="docs/img/rf-66-escritorio.png" alt="The Spanish source panel marks the cited return policy and lists related FAQs">
+</picture>
+
+[Mobile view](docs/img/rf-66-movil.png) · [How sources are selected](docs/rf-66-fuentes-consulta.md)
+
+## How an answer is built
+
+Text and vector search bring back current policies and FAQs. The operator can open the cited passage and inspect other matches. The application asks for operator approval before storing long-term customer memory.
+
+[![Architecture of a support request](docs/img/arquitectura.png)](docs/img/arquitectura.png)
+
+[Open the full diagram](docs/img/arquitectura.png) · [Read the steps](docs/guia-tecnica.md#-how-a-turn-works)
+
+**Adolfo Orozco** made three architecture decisions.
+
+- [D1 · PostgreSQL](docs/operacion-y-decisiones.md#d1--postgresql-as-an-agent-tool) keeps orders and products in relational tables. The model can request a tool. The application controls the SQL and customer scope.
+- [D6 · Spring AI](docs/operacion-y-decisiones.md#d6--spring-ai-instead-of-langgraph) integrates the tool loop into Java and Spring Boot. This workflow did not require multi-agent coordination with LangGraph.
+- [D7 · MongoDB Atlas](docs/operacion-y-decisiones.md#d7--mongodb-atlas-for-memory-and-knowledge) stores documents and conversation context alongside text and vector indexes. The local lab uses its own embedding service.
+
+<a name="-modelo-de-datos-en-mongodb"></a><a name="-el-flujo-de-un-turno"></a>[Walk through a turn](docs/guia-tecnica.md#-how-a-turn-works) · [Knowledge (Spanish)](data-models/mongodb-model/modelo-documental.html) · [Memory (Spanish)](data-models/mongodb-model/modelo-memoria.html) · [Orders (Spanish)](data-models/postgresql-model/modelo-relacional.html) · [68 requirements](docs/matriz-trazabilidad.md) · [MongoDB data model](docs/guia-tecnica.md#-mongodb-data-model)
+
+[Documentation audit (Spanish)](docs/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md)
+
+## Evidence for the v1.3.0 release
+
+- **Time display** converts timestamps to the configured time zone and preserves date-only values.
+- **The setup trial** covered an isolated M10 installation without an LLM. The 32 steps included 7 permission checks and 50 SQL rules. Temporary access was removed.
+- [Specification v0.61 (Spanish)](docs/wellmart-mongodb-rag-v1.docx), 90 pages in DOCX and [PDF (Spanish)](docs/wellmart-mongodb-rag-v1.pdf). [68 requirements](docs/matriz-trazabilidad.md) = 64 closed + 2 merged + 2 approved as optional. The audit matched 311 forward and 311 reverse edges across an inventory of 413 paths.
+- **The regression suite** recorded **1,747 local tests** on the frozen test snapshot. Another **133 PowerShell checks** used test doubles and are counted separately.
+- **Continuous integration** recorded the historical [6/6 validation run](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) on `b5b01e7`. The badge now tracks `main`, where CI passes 6/6.
+- <a name="️-eliminar-los-datos-de-un-cliente"></a>**[Customer data deletion](docs/guia-tecnica.md#-deleting-a-customers-data)** covered deletion in isolated Community and Atlas environments. Operator accounts in MongoDB's `USUARIO` collection and orders in PostgreSQL are outside its scope. Commercial access is read-only through 6 SQL views. Deleting one customer’s memory preserved the other customer’s records.
+- [Top 3 retrieval](docs/guia-tecnica.md#retrieval-by-profile) on 19 questions. Text and semantic search found the expected sources in 14/19 and 17/19 on both profiles. Hybrid search reached 19/19 on Community and 18/19 on Atlas.
+- **Answer quality** · [30/30 evaluated and passed](docs/guia-tecnica.md#current-evaluation), 29/30 strict, 9/9 critical (Q22–Q30), 0 outdated citations and 5/5 independent reviews. Separate conversation checks (23a–23e) passed 5/5. Total LLM spend including the conversation and rejudging was 6.057800 USD.
+
+## Quick start
+
+Use Java 25, Docker Compose and PostgreSQL 18. Start at the repository root with the [configuration guide](docs/guia-tecnica.md#-getting-started). Keep credentials private. Use only an authorized test environment. The application and PostgreSQL run locally.
+
+- <a name="mongodb-atlas--entorno-operativo"></a>**Atlas** is the default. [Prepare an empty M10](docs/guia-tecnica.md#setting-up-atlas-m10-from-scratch), [seed Atlas from the Community snapshot](data-backup/ATLAS-MIGRATION-GUIDE.md), or [start an existing installation](docs/guia-tecnica.md#mongodb-atlas--operational-environment) with its indexes, operator and read-only SQL role already in place.
+- <a name="-puesta-en-marcha"></a>**Community** uses the `local` profile. [Restore the preloaded snapshots](data-backup/README.md) (fastest), [set up a fresh lab from scratch](docs/guia-tecnica.md#-getting-started), or [resume an existing one](docs/guia-tecnica.md#mongodb-community--local-lab). Setup can replace data. Check the destination first.
+
+<a name="️-cómo-arrancar-la-aplicación"></a>[Run the tests](docs/guia-tecnica.md#-running-the-test-suites) · [Evaluation](docs/guia-tecnica.md#-evaluation) · [Limitations and precautions](docs/guia-tecnica.md#-notes-and-limitations) · [Start the application](docs/guia-tecnica.md#-starting-the-application)
+
+On a **prepared** installation, run only the block for your profile from PowerShell. You can run the application **Dockerized** (slim Java 25 `jlink` image in `docker-compose.yml`, startup order `postgres` → `fechas` → `app`) or directly on the host with Maven:
+
+**Atlas (Docker, default profile)**
+
+```powershell
+docker compose up -d --wait app
+```
+
+**Atlas (host launcher)** — reads the private root configuration file and prompts only when `MONGODB_ATLAS_PASSWORD` is empty and the URI template still contains `${MONGODB_ATLAS_PASSWORD}`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar-atlas.ps1
+```
+
+**Community (Docker, full local stack)** · [Review the lab checks](docs/guia-tecnica.md#-checking-the-environment). The smoke tests recreate the disposable database.
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE='local'; docker compose up -d --wait
+```
+
+**Community (host Maven run)**
+
+```powershell
+docker compose up -d --wait mongod mongot postgres fechas embeddings
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"
+```
+
+Open `http://127.0.0.1:8081/login`. Sign-in, catalogs, order views, and local vector search (`voyage-4-nano`) run without external API keys. Live generative answers from the copilot require your own `ANTHROPIC_API_KEY` and separate authorization. Keep the explicit loopback binding for direct starts. Stop with `Ctrl+C` and shut down only services you started.

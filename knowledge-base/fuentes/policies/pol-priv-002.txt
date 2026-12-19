@@ -1,0 +1,35 @@
+ID de política: POL-PRIV-002
+Nombre: Cookies y preferencias de comunicación
+Tipo: terms
+Categoría: privacy
+Subcategoría: preferencias digitales
+Mercado: global
+Idioma: es
+Canal: online
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Oficina de Privacidad y Cumplimiento de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PRIV-001, POL-PRIV-003, POL-TERM-001
+Estado: active
+
+Sección 1. Uso de cookies técnicas esenciales en el portal
+Los portales oficiales bajo el dominio wellmart.example utilizan cookies técnicas estrictamente necesarias para mantener activa tu sesión iniciada, recordar el país y la moneda del catálogo en que navegas, conservar temporalmente los artículos agregados a tu carrito de compra y proteger los formularios de pago frente a intentos automatizados de abuso. Estas cookies esenciales no recopilan historial de navegación fuera de wellmart.example y son indispensables para completar pedidos en línea en cualquiera de los siete países.
+
+Sección 2. Cookies opcionales de preferencia y medición interna
+De manera separada a las cookies esenciales, tienda.wellmart.example ofrece cookies opcionales de funcionalidad y análisis agregado que permiten recordar tus preferencias visuales o evaluar de forma estadística qué secciones del catálogo requieren mejoras de experiencia y accesibilidad. Puedes aceptar, rechazar o modificar en cualquier momento estas cookies opcionales desde el panel de preferencias disponible en el pie de página de tienda.wellmart.example, sin que su rechazo limite tu capacidad para comprar o consultar tus pedidos.
+
+Sección 3. Consentimiento expreso para comunicaciones promocionales
+El envío de boletines sobre nuevas fragancias, códigos promocionales como campañas estacionales o avisos de acceso anticipado de Círculo Aura por correo electrónico se realiza únicamente cuando otorgaste tu aceptación expresa al registrarte o desde la configuración de tu cuenta. Otorgar o retirar ese consentimiento comercial es completamente voluntario y no condiciona la creación de tu perfil de cliente identificado, tu permanencia en Círculo Aura ni la aplicación de promociones vigentes cuando compras en línea o en tienda física.
+
+Sección 4. Baja de mensajes comerciales y avisos transaccionales obligatorios
+Puedes cancelar la recepción de comunicaciones promocionales en cualquier momento desmarcando la casilla correspondiente en tu perfil de tienda.wellmart.example, utilizando el enlace de baja incluido en cada boletín o solicitándolo a soporte@wellmart.example o a privacidad@wellmart.example; Wellmart aplica la baja comercial en un plazo máximo de 48 horas. Aun después de darte de baja de mensajes publicitarios, seguirás recibiendo notificaciones estrictamente operativas como confirmaciones de pedido WM-XXXX, avisos de guía enviada, alertas de recogida en tienda y confirmaciones de reembolso o seguridad.

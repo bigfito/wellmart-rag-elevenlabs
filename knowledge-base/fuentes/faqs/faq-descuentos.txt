@@ -1,0 +1,274 @@
+Preguntas frecuentes: descuentos y promociones
+Idioma: es
+
+ID: FAQ-DESC-001
+Categoría: discounts
+Subcategoría: código promocional
+Intención: promo_code_how_to_apply
+Ámbito: general
+Producto:
+Pregunta: ¿Cómo aplico un código promocional en mi compra en línea?
+Preguntas alternativas: ¿Dónde escribo mi cupón de descuento al comprar en tienda.wellmart.example? | ¿En qué paso del checkout ingreso un código promocional?
+Respuesta: Debes escribir y validar el código promocional en el campo de promoción del carrito en tienda.wellmart.example antes de confirmar el pago de tu pedido.
+Elegibilidad: Aplica en compras en línea de los siete países sobre las líneas de productos que cumplan la categoría o línea indicada por el código activo.
+Condiciones: Solo se admite un código promocional por pedido y debe aplicarse antes de cerrar la compra.
+Palabras clave: código promocional, aplicar cupón, carrito en línea, checkout
+Fuente: POL-PROM-001, sección 3; POL-PROM-002, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-002
+Categoría: discounts
+Subcategoría: código promocional
+Intención: promo_code_bienvenida_rules
+Ámbito: general
+Producto:
+Pregunta: ¿Qué descuento otorga el código BIENVENIDA y quién puede usarlo?
+Preguntas alternativas: ¿Cuáles son las condiciones y el descuento del código promocional BIENVENIDA? | ¿En qué consiste el cupón BIENVENIDA y quiénes son elegibles para aplicarlo?
+Respuesta: El código BIENVENIDA otorga un 10 % de descuento sobre el precio de lista de los productos de la categoría Cuidado corporal en tienda.wellmart.example y puede usarse una sola vez por cliente registrado, sin exigir que sea tu primera compra.
+Elegibilidad: Clientes registrados que compren en línea en cualquiera de los siete países y que no hayan utilizado el código BIENVENIDA en un pedido anterior.
+Exclusiones: No aplica a productos de las categorías Fragancia ni Hogar, ni a tarjetas de regalo, ni al costo de envío estándar.
+Vigencia: Desde el 2026-01-01 hasta el 2027-12-31.
+Condiciones: No es acumulable con otros códigos ni con la promoción automática TRIO3X2, y si devuelves el pedido por cambio de opinión el uso único no se reactiva.
+Palabras clave: BIENVENIDA, 10 por ciento, Cuidado corporal, un solo uso, código en línea
+Fuente: POL-PROM-002, sección 2; POL-PROM-004, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-003
+Categoría: discounts
+Subcategoría: código promocional
+Intención: promo_code_nubes15_rules
+Ámbito: general
+Producto:
+Pregunta: ¿Qué porcentaje de descuento da el código NUBES15 y a qué productos aplica?
+Preguntas alternativas: ¿Cuál es el descuento oficial del cupón NUBES15 y en qué línea de productos funciona? | ¿Qué rebaja aplica el código promocional NUBES15 y qué artículos incluye?
+Respuesta: El código NUBES15 otorga oficialmente un 10 % de descuento sobre el precio de lista de los productos de la línea Bruma Perfumada dentro de la categoría Fragancia en compras realizadas en tienda.wellmart.example.
+Elegibilidad: Pedidos en línea en los siete países que incluyan artículos activos de la línea Bruma Perfumada, aunque el nombre comercial del código termine en el número quince.
+Exclusiones: Quedan excluidos todos los productos de las categorías Cuidado corporal y Hogar, las tarjetas de regalo y el costo de envío.
+Vigencia: Desde el 2026-09-01 hasta el 2027-06-30.
+Condiciones: No puede combinarse con otros códigos promocionales ni con la promoción automática TRIO3X2 en el mismo pedido.
+Palabras clave: NUBES15, 10 por ciento, Bruma Perfumada, Fragancia, cupón estacional
+Fuente: POL-PROM-002, sección 3; POL-PROM-004, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-004
+Categoría: discounts
+Subcategoría: oferta por cantidad
+Intención: trio_3x2_mechanics
+Ámbito: general
+Producto:
+Pregunta: ¿Cómo funciona la promoción por cantidad Trío Aromático 3x2?
+Preguntas alternativas: ¿En qué consiste la oferta por cantidad Trío Aromático 3x2 de Wellmart? | ¿Cuál es la mecánica y beneficio de la promoción 3x2 en Cuidado corporal y Fragancia?
+Respuesta: La promoción Trío Aromático 3x2 cuenta unidades y no productos distintos: con 3 o más unidades elegibles a precio de lista de Cuidado corporal o Fragancia en el pedido y sin otro código promocional, se bonifica automáticamente una sola unidad por pedido, la de menor precio, registrándose la clave TRIO3X2.
+Elegibilidad: Aplica tanto en comercio electrónico en tienda.wellmart.example en los siete países como en las cinco tiendas físicas propias, ya sea comprando unidades de un mismo artículo o combinando distintos productos elegibles.
+Exclusiones: Excluye todos los artículos de la categoría Hogar, como velas de hogar, difusores de ambiente y sachets de cajón, además de las tarjetas de regalo y el costo de envío.
+Vigencia: Desde el 2026-10-01 hasta el 2027-05-31.
+Condiciones: Aunque incluyas más de 3 unidades elegibles en la orden solo se bonifica 1 unidad por pedido, y como ocupa el campo de código de promoción con TRIO3X2 no admite agregar otro código.
+Palabras clave: Trío Aromático 3x2, TRIO3X2, cuenta unidades, una unidad por pedido, Cuidado corporal, Fragancia
+Fuente: POL-PROM-003, sección 1; POL-PROM-003, sección 2; POL-PROM-003, sección 3
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-005
+Categoría: discounts
+Subcategoría: combinación de promociones
+Intención: combine_two_promo_codes
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo combinar dos códigos promocionales o un cupón con la oferta 3x2 en el mismo pedido?
+Preguntas alternativas: ¿Es posible usar BIENVENIDA y NUBES15 juntos o sumarlos a Trío Aromático 3x2? | ¿Por qué no puedo agregar un código de descuento si mi carrito tiene la promoción 3x2?
+Respuesta: No, cada pedido admite registrar una sola promoción de descuento en el campo de código de promoción, por lo que no puedes acumular dos códigos entre sí ni combinar un código manual con la promoción automática TRIO3X2.
+Condiciones: Si ingresas un código promocional en un carrito que calificaba para TRIO3X2, deberás elegir antes de pagar cuál de las dos promociones prefieres conservar en la orden.
+Palabras clave: combinar promociones, un código por pedido, TRIO3X2, incompatibilidad de cupones
+Fuente: POL-PROM-003, sección 2; POL-PROM-004, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-006
+Categoría: discounts
+Subcategoría: combinación de promociones
+Intención: combine_promo_with_bono_aura
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo usar un Bono Aura de fidelidad en un pedido que ya tiene una promoción o código?
+Preguntas alternativas: ¿Son compatibles los Bonos Aura de Círculo Aura con un cupón de descuento o con 3x2? | ¿Puedo canjear mis recompensas de puntos cuando compro artículos en promoción?
+Respuesta: Sí, los Bonos Aura emitidos por el programa Círculo Aura funcionan como bonos de recompensa acumulada y pueden aplicarse en pedidos con promoción activa hasta un máximo de 2 Bonos Aura por orden.
+Condiciones: El subtotal neto de productos del pedido antes de envío debe ser igual o superior al valor de los Bonos Aura canjeados, y los bonos no cubren costos de envío ni tarjetas de regalo.
+Palabras clave: Bono Aura, Círculo Aura, compatibilidad con promociones, canje en oferta
+Fuente: POL-PROM-004, sección 2
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-007
+Categoría: discounts
+Subcategoría: envío gratuito
+Intención: promo_effect_on_free_shipping
+Ámbito: general
+Producto:
+Pregunta: ¿Cómo afecta un descuento promocional al cálculo del umbral de envío gratuito?
+Preguntas alternativas: ¿El mínimo de compra para envío gratis se calcula antes o después de restar mi cupón? | ¿Pierdo el envío gratuito si al aplicar un descuento mi pedido baja del umbral?
+Respuesta: El umbral de envío estándar gratuito de tu país se evalúa siempre sobre el subtotal neto de los productos después de restar el descuento promocional aplicado en las líneas del pedido.
+Condiciones: Si tras aplicar un código como BIENVENIDA o la promoción TRIO3X2 tu subtotal neto queda por debajo del umbral de envío gratuito de tu país, se cobra la tarifa de envío estándar correspondiente.
+Palabras clave: envío gratuito con descuento, subtotal neto, umbral después de cupón
+Fuente: POL-PROM-003, sección 4; POL-PROM-004, sección 2
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-008
+Categoría: discounts
+Subcategoría: restricciones
+Intención: promo_exclusions_gift_cards_and_shipping
+Ámbito: general
+Producto:
+Pregunta: ¿Los códigos promocionales descuentan sobre tarjetas de regalo o sobre el costo de envío?
+Preguntas alternativas: ¿Puedo usar un cupón de descuento para comprar una tarjeta de regalo o rebajar el envío? | ¿Qué conceptos nunca reciben rebaja con un código promocional?
+Respuesta: No, ningún código promocional ni oferta por cantidad aplica descuentos sobre la compra o recarga de tarjetas de regalo Wellmart ni reduce las tarifas del envío estándar a domicilio.
+Exclusiones: Los descuentos se calculan únicamente sobre el precio unitario de lista de las líneas de productos físicos elegibles en cada campaña.
+Condiciones: El envío solo resulta sin cargo cuando el subtotal neto de productos elegibles alcanza el umbral de envío gratuito establecido para tu país.
+Palabras clave: exclusiones de promoción, tarjetas de regalo, costo de envío, productos elegibles
+Fuente: POL-PROM-001, sección 2; POL-PROM-004, sección 3
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-009
+Categoría: discounts
+Subcategoría: código promocional
+Intención: promo_code_not_working
+Ámbito: general
+Producto:
+Pregunta: ¿Por qué mi código promocional no funciona o deja en cero el descuento de un artículo?
+Preguntas alternativas: ¿Qué debo revisar si el carrito rechaza mi cupón o no descuenta en toda mi compra? | ¿Por qué un código válido solo rebajó uno de los productos de mi pedido?
+Respuesta: Un código puede no descontar en una línea o ser rechazado porque el artículo pertenece a una categoría excluida, la campaña venció, ya utilizaste antes un código de uso único o el pedido tiene activa otra promoción como TRIO3X2.
+Condiciones: Por ejemplo, BIENVENIDA solo descuenta en Cuidado corporal y deja en cero las líneas de Hogar o Fragancia, mientras que NUBES15 solo descuenta en la línea Bruma Perfumada.
+Palabras clave: código no funciona, descuento cero, categoría excluida, uso único, validación de cupón
+Fuente: POL-PROM-002, sección 1; POL-PROM-002, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-010
+Categoría: discounts
+Subcategoría: restricciones
+Intención: online_promo_codes_in_physical_stores
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo usar los códigos BIENVENIDA o NUBES15 en una tienda física de Wellmart?
+Preguntas alternativas: ¿Aceptan en mostrador de sucursal los cupones exclusivos de la tienda en línea? | ¿En qué canales son válidos los códigos BIENVENIDA y NUBES15 frente a la oferta 3x2?
+Respuesta: No, los códigos promocionales BIENVENIDA y NUBES15 son exclusivos para compras en línea en tienda.wellmart.example y no pueden aplicarse en el mostrador de las tiendas físicas.
+Elegibilidad: En las cinco tiendas físicas participan las promociones habilitadas para todos los canales, como Trío Aromático 3x2 y Doble Puntaje de Temporada en Hogar para miembros de Círculo Aura.
+Condiciones: En Argentina y Portugal todas las promociones vigentes operan a través de tienda.wellmart.example por no existir tiendas físicas.
+Palabras clave: códigos en tienda física, canal en línea, BIENVENIDA, NUBES15, exclusividad de canal
+Fuente: POL-PROM-002, sección 2; POL-PROM-002, sección 3; POL-PROM-003, sección 1; POL-PROM-004, sección 3
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-011
+Categoría: discounts
+Subcategoría: promoción
+Intención: member_exclusive_double_points_promo
+Ámbito: categoría
+Producto:
+Pregunta: ¿En qué consiste la promoción exclusiva para miembros Doble Puntaje de Temporada en Hogar?
+Preguntas alternativas: ¿Cómo gano el doble de Puntos Aura al comprar velas, difusores o sachets de Hogar? | ¿Hasta cuándo está vigente la campaña de puntos dobles en la categoría Hogar?
+Respuesta: Es una promoción temporal para miembros de Círculo Aura que otorga el doble de Puntos Aura base, factor 2x, sobre el importe neto pagado en productos de la categoría Hogar: Vela de Hogar, Difusor de Ambiente y Sachet de Cajón.
+Elegibilidad: Todos los miembros activos de Círculo Aura en Nivel Brisa o Nivel Esencia que compren en tienda.wellmart.example o en las cinco tiendas físicas identificando su cuenta con su correo registrado.
+Exclusiones: No aplica a Cuidado corporal, Fragancia, costos de envío ni tarjetas de regalo; para miembros de Nivel Esencia su bono permanente del 25 % se calcula sobre la base ordinaria sin duplicarse.
+Vigencia: Desde el 2026-11-01 hasta el 2027-04-30.
+Condiciones: Es una campaña temporal y no un beneficio permanente del programa; los puntos se acreditan 24 horas después de entregada la orden.
+Palabras clave: Doble Puntaje de Temporada, categoría Hogar, 2x Puntos Aura, promoción miembros
+Fuente: POL-PROM-005, sección 1; POL-PROM-005, sección 2; POL-PROM-005, sección 3; POL-PROM-005, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-012
+Categoría: discounts
+Subcategoría: restricciones
+Intención: out_of_stock_during_promotion
+Ámbito: general
+Producto:
+Pregunta: ¿Me respetan el precio promocional después si un producto se agota durante una oferta?
+Preguntas alternativas: ¿Emiten vales para conservar un descuento cuando ya no hay inventario del artículo? | ¿Puedo apartar o precomprar un producto agotado con el descuento de una promoción activa?
+Respuesta: No, todas las promociones de Wellmart están sujetas a la disponibilidad real de inventario al momento de pagar y no se emiten vales de reserva de precio ni preventas sobre artículos agotados.
+Condiciones: Agregar productos en oferta al carrito de tienda.wellmart.example no aparta existencias ni congela beneficios temporales si la campaña vence antes de confirmar el pago.
+Palabras clave: producto agotado en promoción, inventario en ofertas, sin preventa, disponibilidad
+Fuente: POL-PROM-001, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-013
+Categoría: discounts
+Subcategoría: descuento
+Intención: promo_temporary_nature
+Ámbito: general
+Producto:
+Pregunta: ¿Las promociones o descuentos de temporada son permanentes en los productos o en mi membresía?
+Preguntas alternativas: ¿Un descuento vigente o puntos dobles se mantienen de forma indefinida en Wellmart? | ¿Qué ocurre cuando vence la fecha final de una campaña promocional?
+Respuesta: No, toda promoción, código de descuento o campaña para miembros en Wellmart es estrictamente temporal y solo aplica entre sus fechas oficiales de inicio y finalización, sin convertirse en regla permanente del producto ni de Círculo Aura.
+Condiciones: Al concluir la fecha de vigencia de cualquier campaña promocional, vuelven a aplicar de inmediato los precios regulares de lista y las tasas ordinarias del programa de fidelidad.
+Palabras clave: vigencia temporal, promociones dinámicas, fecha de fin, reglas no permanentes
+Fuente: POL-PROM-001, sección 1; POL-PROM-005, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-014
+Categoría: discounts
+Subcategoría: restricciones
+Intención: multi_account_and_resale_promo_ban
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo crear otra cuenta para volver a usar un cupón único o comprar con descuento para revender?
+Preguntas alternativas: ¿Qué pasa si abro varios perfiles para repetir un código de uso único como BIENVENIDA? | ¿Se permite usar promociones de Wellmart en compras destinadas a reventa comercial?
+Respuesta: No, está prohibido abrir múltiples cuentas para reutilizar códigos de un solo uso por cliente o adquirir mercancía en promoción para reventa comercial fuera del consumo personal.
+Exclusiones: Todas las campañas se limitan al tope minorista de 10 unidades por SKU y 30 unidades totales por pedido.
+Condiciones: Ante abuso comprobado de cupones o cuentas duplicadas, Wellmart puede cancelar pedidos aún no entregados y suspender los beneficios promocionales de las cuentas involucradas.
+Palabras clave: cuentas duplicadas, abuso de cupones, prohibición de reventa, límite minorista
+Fuente: POL-PROM-004, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-015
+Categoría: discounts
+Subcategoría: oferta por cantidad
+Intención: trio_3x2_partial_return_effect
+Ámbito: general
+Producto:
+Pregunta: ¿Qué pasa con el descuento de la promoción 3x2 si devuelvo solo una parte de las unidades del pedido?
+Preguntas alternativas: ¿Cómo calculan mi reembolso si regreso algunas unidades de una compra con TRIO3X2? | ¿Qué ocurre con la unidad bonificada si hago una devolución parcial en la oferta 3x2?
+Respuesta: Si devuelves solo algunas unidades de un pedido con la promoción TRIO3X2, cada unidad pagada se reembolsa a su precio y la unidad bonificada no genera reembolso. Si la devolución es por cambio de opinión y conservas menos de 3 unidades elegibles, del reembolso se descuenta el precio de la unidad bonificada, porque el pedido deja de cumplir la promoción.
+Condiciones: Si devuelves todas las unidades del pedido dentro de los 30 días naturales desde la entrega, recibes el importe neto total que pagaste en la orden.
+Palabras clave: devolución parcial 3x2, ajuste de beneficio, TRIO3X2, reembolso en promoción
+Fuente: POL-PROM-003, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-016
+Categoría: discounts
+Subcategoría: código promocional
+Intención: retroactive_promo_application
+Ámbito: general
+Producto:
+Pregunta: ¿Atención a clientes puede aplicar un código de descuento a mi orden si olvidé escribirlo al pagar?
+Preguntas alternativas: ¿Puedo pedir por chat que agreguen mi cupón a un pedido recién confirmado? | ¿Aplican descuentos promocionales retroactivos sobre pedidos ya creados?
+Respuesta: No, ni el sistema ni atención a clientes pueden agregar códigos promocionales olvidados ni recalcular descuentos de manera retroactiva una vez que el pedido generó su folio WM-XXXX.
+Condiciones: Solo si tu pedido aún es cancelable antes de entrar a preparación puedes solicitar su cancelación sin costo y realizar un nuevo pedido ingresando el código vigente.
+Palabras clave: cupón olvidado, descuento retroactivo, pedido confirmado, cancelar y recomprar
+Fuente: POL-PROM-001, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: obsoleto

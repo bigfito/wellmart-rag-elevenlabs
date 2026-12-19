@@ -1,0 +1,99 @@
+/* Estilos de la conversación multi-turno y avisos de memoria de corto plazo (RF-01 y RF-03).
+ * Usa exclusivamente las variables corporativas --wm-* de wellmart.css (BRANDING.md).
+ */
+
+.thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espacio-4);
+}
+
+.thread-item-operator + .thread-item-copilot,
+.thread-item-operator + .thread-item-status {
+  margin-top: calc(var(--wm-espacio-1) * -1);
+}
+
+.thread-item-copilot + .thread-item-operator,
+.thread-item-status + .thread-item-operator {
+  margin-top: var(--wm-espacio-3);
+  padding-top: var(--wm-espacio-4);
+  border-top: var(--wm-borde-1) solid var(--wm-color-borde-suave);
+}
+
+.msg-operator-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--wm-espacio-2);
+  margin-bottom: var(--wm-espacio-1);
+}
+
+.turn-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--wm-fuente-mono);
+  font-size: var(--wm-tamano-auxiliar);
+  line-height: var(--wm-interlineado-auxiliar);
+  font-weight: var(--wm-peso-medio);
+  color: var(--wm-color-texto-secundario);
+  background-color: var(--wm-color-fondo-suave);
+  border: var(--wm-borde-1) solid var(--wm-color-borde-suave);
+  border-radius: var(--wm-radio-pill);
+  padding: var(--wm-espacio-1) var(--wm-espacio-2);
+}
+
+.memoria-aviso-concurrencia {
+  margin-bottom: var(--wm-espacio-4);
+}
+
+.copilot-actions .btn[data-copy="respuesta"] {
+  min-height: var(--wm-toque-min);
+}
+
+/* Ajuste responsivo para pantallas estrechas (375 px) sin desbordamiento horizontal */
+@media (max-width: 40rem) {
+  .thread-list,
+  .thread-item,
+  .msg-operator,
+  .copilot-card {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .thread-list {
+    gap: var(--wm-espacio-3);
+  }
+
+  .msg-operator time {
+    white-space: normal;
+  }
+
+  .copilot-head {
+    flex-wrap: wrap;
+    gap: var(--wm-espacio-2);
+  }
+
+  .source-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wm-espacio-2);
+  }
+
+  .cite,
+  .cite-inline {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .copilot-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .copilot-actions .btn[data-copy="respuesta"] {
+    width: 100%;
+    justify-content: center;
+  }
+}

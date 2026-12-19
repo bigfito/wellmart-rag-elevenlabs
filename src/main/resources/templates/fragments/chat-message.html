@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Operador a la derecha, con avatar, autor y hora; compatible con un argumento. -->
+  <li class="thread-item thread-item-operator chat-mensaje chat-mensaje-operador"
+      th:fragment="mensaje-operador(texto, instanteIso, instanteFormateado)">
+    <article class="msg-operator chat-burbuja">
+      <div class="msg-operator-head">
+        <strong class="chat-autor">Tú</strong>
+        <time th:attr="datetime=${instanteIso}" th:text="${instanteFormateado}">11 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+      </div>
+      <p th:text="${texto}">Consulta del operador</p>
+    </article>
+    <span class="chat-avatar chat-avatar-operador" aria-hidden="true">ML</span>
+  </li>
+
+  <!-- Operador dentro de la lista ordenada de turnos (RF-01 y RF-03). -->
+  <li class="thread-item thread-item-operator chat-mensaje chat-mensaje-operador"
+      th:fragment="mensaje-operador-turno(texto, instanteIso, instanteFormateado, numeroTurno)"
+      th:attr="data-turno-numero=${numeroTurno}">
+    <article class="msg-operator chat-burbuja">
+      <div class="msg-operator-head">
+        <strong class="chat-autor">Tú</strong>
+        <span class="turn-badge" th:text="'Turno ' + ${numeroTurno}">Turno 1</span>
+        <time th:attr="datetime=${instanteIso}" th:text="${instanteFormateado}">11 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+      </div>
+      <p th:text="${texto}">Consulta del operador</p>
+    </article>
+    <span class="chat-avatar chat-avatar-operador" aria-hidden="true">ML</span>
+  </li>
+</body>
+</html>

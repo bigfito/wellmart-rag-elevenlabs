@@ -1,0 +1,68 @@
+/* Estilos exclusivos de identificación y pedidos; todos los colores provienen de la marca. */
+.clientes-pedidos-main {
+  width: min(100%, var(--wm-ancho-maximo));
+  margin-inline: auto;
+  padding: var(--wm-espacio-6) var(--wm-espacio-4) var(--wm-espacio-12);
+  display: grid;
+  gap: var(--wm-espacio-5);
+}
+
+.clientes-pedidos-main .client-context {
+  margin: 0;
+}
+
+.order-list-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espacio-3);
+}
+
+.order-empty {
+  padding: var(--wm-espacio-5);
+}
+
+.order-payment-reference {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 64rem) {
+  .clientes-pedidos-main {
+    padding: var(--wm-espacio-8) var(--wm-espacio-6) var(--wm-espacio-16);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .clientes-pedidos-main {
+    gap: var(--wm-espacio-4);
+  }
+
+  .clientes-pedidos-main .order-section {
+    padding: var(--wm-espacio-4);
+  }
+}
+
+/* Estados transaccionales de BRANDING.md 6.1–6.5. */
+.state-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espacio-1);
+  width: fit-content;
+  padding: var(--wm-espacio-1) var(--wm-espacio-2);
+  border-radius: var(--wm-radio-pill);
+  font-size: var(--wm-tamano-auxiliar);
+  line-height: var(--wm-interlineado-auxiliar);
+  font-weight: var(--wm-peso-seminegrita);
+  white-space: nowrap;
+}
+
+.state-info { background: var(--wm-color-info-fondo); color: var(--wm-color-info-texto); }
+.state-success { background: var(--wm-color-exito-fondo); color: var(--wm-color-exito-texto); }
+.state-accent { background: var(--wm-color-acento-100); color: var(--wm-color-acento-800); }
+.state-primary { background: var(--wm-color-primario-100); color: var(--wm-color-primario-800); }
+.state-secondary { background: var(--wm-color-secundario-100); color: var(--wm-color-secundario-800); }
+.state-neutral { background: var(--wm-color-neutro-100); color: var(--wm-color-neutro-700); }
+.state-warning { background: var(--wm-color-advertencia-fondo); color: var(--wm-color-advertencia-texto); }
+.state-error { background: var(--wm-color-error-fondo); color: var(--wm-color-error-texto); }
+.state-text { color: var(--wm-color-texto); }

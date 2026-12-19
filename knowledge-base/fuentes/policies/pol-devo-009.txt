@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-009
+Nombre: Ajustes de precio
+Tipo: policy
+Categoría: returns
+Subcategoría: ajustes de precio
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-008, POL-PROM-001
+Estado: active
+
+Sección 1. Condiciones y plazo de 7 días naturales para ajuste de precio
+Si compraste un producto a su precio de lista regular en tienda.wellmart.example o en una tienda física de Wellmart y su precio de lista oficial disminuye en ese mismo país y canal dentro de los 7 días naturales siguientes a la fecha de tu orden, puedes solicitar por única vez un ajuste de precio por la diferencia entre el precio unitario que pagaste y el nuevo precio de lista vigente. Es requisito que la misma referencia, en idéntica fragancia y tamaño, se encuentre disponible en inventario activo en tu país al momento en que atención a clientes valida tu solicitud.
+
+Sección 2. Forma de entrega del ajuste mediante tarjeta de regalo
+Los ajustes de precio aprobados no modifican retroactivamente las líneas de la orden original ni generan devoluciones parciales sobre tu tarjeta de crédito o débito, cuenta de PayPal o pago en efectivo. En todos los mercados donde opera Wellmart, el importe autorizado como ajuste de precio se entrega exclusivamente mediante la emisión o recarga de una tarjeta de regalo digital Wellmart en la moneda local del país de la compra en un plazo de 1 a 3 días naturales, la cual no tiene fecha de caducidad y puede utilizarse en futuras compras dentro del mismo país.
+
+Sección 3. Exclusiones promocionales y límite de una solicitud por línea
+No procede el ajuste de precio cuando la rebaja posterior proviene de códigos promocionales como BIENVENIDA o NUBES15, promociones por cantidad como Trío Aromático 3x2, campañas relámpago con duración menor a 48 horas, beneficios exclusivos para miembros de Círculo Aura o liquidaciones de artículos descontinuados. Tampoco son elegibles para ajuste de precio las líneas de pedido en las que ya aplicaste cualquier código de descuento o promoción al momento de comprar, ni las tarjetas de regalo. Solo se concede un único ajuste de precio por cada línea elegible del pedido original.
+
+Sección 4. Canales para solicitar un ajuste de precio según el país
+Puedes solicitar el ajuste de precio dentro del plazo de 7 días naturales desde la fecha de compra a través del chat en soporte.wellmart.example de lunes a domingo de 08:00 a 22:00 hora local, por correo en soporte@wellmart.example o acudiendo con tu folio WM-XXXX al mostrador de la tienda física Wellmart de tu país en México, Colombia, Perú, Chile o España. En Argentina y Portugal, al no existir tiendas físicas, todas las solicitudes de ajuste de precio se tramitan en línea con atención a clientes y la tarjeta de regalo digital resultante se envía a tu correo registrado.

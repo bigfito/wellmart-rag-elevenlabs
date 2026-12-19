@@ -1,0 +1,35 @@
+ID de política: POL-DISP-002
+Nombre: Productos de temporada, agotados y descontinuados
+Tipo: policy
+Categoría: product_availability
+Subcategoría: ciclo de vida del catálogo
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-DISP-001, POL-PEDI-003, POL-DEVO-006, POL-DEVO-007
+Estado: active
+
+Sección 1. Productos temporalmente agotados y ausencia de preventas
+Cuando un artículo del catálogo regular de Wellmart agota temporalmente sus existencias en el almacén nacional en línea o en la tienda física de tu país, el portal bloquea su adición al carrito hasta que ingrese un nuevo lote de reposición. Wellmart no opera listas de espera con cobro anticipado, preventas sobre mercancía agotada ni emisión de vales que congelen precios promocionales para compras posteriores, y atención a clientes solo informa fechas de reabastecimiento cuando ya están confirmadas oficialmente en el catálogo.
+
+Sección 2. Ediciones limitadas y colecciones de temporada
+A lo largo del año Wellmart lanza fragancias y presentaciones estacionales con producción limitada concebidas para permanecer a la venta únicamente durante una temporada específica o hasta agotar las unidades asignadas a cada país. Los miembros de Círculo Aura en Nivel Esencia disfrutan de acceso anticipado de 24 horas a estos lanzamientos estacionales. Una vez agotado el inventario de una edición de temporada, no se garantiza su reposición inmediata ni su permanencia dentro de la colección continua de la marca.
+
+Sección 3. Productos descontinuados y sugerencia de alternativas activas
+Cuando Wellmart retira definitivamente una fragancia, línea o tamaño de su catálogo activo, el artículo pasa a condición de descontinuado y no se fabrica bajo pedido individual ni se importa desde otros mercados. Atención a clientes nunca promete el regreso de un producto descontinuado salvo que exista un anuncio oficial publicado por Wellmart; para ayudarte a elegir un reemplazo, el operador puede sugerirte productos activos vigentes de la misma categoría o familia olfativa como Cuidado corporal, Fragancia u Hogar.
+
+Sección 4. Solución cuando un artículo a reponer por garantía está agotado
+Si solicitas dentro de los 30 días naturales desde la entrega la reposición de un artículo recibido como producto defectuoso, producto equivocado o con daño en tránsito y dicha referencia ya se encuentra agotada o fue descontinuada en tu país, Wellmart no envía otra fragancia distinta sin tu aprobación expresa. En ese escenario se procede a emitir el reembolso del importe neto pagado por la unidad afectada en un plazo de 1 a 3 días naturales, o si acudes a una tienda física de tu país puedes optar por un cambio equivalente disponible.

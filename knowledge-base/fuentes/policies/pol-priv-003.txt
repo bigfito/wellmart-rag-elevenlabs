@@ -1,0 +1,35 @@
+ID de política: POL-PRIV-003
+Nombre: Derechos sobre los datos personales
+Tipo: terms
+Categoría: privacy
+Subcategoría: derechos del titular
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Oficina de Privacidad y Cumplimiento de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PRIV-001, POL-PRIV-002, POL-ATEN-002, POL-FIDE-006
+Estado: active
+
+Sección 1. Derechos de acceso, corrección, eliminación y oposición
+Como cliente registrado de Wellmart en México, Colombia, Perú, Chile, Argentina, España o Portugal tienes derecho en todo momento a conocer qué datos personales conserva la empresa sobre tu perfil, solicitar la rectificación de información inexacta o desactualizada, pedir la eliminación de tu cuenta digital y de tus preferencias guardadas, u oponerte al uso de tus datos para fines comerciales no esenciales. La actualización cotidiana de teléfono y libreta de direcciones también está disponible de inmediato desde tu perfil en tienda.wellmart.example.
+
+Sección 2. Canal oficial de solicitud y plazo de respuesta de 15 días hábiles
+Para ejercer formalmente tus derechos de acceso, rectificación, eliminación u oposición debes enviar tu solicitud desde el correo electrónico asociado a tu perfil hacia privacidad@wellmart.example, o pedir en soporte.wellmart.example que el operador derive tu caso a Privacidad y Datos Personales. Con el fin de impedir que terceros accedan o borren tu información, el equipo valida la titularidad de la cuenta y emite resolución formal y gratuita en un plazo máximo de 15 días hábiles contados desde la recepción completa de la solicitud.
+
+Sección 3. Efectos de la eliminación de cuenta y bloqueo contable por 5 años
+Cuando solicitas la eliminación de tu cuenta y se confirma que no tienes pedidos en tránsito ni reembolsos pendientes de resolución, Wellmart suprime en un máximo de 15 días hábiles tu acceso digital, tus preferencias almacenadas, tu libreta de direcciones activas y tu membresía de Círculo Aura con pérdida definitiva de puntos. Los registros transaccionales históricos de órdenes, líneas, pagos y devoluciones no se destruyen de inmediato, sino que permanecen bloqueados fuera de uso comercial durante 5 años exclusivamente para respaldo contable, auditoría interna y atención de garantías.
+
+Sección 4. Inmutabilidad de direcciones históricas en pedidos anteriores
+Corregir o eliminar una dirección dentro de tu libreta de cliente actualiza únicamente las opciones disponibles para pedidos futuros y no reescribe la copia histórica del domicilio que quedó impresa en órdenes ya enviadas o entregadas con anterioridad, dado que ese registro acredita el destino real donde se ejecutó el despacho. Una vez cumplido el periodo de resguardo contable bloqueado de 5 años posteriores a la baja de la cuenta, los datos personales asociados a esos registros históricos se anonimizan de manera definitiva.

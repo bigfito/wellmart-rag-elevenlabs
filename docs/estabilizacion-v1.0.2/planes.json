@@ -1,0 +1,816 @@
+{
+  "sha256_sql": "04d2892a82273be52cb19c34b979860aa9c3a88ca2b3e9489442349139c42f9d",
+  "planes": {
+    "pan_cliente_por_correo": {
+      "Node Type": "Seq Scan",
+      "Relation Name": "cliente",
+      "Plans": [
+        {
+          "Node Type": "Aggregate",
+          "Strategy": "Plain",
+          "Parent Relationship": "SubPlan",
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Inner",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Relation Name": "cliente",
+                  "Parent Relationship": "Outer"
+                },
+                {
+                  "Node Type": "Index Only Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "orden",
+                  "Index Name": "orden_cliente_fecha_idx",
+                  "Parent Relationship": "Inner"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "pan_cliente_por_telefono": {
+      "Node Type": "Sort",
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "cliente",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Aggregate",
+              "Strategy": "Plain",
+              "Parent Relationship": "SubPlan",
+              "Plans": [
+                {
+                  "Node Type": "Nested Loop",
+                  "Join Type": "Inner",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Relation Name": "cliente",
+                      "Parent Relationship": "Outer"
+                    },
+                    {
+                      "Node Type": "Index Only Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "orden",
+                      "Index Name": "orden_cliente_fecha_idx",
+                      "Parent Relationship": "Inner"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "pan_cliente_por_numero": {
+      "Node Type": "Seq Scan",
+      "Relation Name": "cliente",
+      "Plans": [
+        {
+          "Node Type": "Aggregate",
+          "Strategy": "Plain",
+          "Parent Relationship": "SubPlan",
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Inner",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Relation Name": "cliente",
+                  "Parent Relationship": "Outer"
+                },
+                {
+                  "Node Type": "Index Only Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "orden",
+                  "Index Name": "orden_cliente_fecha_idx",
+                  "Parent Relationship": "Inner"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "pan_cliente_por_nombre": {
+      "Node Type": "Limit",
+      "Plans": [
+        {
+          "Node Type": "Result",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Sort",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Relation Name": "cliente",
+                  "Parent Relationship": "Outer"
+                }
+              ]
+            },
+            {
+              "Node Type": "Aggregate",
+              "Strategy": "Plain",
+              "Parent Relationship": "SubPlan",
+              "Plans": [
+                {
+                  "Node Type": "Nested Loop",
+                  "Join Type": "Inner",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Relation Name": "cliente",
+                      "Parent Relationship": "Outer"
+                    },
+                    {
+                      "Node Type": "Index Only Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "orden",
+                      "Index Name": "orden_cliente_fecha_idx",
+                      "Parent Relationship": "Inner"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "pan_cliente_por_folio": {
+      "Node Type": "Hash Join",
+      "Join Type": "Inner",
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "cliente",
+          "Parent Relationship": "Outer"
+        },
+        {
+          "Node Type": "Hash",
+          "Parent Relationship": "Inner",
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Scan Direction": "Forward",
+              "Relation Name": "orden",
+              "Index Name": "orden_numero_uk",
+              "Parent Relationship": "Outer"
+            }
+          ]
+        }
+      ]
+    },
+    "pan_pedidos_de_cliente": {
+      "Node Type": "Sort",
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Left",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Left",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Nested Loop",
+                  "Join Type": "Inner",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Relation Name": "cliente",
+                      "Parent Relationship": "Outer"
+                    },
+                    {
+                      "Node Type": "Bitmap Heap Scan",
+                      "Relation Name": "orden",
+                      "Parent Relationship": "Inner",
+                      "Plans": [
+                        {
+                          "Node Type": "Bitmap Index Scan",
+                          "Index Name": "orden_cliente_fecha_idx",
+                          "Parent Relationship": "Outer"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Plain",
+                  "Parent Relationship": "Inner",
+                  "Plans": [
+                    {
+                      "Node Type": "Index Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "detalle_orden",
+                      "Index Name": "detalle_orden_producto_uk",
+                      "Parent Relationship": "Outer"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "Node Type": "Aggregate",
+              "Strategy": "Plain",
+              "Parent Relationship": "Inner",
+              "Plans": [
+                {
+                  "Node Type": "Hash Join",
+                  "Join Type": "Inner",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Relation Name": "devolucion",
+                      "Parent Relationship": "Outer"
+                    },
+                    {
+                      "Node Type": "Hash",
+                      "Parent Relationship": "Inner",
+                      "Plans": [
+                        {
+                          "Node Type": "Index Scan",
+                          "Scan Direction": "Forward",
+                          "Relation Name": "detalle_orden",
+                          "Index Name": "detalle_orden_producto_uk",
+                          "Parent Relationship": "Outer"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "pan_resumen_de_pedido": {
+      "Node Type": "Nested Loop",
+      "Join Type": "Left",
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Left",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Left",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Nested Loop",
+                  "Join Type": "Left",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Nested Loop",
+                      "Join Type": "Inner",
+                      "Parent Relationship": "Outer",
+                      "Plans": [
+                        {
+                          "Node Type": "Index Scan",
+                          "Scan Direction": "Forward",
+                          "Relation Name": "orden",
+                          "Index Name": "orden_numero_uk",
+                          "Parent Relationship": "Outer"
+                        },
+                        {
+                          "Node Type": "Seq Scan",
+                          "Relation Name": "cliente",
+                          "Parent Relationship": "Inner"
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Index Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "tienda",
+                      "Index Name": "tienda_id_pais_uk",
+                      "Parent Relationship": "Inner"
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Plain",
+                  "Parent Relationship": "Inner",
+                  "Plans": [
+                    {
+                      "Node Type": "Index Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "detalle_orden",
+                      "Index Name": "detalle_orden_producto_uk",
+                      "Parent Relationship": "Outer"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "Node Type": "Aggregate",
+              "Strategy": "Plain",
+              "Parent Relationship": "Inner",
+              "Plans": [
+                {
+                  "Node Type": "Hash Join",
+                  "Join Type": "Inner",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Relation Name": "devolucion",
+                      "Parent Relationship": "Outer"
+                    },
+                    {
+                      "Node Type": "Hash",
+                      "Parent Relationship": "Inner",
+                      "Plans": [
+                        {
+                          "Node Type": "Index Scan",
+                          "Scan Direction": "Forward",
+                          "Relation Name": "detalle_orden",
+                          "Index Name": "detalle_orden_producto_uk",
+                          "Parent Relationship": "Outer"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Node Type": "Aggregate",
+          "Strategy": "Plain",
+          "Parent Relationship": "Inner",
+          "Plans": [
+            {
+              "Node Type": "Sort",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Index Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "pago",
+                  "Index Name": "pago_orden_idx",
+                  "Parent Relationship": "Outer"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cop_por_numero": {
+      "Node Type": "Nested Loop",
+      "Join Type": "Left",
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Left",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Left",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Nested Loop",
+                  "Join Type": "Left",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Nested Loop",
+                      "Join Type": "Inner",
+                      "Parent Relationship": "Outer",
+                      "Plans": [
+                        {
+                          "Node Type": "Index Scan",
+                          "Scan Direction": "Forward",
+                          "Relation Name": "orden",
+                          "Index Name": "orden_numero_uk",
+                          "Parent Relationship": "Outer"
+                        },
+                        {
+                          "Node Type": "Seq Scan",
+                          "Relation Name": "cliente",
+                          "Parent Relationship": "Inner"
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Index Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "tienda",
+                      "Index Name": "tienda_id_pais_uk",
+                      "Parent Relationship": "Inner"
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Plain",
+                  "Parent Relationship": "Inner",
+                  "Plans": [
+                    {
+                      "Node Type": "Index Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "detalle_orden",
+                      "Index Name": "detalle_orden_producto_uk",
+                      "Parent Relationship": "Outer"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "Node Type": "Aggregate",
+              "Strategy": "Plain",
+              "Parent Relationship": "Inner",
+              "Plans": [
+                {
+                  "Node Type": "Hash Join",
+                  "Join Type": "Inner",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Relation Name": "devolucion",
+                      "Parent Relationship": "Outer"
+                    },
+                    {
+                      "Node Type": "Hash",
+                      "Parent Relationship": "Inner",
+                      "Plans": [
+                        {
+                          "Node Type": "Index Scan",
+                          "Scan Direction": "Forward",
+                          "Relation Name": "detalle_orden",
+                          "Index Name": "detalle_orden_producto_uk",
+                          "Parent Relationship": "Outer"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "Node Type": "Aggregate",
+          "Strategy": "Plain",
+          "Parent Relationship": "Inner",
+          "Plans": [
+            {
+              "Node Type": "Sort",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Index Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "pago",
+                  "Index Name": "pago_orden_idx",
+                  "Parent Relationship": "Outer"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cop_pedidos_de_cliente": {
+      "Node Type": "Limit",
+      "Plans": [
+        {
+          "Node Type": "Sort",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Left",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Nested Loop",
+                  "Join Type": "Inner",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Relation Name": "cliente",
+                      "Parent Relationship": "Outer"
+                    },
+                    {
+                      "Node Type": "Bitmap Heap Scan",
+                      "Relation Name": "orden",
+                      "Parent Relationship": "Inner",
+                      "Plans": [
+                        {
+                          "Node Type": "Bitmap Index Scan",
+                          "Index Name": "orden_cliente_fecha_idx",
+                          "Parent Relationship": "Outer"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Plain",
+                  "Parent Relationship": "Inner",
+                  "Plans": [
+                    {
+                      "Node Type": "Index Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "detalle_orden",
+                      "Index Name": "detalle_orden_producto_uk",
+                      "Parent Relationship": "Outer"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cop_envio": {
+      "Node Type": "Nested Loop",
+      "Join Type": "Left",
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Inner",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Scan Direction": "Forward",
+              "Relation Name": "orden",
+              "Index Name": "orden_numero_uk",
+              "Parent Relationship": "Outer"
+            },
+            {
+              "Node Type": "Seq Scan",
+              "Relation Name": "cliente",
+              "Parent Relationship": "Inner"
+            }
+          ]
+        },
+        {
+          "Node Type": "Index Scan",
+          "Scan Direction": "Forward",
+          "Relation Name": "tienda",
+          "Index Name": "tienda_id_pais_uk",
+          "Parent Relationship": "Inner"
+        }
+      ]
+    },
+    "cop_lineas": {
+      "Node Type": "Sort",
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Inner",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Inner",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Index Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "orden",
+                  "Index Name": "orden_numero_uk",
+                  "Parent Relationship": "Outer"
+                },
+                {
+                  "Node Type": "Index Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "detalle_orden",
+                  "Index Name": "detalle_orden_producto_uk",
+                  "Parent Relationship": "Inner"
+                }
+              ]
+            },
+            {
+              "Node Type": "Index Scan",
+              "Scan Direction": "Forward",
+              "Relation Name": "producto",
+              "Index Name": "producto_pkey",
+              "Parent Relationship": "Inner"
+            }
+          ]
+        }
+      ]
+    },
+    "cop_devolucion": {
+      "Node Type": "Sort",
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Inner",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Inner",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Nested Loop",
+                  "Join Type": "Inner",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Index Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "orden",
+                      "Index Name": "orden_numero_uk",
+                      "Parent Relationship": "Outer"
+                    },
+                    {
+                      "Node Type": "Index Scan",
+                      "Scan Direction": "Forward",
+                      "Relation Name": "detalle_orden",
+                      "Index Name": "detalle_orden_producto_uk",
+                      "Parent Relationship": "Inner"
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Index Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "devolucion",
+                  "Index Name": "devolucion_detalle_idx",
+                  "Parent Relationship": "Inner"
+                }
+              ]
+            },
+            {
+              "Node Type": "Index Scan",
+              "Scan Direction": "Forward",
+              "Relation Name": "producto",
+              "Index Name": "producto_pkey",
+              "Parent Relationship": "Inner"
+            }
+          ]
+        }
+      ]
+    },
+    "cop_pagos": {
+      "Node Type": "Sort",
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Inner",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Scan Direction": "Forward",
+              "Relation Name": "orden",
+              "Index Name": "orden_numero_uk",
+              "Parent Relationship": "Outer"
+            },
+            {
+              "Node Type": "Index Scan",
+              "Scan Direction": "Forward",
+              "Relation Name": "pago",
+              "Index Name": "pago_orden_idx",
+              "Parent Relationship": "Inner"
+            }
+          ]
+        }
+      ]
+    },
+    "cop_precio": {
+      "Node Type": "Nested Loop",
+      "Join Type": "Inner",
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Inner",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Inner",
+              "Parent Relationship": "Outer",
+              "Plans": [
+                {
+                  "Node Type": "Index Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "producto",
+                  "Index Name": "producto_sku_uk",
+                  "Parent Relationship": "Outer"
+                },
+                {
+                  "Node Type": "Index Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "categoria",
+                  "Index Name": "categoria_pkey",
+                  "Parent Relationship": "Inner"
+                }
+              ]
+            },
+            {
+              "Node Type": "Seq Scan",
+              "Relation Name": "precio_producto",
+              "Parent Relationship": "Inner"
+            }
+          ]
+        },
+        {
+          "Node Type": "Index Only Scan",
+          "Scan Direction": "Forward",
+          "Relation Name": "pais",
+          "Index Name": "pais_codigo_moneda_uk",
+          "Parent Relationship": "Inner"
+        }
+      ]
+    },
+    "cop_catalogo": {
+      "Node Type": "Sort",
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Inner",
+          "Parent Relationship": "Outer",
+          "Plans": [
+            {
+              "Node Type": "Index Only Scan",
+              "Scan Direction": "Forward",
+              "Relation Name": "pais",
+              "Index Name": "pais_codigo_moneda_uk",
+              "Parent Relationship": "Outer"
+            },
+            {
+              "Node Type": "Nested Loop",
+              "Join Type": "Inner",
+              "Parent Relationship": "Inner",
+              "Plans": [
+                {
+                  "Node Type": "Hash Join",
+                  "Join Type": "Inner",
+                  "Parent Relationship": "Outer",
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Relation Name": "producto",
+                      "Parent Relationship": "Outer"
+                    },
+                    {
+                      "Node Type": "Hash",
+                      "Parent Relationship": "Inner",
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Relation Name": "precio_producto",
+                          "Parent Relationship": "Outer"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Index Scan",
+                  "Scan Direction": "Forward",
+                  "Relation Name": "categoria",
+                  "Index Name": "categoria_pkey",
+                  "Parent Relationship": "Inner"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

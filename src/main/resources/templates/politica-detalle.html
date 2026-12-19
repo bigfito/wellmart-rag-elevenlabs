@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${vista.encontrado() ? vista.id() + ' | Wellmart ROC' : 'Detalle de política | Wellmart ROC'}">Política</title>
+  <link rel="stylesheet" th:href="@{/css/wellmart.css}">
+  <link rel="stylesheet" th:href="@{/css/mockups.css}">
+  <link rel="stylesheet" th:href="@{/css/catalogo.css}">
+  <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/interfaz.js}" defer></script>
+</head>
+<body class="pagina-catalogo" data-page="politicas">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <th:block th:replace="~{fragments/header :: cabecera-operador}"></th:block>
+  <th:block th:replace="~{fragments/navigation :: navegacion-principal('politicas')}"></th:block>
+  <main class="page" id="contenido">
+    <a class="btn btn-secondary" id="volver" th:href="${vista.hrefVolver()}">Volver a políticas</a>
+    <div id="detalle">
+      <h1 th:unless="${vista.encontrado()}" th:text="${vista.titulo()}">Detalle</h1>
+      <header th:if="${vista.encontrado()}" class="detalle-encabezado">
+        <div class="cluster"><span class="mono" th:text="${vista.id()}"></span><span th:class="${vista.estadoClase()}" th:text="${vista.estado()}"></span></div>
+        <h1 th:text="${vista.titulo()}"></h1>
+      </header>
+      <div th:if="${vista.aviso() != null}" class="alert alert-warning" role="status"><p th:text="${vista.aviso()}"></p></div>
+      <div th:if="${vista.encontrado()}" class="detalle-cuerpo">
+        <article class="detalle-principal">
+          <nav class="detalle-indice" aria-label="Secciones de la política">
+            <h2>Secciones</h2>
+            <ol>
+              <li th:each="seccion : ${vista.secciones()}"><a th:href="|#seccion-${seccion.numero()}|" th:text="${seccion.titulo()}">Título</a></li>
+            </ol>
+          </nav>
+          <section th:each="seccion : ${vista.secciones()}" class="detalle-bloque" th:id="|seccion-${seccion.numero()}|">
+            <h2 th:text="${seccion.numero() + '. ' + seccion.titulo()}">Sección</h2>
+            <p class="detalle-texto" th:text="${seccion.texto()}"></p>
+          </section>
+          <section th:if="${!vista.relacionadas().isEmpty()}" class="detalle-bloque">
+            <h2>Políticas relacionadas</h2>
+            <ul class="detalle-enlaces"><li th:each="rel : ${vista.relacionadas()}"><a class="mono" th:href="${rel.href()}" th:text="${rel.valor()}"></a></li></ul>
+          </section>
+          <section th:if="${!vista.faqs().isEmpty()}" class="detalle-bloque">
+            <h2>FAQs relacionadas</h2>
+            <ul class="detalle-enlaces"><li th:each="faq : ${vista.faqs()}"><a class="mono" th:href="${faq.href()}" th:text="${faq.valor()}"></a></li></ul>
+          </section>
+        </article>
+        <aside class="detalle-lateral" aria-label="Datos del documento">
+          <h2>Datos del documento</h2>
+          <dl class="detalle-ficha">
+            <div th:each="dato : ${vista.ficha()}">
+              <dt th:text="${dato.etiqueta()}"></dt>
+              <dd><a th:if="${dato.href() != null}" class="mono" th:href="${dato.href()}" th:text="${dato.valor()}"></a><span th:unless="${dato.href() != null}" th:text="${dato.valor()}"></span></dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

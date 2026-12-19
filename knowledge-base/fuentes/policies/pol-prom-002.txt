@@ -1,0 +1,35 @@
+ID de política: POL-PROM-002
+Nombre: Códigos promocionales y cupones
+Tipo: promotion
+Categoría: discounts
+Subcategoría: códigos activos
+Mercado: global
+Idioma: es
+Canal: online
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta: 2027-12-31
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 3
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PROM-001, POL-PROM-004, POL-DEVO-010
+Estado: active
+
+Sección 1. Funcionamiento e ingreso de códigos promocionales en línea
+Los códigos promocionales oficiales de Wellmart son claves alfanuméricas que ingresas en el campo de promoción del carrito en tienda.wellmart.example antes de confirmar el pago en cualquiera de los siete países donde opera la marca. Cada pedido admite únicamente un código promocional registrado. Al validarse un código activo, el sistema aplica el porcentaje de descuento únicamente sobre las líneas de productos que cumplen la categoría elegible y deja en cero el descuento de los artículos excluidos y el costo de envío.
+
+Sección 2. Reglas y vigencia del código promocional BIENVENIDA
+El código promocional BIENVENIDA está vigente desde el 2026-01-01 hasta el 2027-12-31 exclusivamente para compras en línea en tienda.wellmart.example. Otorga un 10 % de descuento sobre el precio de lista de los productos pertenecientes a la categoría Cuidado corporal, quedando excluidos todos los artículos de las categorías Fragancia y Hogar, las tarjetas de regalo y el costo de envío. Está limitado a 1 solo uso por cliente registrado, sin exigir que sea tu primera compra en Wellmart: puedes aplicarlo en cualquier pedido elegible mientras no lo hayas utilizado antes.
+
+Sección 3. Reglas y vigencia del código promocional NUBES15
+El código promocional NUBES15 está vigente desde el 2026-09-01 hasta el 2027-06-30 exclusivamente para compras en línea en tienda.wellmart.example en los siete mercados. Aunque su clave comercial conserva la terminación numérica quince por el nombre interno de la campaña estacional, su beneficio oficial y único es un 10 % de descuento sobre el precio de lista de los productos de la línea Bruma Perfumada dentro de la categoría Fragancia. Quedan excluidos los productos de las categorías Cuidado corporal y Hogar, las tarjetas de regalo y el costo de envío.
+
+Sección 4. Causas por las que un código promocional no aplica descuento
+Si ingresas un código promocional en tienda.wellmart.example y no observas rebaja en una línea o el sistema rechaza la clave, debes verificar cuatro condiciones: que la fecha actual se encuentre dentro del periodo de vigencia de la campaña; que tu carrito incluya al menos un artículo de la categoría o línea elegible del código; que no hayas consumido previamente un código de uso único como BIENVENIDA en tu perfil de cliente; y que el pedido no tenga ya aplicada una promoción automática incompatible como TRIO3X2.

@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-006
+Nombre: Servicio piloto de envío exprés en ciudades capitales
+Tipo: policy
+Categoría: shipping
+Subcategoría: envío exprés en evaluación
+Mercado: global
+Idioma: es
+Canal: online
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto:
+Vigente desde: 2026-11-15
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Operaciones y Logística de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-001, POL-ENVI-002
+Estado: under_review
+
+Sección 1. Condición de documento en revisión no habilitado al público
+Esta política describe la propuesta operativa del servicio piloto de envío exprés de 24 horas en zonas metropolitanas seleccionadas y se encuentra actualmente en estado de revisión interna por la Dirección de Operaciones y Logística de Wellmart. Mientras conserve el estado de documento en revisión, esta modalidad no está activa en tienda.wellmart.example ni en tiendas físicas, y los operadores no deben ofrecerla como opción disponible; la única modalidad de despacho a domicilio vigente sigue siendo el envío estándar de 2 a 8 días naturales.
+
+Sección 2. Cobertura geográfica propuesta para la evaluación logística
+El diseño en revisión contempla evaluar entregas prioritarias dentro de códigos postales céntricos de Ciudad de México con Centro Envíos, Bogotá, Lima y Santiago con Andes Express, y Buenos Aires, Madrid y Lisboa con Rio Guía, manteniendo en Argentina y Portugal una operación cien por ciento digital sin tiendas físicas. La habilitación futura de estas rutas depende de concluir las pruebas de capacidad de despacho diario y de empaque reforzado para envases de vidrio antes de su eventual publicación oficial.
+
+Sección 3. Restricciones técnicas previstas sobre mercancías inflamables
+Dentro del borrador técnico bajo evaluación se prevé excluir del transporte aéreo o exprés acelerado las referencias con base inflamable de la línea Bruma Perfumada y de la línea Difusor de Ambiente cuando el traslado requiera rutas restringidas, limitando inicialmente las pruebas internas a artículos cosméticos no inflamables de Cuidado corporal y sachets textiles. Ninguno de estos criterios de filtrado por familia de producto aplica todavía a los pedidos reales de clientes mientras el servicio permanezca en revisión.
+
+Sección 4. Tarifas tentativas pendientes de aprobación comercial
+Las tarifas adicionales por pedido propuestas para el piloto de envío exprés y su posible exclusión del beneficio de envío gratuito se encuentran pendientes de validación financiera final para las seis monedas oficiales MXN, COP, PEN, CLP, ARS y EUR, razón por la cual no se publican importes autorizados al cliente en esta etapa. Cualquier pregunta de un cliente sobre entregas urgentes en el mismo día o al día siguiente debe responderse informando exclusivamente los plazos y costos vigentes del envío estándar o de recogida en tienda.

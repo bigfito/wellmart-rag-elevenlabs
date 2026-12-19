@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-011
+Nombre: Política general de devoluciones (versión 2025)
+Tipo: policy
+Categoría: returns
+Subcategoría: reglas generales históricas
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2025-01-01
+Vigente hasta: 2025-12-31
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001
+Estado: superseded
+
+Sección 1. Alcance histórico y sustitución normativa
+Este documento recoge la versión histórica de la política general de devoluciones de Wellmart que estuvo en vigor únicamente durante el ejercicio 2025 y quedó sustituida íntegramente por la política vigente POL-DEVO-001 a partir del 2026-01-01. Se conserva en el archivo documental exclusivamente con fines de auditoría y trazabilidad histórica, por lo que sus plazos y restricciones anteriores no deben aplicarse para evaluar ni resolver solicitudes de devolución de pedidos actuales en ninguno de los siete países.
+
+Sección 2. Plazo histórico anterior de 15 días naturales
+Bajo las reglas del ejercicio 2025, el cliente disponía únicamente de un plazo de 15 días naturales contados desde la fecha de entrega registrada del pedido para solicitar cualquier devolución o cambio en línea o en tienda física. Toda solicitud presentada a partir del día dieciséis posterior a la recepción se rechazaba por extemporánea. Dicho plazo histórico de 15 días naturales dejó de aplicarse al entrar en vigor la ampliación oficial a 30 días naturales establecida en la política actual.
+
+Sección 3. Requisito anterior de envase cerrado sin prueba
+En la normativa sustituida de 2025 las devoluciones por cambio de opinión exigían que el artículo conservara su sello intacto sin ningún uso de prueba, rechazándose cualquier crema, loción o bruma que hubiera sido abierta por el cliente. Solamente las reclamaciones por producto defectuoso, producto equivocado o daño en tránsito se admitían con envase abierto dentro del plazo histórico de 15 días naturales. Esta exigencia de envase sin abrir fue reemplazada por el criterio vigente de conservar al menos el 80 % del contenido.
+
+Sección 4. Canales y reembolso bajo la versión sustituida
+Durante la vigencia de esta versión histórica las devoluciones en México, Colombia, Perú, Chile y España se recibían en la tienda física nacional o mediante paquetería autorizada, mientras que en Argentina y Portugal se tramitaban exclusivamente en línea con envío por Rio Guía por no existir tiendas físicas. El reembolso se emitía sobre el importe neto pagado por las unidades aceptadas, sin reintegrar el costo de envío original en devoluciones por cambio de opinión, en un plazo interno de 1 a 3 días naturales.

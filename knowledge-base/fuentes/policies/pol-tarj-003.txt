@@ -1,0 +1,35 @@
+ID de política: POL-TARJ-003
+Nombre: Reembolsos de compras pagadas con tarjeta de regalo
+Tipo: policy
+Categoría: gift_cards
+Subcategoría: reembolsos a tarjeta de regalo
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Finanzas y Pagos de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-TARJ-001, POL-DEVO-005, POL-DEVO-008, POL-PAGO-001
+Estado: active
+
+Sección 1. Reembolso de pedidos liquidados íntegramente con tarjeta de regalo
+Cuando devuelves dentro de los 30 días naturales desde la entrega un pedido elegible que pagaste en su totalidad con una tarjeta de regalo Wellmart, o cuando cancelas antes de su entrega una orden pagada con ese medio, el reembolso nunca se entrega en efectivo ni se transfiere a una cuenta bancaria o de PayPal. Wellmart reintegra el importe correspondiente en un plazo de 1 a 3 días naturales abonándolo de vuelta al saldo de tu tarjeta de regalo o emitiendo una tarjeta de regalo digital nueva en la misma moneda del país de compra.
+
+Sección 2. Orden de reembolso en compras con pago combinado
+En pedidos pagados combinando una tarjeta de regalo Wellmart con una tarjeta de crédito o débito, o con efectivo en tienda física, un reembolso total devuelve a cada uno de los dos medios el monto exacto que cubrió en la transacción original. Cuando el reembolso es parcial, ya sea porque devuelves solo algunas unidades o porque en una devolución por cambio de opinión no se reintegra el envío estándar, Wellmart abona primero a tu tarjeta bancaria o efectivo hasta cubrir el importe pagado en ese medio, y solo el excedente regresa a la tarjeta de regalo.
+
+Sección 3. Emisión de tarjeta de regalo en recibo de regalo y efectivo remoto
+Existen tres supuestos en los que recibes tu reembolso o compensación en una tarjeta de regalo digital Wellmart aunque el pedido original se haya pagado con otro medio: cuando tramitas una devolución presentando un recibo de regalo dentro de los 30 días naturales desde la entrega; cuando solicitas un ajuste de precio procedente dentro de los 7 días naturales desde la fecha de compra; y cuando envías por paquetería nacional la devolución de una compra de tienda física que originalmente se pagó con efectivo en tienda.
+
+Sección 4. Registro contable del pago y estado del pedido en la devolución
+En toda devolución de una compra pagada total o parcialmente con tarjeta de regalo, el registro del pago conserva su importe original cobrado y pasa a estado reembolsado si se devolvió el cien por ciento de ese pago, o a estado parcialmente reembolsado si quedó una fracción no reembolsada como el flete inicial. A su vez, el pedido permanece en estado de orden entregada mientras la devolución figura como solicitada o aprobada, y cambia a orden parcialmente devuelta o a orden devuelta únicamente cuando el reembolso queda emitido.

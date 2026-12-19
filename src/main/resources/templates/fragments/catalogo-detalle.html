@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Ficha de una FAQ. El destino de políticas lo resolverá RF-62; aquí solo se enlaza la sección. -->
+  <div th:fragment="detalle" id="detalle">
+    <h1 th:unless="${vista.encontrado()}" th:text="${vista.titulo()}">Detalle del documento</h1>
+    <header th:if="${vista.encontrado()}" class="detalle-encabezado">
+      <div class="cluster">
+        <span class="mono" th:text="${vista.id()}">FAQ-PROD-001</span>
+        <span th:class="${vista.estado().clase()}">
+          <span aria-hidden="true" th:attr="data-icon=${vista.estado().icono()}"></span>
+          <span th:text="${vista.estado().texto()}">Vigente</span>
+        </span>
+      </div>
+      <h1 th:text="${vista.pregunta()}">Pregunta</h1>
+    </header>
+
+    <th:block th:replace="~{fragments/catalogo-aviso :: aviso}"></th:block>
+
+    <div th:if="${vista.encontrado()}" class="detalle-cuerpo">
+      <article class="detalle-principal">
+        <section th:if="${vista.respuesta() != null}" class="detalle-bloque">
+          <h2>Respuesta</h2>
+          <p class="detalle-texto" th:text="${vista.respuesta()}">Respuesta</p>
+        </section>
+        <section th:if="${vista.condiciones() != null}" class="detalle-bloque">
+          <h2>Condiciones</h2>
+          <p class="detalle-texto" th:text="${vista.condiciones()}">Condiciones</p>
+        </section>
+        <section th:if="${!vista.alternativas().isEmpty()}" class="detalle-bloque">
+          <h2>Otras formas de preguntarlo</h2>
+          <ul class="detalle-lista">
+            <li th:each="alternativa : ${vista.alternativas()}" th:text="${alternativa}">Otra pregunta</li>
+          </ul>
+        </section>
+        <section th:if="${!vista.palabrasClave().isEmpty()}" class="detalle-bloque">
+          <h2>Palabras clave</h2>
+          <ul class="detalle-claves">
+            <li th:each="clave : ${vista.palabrasClave()}" th:text="${clave}">clave</li>
+          </ul>
+        </section>
+        <section th:if="${!vista.fuentes().isEmpty()}" class="detalle-bloque">
+          <h2>Fuentes que la respaldan</h2>
+          <ul class="detalle-enlaces">
+            <li th:each="fuente : ${vista.fuentes()}">
+              <a th:if="${fuente.enlazada()}"
+                 class="mono"
+                 th:href="${fuente.href()}"
+                 th:text="${fuente.principal()}">POL-DEVO-002, sección 5</a>
+              <span th:unless="${fuente.enlazada()}" class="mono" th:text="${fuente.principal()}">WM-CC-2401</span>
+              <span th:if="${fuente.secundario() != null}" th:text="${fuente.secundario()}">Ficha del producto</span>
+            </li>
+          </ul>
+        </section>
+      </article>
+      <aside class="detalle-lateral" aria-label="Datos del documento">
+        <h2>Datos del documento</h2>
+        <dl class="detalle-ficha">
+          <div th:each="dato : ${vista.ficha()}">
+            <dt th:text="${dato.etiqueta()}">Categoría</dt>
+            <dd th:class="${dato.mono()} ? 'mono' : null" th:text="${dato.valor()}">Valor</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>

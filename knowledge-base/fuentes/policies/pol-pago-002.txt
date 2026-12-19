@@ -1,0 +1,35 @@
+ID de política: POL-PAGO-002
+Nombre: Autorización, rechazo y cobro del pago
+Tipo: policy
+Categoría: payments
+Subcategoría: procesamiento de pagos
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Finanzas y Pagos de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PAGO-001, POL-PAGO-003, POL-PEDI-001, POL-PEDI-002
+Estado: active
+
+Sección 1. Ciclo de estados del pago desde pendiente hasta capturado
+Cada registro de pago asociado a un pedido evoluciona a través de estados definidos. Figura como pendiente cuando la orden acaba de crearse y la confirmación del proveedor de pago aún no concluye; pasa a autorizado cuando la institución emisora de tu tarjeta de crédito o débito aprueba y reserva preventivamente el importe sin transferirlo todavía; y queda como capturado en el momento en que Wellmart ejecuta el cobro definitivo con fecha y hora de pago registradas, requisito indispensable para que el pedido avance hacia preparación y entrega.
+
+Sección 2. Liberación de retenciones bancarias en pedidos no concretados
+Una preautorización en estado autorizado aparece temporalmente en los movimientos de tu tarjeta de crédito o débito como saldo retenido, pero no constituye un cobro capturado por Wellmart. Si tu pedido se cancela antes de capturarse el pago o no supera la validación inicial, Wellmart anula de inmediato la solicitud de captura y tu banco emisor libera automáticamente el importe retenido en un plazo de 3 a 5 días hábiles. Si el pedido se cancela mientras el pago seguía en estado pendiente, no se genera retención ni cargo alguno.
+
+Sección 3. Causas habituales de rechazo y reintento seguro de compra
+Cuando un pago con tarjeta de crédito o débito o con PayPal es rechazado durante el proceso de compra en tienda.wellmart.example, la orden no avanza a preparación ni reserva inventario. El rechazo suele obedecer a fondos insuficientes, límites diarios para compras electrónicas fijados por tu entidad financiera, errores de captura en los datos de validación o bloqueos preventivos del emisor; por confidencialidad bancaria Wellmart no recibe el detalle interno de tu banco, por lo que te recomendamos verificar con tu institución o completar un nuevo pedido con otro método de pago admitido.
+
+Sección 4. Resguardo de referencias sin almacenar datos sensibles de tarjeta
+Para proteger tu información financiera en compras en línea y en tiendas físicas, los sistemas de pedidos de Wellmart nunca almacenan el número completo de tu tarjeta de crédito o débito, el código de seguridad CVV ni la fecha de vencimiento del plástico. La validación del cobro se procesa mediante pasarelas certificadas y Wellmart conserva únicamente la forma de pago empleada, el monto, el estado del cobro, la marca temporal del pago capturado y el folio alfanumérico de autorización para atender aclaraciones o procesar reembolsos posteriores.

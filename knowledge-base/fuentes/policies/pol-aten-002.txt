@@ -1,0 +1,35 @@
+ID de política: POL-ATEN-002
+Nombre: Rutas de escalamiento
+Tipo: operational
+Categoría: customer_care
+Subcategoría: escalamiento especializado
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 4
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-ATEN-001, POL-PAGO-003, POL-USO-001, POL-FIDE-003, POL-SEGU-003
+Estado: active
+
+Sección 1. Situaciones que exigen escalamiento humano especializado
+Los operadores de primera línea y el copiloto de soporte nunca resuelven por cuenta propia ni mediante inferencia documental diez situaciones críticas: posible fraude, cargos desconocidos, incidentes de seguridad de cuenta, pedidos que no logran localizarse en sistema, conflictos entre políticas, solicitudes de excepción comercial, discrepancias en reembolsos, puntos o Bonos Aura faltantes, reacciones de salud asociadas al uso de un producto y casos donde la documentación vigente no contiene información suficiente. En todos esos supuestos se registra el folio y se deriva a la ruta especializada correspondiente.
+
+Sección 2. Escalamiento a Seguridad y Fraude y a Calidad de Producto
+Todo reporte de cargos desconocidos en tarjeta o PayPal, fraude con tarjetas de regalo, suplantación de identidad, acceso no autorizado a cuentas o vulnerabilidades digitales se escala de inmediato a Seguridad y Prevención de Fraude en seguridad@wellmart.example, área que aplica bloqueos preventivos y emite primera respuesta en un máximo de 4 horas. Por su parte, cualquier reporte de reacción cutánea, ocular o respiratoria tras usar un artículo o falla grave de seguridad en velas y envases se escala obligatoriamente a Calidad y Seguridad de Producto en calidad@wellmart.example con primera respuesta en 24 horas.
+
+Sección 3. Escalamiento a Soporte de Fidelidad y Supervisión de Operaciones
+Dado que la base de pedidos no almacena puntos ni recompensas, toda reclamación por Puntos Aura faltantes dentro del plazo de 45 días naturales, discrepancias de nivel o reposición de Bonos Aura en devoluciones por defecto se escala a Soporte de Fidelidad Círculo Aura en aura@wellmart.example con resolución en un máximo de 3 días hábiles. Los paquetes extraviados en paquetería, pedidos no localizados, diferencias en montos reembolsados, ajustes de flete en pedidos totalmente defectuosos y solicitudes de excepción a política se escalan a Supervisión de Operaciones y Reembolsos en supervision@wellmart.example con respuesta en 2 días hábiles.
+
+Sección 4. Escalamiento a Privacidad de Datos y a Soporte de Accesibilidad
+Las solicitudes formales para ejercer derechos de acceso, corrección, eliminación u oposición sobre datos personales, así como aclaraciones sobre el bloqueo contable de registros históricos, se derivan al área de Privacidad y Datos Personales en privacidad@wellmart.example, la cual resuelve en un plazo máximo de 15 días hábiles. Finalmente, los requerimientos de asistencia personalizada para navegar o comprar con tecnologías de apoyo y los reportes de barreras digitales en wellmart.example se canalizan a Soporte de Accesibilidad en accesibilidad@wellmart.example con respuesta en un máximo de 24 horas hábiles.

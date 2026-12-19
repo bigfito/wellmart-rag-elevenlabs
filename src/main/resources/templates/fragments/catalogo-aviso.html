@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Aviso del catálogo. El enlace, si existe, ya viene armado para la lista o el detalle. -->
+  <div th:fragment="aviso"
+       th:if="${vista.aviso() != null}"
+       th:class="${vista.aviso().clase()}"
+       th:attr="role=${vista.aviso().rol()}">
+    <span th:attr="data-icon=${vista.aviso().icono()}" aria-hidden="true"></span>
+    <div>
+      <strong class="alert-title" th:text="${vista.aviso().titulo()}">Aviso</strong>
+      <p th:text="${vista.aviso().texto()}">Detalle</p>
+      <a th:if="${vista.aviso().enlace() != null}"
+         class="btn btn-secondary"
+         th:href="${vista.aviso().enlace()}"
+         th:text="${vista.aviso().enlaceTexto()}"
+         th:attr="data-icon=${vista.aviso().enlaceIcono()}">Continuar</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-010
+Nombre: Descuentos, promociones y artículos gratuitos en un reembolso
+Tipo: policy
+Categoría: returns
+Subcategoría: promociones en reembolsos
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-008, POL-PROM-002, POL-PROM-003
+Estado: active
+
+Sección 1. Tope de reembolso sobre el importe neto efectivamente pagado
+Cuando devuelves una o varias unidades de una línea de pedido a la que se aplicó un descuento comercial o un código promocional, el monto a reembolsar se calcula siempre sobre el importe neto que pagaste efectivamente después del descuento, nunca sobre el precio de lista sin rebaja. Si la línea incluye varias unidades del mismo artículo, el descuento registrado en esa línea se divide de manera proporcional entre las unidades compradas, de modo que la suma de reembolsos de una línea jamás supera el importe neto cobrado originalmente por esos productos.
+
+Sección 2. Tratamiento de códigos promocionales tras una devolución
+Los códigos promocionales sujetos a límite de uso, como el código BIENVENIDA de un solo uso por cliente registrado, se consideran utilizados al confirmarse el pedido original y no se reactivan ni se emiten de nuevo cuando devuelves los artículos por cambio de opinión. Si realizas una nueva compra posterior a una devolución voluntaria, pagarás los precios y promociones vigentes en la fecha del nuevo pedido. Únicamente cuando un pedido completo se devuelve por producto defectuoso, producto equivocado o daño en tránsito puedes solicitar a soporte que escale a Supervisión de Operaciones una compensación promocional equivalente.
+
+Sección 3. Devoluciones parciales en promociones por cantidad y artículos bonificados
+En compras beneficiadas con promociones automáticas por cantidad como Trío Aromático 3x2, registrada en la orden con el identificador TRIO3X2 al incluir 3 o más unidades elegibles sin otro código para bonificar una sola unidad de menor precio por pedido, ningún reembolso puede exceder el importe neto cobrado en cada línea. Si devuelves la totalidad de las unidades elegibles del pedido dentro de los 30 días naturales desde la entrega, recibes el importe neto total pagado. Si devuelves solo algunas unidades, cada unidad pagada se reembolsa a su precio y la unidad bonificada no genera reembolso. Si la devolución es por cambio de opinión y conservas menos de 3 unidades elegibles, del reembolso se descuenta el precio de la unidad bonificada, porque el pedido deja de cumplir la promoción.
+
+Sección 4. Impacto de una devolución sobre el umbral de envío gratuito
+Si tu pedido original alcanzó el umbral de envío estándar gratuito de tu país gracias al subtotal neto de productos comprados y posteriormente devuelves parte de los artículos por cambio de opinión, Wellmart no realiza cobros retroactivos de envío sobre tu tarjeta ni descuenta tarifas logísticas adicionales del importe neto de la línea devuelta. Del mismo modo, si en el pedido original pagaste envío estándar porque tu compra no alcanzó el umbral gratuito, dicho costo de envío inicial no se reembolsa al devolver parcial o totalmente los artículos por cambio de opinión.

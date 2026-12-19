@@ -1,0 +1,60 @@
+package cloud.bigfito.rag.service.actividad;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.ZoneId;
+import java.util.List;
+
+import cloud.bigfito.rag.config.copiloto.CopilotoProperties;
+import cloud.bigfito.rag.model.busqueda.ResultadosBusqueda;
+import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
+import cloud.bigfito.rag.service.busqueda.BusquedaConocimientoService;
+import cloud.bigfito.rag.service.copiloto.CopilotoService;
+import cloud.bigfito.rag.service.memoria.ControlConcurrenciaConversacion;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.core.io.ClassPathResource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+class ActividadBusquedaTests {
+
+    private final BusquedaConocimientoService busqueda = mock(BusquedaConocimientoService.class);
+
+    @Test
+    void capacidadesNoAnunciaBusquedaNiComoPendiente() {
+        var eventos = ejecutar("Hey. En qué me puedes ayudar?");
+        assertThat(eventos).extracting(EventoAgente::activityType).doesNotContain("knowledge_search");
+        verifyNoInteractions(busqueda);
+    }
+
+    @Test
+    void saludoConPreguntaComercialAnunciaLaBusquedaAunqueNoHayaCoincidencias() {
+        when(busqueda.buscar(anyString(), any(), anyInt()))
+                .thenReturn(new ResultadosBusqueda("consulta", TipoBusqueda.HIBRIDA, List.of(), List.of()));
+        var eventos = ejecutar("Hola. Leí que solo tengo 15 días para devolver, ¿ese es el plazo actual?");
+        verify(busqueda).buscar(anyString(), any(), anyInt());
+        assertThat(eventos).filteredOn(e -> "knowledge_search".equals(e.activityType()))
+                .extracting(EventoAgente::status).containsExactly("RUNNING", "COMPLETED");
+    }
+
+    private List<EventoAgente> ejecutar(String consulta) {
+        Clock reloj = Clock.systemUTC();
+        var copiloto = new CopilotoService(busqueda, mock(ChatClient.class),
+                CopilotoProperties.basicas(5, Duration.ofSeconds(30)), reloj, () -> false,
+                new ClassPathResource("prompts/instrucciones-sistema.txt"));
+        var servicio = new ServicioEjecucionAgente(copiloto, new ControlConcurrenciaConversacion(),
+                reloj, ZoneId.of("America/Mexico_City"), Runnable::run);
+        String id = servicio.iniciar("ana", null, "conv", "envio", consulta, TipoBusqueda.HIBRIDA).executionId();
+        var eventos = servicio.buscar(id).desde(0);
+        assertThat(eventos).extracting(EventoAgente::eventType).endsWith("AGENT_COMPLETED");
+        return eventos;
+    }
+}

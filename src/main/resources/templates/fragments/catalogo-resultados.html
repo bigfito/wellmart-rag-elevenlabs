@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Tabla, orden y paginación del catálogo. RF-61 puede rellenar la misma vista. -->
+  <section th:fragment="resultados" class="catalogo-resultados" aria-labelledby="resumen">
+    <div class="catalogo-controles">
+      <h2 id="resumen" aria-live="polite" th:text="${vista.resumen()}">FAQs</h2>
+      <form th:if="${vista.mostrarTabla()}"
+            class="catalogo-selectores"
+            id="criterios"
+            method="get"
+            th:action="@{/faqs}">
+        <input type="hidden" name="consulta" th:if="${vista.criterios().consultaEnlace() != null}" th:value="${vista.criterios().consulta()}">
+        <input type="hidden" name="tipo" th:value="${vista.criterios().tipo().codigo()}">
+        <div class="field">
+          <label for="orden">Ordenar por</label>
+          <div class="select-wrap">
+            <select id="orden" name="orden">
+              <option th:if="${vista.criterios().buscando()}" value="relevancia"
+                      th:selected="${vista.criterios().orden().codigo() == 'relevancia'}">Relevancia</option>
+              <option value="id" th:selected="${vista.criterios().orden().codigo() == 'id'}">Identificador</option>
+              <option value="titulo" th:selected="${vista.criterios().orden().codigo() == 'titulo'}">Pregunta</option>
+              <option value="categoria" th:selected="${vista.criterios().orden().codigo() == 'categoria'}">Categoría</option>
+              <option value="verificacion" th:selected="${vista.criterios().orden().codigo() == 'verificacion'}">Fecha de verificación</option>
+              <option value="tamano" th:selected="${vista.criterios().orden().codigo() == 'tamano'}">Tamaño</option>
+              <option value="estado" th:selected="${vista.criterios().orden().codigo() == 'estado'}">Estado</option>
+            </select>
+            <span data-icon="chevron-down"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="direccion">Dirección</label>
+          <div class="select-wrap">
+            <select id="direccion" name="direccion" th:disabled="${vista.criterios().direccionBloqueada()}">
+              <option value="asc" th:selected="${vista.criterios().direccion().codigo() == 'asc'}">Ascendente</option>
+              <option value="desc" th:selected="${vista.criterios().direccion().codigo() == 'desc'}">Descendente</option>
+            </select>
+            <span data-icon="chevron-down"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="tamano">Por página</label>
+          <div class="select-wrap">
+            <select id="tamano" name="tamano">
+              <option value="25" th:selected="${vista.criterios().tamano() == 25}">25</option>
+              <option value="50" th:selected="${vista.criterios().tamano() == 50}">50</option>
+              <option value="100" th:selected="${vista.criterios().tamano() == 100}">100</option>
+            </select>
+            <span data-icon="chevron-down"></span>
+          </div>
+        </div>
+        <div class="field">
+          <button class="btn btn-secondary" id="aplicar" type="submit">Aplicar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="avisos">
+      <th:block th:replace="~{fragments/catalogo-aviso :: aviso}"></th:block>
+    </div>
+
+    <div th:if="${vista.mostrarTabla()}" class="table-scroll" id="tabla-contenedor" tabindex="0" role="region" aria-label="Lista de FAQs">
+      <table class="data-table catalogo-tabla">
+        <caption class="sr-only">FAQs</caption>
+        <thead>
+          <tr>
+            <th th:each="col : ${vista.columnas()}" scope="col" th:class="${col.clase()}" th:attr="aria-sort=${col.ariaSort()}">
+              <a th:if="${col.orden() != null}"
+                 class="orden-columna"
+                 th:href="${col.href()}"
+                 th:text="${col.titulo()}"
+                 th:attr="data-icon=${col.icono()}, aria-label=${col.etiqueta()}">Columna</a>
+              <span th:unless="${col.orden() != null}" th:text="${col.titulo()}">Alcance</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="filas">
+          <tr th:each="fila : ${vista.filas()}">
+            <td th:if="${vista.conLugar()}" class="num" th:text="${fila.lugar()}">1.º</td>
+            <td><span class="mono" th:text="${fila.id()}">FAQ-PROD-001</span></td>
+            <td class="celda-titulo">
+              <a th:href="${fila.href()}"
+                 th:text="${fila.pregunta()}">Pregunta</a>
+              <span th:if="${fila.fragmento() != null}" class="celda-fragmento" th:text="${fila.fragmento()}">Fragmento</span>
+              <span th:if="${fila.origen() != null}" class="celda-secundaria" th:text="${fila.origen()}">Texto: 1.º</span>
+              <span th:if="${fila.notaTiempo() != null}" class="celda-secundaria" th:text="${fila.notaTiempo()}">Información que cambia con el tiempo</span>
+            </td>
+            <td>
+              <span th:text="${fila.categoria()}">Devoluciones</span>
+              <span th:if="${fila.subcategoria() != null}" class="celda-secundaria" th:text="${fila.subcategoria()}">Plazos</span>
+            </td>
+            <td>
+              <span th:text="${fila.alcance()}">General</span>
+              <span th:if="${fila.producto() != null}" class="celda-secundaria" th:text="${fila.producto()}">Producto</span>
+            </td>
+            <td class="celda-fecha" th:text="${fila.verificacion()}">1 ene 2026</td>
+            <td class="num">
+              <span th:text="${fila.tamano()}">120</span>
+              <span class="celda-secundaria">caracteres</span>
+            </td>
+            <td>
+              <span th:class="${fila.estado().clase()}">
+                <span aria-hidden="true" th:attr="data-icon=${fila.estado().icono()}"></span>
+                <span th:text="${fila.estado().texto()}">Vigente</span>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav th:if="${vista.mostrarTabla() and vista.paginacion().resumen() != null}" class="pagination" id="paginacion" aria-label="Páginas de FAQs">
+      <p class="pagination-summary" th:text="${vista.paginacion().resumen()}">1–25 de 87</p>
+      <div th:if="${vista.paginacion().mostrarBotones()}" class="pagination-buttons">
+        <button th:if="${vista.paginacion().anterior() == null}" type="button" class="btn btn-tertiary" disabled data-icon="chevron-left">Anterior</button>
+        <a th:if="${vista.paginacion().anterior() != null}" class="btn btn-tertiary" data-icon="chevron-left"
+           th:href="${vista.paginacion().hrefAnterior()}">Anterior</a>
+        <a th:each="n : ${vista.paginacion().numeros()}"
+           class="btn btn-tertiary page-number"
+           th:href="${n.href()}"
+           th:text="${n.numero()}"
+           th:aria-label="${'Página ' + n.numero()}"
+           th:attr="aria-current=${n.numero() == vista.paginacion().actual()} ? 'page' : null">1</a>
+        <button th:if="${vista.paginacion().siguiente() == null}" type="button" class="btn btn-tertiary" disabled data-icon="chevron-right">Siguiente</button>
+        <a th:if="${vista.paginacion().siguiente() != null}" class="btn btn-tertiary" data-icon="chevron-right"
+           th:href="${vista.paginacion().hrefSiguiente()}">Siguiente</a>
+      </div>
+    </nav>
+  </section>
+</body>
+</html>

@@ -1,0 +1,43 @@
+ID de política: POL-TARJ-001
+Nombre: Compra y uso de tarjetas de regalo
+Tipo: policy
+Categoría: gift_cards
+Subcategoría: adquisición y canje
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Finanzas y Pagos de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-TARJ-002, POL-TARJ-003, POL-PAGO-001, POL-FIDE-003
+Estado: active
+
+Sección 1. Formatos disponibles y límites de compra por país
+Puedes adquirir tarjetas de regalo digitales en tienda.wellmart.example en los siete países donde opera Wellmart y tarjetas físicas en las cinco tiendas propias, dentro de los siguientes importes mínimos y máximos por tarjeta:
+México (MXN): mínimo 100.00, máximo 5000.00
+Colombia (COP): mínimo 30000.00, máximo 1200000.00
+Perú (PEN): mínimo 30.00, máximo 1000.00
+Chile (CLP): mínimo 10000.00, máximo 300000.00
+Argentina (ARS): mínimo 15000.00, máximo 450000.00
+España (EUR): mínimo 10.00, máximo 250.00
+Portugal (EUR): mínimo 10.00, máximo 250.00
+La compra inicial de una tarjeta de regalo no admite códigos promocionales ni genera Puntos Aura.
+
+Sección 2. Uso de tarjetas de regalo en línea y en tiendas físicas
+Toda tarjeta de regalo Wellmart se emite en la moneda oficial del país donde la compraste y solo puede canjearse en pedidos realizados dentro de ese mismo país y moneda. En México, Colombia, Perú, Chile y España puedes utilizar tanto tarjetas físicas como digitales indistintamente en tienda.wellmart.example y en el mostrador de la tienda física nacional. En Argentina y Portugal, donde Wellmart no cuenta con tiendas físicas, solo se comercializan tarjetas de regalo digitales y su canje se efectúa exclusivamente en tienda.wellmart.example.
+
+Sección 3. Combinación de tarjeta de regalo con otro medio de pago
+Si el saldo de tu tarjeta de regalo cubre el total de tu compra incluido el envío estándar aplicable, el pedido se liquida íntegramente con ella y el saldo sobrante permanece disponible en la misma tarjeta para futuras órdenes. Cuando el saldo es insuficiente para cubrir el total, puedes combinar una tarjeta de regalo con una sola tarjeta de crédito o débito en línea o en tienda, o con efectivo en tienda en las cinco sucursales físicas, sin que se permita combinarla con PayPal ni usar dos tarjetas de regalo en la misma orden.
+
+Sección 4. Vigencia sin caducidad y restricciones permanentes de uso
+Las tarjetas de regalo físicas y digitales de Wellmart no tienen fecha de vencimiento ni están sujetas a cargos administrativos por mantenimiento o inactividad. Una vez emitida, una tarjeta de regalo no admite devolución por cambio de opinión, no es reembolsable, no puede canjearse total ni parcialmente por efectivo, no sirve para comprar ni recargar otra tarjeta de regalo y no suma para alcanzar el umbral de envío gratuito cuando la estás comprando, aunque los productos físicos que pagues después con ella sí califican para envío gratis y Puntos Aura.

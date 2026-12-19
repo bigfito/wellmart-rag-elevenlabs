@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consulta transaccional de solo lectura de los pedidos del cliente identificado en Wellmart ROC.">
+  <title th:text="${pedidoDetalle != null ? 'Pedido ' + pedidoDetalle.resumen.numeroOrden + ' | Wellmart ROC' : 'Pedidos del cliente | Wellmart ROC'}">Pedidos del cliente | Wellmart ROC</title>
+  <link rel="stylesheet" th:href="@{/css/wellmart.css}">
+  <link rel="stylesheet" th:href="@{/css/mockups.css}">
+  <link rel="stylesheet" th:href="@{/css/clientes-pedidos.css}">
+  <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/interfaz.js}" defer></script>
+  <script th:src="@{/js/clientes-pedidos.js}" defer></script>
+</head>
+<body data-page="pedidos">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <th:block th:replace="~{fragments/header :: cabecera-operador}"></th:block>
+  <th:block th:replace="~{fragments/navigation :: navegacion-principal('pedidos')}"></th:block>
+
+  <main class="phase1-main clientes-pedidos-main" id="contenido">
+    <div class="page-actions-top">
+      <a class="btn btn-secondary" th:href="@{/home}" data-icon="arrow-left">Volver a la consulta</a>
+    </div>
+
+    <header class="page-header">
+      <h1 th:text="${pedidoDetalle != null ? 'Pedido ' + pedidoDetalle.resumen.numeroOrden : 'Pedidos del cliente'}">Pedidos del cliente</h1>
+      <p th:if="${clienteSeleccionado != null}"
+         th:text="${clienteSeleccionado.nombreCompleto()} + ' · Cliente ' + ${clienteSeleccionado.clienteId}">Ana Solís · Cliente 1</p>
+    </header>
+
+    <div class="alert alert-info" role="status" th:if="${avisoSinCliente != null}">
+      <span data-icon="info-circle"></span>
+      <div>
+        <p th:text="${avisoSinCliente}">Identifica al cliente para consultar sus pedidos.</p>
+        <a class="btn btn-secondary" th:href="@{/home}">Identificar cliente</a>
+      </div>
+    </div>
+
+    <div class="alert alert-error" role="alert" th:if="${errorPedidos != null}">
+      <span data-icon="alert-circle"></span>
+      <p th:text="${errorPedidos}">No pudimos consultar los pedidos.</p>
+    </div>
+
+    <div class="alert alert-warning" role="status" th:if="${pedidoNoEncontrado != null}">
+      <span data-icon="info-circle"></span>
+      <div>
+        <strong class="alert-title">Pedido no disponible</strong>
+        <p th:text="${pedidoNoEncontrado}">No encontramos ese pedido para el cliente identificado.</p>
+        <a class="btn btn-secondary" th:href="@{/pedidos}">Volver a la lista</a>
+      </div>
+    </div>
+
+    <section class="order-section" aria-labelledby="orders-list-title" th:if="${pedidos != null}">
+      <div class="order-list-caption">
+        <h2 id="orders-list-title">Historial de pedidos</h2>
+        <span class="muted" th:text="${#lists.size(pedidos)} + ' pedidos'">0 pedidos</span>
+      </div>
+      <p class="order-empty muted" th:if="${#lists.isEmpty(pedidos)}">Este cliente no tiene pedidos registrados.</p>
+      <div class="table-scroll" th:if="${!#lists.isEmpty(pedidos)}">
+        <table class="data-table">
+          <caption>Pedidos ordenados del más reciente al más antiguo</caption>
+          <thead>
+            <tr><th scope="col">Folio</th><th scope="col">Estado</th><th scope="col">Fecha</th><th scope="col">Entrega</th><th scope="col">Total</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="pedido : ${pedidos}">
+              <td><a class="folio-link" th:href="@{/pedidos/{folio}(folio=${pedido.numeroOrden})}" th:text="${pedido.numeroOrden}">WM-0010</a></td>
+              <td th:insert="~{fragments/status-badge :: estado(${presentador.pedido(pedido.estado)})}"></td>
+              <td>
+                <time th:datetime="${pedido.fechaOrden}"
+                      th:text="${T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(pedido.fechaOrden, zonaHoraria)}">10 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+              </td>
+              <td th:insert="~{fragments/status-badge :: estado(${presentador.entrega(pedido.tipoEntrega)})}"></td>
+              <td class="money" th:text="${#numbers.formatDecimal(pedido.total, 1, 'COMMA', 2, 'POINT')} + ' ' + ${pedido.moneda}">1,250.00 MXN</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <th:block th:if="${pedidoDetalle != null}"
+               th:insert="~{fragments/order-summary :: resumen-pedido(${pedidoDetalle}, ${zonaHoraria})}"></th:block>
+  </main>
+</body>
+</html>

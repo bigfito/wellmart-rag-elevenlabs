@@ -1,0 +1,76 @@
+titulos,grupo,caso,puntaje
+dos temas,parafrasis,p00,0.7909
+dos temas,parafrasis,p12,0.7526
+dos temas,parafrasis,p01,0.8043
+dos temas,parafrasis,p16,0.7724
+dos temas,parafrasis,p02,0.7490
+dos temas,parafrasis,p08,0.7455
+dos temas,parafrasis,p03,0.7879
+dos temas,parafrasis,p15,0.7754
+dos temas,parafrasis,p04,0.7992
+dos temas,parafrasis,p13,0.7530
+dos temas,parafrasis,p05,0.7243
+dos temas,parafrasis,p17,0.7956
+dos temas,parafrasis,p06,0.7968
+dos temas,parafrasis,p14,0.7593
+dos temas,parafrasis,p07,0.7784
+dos temas,parafrasis,p11,0.7868
+dos temas,parafrasis,p09,0.7758
+dos temas,parafrasis,p18,0.8175
+dos temas,parafrasis,p10,0.7414
+dos temas,parafrasis,p19,0.7387
+dos temas,corta,plazo de devolución,0.7539
+un tema,corta,plazo de devolución,0.7782
+dos temas,corta,rastreo de pedido,0.7860
+un tema,corta,rastreo de pedido,0.8197
+dos temas,corta,cobro doble en tarjeta,0.7616
+un tema,corta,cobro doble en tarjeta,0.7992
+dos temas,corta,puntos Aura,0.6913
+un tema,corta,puntos Aura,0.7255
+dos temas,corta,aromas para mascotas,0.8256
+un tema,corta,aromas para mascotas,0.8458
+dos temas,corta,envío gratis,0.7853
+un tema,corta,envío gratis,0.8016
+dos temas,corta,vigencia de tarjeta de regalo,0.7900
+un tema,corta,vigencia de tarjeta de regalo,0.8122
+dos temas,corta,factura,0.7282
+un tema,corta,factura,0.7599
+dos temas,corta,paquete roto,0.7243
+un tema,corta,paquete roto,0.7413
+dos temas,corta,promoción 3x2,0.7296
+un tema,corta,promoción 3x2,0.7623
+dos temas,ajena,0,0.5796
+dos temas,ajena,1,0.5835
+dos temas,ajena,2,0.6107
+dos temas,ajena,3,0.6288
+dos temas,ajena,4,0.6106
+dos temas,ajena,5,0.5807
+dos temas,ajena,6,0.6276
+dos temas,ajena,7,0.6044
+dos temas,ajena,8,0.6465
+dos temas,ajena,9,0.5947
+dos temas,ajena,10,0.6090
+dos temas,ajena,11,0.5519
+dos temas,ajena,12,0.5960
+dos temas,ajena,13,0.6112
+dos temas,ajena,14,0.5797
+dos temas,ajena,15,0.5905
+dos temas,ajena,16,0.5894
+dos temas,ajena,17,0.6720
+dos temas,ajena,18,0.6328
+dos temas,ajena,19,0.6145
+dos temas,cercana,0,0.6212
+dos temas,cercana,1,0.6134
+dos temas,cercana,2,0.6071
+dos temas,cercana,3,0.6875
+dos temas,cercana,4,0.6374
+dos temas,cercana,5,0.6246
+dos temas,cercana,6,0.6767
+dos temas,cercana,7,0.6172
+dos temas,cercana,8,0.6155
+dos temas,cercana,9,0.6429
+dos temas,cercana,10,0.6909
+dos temas,cercana,11,0.5589
+dos temas,cercana,12,0.6259
+dos temas,cercana,13,0.6049
+dos temas,cercana,14,0.6032

@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Wellmart — memoria y operadores en MongoDB",
+    "locale": "es",
+    "output": "data-models/mongodb-model/modelo-memoria.html",
+    "quality_profile": "showcase",
+    "translations": {
+      "legend.erd.pk": "Identificador del documento",
+      "legend.erd.fk": "Referencia a otra colección",
+      "legend.erd.uk": "Índice único"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 150,
+    "gapY": 80
+  },
+  "entities": [
+    {
+      "id": "session",
+      "label": "session",
+      "sublabel": "una conversación",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "_id",
+          "type": "string",
+          "key": "pk"
+        },
+        {
+          "name": "created_at",
+          "type": "date"
+        },
+        {
+          "name": "expires_at",
+          "type": "date"
+        },
+        {
+          "name": "event_version",
+          "type": "long"
+        },
+        {
+          "name": "last_seq",
+          "type": "long"
+        },
+        {
+          "name": "metadata.principal_name",
+          "type": "string",
+          "key": "fk",
+          "references": "usuario.username"
+        },
+        {
+          "name": "metadata.customer_id",
+          "type": "long?"
+        },
+        {
+          "name": "metadata.title",
+          "type": "string? · autoEmbed en Atlas"
+        },
+        {
+          "name": "title_embedding",
+          "type": "double[1024]? · solo local"
+        }
+      ]
+    },
+    {
+      "id": "session_event",
+      "label": "session_event",
+      "sublabel": "un evento de la bitácora",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "_id",
+          "type": "string",
+          "key": "pk"
+        },
+        {
+          "name": "session_id",
+          "type": "string",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "session._id"
+        },
+        {
+          "name": "seq",
+          "type": "long",
+          "key": "uk"
+        },
+        {
+          "name": "timestamp",
+          "type": "date"
+        },
+        {
+          "name": "event_type",
+          "type": "string"
+        },
+        {
+          "name": "message_type",
+          "type": "string?"
+        },
+        {
+          "name": "message_content",
+          "type": "string?"
+        },
+        {
+          "name": "payload",
+          "type": "object"
+        },
+        {
+          "name": "metadata.turn_id",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.search_type",
+          "type": "string?"
+        },
+        {
+          "name": "metadata.sources",
+          "type": "string[]?"
+        },
+        {
+          "name": "metadata.retrieved",
+          "type": "object[]?"
+        },
+        {
+          "name": "metadata.memory_ids",
+          "type": "string[]?",
+          "key": "fk",
+          "references": "customer_memory._id"
+        },
+        {
+          "name": "metadata.steps",
+          "type": "object[]?"
+        },
+        {
+          "name": "metadata.escalation",
+          "type": "object?"
+        },
+        {
+          "name": "expires_at",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "customer_memory",
+      "label": "customer_memory",
+      "sublabel": "una memoria aprobada de un cliente",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "_id",
+          "type": "string",
+          "key": "pk"
+        },
+        {
+          "name": "content",
+          "type": "string · autoEmbed en Atlas"
+        },
+        {
+          "name": "memory_embedding",
+          "type": "double[1024] · solo local"
+        },
+        {
+          "name": "metadata.customer_id",
+          "type": "long",
+          "key": "uk"
+        },
+        {
+          "name": "metadata.kind",
+          "type": "string"
+        },
+        {
+          "name": "metadata.key",
+          "type": "string?",
+          "key": "uk"
+        },
+        {
+          "name": "metadata.session_id",
+          "type": "string",
+          "key": "fk",
+          "references": "session._id"
+        },
+        {
+          "name": "metadata.approved_by",
+          "type": "string",
+          "key": "fk",
+          "references": "usuario.username"
+        },
+        {
+          "name": "metadata.approved_at",
+          "type": "date"
+        },
+        {
+          "name": "metadata.last_used_at",
+          "type": "date"
+        },
+        {
+          "name": "metadata.expires_at",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "usuario",
+      "label": "USUARIO",
+      "sublabel": "un operador que inicia sesión",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "_id",
+          "type": "objectId",
+          "key": "pk"
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "key": "uk"
+        },
+        {
+          "name": "passwordHash",
+          "type": "string"
+        },
+        {
+          "name": "displayName",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "evento_de_sesion",
+      "from": "session_event",
+      "to": "session",
+      "label": "bitácora",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    },
+    {
+      "id": "memoria_de_sesion",
+      "from": "customer_memory",
+      "to": "session",
+      "label": "se propuso en",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed",
+      "labelDy": -16
+    },
+    {
+      "id": "evento_usa_memoria",
+      "from": "session_event",
+      "to": "customer_memory",
+      "label": "usa",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "sesion_de_operador",
+      "from": "session",
+      "to": "usuario",
+      "label": "atiende",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "memoria_aprobada_por",
+      "from": "customer_memory",
+      "to": "usuario",
+      "label": "aprueba",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "right"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Conversación actual (RF-03)",
+      "items": [
+        "Solo se agregan eventos: su contenido no cambia, solo se mueve expires_at",
+        "event_version evita que dos escrituras se pisen",
+        "session_id + seq es único y da el orden de la bitácora",
+        "El detalle de metadata es parcial. ui_turn conserva la vista y memory_proposal identifica la propuesta",
+        "El registro incluye conexión, cierre, fallos y cancelación"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Memoria del cliente (RF-04)",
+      "items": [
+        "Solo se guarda lo que un operador aprobó",
+        "kind: fact es un dato con clave; summary es un resumen",
+        "customer_id + key es único en los datos",
+        "Se recupera con $vectorSearch, filtrando por cliente"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Caducidad y privacidad",
+      "items": [
+        "La conversación caduca 30 días después del último mensaje",
+        "La memoria caduca 12 meses después de su último uso",
+        "USUARIO guarda el hash BCrypt, nunca la contraseña",
+        "customer_id enlaza con cliente_id. El texto libre de una consulta puede contener datos personales",
+        "Un tipo con ? es opcional: sin valor, el campo no se escribe"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Vectores por perfil",
+      "items": [
+        "En Atlas, los índices autoEmbed generan vectores de voyage-4 a partir de metadata.title y content. La aplicación consulta con texto.",
+        "title_embedding y memory_embedding describen el laboratorio, que usa voyage-4-nano. Las dos filas están marcadas como solo local."
+      ]
+    }
+  ]
+}

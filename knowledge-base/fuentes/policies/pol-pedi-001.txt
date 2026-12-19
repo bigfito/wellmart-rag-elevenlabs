@@ -1,0 +1,35 @@
+ID de política: POL-PEDI-001
+Nombre: Creación y confirmación del pedido
+Tipo: policy
+Categoría: orders
+Subcategoría: proceso de compra
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PEDI-002, POL-PEDI-003, POL-PAGO-001, POL-PAGO-002
+Estado: active
+
+Sección 1. Requisito obligatorio de cliente identificado en toda compra
+Toda compra realizada en Wellmart, ya sea en tienda.wellmart.example o en el punto de venta de las cinco tiendas físicas propias, debe asociarse obligatoriamente a un perfil de cliente registrado con nombre, apellido y correo electrónico único, pudiendo incluir de forma opcional un número telefónico de contacto. Wellmart no procesa compras anónimas en mostrador ni pedidos en línea como invitado sin registro. Este requisito garantiza la trazabilidad de cada folio WM-XXXX, la localización del comprobante en atención posventa y la acreditación de beneficios cuando perteneces al programa Círculo Aura.
+
+Sección 2. Límites de unidades por artículo y estructura de la orden
+Los pedidos minoristas de Wellmart están destinados exclusivamente al consumo personal o de obsequio y permiten adquirir como máximo 10 unidades de un mismo artículo identificado por su SKU y hasta 30 unidades totales sumando todos los artículos de un mismo pedido. Dentro de una orden cada producto aparece consolidado en una sola línea con su cantidad total, su precio unitario cobrado en la moneda oficial del país de compra y el importe descontado en esa línea si aplicó una promoción vigente. Las solicitudes corporativas por volúmenes superiores se canalizan mediante soporte@wellmart.example.
+
+Sección 3. Precios con impuestos incluidos y cálculo del total del pedido
+Todos los precios de catálogo por país y los costos de envío estándar publicados por Wellmart incluyen los impuestos indirectos aplicables en cada territorio, por lo que nunca se agregan cargos fiscales separados al cierre de la compra. El importe total a pagar de cualquier pedido equivale exactamente a la suma de las cantidades multiplicadas por su precio unitario cobrado, menos los descuentos promocionales aplicados en las líneas elegibles, más el costo de envío cuando la modalidad es envío a domicilio y no alcanzó el umbral gratuito.
+
+Sección 4. Diferencia entre pedido recibido, preautorización y confirmación
+Finalizar el formulario de compra asigna un folio único con formato WM-XXXX en estado de orden recibida, pero ni ese registro inicial ni una preautorización bancaria temporal equivalen todavía a una confirmación definitiva de despacho. El pedido queda confirmado cuando Wellmart verifica la captura o validez del medio de pago y comprueba la existencia física del inventario en el país correspondiente, enviándote el correo oficial de confirmación en un plazo máximo de 30 minutos tras completar tu compra en línea.

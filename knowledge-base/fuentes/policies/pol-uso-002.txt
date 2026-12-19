@@ -1,0 +1,35 @@
+ID de política: POL-USO-002
+Nombre: Almacenamiento y exposición al calor o al frío
+Tipo: policy
+Categoría: product_safety
+Subcategoría: conservación térmica
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Calidad y Seguridad de Producto de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-USO-001, POL-INGR-001, POL-DEVO-007, POL-ENVI-004
+Estado: active
+
+Sección 1. Condiciones recomendadas de almacenamiento entre 15 °C y 25 °C
+Para preservar el perfil aromático, la textura y la estabilidad segura de todos los productos de Cuidado corporal, Fragancia y Hogar de Wellmart, debes almacenarlos en interiores frescos, secos y ventilados a una temperatura constante ubicada entre 15 °C y 25 °C. Evita dejar cremas, bálsamos, brumas, difusores o velas expuestos a la radiación solar directa junto a ventanas, dentro de automóviles estacionados, cerca de calefactores o en cuartos de baño con vapor excesivo sin cerrar firmemente sus tapas después de cada uso.
+
+Sección 2. Efectos físicos del calor intenso o del frío extremo
+La exposición prolongada por encima de 25 °C puede ablandar o derretir parcialmente las ceras de las velas de hogar y los bálsamos, alterar las notas cítricas o florales de las brumas perfumadas y separar la emulsión de cremas y lociones. Por su parte, las temperaturas cercanas o inferiores a la congelación pueden espesar o enturbiar geles de ducha y difusores de ambiente, además de provocar contracción térmica o fisuras en recipientes de vidrio; nunca intentes calentar una vela o envase frío con agua hirviendo ni en hornos.
+
+Sección 3. Productos recibidos derretidos o congelados durante el envío
+Si al abrir tu paquete de envío a domicilio observas que una vela, crema, bálsamo, bruma o difusor llegó derretido, congelado, derramado o separado en fases debido a temperaturas extremas ocurridas durante el traslado en Centro Envíos, Andes Express o Rio Guía, el incidente queda cubierto como daño en tránsito. Dispones de 30 días naturales desde la fecha de entrega para reportarlo con fotografías en soporte.wellmart.example, soporte@wellmart.example o en la tienda física de tu país, recibiendo guía de retorno sin costo y reembolso neto o reposición.
+
+Sección 4. Exclusión de daños por conservación inadecuada tras la entrega
+No califican como producto defectuoso ni como daño en tránsito las alteraciones de olor, color, consistencia o forma ocasionadas después de la entrega por haber dejado el artículo al sol, dentro de un vehículo cerrado, junto a estufas o expuesto a humedad o congelación doméstica fuera del rango recomendado de 15 °C a 25 °C. Tampoco proceden reclamaciones sobre velas de hogar cuyos recipientes presenten hollín o sobrecalentamiento derivados de no haber recortado la mecha a 6 mm o de haber superado las 4 horas continuas de encendido.

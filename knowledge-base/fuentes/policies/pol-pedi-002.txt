@@ -1,0 +1,35 @@
+ID de política: POL-PEDI-002
+Nombre: Modificación y cancelación de pedidos
+Tipo: policy
+Categoría: orders
+Subcategoría: cambios y cancelaciones
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Operaciones y Logística de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PEDI-001, POL-ENVI-003, POL-ENVI-005, POL-DEVO-008
+Estado: active
+
+Sección 1. Imposibilidad de modificar artículos, cantidades o cupones
+Una vez que tu pedido ha sido creado con un folio WM-XXXX, el sistema no permite agregar ni quitar productos, alterar las cantidades solicitadas, cambiar la forma de pago elegida ni aplicar de manera retroactiva un código promocional o un Bono Aura que hayas olvidado ingresar al pagar. La única modificación puntual admitida antes de preparación es la corrección de errores en la dirección de entrega dentro del mismo país a través de atención a clientes; para cualquier otro ajuste de productos o promociones debes cancelar el pedido si aún es elegible y crear uno nuevo.
+
+Sección 2. Ventana de cancelación en pedidos con envío a domicilio
+En compras con modalidad de envío estándar a domicilio puedes solicitar la cancelación total sin costo únicamente mientras tu pedido se encuentre en estado de orden recibida o de orden pagada, antes de que el almacén inicie el empaque. En cuanto el pedido cambia a orden en preparación o a orden enviada con paquetería asignada, ya no puede cancelarse en tránsito; en ese caso deberás esperar la entrega efectiva del paquete en tu domicilio y tramitar después una devolución dentro de los 30 días naturales posteriores a la recepción.
+
+Sección 3. Cancelación en pedidos de recogida en tienda y de mostrador
+Si compraste en línea bajo la modalidad de recogida en tienda en México, Colombia, Perú, Chile o España, puedes cancelar el pedido sin penalización en cualquier momento previo a su retiro físico en sucursal, incluso cuando ya figure como orden lista para recoger. En compras presenciales de mostrador en punto de venta, la cancelación solo procede en la misma tienda mientras la orden permanezca pagada y los artículos aún no te hayan sido entregados físicamente; una vez registrada la entrega en mostrador, cualquier desistimiento se procesa como devolución de tienda.
+
+Sección 4. Efectos sobre el pago al cancelar un pedido elegible
+Cuando un pedido se cancela dentro de la ventana permitida, pasa de forma definitiva al estado de orden cancelada sin fecha de entrega registrada. Si el pago se encontraba todavía pendiente, la operación se anula sin ejecutar ningún cargo. Si el pago con tarjeta estaba solo preautorizado, el banco emisor libera la retención en un plazo de 3 a 5 días hábiles. Si el importe ya había sido capturado en tarjeta, PayPal, tarjeta de regalo o efectivo en tienda, Wellmart emite el reembolso del total cobrado en un plazo de 1 a 3 días naturales.

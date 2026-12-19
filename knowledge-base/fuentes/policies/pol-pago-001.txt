@@ -1,0 +1,35 @@
+ID de política: POL-PAGO-001
+Nombre: Métodos de pago aceptados y su combinación
+Tipo: policy
+Categoría: payments
+Subcategoría: medios de pago
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Finanzas y Pagos de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PAGO-002, POL-TARJ-001, POL-DEVO-008
+Estado: active
+
+Sección 1. Métodos de pago admitidos en la tienda en línea
+Para compras realizadas en tienda.wellmart.example en México, Colombia, Perú, Chile, Argentina, España y Portugal, ya sea con envío a domicilio o con recogida en tienda donde exista sucursal, Wellmart acepta exclusivamente tres métodos de pago: tarjeta de crédito o débito habilitada para compras electrónicas en la moneda del país de la orden, cuenta de PayPal y tarjeta de regalo Wellmart emitida en ese mismo país y moneda. En el canal en línea no se acepta efectivo, transferencias bancarias manuales, depósitos en comercios externos ni pago contra entrega.
+
+Sección 2. Métodos de pago admitidos en tiendas físicas
+En el punto de venta de las cinco tiendas físicas propias de Wellmart en Ciudad de México, Bogotá, Lima, Santiago y Madrid puedes pagar tus compras de mostrador o tus pedidos en tienda con envío nacional utilizando tarjeta de crédito o débito, tarjeta de regalo Wellmart del mismo país o efectivo en tienda en la moneda local oficial. En las tiendas físicas no se acepta PayPal. En Argentina y Portugal no existen tiendas físicas, por lo que el pago en efectivo no está disponible en esos dos mercados y toda compra utiliza los medios digitales autorizados.
+
+Sección 3. Reglas para combinar métodos de pago en un mismo pedido
+Wellmart permite combinar dos métodos de pago en una misma orden únicamente cuando utilizas una tarjeta de regalo Wellmart cuyo saldo disponible es inferior al total del pedido. En ese supuesto se descuenta primero el saldo de la tarjeta de regalo y cubres la diferencia restante con una sola tarjeta de crédito o débito, o bien con efectivo en tienda si compras presencialmente en una sucursal física. No se permite dividir un pedido entre dos tarjetas bancarias distintas, usar más de una tarjeta de regalo por orden ni combinar PayPal con ningún otro medio de pago.
+
+Sección 4. Medios no admitidos y moneda obligatoria del cobro
+Todo cobro se procesa íntegramente en la moneda oficial del país donde realizas la compra: MXN en México, COP en Colombia, PEN en Perú, CLP en Chile, ARS en Argentina y EUR en España y Portugal. Wellmart no ofrece planes propios de pagos diferidos, financiamiento en cuotas con terceros, criptomonedas, cheques ni carteras digitales distintas de PayPal. Las tarjetas de regalo solo son válidas en el país y la moneda en que fueron emitidas y no pueden emplearse para adquirir otra tarjeta de regalo.

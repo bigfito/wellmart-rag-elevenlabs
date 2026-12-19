@@ -1,0 +1,35 @@
+ID de política: POL-INGR-002
+Nombre: Declaraciones sobre pruebas, ingredientes excluidos y sensibilidad
+Tipo: policy
+Categoría: product_ingredients
+Subcategoría: pruebas y sensibilidad
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Calidad y Seguridad de Producto de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-INGR-001, POL-USO-001, POL-ATEN-002
+Estado: active
+
+Sección 1. Compromiso oficial de no realización de pruebas en animales
+Wellmart no realiza pruebas en animales en ninguna etapa de investigación, formulación, evaluación o fabricación de sus productos finales de Cuidado corporal, Fragancia y Hogar, ni encarga a laboratorios externos ensayos sobre animales para comercializar sus líneas de marca propia en los siete países donde opera. Esta declaración institucional aplica de manera uniforme a todo el catálogo propio de Wellmart y se sustenta en evaluaciones de seguridad formuladas a partir de materias primas cosméticas conocidas y métodos alternativos de laboratorio.
+
+Sección 2. Alcance de las evaluaciones dermatológicas de tolerancia
+Las líneas cosméticas de aplicación cutánea de Wellmart, como cremas corporales, geles de ducha, lociones de manos y bálsamos, se someten a pruebas dermatológicas estándar destinadas a verificar su tolerancia cosmética general sobre piel sana en condiciones normales de uso externo. Sin embargo, haber superado pruebas dermatológicas o contener extractos de origen vegetal jamás constituye una garantía de hipoalergenicidad absoluta ni asegura ausencia de sensibilidad, irritación o reacción alérgica en una persona determinada, ya que toda piel puede reaccionar ante componentes aromáticos o cosméticos específicos.
+
+Sección 3. Declaraciones sobre ingredientes excluidos y revisión por alergias
+Wellmart informa únicamente las exclusiones técnicas expresamente verificadas en cada familia de producto, como el uso de mechas de algodón 100 % libres de núcleo metálico o plomo en sus velas de hogar. Atención a clientes no declara un producto como libre de un alérgeno específico a menos que dicha mención conste de forma textual en su documentación oficial. Si tienes antecedentes de alergia o sensibilidad a un compuesto concreto, debes revisar íntegramente la etiqueta del envase físico y realizar tu propia consulta con un médico antes de usarlo.
+
+Sección 4. Prohibición de recomendaciones médicas y ruta de escalamiento
+Ni el copiloto ni los operadores de atención a clientes están facultados para emitir diagnósticos médicos, aconsejar el uso de productos durante el embarazo o la lactancia, recomendar artículos para afecciones dermatológicas o respiratorias ni asegurar compatibilidad clínica personal. Cuando consultas por una condición médica previa se te indica acudir con un profesional de la salud; si reportas haber sufrido una reacción adversa tras usar un artículo Wellmart, se te pide suspender su uso y el operador escala obligatoriamente el caso a Calidad y Seguridad de Producto en calidad@wellmart.example con respuesta en 24 horas.

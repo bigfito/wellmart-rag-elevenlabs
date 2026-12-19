@@ -1,0 +1,35 @@
+ID de política: POL-PROM-001
+Nombre: Reglas generales de promociones y descuentos
+Tipo: policy
+Categoría: discounts
+Subcategoría: marco promocional
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PROM-002, POL-PROM-003, POL-PROM-004, POL-DEVO-010
+Estado: active
+
+Sección 1. Carácter temporal y alcance territorial de toda promoción
+Todas las promociones, códigos de descuento, ofertas por cantidad y beneficios especiales publicados por Wellmart constituyen condiciones comerciales dinámicas sujetas estrictamente a sus fechas oficiales de inicio y finalización. Ninguna promoción temporal forma parte de las características permanentes de un producto ni constituye un derecho vitalicio del programa de fidelidad Círculo Aura. Salvo que una campaña indique lo contrario, cada promoción se aplica en la moneda local del país donde realizas la compra dentro de México, Colombia, Perú, Chile, Argentina, España o Portugal.
+
+Sección 2. Aplicación del descuento por línea sobre el precio de lista
+Los descuentos promocionales de Wellmart se calculan exclusivamente sobre el precio unitario de lista de los productos elegibles incluidos en el pedido y quedan registrados como un importe monetario descontado directamente en cada línea beneficiada, nunca sobre el costo de envío estándar. El importe descontado en una línea jamás puede superar el valor de multiplicar la cantidad de unidades por su precio unitario. Todos los importes previos y posteriores al descuento conservan incluidos los impuestos aplicables de cada país.
+
+Sección 3. Obligación de aplicar la promoción antes de confirmar el pedido
+Para recibir cualquier beneficio promocional por código debes ingresar y validar la clave correspondiente en el carrito de tienda.wellmart.example antes de finalizar el pago, mientras que las promociones automáticas vigentes se calculan al reunir los artículos elegibles en la misma transacción. Una vez confirmado el pedido con un folio WM-XXXX, ni el sistema ni atención a clientes pueden agregar códigos promocionales olvidados ni recalcular descuentos de manera retroactiva; solo si el pedido aún es cancelable antes de preparación puedes anularlo y comprar de nuevo.
+
+Sección 4. Disponibilidad de inventario durante campañas promocionales
+La aplicación de cualquier promoción o código de descuento está sujeta a las existencias disponibles en el almacén nacional de tienda.wellmart.example o en la tienda física correspondiente en México, Colombia, Perú, Chile y España al momento de cerrar la compra. Wellmart no emite vales de lluvia, reservas de precio promocional ni preventas sobre artículos agotados durante una campaña. En Argentina y Portugal, donde Wellmart opera únicamente en línea sin tiendas físicas, participan exclusivamente las promociones habilitadas para el canal de comercio electrónico.

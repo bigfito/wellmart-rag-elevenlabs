@@ -1,0 +1,11 @@
+# Ignore everything by default; allow only what Maven + Docker build need
+*
+!pom.xml
+!.mvn/
+!.mvn/**
+!mvnw
+!src/
+!src/main/
+!src/main/**
+!docker/
+!docker/entrypoint.sh

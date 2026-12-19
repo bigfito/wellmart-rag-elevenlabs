@@ -1,0 +1,35 @@
+ID de política: POL-PROM-004
+Nombre: Combinación, exclusiones y restricciones de promociones
+Tipo: policy
+Categoría: discounts
+Subcategoría: restricciones promocionales
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PROM-001, POL-PROM-002, POL-PROM-003, POL-FIDE-004
+Estado: active
+
+Sección 1. Límite estricto de una promoción de descuento por pedido
+En Wellmart cada pedido puede registrar únicamente una promoción de descuento comercial en su campo de código de promoción. Por esta regla no es posible acumular dos códigos promocionales distintos en la misma compra, como BIENVENIDA y NUBES15 a la vez, ni combinar un código promocional con la promoción automática por cantidad Trío Aromático 3x2, la cual ocupa ese mismo campo con el identificador TRIO3X2. Si ingresas un código manual en un carrito que calificaba para TRIO3X2, prevalece únicamente la promoción que selecciones antes de pagar.
+
+Sección 2. Compatibilidad con envío gratuito y con Bonos Aura de fidelidad
+El beneficio de envío estándar gratuito al alcanzar el umbral mínimo de compra de tu país sí es compatible con un código promocional o con la promoción TRIO3X2, siempre que el subtotal neto de los productos del pedido después de restar el descuento promocional siga siendo igual o superior al umbral requerido en tu moneda local. Asimismo, los Bonos Aura emitidos por canje de puntos del programa Círculo Aura funcionan como bonos de recompensa acumulada y pueden aplicarse hasta un máximo de 2 Bonos Aura por pedido sobre productos elegibles.
+
+Sección 3. Conceptos excluidos de cualquier descuento promocional
+Ningún código promocional, cupón estacional ni oferta por cantidad de Wellmart aplica descuentos sobre la compra o recarga de tarjetas de regalo físicas o digitales, ni reduce las tarifas de envío estándar a domicilio cuando el subtotal neto queda por debajo del umbral de envío gratuito del país. Tampoco se permite utilizar códigos promocionales vencidos, transferir códigos personales de un solo uso entre cuentas de distintos clientes ni exigir la aplicación en tienda física de códigos exclusivos del canal en línea como BIENVENIDA o NUBES15.
+
+Sección 4. Prohibición de reventa y uso abusivo de promociones
+Todas las promociones de Wellmart están diseñadas para consumidores finales dentro del límite minorista de 10 unidades por SKU y 30 unidades totales por pedido. Queda prohibida la creación de múltiples cuentas de correo por una misma persona con el propósito de reutilizar códigos limitados a 1 uso por cliente registrado, así como la compra masiva de artículos con descuento para su reventa comercial. Cuando Wellmart detecta abuso comprobado de cupones, puede cancelar pedidos aún no entregados y suspender los beneficios promocionales de las cuentas involucradas.

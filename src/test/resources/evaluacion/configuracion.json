@@ -1,0 +1,13 @@
+{
+  "modelo": "claude-opus-5-5",
+  "esfuerzo": "low",
+  "precioEntradaUsdPorMillon": 4.0,
+  "precioSalidaUsdPorMillon": 20.0,
+  "fechaPrecios": "2026-12-11",
+  "fuentePrecios": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "limiteCostoUsd": 0.50,
+  "tokensEntradaEstimadosPorLlamada": 12000,
+  "tokensSalidaEstimadosPorLlamada": 2000,
+  "maxTokensJuez": 2500,
+  "dependenciasOmitidas": []
+}

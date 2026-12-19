@@ -1,0 +1,35 @@
+ID de política: POL-SEGU-003
+Nombre: Reporte de incidentes de seguridad
+Tipo: policy
+Categoría: security
+Subcategoría: respuesta a incidentes
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Seguridad de la Información de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-SEGU-001, POL-SEGU-002, POL-ATEN-002, POL-PRIV-001
+Estado: active
+
+Sección 1. Canal oficial para reportar suplantación o fallas de seguridad
+Cualquier cliente, visitante o investigador que identifique correos falsos que suplanten la identidad de Wellmart, sitios apócrifos que imiten tienda.wellmart.example, mensajes engañosos sobre entregas o posibles vulnerabilidades técnicas en los portales bajo el dominio wellmart.example puede reportarlos directamente al buzón especializado seguridad@wellmart.example o a través del chat en soporte.wellmart.example. Cuando el reporte ingresa por atención general o teléfono, el operador lo clasifica como prioritario y lo escala de forma obligatoria a Seguridad y Prevención de Fraude.
+
+Sección 2. Información útil al notificar un incidente y resguardo de evidencia
+Al enviar un reporte de seguridad a seguridad@wellmart.example conviene incluir la fecha y hora aproximada del hallazgo, el remitente o dirección fraudulenta observada, capturas de pantalla donde no aparezcan tus contraseñas ni datos completos de tarjeta y, si aplica, el folio WM-XXXX relacionado. Nunca reenvíes ni escribas tu contraseña actual, tu código CVV ni códigos PIN de tarjetas de regalo dentro del reporte. Si sospechas que ingresaste tu clave en una página falsa, cámbiala de inmediato desde tienda.wellmart.example.
+
+Sección 3. Plazo de respuesta de 4 horas y medidas de contención
+Todo incidente recibido o escalado en seguridad@wellmart.example recibe acuse y primera valoración técnica en un plazo máximo de 4 horas. Cuando el reporte involucra riesgo activo sobre una cuenta de cliente, pedidos fraudulentos pendientes de despacho o saldo expuesto de tarjetas de regalo o Círculo Aura, el equipo de seguridad ejecuta de inmediato medidas de contención como el cierre de sesiones abiertas, el bloqueo temporal de credenciales, la retención del despacho logístico y la invalidación de códigos comprometidos mientras concluye el análisis.
+
+Sección 4. Prioridad de las políticas de seguridad y aviso a afectados
+En caso de duda operativa entre agilizar una transacción y proteger la integridad de tu cuenta o de tus medios de pago, las políticas de seguridad de Wellmart prevalecen siempre sobre cualquier procedimiento ordinario o pregunta frecuente general. Si un incidente confirmado llegara a comprometer datos personales de contacto o el historial de tu cuenta, Wellmart te notificará directamente al correo registrado indicando las medidas aplicadas y las recomendaciones preventivas, coordinando el seguimiento con la Oficina de Privacidad en privacidad@wellmart.example.

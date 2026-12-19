@@ -1,0 +1,180 @@
+spring:
+  application:
+    name: rag-mongodb-atlas-11labs
+  profiles:
+    default: atlas
+  config:
+    # Reutiliza las variables del .env del docker compose (misma carpeta raíz).
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:wellmart}
+    # Rol de solo lectura del copiloto (data-models/postgresql-model/03-rol-solo-lectura.sql):
+    # solo lee vistas, en transacciones de solo lectura y con límite de 10 s por consulta.
+    # Nunca el dueño de la base (POSTGRES_USER). Sin POSTGRES_COPILOT_PASSWORD la conexión falla.
+    username: ${POSTGRES_COPILOT_USER:wellmart_copilot}
+    password: ${POSTGRES_COPILOT_PASSWORD:}
+    hikari:
+      # Espera máxima de una conexión del pool, en milisegundos (3 s).
+      connection-timeout: 3000
+      # Las fechas que calcula PostgreSQL (por ejemplo fecha_orden::date) usan la zona de
+      # la aplicación y no la del servidor ni la de la JVM (RF-22).
+      connection-init-sql: SET TIME ZONE '${wellmart.zona-horaria}'
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        model: claude-opus-5-5
+        # En Claude Opus 5.5 el razonamiento siempre está activo y cuenta dentro de este
+        # límite. El valor por omisión de Spring AI (4096) puede cortar la respuesta.
+        max-tokens: 16000
+    vectorstore:
+      # Spring AI no usa su almacén de una colección. Tras B9, atlas-auto-embed calcula
+      # faq, policy, títulos y memorias. El validador admite title_embedding y
+      # memory_embedding por compatibilidad; ese modo no los escribe. El laboratorio sí.
+      # Las búsquedas son agregaciones propias (data-models/mongodb-model/02-consultas-busqueda.js).
+      type: none
+
+wellmart:
+  # Tiempos del driver de MongoDB. Spring Boot 4.2 no los ofrece junto a spring.mongodb.
+  mongodb:
+    seleccion-servidor: 3s
+    conexion: 3s
+    lectura: 15s
+  # Zona horaria única de la aplicación (RF-22). Las fechas se guardan en UTC y se
+  # muestran en esta zona. Es la única propiedad que la define.
+  zona-horaria: America/Mexico_City
+  # Servicio local de embeddings con voyage-4-nano sobre llama.cpp (RF-34).
+  embeddings:
+    url: ${EMBEDDINGS_URL:http://127.0.0.1:8082/v1/embeddings}
+    modelo: voyage-4-nano
+    dimension: 1024
+    tiempo-maximo: 15s
+  # Límites de recuperación sobre las colecciones faq y policy (RF-05, RF-23).
+  busqueda:
+    candidatos-vector: 200
+    por-busqueda-hibrida: 20
+    limite-por-omision: 10
+    limite-maximo: 50
+  # Historial de conversaciones del cliente (RF-30).
+  # Puntaje mínimo medido el 11 dic 2026 con voyage-4-nano y el recurso
+  # test/resources/historial/casos-puntaje-semantico.json (20 títulos, 20 paráfrasis,
+  # 20 ajenas y 15 cercanas al comercio). El puntaje es el coseno de MongoDB,
+  # (1 + coseno) / 2, contra el título emparejado.
+  # Con 0.67: 2 paráfrasis quedaron debajo (0.648 y 0.613) y 5 cercanas al comercio pasaron
+  # (p. ej. pastel de chocolate 0.681, cambiar llanta 0.675, farmacia del hospital 0.715).
+  # Con 0.69: 18 de 20 paráfrasis pasan (2 quedan debajo: ~0.648 y ~0.613; se recuperan por texto
+  # si coincide el título). 0 ajenas pasan. 2 cercanas al comercio aún pasan (p. ej. vacantes en
+  # tienda del centro comercial y horario de farmacia del hospital central).
+  # La híbrida aplica este mínimo en la parte semántica antes del límite de cien resultados.
+  historial:
+    tamano-por-omision: 50
+    limite-busqueda: 100
+    por-busqueda-hibrida: 100
+    puntaje-minimo: 0.69
+  # Orquestación del copiloto y cantidad máxima de fuentes por colección (RF-08, RF-20).
+  copiloto:
+    fuentes-por-lista: 5
+    tiempo-maximo: 60s
+    # Esfuerzo de Claude Opus 5.5 (low, medium, high, xhigh o max). medium es su valor por
+    # omisión; se fija aquí para que no cambie sin aviso.
+    esfuerzo: medium
+    # RF-08: si el mejor resultado no alcanza este puntaje, no se llama al modelo.
+    # Medido el 11 dic 2026 con las diez preguntas de verificar_mongodb.py y diez preguntas
+    # ajenas a Wellmart. Semántica: la buena más baja sacó 0.674 y la ajena más alta 0.667;
+    # con 0.66 pasan las diez buenas y se detienen nueve ajenas. La híbrida usa el puntaje
+    # de su parte semántica. El puntaje de texto no separa unas de otras: queda en 0.
+    umbral-relevancia:
+      texto: 0
+      semantica: 0.66
+      hibrida: 0.66
+    # RF-08: palabras mínimas de la frase que el modelo copia de la fuente.
+    palabras-minimas-cita: 3
+    # RF-35: máximo compartido por todas las herramientas transaccionales de un turno.
+    maximo-herramientas: 3
+  # Acceso de operadores, sesión, alta (perfil seed) y límite de intentos fallidos (RF-29, RF-36, RF-38, RF-39).
+  acceso:
+    cookie-segura: ${WELLMART_COOKIE_SEGURA:false}
+    bcrypt-costo: 12
+    intentos:
+      maximo: 5
+      bloqueo: 15m
+      maximo-por-ip: 20
+      ventana-por-ip: 15m
+      capacidad-maxima: 10000
+    alta:
+      uri: ${MONGODB_ALTA_URI:}
+      archivo: ${WELLMART_ALTA_ARCHIVO:}
+  # Memoria conversacional de corto plazo sobre MongoDB (RF-03).
+  memoria:
+    compactar-desde-turnos: 20
+    conservar-turnos: 10
+    dias-caducidad: 30
+    longitud-maxima-titulo: 120
+  # Memoria de largo plazo del cliente en customer_memory (RF-04).
+  memoria-cliente:
+    # Memorias más cercanas a la pregunta que se recuperan en cada turno ($vectorSearch exacta).
+    maximo-resultados: 5
+    # Puntaje mínimo de $vectorSearch (coseno normalizado de 0 a 1) para usar una memoria.
+    # Medido el 11 dic 2026 con voyage-4-nano, 4 memorias típicas (2 preferencias y 2 resúmenes)
+    # y MemoriaClienteMedicionIT: 10 preguntas del mismo sentido con otras palabras sacaron de
+    # 0.6789 a 0.8231 y las 10 ajenas a Wellmart de 0.5245 a 0.6229. Con 0.66 pasan las 10 relacionadas
+    # y no pasa ninguna ajena; con memorias, 10 de 100 ajenas llaman al modelo, ninguna por memoria.
+    puntaje-minimo: 0.66
+    # Una memoria sin uso caduca a los 12 meses; usarla en una respuesta renueva el plazo.
+    meses-caducidad: 12
+    # Caracteres máximos del resumen al terminar la conversación y de una preferencia propuesta.
+    longitud-maxima-resumen: 400
+    longitud-maxima-propuesta: 200
+
+server:
+  # 8080 lo ocupa Compass Web en el docker compose.
+  port: 8081
+  error:
+    include-exception: never
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+  servlet:
+    session:
+      # RF-36: la sesión vence a las 8 horas sin actividad, viaja solo en la cookie y usa JSESSIONID endurecida.
+      timeout: 8h
+      tracking-modes: cookie
+      cookie:
+        name: JSESSIONID
+        http-only: true
+        same-site: lax
+        secure: ${wellmart.acceso.cookie-segura}
+
+logging:
+  file:
+    # Además de la consola, escribe en este archivo (relativo a la carpeta de arranque).
+    # Queda dentro de target/: git lo ignora y `mvnw clean` lo borra.
+    name: target/logs/rag-mongodb-atlas-11labs.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 100MB
+  level:
+    # Por omisión no se registra el contenido de las consultas: ni SQL con datos de
+    # clientes, ni documentos de MongoDB, ni peticiones al LLM.
+    root: INFO
+    cloud.bigfito.rag: INFO
+
+---
+# Laboratorio con trazas: `mvnw spring-boot:run -Dspring-boot.run.profiles=local,dev`.
+# Registra el contenido de las consultas. Solo con datos sintéticos.
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+logging:
+  level:
+    cloud.bigfito.rag: DEBUG
+    # Peticiones y respuestas del LLM. Solo aplica cuando el ChatClient use SimpleLoggerAdvisor.
+    org.springframework.ai.chat.client.advisor: DEBUG
+    # Sentencias SQL que JdbcClient ejecuta contra PostgreSQL.
+    org.springframework.jdbc.core: DEBUG
+    # Consultas que MongoTemplate ejecuta contra MongoDB.
+    org.springframework.data.mongodb.core.MongoTemplate: DEBUG

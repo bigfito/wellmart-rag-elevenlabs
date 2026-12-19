@@ -1,0 +1,826 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Wellmart ROC · Un turno con MongoDB Atlas o Community",
+    "locale": "es",
+    "output": "docs/wellmart-roc-architecture.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "Paso del flujo (código)"
+        },
+        "cloud": {
+          "label": "Modelo de IA"
+        },
+        "database": {
+          "label": "Almacén de datos"
+        },
+        "frontend": {
+          "label": "Pantallas"
+        },
+        "external": {
+          "label": "Persona o proceso externo"
+        }
+      }
+    },
+    "repository": {
+      "url": "https://github.com/bigfito/wellmart-roc.git",
+      "revision": "4a4d6ca157994d7bab40191c776d4e636796dbd6"
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "cliente",
+      "type": "external",
+      "label": "Cliente",
+      "sublabel": "consulta de atención",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "icon": "person",
+      "sources": [
+        {
+          "path": "docs/guion-demo.md",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "operador",
+      "type": "external",
+      "label": "Operador de soporte",
+      "sublabel": "atención a clientes",
+      "pos": [
+        40,
+        200
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "icon": "person",
+      "sources": [
+        {
+          "path": "docs/guion-demo.md",
+          "line": 13,
+          "end_line": 17
+        },
+        {
+          "path": "src/main/resources/templates/home.html",
+          "line": 258,
+          "end_line": 290
+        }
+      ]
+    },
+    {
+      "id": "pantallas",
+      "type": "frontend",
+      "label": "Pantallas del operador",
+      "sublabel": "Thymeleaf · acceso y chat",
+      "pos": [
+        262,
+        200
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/resources/templates/home.html",
+          "line": 258,
+          "end_line": 290
+        },
+        {
+          "path": "src/main/resources/templates/login.html",
+          "line": 29,
+          "end_line": 67
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 130,
+          "end_line": 134
+        }
+      ]
+    },
+    {
+      "id": "cargar",
+      "type": "backend",
+      "label": "1 · Cargar conversación",
+      "sublabel": "sesión y vista activa",
+      "pos": [
+        458,
+        200
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 381,
+          "end_line": 404
+        },
+        {
+          "path": "src/main/resources/templates/home.html",
+          "line": 119,
+          "end_line": 145
+        }
+      ]
+    },
+    {
+      "id": "memoria",
+      "type": "backend",
+      "label": "2 · Recuperar memoria",
+      "sublabel": "solo si hay cliente",
+      "pos": [
+        654,
+        200
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 798,
+          "end_line": 804
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java",
+          "line": 95,
+          "end_line": 116
+        }
+      ]
+    },
+    {
+      "id": "buscar",
+      "type": "backend",
+      "label": "3 · Buscar conocimiento",
+      "sublabel": "texto · semántica · híbrida",
+      "pos": [
+        850,
+        200
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/busqueda/BusquedaConocimientoService.java",
+          "line": 204,
+          "end_line": 233
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java",
+          "line": 446,
+          "end_line": 463
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java",
+          "line": 193,
+          "end_line": 207
+        }
+      ]
+    },
+    {
+      "id": "modelo",
+      "type": "backend",
+      "label": "4 · Llamar al modelo",
+      "sublabel": "con memoria y pasajes",
+      "pos": [
+        1086,
+        200
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 493,
+          "end_line": 528
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 552,
+          "end_line": 599
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 24,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "comprobar",
+      "type": "backend",
+      "label": "6 · Comprobar respuesta",
+      "sublabel": "vigencia · escalamiento",
+      "pos": [
+        1282,
+        200
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 720,
+          "end_line": 751
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 756,
+          "end_line": 784
+        }
+      ]
+    },
+    {
+      "id": "embeddings",
+      "type": "cloud",
+      "label": "Títulos y memorias",
+      "sublabel": "Atlas · autoEmbed · voyage-4",
+      "tag": "local · voyage-4-nano",
+      "pos": [
+        654,
+        40
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 46,
+          "end_line": 55
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/historial/HistorialService.java",
+          "line": 106,
+          "end_line": 125
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java",
+          "line": 101,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "type": "cloud",
+      "label": "Claude Opus 5.5",
+      "sublabel": "LLM de Anthropic",
+      "pos": [
+        1086,
+        40
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 22,
+          "end_line": 30
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 557,
+          "end_line": 599
+        }
+      ]
+    },
+    {
+      "id": "col-sesion",
+      "type": "database",
+      "label": "session · session_event",
+      "sublabel": "memoria de corto plazo",
+      "pos": [
+        458,
+        390
+      ],
+      "size": [
+        160,
+        70
+      ],
+      "tag": "TTL 30 días",
+      "sources": [
+        {
+          "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
+          "line": 48,
+          "end_line": 79
+        },
+        {
+          "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
+          "line": 215,
+          "end_line": 223
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 106,
+          "end_line": 112
+        }
+      ]
+    },
+    {
+      "id": "col-memoria",
+      "type": "database",
+      "label": "customer_memory",
+      "sublabel": "memoria de largo plazo",
+      "pos": [
+        654,
+        390
+      ],
+      "size": [
+        160,
+        70
+      ],
+      "tag": "TTL 12 meses",
+      "sources": [
+        {
+          "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
+          "line": 161,
+          "end_line": 198
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 114,
+          "end_line": 124
+        },
+        {
+          "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
+          "line": 296,
+          "end_line": 303
+        }
+      ]
+    },
+    {
+      "id": "col-conocimiento",
+      "type": "database",
+      "label": "faq · policy",
+      "sublabel": "Search y Vector Search",
+      "pos": [
+        850,
+        390
+      ],
+      "size": [
+        160,
+        70
+      ],
+      "tag": "solo vigentes",
+      "sources": [
+        {
+          "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
+          "line": 158,
+          "end_line": 186
+        },
+        {
+          "path": "migration/8H-VERIFICACION.md",
+          "line": 14,
+          "end_line": 28
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 4,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "id": "herramienta",
+      "type": "backend",
+      "label": "5 · Herramienta",
+      "sublabel": "pedidos · productos",
+      "pos": [
+        1086,
+        390
+      ],
+      "size": [
+        160,
+        70
+      ],
+      "tag": "máx. 3 por turno",
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java",
+          "line": 29,
+          "end_line": 54
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java",
+          "line": 27,
+          "end_line": 37
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 92,
+          "end_line": 93
+        }
+      ]
+    },
+    {
+      "id": "guardar",
+      "type": "backend",
+      "label": "7 · Guardar el turno",
+      "sublabel": "Respuesta verificada y rastro del turno",
+      "pos": [
+        458,
+        580
+      ],
+      "size": [
+        340,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 756,
+          "end_line": 784
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java",
+          "line": 200,
+          "end_line": 214
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 562,
+          "end_line": 576
+        }
+      ]
+    },
+    {
+      "id": "carga",
+      "type": "external",
+      "label": "Carga del corpus",
+      "sublabel": "60 PDF · por lotes",
+      "pos": [
+        850,
+        580
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "icon": "neutral",
+      "sources": [
+        {
+          "path": "knowledge-base/carga/preparar_documentos.py",
+          "line": 3,
+          "end_line": 17
+        },
+        {
+          "path": "knowledge-base/carga/preparar_documentos.py",
+          "line": 197,
+          "end_line": 221
+        },
+        {
+          "path": "migration/OLA-8-AVANCE.md",
+          "line": 13,
+          "end_line": 17
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL 18.7",
+      "sublabel": "local · pedidos y clientes",
+      "pos": [
+        1086,
+        580
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "solo lectura",
+      "sources": [
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 9,
+          "end_line": 17
+        },
+        {
+          "path": "data-models/postgresql-model/03-rol-solo-lectura.sql",
+          "line": 33,
+          "end_line": 42
+        }
+      ]
+    },
+    {
+      "id": "vectores-fuentes",
+      "type": "cloud",
+      "label": "Vectores de fuentes",
+      "sublabel": "Atlas · autoEmbed · voyage-4",
+      "tag": "local · voyage-4-nano",
+      "pos": [
+        850,
+        40
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/resources/application-atlas.yml",
+          "line": 2,
+          "end_line": 20
+        },
+        {
+          "path": "src/main/resources/application-local.yml",
+          "line": 1,
+          "end_line": 9
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/busqueda/BusquedaConocimientoService.java",
+          "line": 211,
+          "end_line": 230
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Aplicación local · Java 25 · Spring Boot 4.2.0 · Spring AI 2.1.0",
+      "wraps": [
+        "cargar",
+        "memoria",
+        "buscar",
+        "modelo",
+        "comprobar"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Aplicación",
+      "wraps": [
+        "herramienta"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Aplicación",
+      "wraps": [
+        "guardar"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "MongoDB · Atlas M10 por defecto  /  Community + mongot con perfil local",
+      "wraps": [
+        "col-sesion",
+        "col-memoria",
+        "col-conocimiento"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Sin conexión directa a las bases",
+      "wraps": [
+        "claude"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "consulta",
+      "from": "cliente",
+      "to": "operador",
+      "label": "consulta",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "respuesta-cliente",
+      "from": "operador",
+      "to": "cliente",
+      "label": "respuesta",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "pregunta",
+      "from": "operador",
+      "to": "pantallas",
+      "label": "pregunta",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mensaje",
+      "from": "pantallas",
+      "to": "cargar",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f12",
+      "from": "cargar",
+      "to": "memoria",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f23",
+      "from": "memoria",
+      "to": "buscar",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f34",
+      "from": "buscar",
+      "to": "modelo",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f46",
+      "from": "modelo",
+      "to": "comprobar",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lee-sesion",
+      "from": "col-sesion",
+      "to": "cargar",
+      "label": "eventos",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "lee-memoria",
+      "from": "col-memoria",
+      "to": "memoria",
+      "label": "memorias · $vectorSearch",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "vector-pregunta",
+      "from": "memoria",
+      "to": "embeddings",
+      "label": "vectoriza la consulta",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "lee-conocimiento",
+      "from": "col-conocimiento",
+      "to": "buscar",
+      "label": "pasajes vigentes",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "al-modelo",
+      "from": "modelo",
+      "to": "claude",
+      "label": "contexto",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "del-modelo",
+      "from": "claude",
+      "to": "modelo",
+      "label": "texto o solicitud",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "pide-pedido",
+      "from": "modelo",
+      "to": "herramienta",
+      "label": "si la pide",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "resultado",
+      "from": "herramienta",
+      "to": "modelo",
+      "label": "resultado",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "sql",
+      "from": "herramienta",
+      "to": "postgres",
+      "label": "consulta fija",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "a-guardar",
+      "from": "comprobar",
+      "to": "guardar",
+      "label": "respuesta comprobada",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          1362.0,
+          714
+        ],
+        [
+          628.0,
+          714
+        ]
+      ]
+    },
+    {
+      "id": "escribe-sesion",
+      "from": "guardar",
+      "to": "col-sesion",
+      "label": "respuesta + rastro",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "escribe-memoria",
+      "from": "guardar",
+      "to": "col-memoria",
+      "label": "resumen si se aprueba",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "respuesta",
+      "from": "guardar",
+      "to": "pantallas",
+      "label": "respuesta, fuentes y rastro",
+      "fromSide": "left",
+      "toSide": "bottom"
+    },
+    {
+      "id": "carga-docs",
+      "from": "carga",
+      "to": "col-conocimiento",
+      "label": "texto · vector solo local",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "motor-fuentes",
+      "from": "buscar",
+      "to": "vectores-fuentes",
+      "label": "si usa semántica",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Atlas · perfil predeterminado",
+      "items": [
+        "El M10 aloja las seis colecciones de wellmart. USUARIO autentica al operador antes de la consulta.",
+        "En faq y policy, autoEmbed usa voyage-4 al indexar content y al consultar con texto.",
+        "Los títulos y las memorias también usan autoEmbed con voyage-4 (Subfase B). La aplicación envía texto y Atlas lo vectoriza."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Community · perfil local",
+      "items": [
+        "Selecciona local para usar Community Server y mongot en el laboratorio.",
+        "La carga añade los vectores de voyage-4-nano a cada FAQ y sección de política. El mismo modelo vectoriza las consultas.",
+        "Si faltan credenciales de Atlas, el arranque se detiene. Los perfiles son excluyentes."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Qué controla la aplicación",
+      "items": [
+        "El flujo muestra una consulta con búsqueda y llamada al modelo. El servidor resuelve la cortesía y las aclaraciones en local.",
+        "Claude recibe contexto y puede solicitar herramientas. El servidor ejecuta las consultas de lectura y comprueba las citas.",
+        "El canal SSE comunica la actividad del turno. El operador decide si guarda el resumen."
+      ]
+    }
+  ]
+}

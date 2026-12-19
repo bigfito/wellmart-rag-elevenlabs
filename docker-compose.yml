@@ -1,0 +1,262 @@
+# MongoDB Community Server + MongoDB Search (mongot) + Compass Web + PostgreSQL + embeddings
+#
+#   mongo-secrets : one-shot. Genera el keyfile del replica set y el archivo de
+#                   password de mongot en un volumen con permisos 400.
+#   mongod        : MongoDB Community Server 9.0, replica set de un nodo (rs0)
+#                   con keyfile + auth. Su healthcheck inicializa el replica set
+#                   y crea los usuarios (root y mongotUser) de forma idempotente.
+#   mongot        : MongoDB Search. Sincroniza desde mongod y atiende $search /
+#                   $vectorSearch vía gRPC (27028, solo red interna).
+#   compass       : Compass Web (imagen comunitaria, no oficial de MongoDB).
+#   postgres      : PostgreSQL 18.7 con los pedidos (POS y e-commerce).
+#   fechas        : al levantar el stack, y después cada hora, pone al día las fechas
+#                   de los pedidos recientes (últimos 60 días) en la zona
+#                   America/Mexico_City, con 06-actualizar-fechas.sql.
+#   embeddings    : servidor de llama.cpp con voyage-4-nano, el modelo de pesos
+#                   abiertos de Voyage AI. Calcula los vectores en local, sin llave
+#                   de API. La primera vez descarga el modelo (374 MB).
+#   app           : aplicación Java 25 / Spring Boot 4.2.1 (rag-mongodb-atlas-11labs) empaquetada
+#                   con un JRE mínimo creado vía jdeps + jlink sobre Alpine 3.21.
+#
+# Uso: copiar .env.example a .env, ajustar passwords y `docker compose up -d`.
+# Perfil local completo: `$env:SPRING_PROFILES_ACTIVE='local'; docker compose up -d --wait`.
+
+name: rag-mongodb-atlas-11labs
+
+x-mongod-image: &mongod-image mongodb/mongodb-community-server:${MONGODB_VERSION:-9.0.8}-ubi9
+
+services:
+  mongo-secrets:
+    image: *mongod-image
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ ! -s /secrets/keyfile ]; then
+          openssl rand -base64 756 > /secrets/keyfile
+          echo "keyfile generado"
+        fi
+        chown 1000:1000 /secrets/keyfile
+        chmod 400 /secrets/keyfile
+        printf '%s' "$$MONGOT_PASSWORD" > /secrets/mongot-password
+        chown 0:0 /secrets/mongot-password
+        chmod 400 /secrets/mongot-password
+        echo "secretos listos"
+    environment:
+      MONGOT_PASSWORD: ${MONGOT_PASSWORD:?Define MONGOT_PASSWORD en .env}
+    volumes:
+      - mongo-secrets:/secrets
+    restart: "no"
+
+  mongod:
+    image: *mongod-image
+    hostname: mongod
+    entrypoint: ["mongod"]
+    command: ["--config", "/etc/mongod.conf"]
+    stop_grace_period: 60s
+    depends_on:
+      mongo-secrets:
+        condition: service_completed_successfully
+    environment:
+      MONGO_REPLSET_NAME: rs0
+      MONGO_REPLSET_HOST: mongod:27017
+      MONGO_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Define MONGO_ROOT_USERNAME en .env}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Define MONGO_ROOT_PASSWORD en .env}
+      MONGOT_USERNAME: mongotUser
+      MONGOT_PASSWORD: ${MONGOT_PASSWORD:?Define MONGOT_PASSWORD en .env}
+      MONGO_ADMIN_USERNAME: ${MONGO_ADMIN_USERNAME:-}
+      MONGO_ADMIN_PASSWORD: ${MONGO_ADMIN_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    volumes:
+      - ./data/mongo:/data/db
+      - mongo-secrets:/secrets:ro
+      - ./config/mongod.conf:/etc/mongod.conf:ro
+      - ./scripts/mongod-init.js:/scripts/mongod-init.js:ro
+    healthcheck:
+      # Inicializa rs0 y sincroniza los usuarios una vez por contenedor; después solo
+      # verifica PRIMARY, sin autenticarse ni escribir.
+      test: ["CMD", "mongosh", "--quiet", "--norc", "mongodb://localhost:27017/?directConnection=true", "/scripts/mongod-init.js"]
+      interval: 10s
+      timeout: 20s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  mongot:
+    image: mongodb/mongodb-community-search:${MONGOT_VERSION:-1.79.1}
+    hostname: mongot
+    entrypoint: ["/mongot-community/mongot", "--config", "/mongot-community/config.default.yml"]
+    stop_grace_period: 30s
+    depends_on:
+      mongod:
+        condition: service_healthy
+    volumes:
+      - ./data/mongot:/data/mongot
+      - mongo-secrets:/secrets:ro
+      - ./config/mongot.conf:/mongot-community/config.default.yml:ro
+    ports:
+      - "127.0.0.1:${MONGOT_METRICS_PORT:-9946}:9946"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  compass:
+    image: haohanyang/compass-web:${COMPASS_WEB_VERSION:-0.5.2}
+    depends_on:
+      mongod:
+        condition: service_healthy
+    environment:
+      CW_MONGO_URI: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongod:27017/?replicaSet=rs0&authSource=admin
+      CW_APP_NAME: Compass Web
+      # Compass Web entra como administrador y su shell puede ejecutar cualquier comando.
+      # Solo se publica en 127.0.0.1. Para pedir usuario y contraseña en el navegador,
+      # define COMPASS_USERNAME y COMPASS_PASSWORD en .env. Para quitar el shell,
+      # define COMPASS_ENABLE_SHELL=false.
+      CW_ENABLE_SHELL: ${COMPASS_ENABLE_SHELL:-true}
+      CW_BASIC_AUTH_USERNAME: ${COMPASS_USERNAME:-}
+      CW_BASIC_AUTH_PASSWORD: ${COMPASS_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${COMPASS_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:${POSTGRES_VERSION:-18.7}
+    hostname: postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wellmart}
+      POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Desde PostgreSQL 18 la imagen guarda los datos en /var/lib/postgresql/<versión>/docker.
+      - ./data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  fechas:
+    image: postgres:${POSTGRES_VERSION:-18.7}
+    init: true
+    # Se queda encendido y revisa cada hora: así no importa dejar el stack levantado
+    # varios días. Si falla, lo marca en su healthcheck y lo reintenta en un minuto.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo iniciando > /tmp/fechas.estado
+        while true; do
+          if psql -X -q -h postgres -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -v ON_ERROR_STOP=1 -f /scripts/06-actualizar-fechas.sql; then
+            echo listo > /tmp/fechas.estado
+            sleep 3600
+          else
+            echo error > /tmp/fechas.estado
+            sleep 60
+          fi
+        done
+    # La imagen de PostgreSQL pide SIGINT para apagar, que este bucle no atiende.
+    stop_signal: SIGTERM
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wellmart}
+      POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+    volumes:
+      - ./data-models/postgresql-model/06-actualizar-fechas.sql:/scripts/06-actualizar-fechas.sql:ro
+    healthcheck:
+      test: ["CMD", "grep", "-qx", "listo", "/tmp/fechas.estado"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    restart: unless-stopped
+
+  embeddings:
+    image: ghcr.io/ggml-org/llama.cpp:${LLAMACPP_VERSION:-server-b13151}
+    hostname: embeddings
+    # voyage-4-nano necesita llama.cpp b11729 o posterior.
+    # El contexto de 8192 tokens sobra para una FAQ o una sección de política.
+    command:
+      - "-hf"
+      - "${EMBEDDINGS_MODEL:-MongoDB/voyage-4-nano-GGUF:Q8_0}"
+      - "--embedding"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "-c"
+      - "8192"
+      - "-b"
+      - "8192"
+      - "-ub"
+      - "8192"
+    environment:
+      # Carpeta donde llama.cpp guarda el modelo descargado.
+      LLAMA_CACHE: /models
+    ports:
+      - "127.0.0.1:${EMBEDDINGS_PORT:-8082}:8080"
+    volumes:
+      - ./data/embeddings:/models
+    healthcheck:
+      # Responde 503 mientras descarga o carga el modelo.
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 300s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rag-mongodb-atlas-11labs:${APP_VERSION:-0.1.0}
+    hostname: app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      fechas:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-atlas}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-wellmart}
+      POSTGRES_COPILOT_USER: ${POSTGRES_COPILOT_USER:-wellmart_copilot}
+      POSTGRES_COPILOT_PASSWORD: ${POSTGRES_COPILOT_PASSWORD:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      WELLMART_ATLAS_HOST: ${WELLMART_ATLAS_HOST:-}
+      MONGODB_ATLAS_USERNAME: ${MONGODB_ATLAS_USERNAME:-wellmart_app}
+      MONGODB_ATLAS_PASSWORD: ${MONGODB_ATLAS_PASSWORD:-}
+      MONGODB_ATLAS_URI: ${MONGODB_ATLAS_URI:-}
+      MONGODB_URI: ${DOCKER_MONGODB_URI:-${MONGODB_URI:-}}
+      MONGODB_DATABASE: ${MONGODB_DATABASE:-wellmart}
+      EMBEDDINGS_URL: ${DOCKER_EMBEDDINGS_URL:-http://embeddings:8080/v1/embeddings}
+      WELLMART_COOKIE_SEGURA: ${WELLMART_COOKIE_SEGURA:-false}
+      LOGGING_FILE_NAME: /tmp/rag-mongodb-atlas-11labs.log
+      JAVA_OPTS: ${JAVA_OPTS:-}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8081}:8081"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+# Datos: carpetas ./data/mongo, ./data/mongot, ./data/postgres y ./data/embeddings del
+# proyecto (bind mounts).
+# Los secretos siguen en un volumen con nombre porque el keyfile necesita
+# permisos 400, que una carpeta de Windows no conserva.
+volumes:
+  mongo-secrets:

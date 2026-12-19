@@ -1,0 +1,51 @@
+ID de política: POL-ENVI-001
+Nombre: Opciones, destinos y costos de envío
+Tipo: policy
+Categoría: shipping
+Subcategoría: tarifas y cobertura
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Operaciones y Logística de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-002, POL-ENVI-005, POL-PEDI-001
+Estado: active
+
+Sección 1. Modalidad de envío estándar y cobertura nacional por país
+Wellmart ofrece actualmente una única modalidad vigente de envío estándar a domicilio dentro de los siete países donde opera: México, Colombia, Perú, Chile, Argentina, España y Portugal. Todo pedido debe entregarse en una dirección ubicada dentro del mismo país en que se realiza la compra, sin que existan envíos internacionales ni despachos transfronterizos entre mercados. Puedes contratar envío estándar a domicilio tanto al comprar en tienda.wellmart.example en los siete países como al comprar presencialmente en cualquiera de las cinco tiendas físicas solicitando despacho nacional a una dirección registrada en tu perfil.
+
+Sección 2. Operadores logísticos autorizados y plazo estimado de entrega
+Los paquetes de envío estándar se despachan exclusivamente mediante tres paqueterías autorizadas según el territorio: Centro Envíos para envíos dentro de México; Andes Express para envíos en Colombia, Perú y Chile; y Rio Guía para envíos en Argentina, España y Portugal. El plazo total estimado de entrega a domicilio es de 2 a 8 días naturales contados a partir de la fecha de compra, rango que ya incluye el periodo inicial de preparación en almacén y varía según la distancia hacia la ciudad o región de destino dentro de cada país.
+
+Sección 3. Tarifas de envío estándar por país con impuestos incluidos
+Cuando el subtotal neto de productos de tu pedido no alcanza el umbral de envío gratuito, se aplica la tarifa de envío estándar con impuestos incluidos correspondiente al país de compra:
+México (MXN): 99.00
+Colombia (COP): 12000.00
+Perú (PEN): 15.00
+Chile (CLP): 3990.00
+Argentina (ARS): 4500.00
+España (EUR): 3.95 en tramo ligero de hasta 300 g sin velas de hogar ni difusores de ambiente, y 4.50 en tramo regular o frágil de más de 300 g o con velas o difusores
+Portugal (EUR): 3.95 en tramo ligero de hasta 300 g sin velas de hogar ni difusores de ambiente, y 4.50 en tramo regular o frágil de más de 300 g o con velas o difusores
+El peso del pedido suma el peso neto de sus productos: los que se venden por mililitros cuentan 1 g por mililitro y el juego de 3 sachets cuenta 90 g.
+
+Sección 4. Umbrales por país para obtener envío estándar gratuito
+Obtienes envío estándar a domicilio sin costo cuando el importe neto de los productos de tu pedido, calculado después de restar cualquier descuento promocional y sin sumar tarjetas de regalo, iguala o supera el umbral vigente de tu país:
+México (MXN): 900.00
+Colombia (COP): 250000.00
+Perú (PEN): 180.00
+Chile (CLP): 45000.00
+Argentina (ARS): 65000.00
+España (EUR): 50.00
+Portugal (EUR): 50.00
+En Argentina y Portugal el envío a domicilio con Rio Guía es la única modalidad de entrega disponible, ya que en ambos países Wellmart no cuenta con tiendas físicas para recogida presencial.

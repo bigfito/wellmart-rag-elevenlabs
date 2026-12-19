@@ -1,0 +1,342 @@
+Preguntas frecuentes: producto
+Idioma: es
+
+ID: FAQ-PROD-001
+Categoría: product
+Subcategoría: descripción
+Intención: product_description
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: ¿Qué es la Crema Corporal Seda Luna de Azahar y cuál es su presentación?
+Preguntas alternativas: ¿Cómo es la crema corporal Luna de Azahar y qué tamaño tiene su envase? | ¿Cuál es la descripción y gramaje de Luna de Azahar de la línea Crema Corporal Seda?
+Respuesta: Luna de Azahar es una crema corporal humectante de textura sedosa y absorción rápida perteneciente a la línea Crema Corporal Seda, disponible en presentación de 226 g dentro de la categoría Cuidado corporal.
+Detalles: Está formulada para el cuidado diario de la piel normal a seca con un aroma floral cítrico suave inspirado en jardines nocturnos en flor.
+Condiciones:
+Palabras clave: Luna de Azahar, Crema Corporal Seda, 226 g, descripción, Cuidado corporal
+Fuente: Ficha de producto WM-CC-2401
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-002
+Categoría: product
+Subcategoría: beneficios
+Intención: product_benefits
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: ¿Cuáles son los beneficios de la Crema Corporal Seda Luna de Azahar?
+Preguntas alternativas: ¿Qué aporta a la piel la crema corporal Luna de Azahar? | ¿Qué efectos humectantes ofrece Luna de Azahar en el cuidado diario?
+Respuesta: La Crema Corporal Seda Luna de Azahar aporta hidratación continua y confort inmediato después del baño, ayuda a suavizar zonas ásperas como codos y rodillas y deja un acabado ligero no graso sobre la piel.
+Detalles: Además de humectar sin sensación pesada, deja una estela aromática floral delicada apta para el uso cotidiano.
+Condiciones:
+Palabras clave: beneficios, Luna de Azahar, hidratación, acabado no graso, suavidad
+Fuente: Ficha de producto WM-CC-2401
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-003
+Categoría: product
+Subcategoría: fragancia
+Intención: product_fragrance
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: ¿A qué huele la Crema Corporal Seda Luna de Azahar y cuáles son sus notas aromáticas?
+Preguntas alternativas: ¿Cuáles son las notas de fragancia de la crema Luna de Azahar? | ¿Qué familia olfativa y acordes tiene Luna de Azahar?
+Respuesta: Luna de Azahar pertenece a la familia floral luminosa y combina notas de salida de flor de azahar fresca y cáscara de mandarina verde, corazón de jazmín blanco y neroli, y fondo suave de almizcle limpio con madera clara.
+Detalles: Su perfil equilibra el frescor cítrico inicial con un bouquet floral blanco limpio y reconfortante.
+Condiciones:
+Palabras clave: fragancia, notas olfativas, Luna de Azahar, flor de azahar, jazmín, neroli
+Fuente: Ficha de producto WM-CC-2401
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-004
+Categoría: product
+Subcategoría: ingredientes
+Intención: product_ingredients
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: ¿Qué ingredientes destacados contiene la Crema Corporal Seda Luna de Azahar?
+Preguntas alternativas: ¿Cuáles son los componentes principales de la crema corporal Luna de Azahar? | ¿La fórmula de Luna de Azahar contiene manteca de karité y ácido hialurónico?
+Respuesta: Entre sus ingredientes destacados, la Crema Corporal Seda Luna de Azahar incluye manteca de karité, glicerina vegetal, aceite de almendras dulces, ácido hialurónico, vitamina E y extracto aromático de flor de azahar.
+Detalles: Su fórmula no ha sido probada en animales y cuenta con evaluación dermatológica de tolerancia cosmética básica, aunque la lista completa de ingredientes debe revisarse siempre en el envase físico antes de usarla si tienes sensibilidad conocida.
+Condiciones: Las evaluaciones cosméticas no garantizan ausencia de reacciones alérgicas individuales.
+Palabras clave: ingredientes, Luna de Azahar, manteca de karité, ácido hialurónico, sin pruebas en animales
+Fuente: Ficha de producto WM-CC-2401; POL-INGR-001, sección 1; POL-INGR-002, sección 1; POL-INGR-002, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-005
+Categoría: product
+Subcategoría: modo de uso
+Intención: product_usage
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: ¿Cómo se aplica la Crema Corporal Seda Luna de Azahar y qué precauciones debo seguir?
+Preguntas alternativas: ¿Cuál es el modo de uso recomendado de la crema corporal Luna de Azahar? | ¿Qué instrucciones y cuidados aplican al usar Luna de Azahar?
+Respuesta: Debes aplicar una porción generosa de Luna de Azahar sobre la piel limpia y seca del cuerpo, masajeando con movimientos circulares suaves hasta que se absorba por completo, preferentemente después de la ducha.
+Detalles: Es un cosmético exclusivamente para uso externo que debe conservarse entre 15 °C y 25 °C lejos del sol directo, evitando el contacto con los ojos o con piel lesionada.
+Condiciones: Si notas enrojecimiento o molestia, suspende su uso de inmediato, consulta a un profesional de la salud y repórtalo a atención a clientes para su escalamiento a Calidad y Seguridad de Producto.
+Palabras clave: modo de uso, precauciones, Luna de Azahar, uso externo, conservación
+Fuente: Ficha de producto WM-CC-2401; POL-USO-001, sección 1; POL-USO-001, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-006
+Categoría: product
+Subcategoría: descripción
+Intención: product_description
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: ¿Qué es el Gel de Ducha Marea Salada y cuál es el contenido de su envase?
+Preguntas alternativas: ¿Cuál es la descripción y tamaño de presentación del gel corporal Marea Salada? | ¿En qué presentación viene Marea Salada de la línea Gel de Ducha?
+Respuesta: Marea Salada es un gel limpiador corporal de espuma ligera y enjuague rápido perteneciente a la línea Gel de Ducha dentro de Cuidado corporal, presentado en envase de 295 ml.
+Detalles: Está diseñado para la limpieza diaria durante el baño con una experiencia aromática marina y refrescante.
+Condiciones:
+Palabras clave: Marea Salada, Gel de Ducha, 295 ml, descripción, Cuidado corporal
+Fuente: Ficha de producto WM-CC-2403
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-007
+Categoría: product
+Subcategoría: beneficios
+Intención: product_benefits
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: ¿Qué beneficios ofrece el Gel de Ducha Marea Salada en el baño diario?
+Preguntas alternativas: ¿Cuáles son las ventajas de usar el gel corporal Marea Salada? | ¿Qué efecto deja en la piel el Gel de Ducha Marea Salada?
+Respuesta: El Gel de Ducha Marea Salada limpia las impurezas cotidianas sin resecar ni dejar sensación tirante, refresca la piel al instante y la deja lista para recibir loción o crema hidratante después de bañarte.
+Detalles: Su espuma ligera se retira con facilidad bajo el agua tibia sin dejar residuos pesados.
+Condiciones:
+Palabras clave: beneficios, Marea Salada, limpieza suave, frescura, sin sensación tirante
+Fuente: Ficha de producto WM-CC-2403
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-008
+Categoría: product
+Subcategoría: fragancia
+Intención: product_fragrance
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: ¿Cuáles son las notas de fragancia del Gel de Ducha Marea Salada?
+Preguntas alternativas: ¿A qué huele el gel corporal Marea Salada de Wellmart? | ¿Qué familia olfativa y notas componen el aroma de Marea Salada?
+Respuesta: Marea Salada pertenece a la familia acuática fresca, con notas de salida de brisa marina, sal de costa y bergamota, corazón de algas blancas y lirio de agua, y fondo limpio de madera flotante y ámbar mineral.
+Detalles: Ofrece un carácter limpio, vigorizante y costero durante la ducha.
+Condiciones:
+Palabras clave: fragancia, Marea Salada, brisa marina, bergamota, acuática fresca
+Fuente: Ficha de producto WM-CC-2403
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-009
+Categoría: product
+Subcategoría: ingredientes
+Intención: product_ingredients
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: ¿Qué ingredientes destacados tiene el Gel de Ducha Marea Salada?
+Preguntas alternativas: ¿Cuáles son los componentes principales de la fórmula de Marea Salada? | ¿El Gel de Ducha Marea Salada incluye aloe vera y provitamina B5?
+Respuesta: El Gel de Ducha Marea Salada contiene jugo de hoja de aloe vera, provitamina B5 conocida como pantenol, glicerina vegetal, tensioactivos suaves de origen vegetal y extracto mineral marino.
+Detalles: Es una fórmula libre de ensayos en animales y evaluada dermatológicamente para tolerancia básica; la lista íntegra de ingredientes figura impresa en la etiqueta del envase de 295 ml.
+Condiciones: Ninguna prueba dermatológica general garantiza ausencia de sensibilidad particular en cada persona.
+Palabras clave: ingredientes, Marea Salada, aloe vera, pantenol, glicerina vegetal
+Fuente: Ficha de producto WM-CC-2403; POL-INGR-001, sección 1; POL-INGR-002, sección 1; POL-INGR-002, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-010
+Categoría: product
+Subcategoría: modo de uso
+Intención: product_usage
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: ¿Cómo se usa correctamente el Gel de Ducha Marea Salada y qué cuidados requiere?
+Preguntas alternativas: ¿Cuáles son las instrucciones de aplicación y enjuague de Marea Salada? | ¿Qué precauciones debo tomar al bañarme con el Gel de Ducha Marea Salada?
+Respuesta: Coloca una pequeña cantidad de Marea Salada en la mano o en una esponja húmeda, masajea suavemente sobre la piel mojada del cuerpo hasta generar espuma y enjuaga por completo con abundante agua tibia.
+Detalles: Está destinado únicamente a uso externo; evita el contacto con los ojos, enjuaga con abundante agua limpia si ocurre contacto accidental y consérvalo cerrado entre 15 °C y 25 °C.
+Condiciones: Suspende su aplicación de inmediato ante cualquier irritación cutánea y consulta a un profesional médico.
+Palabras clave: modo de uso, Marea Salada, aplicación en ducha, precauciones, uso externo
+Fuente: Ficha de producto WM-CC-2403; POL-USO-001, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-011
+Categoría: product
+Subcategoría: descripción
+Intención: product_description
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: ¿Qué es la Bruma Perfumada Ámbar de Mercado y de qué tamaño es su envase?
+Preguntas alternativas: ¿Cuál es la descripción y volumen de presentación de Ámbar de Mercado? | ¿Cómo es la bruma corporal Ámbar de Mercado de la categoría Fragancia?
+Respuesta: Ámbar de Mercado es una bruma corporal perfumada con atomizador fino perteneciente a la línea Bruma Perfumada de la categoría Fragancia, disponible en presentación de 236 ml.
+Detalles: Está concebida para perfumar la piel de manera envolvente y modulable con un acorde cálido y especiado de inspiración artesanal.
+Condiciones:
+Palabras clave: Ámbar de Mercado, Bruma Perfumada, 236 ml, descripción, Fragancia
+Fuente: Ficha de producto WM-FR-3101
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-012
+Categoría: product
+Subcategoría: beneficios
+Intención: product_benefits
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: ¿Qué beneficios ofrece la Bruma Perfumada Ámbar de Mercado?
+Preguntas alternativas: ¿Cuáles son las ventajas de perfumarse con la bruma Ámbar de Mercado? | ¿Por qué elegir la Bruma Perfumada Ámbar de Mercado para uso diario?
+Respuesta: Ámbar de Mercado permite refrescar y modular la intensidad de tu fragancia a lo largo del día sin resultar pesada, brindando una difusión fina y uniforme sobre la piel.
+Detalles: Puede aplicarse después de una crema corporal neutra o cálida para ayudar a prolongar la permanencia del aroma en la piel.
+Condiciones:
+Palabras clave: beneficios, Ámbar de Mercado, difusión fina, reaplicación diaria, fijación
+Fuente: Ficha de producto WM-FR-3101
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-013
+Categoría: product
+Subcategoría: fragancia
+Intención: product_fragrance
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: ¿Cuáles son las notas olfativas de la Bruma Perfumada Ámbar de Mercado?
+Preguntas alternativas: ¿A qué huele la bruma corporal Ámbar de Mercado? | ¿Qué familia aromática y notas tiene Ámbar de Mercado?
+Respuesta: Ámbar de Mercado pertenece a la familia oriental ambarada, con salida de cardamomo tostado y pimienta rosa suave, corazón de resina de ámbar dorado y flor de canela, y fondo de sándalo cremoso, haba tonka y vainilla seca.
+Detalles: Su evolución deja en la piel una estela cálida, especiada y ligeramente resinosa.
+Condiciones:
+Palabras clave: fragancia, notas olfativas, Ámbar de Mercado, cardamomo, ámbar, sándalo
+Fuente: Ficha de producto WM-FR-3101
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-014
+Categoría: product
+Subcategoría: ingredientes
+Intención: product_ingredients
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: ¿Qué ingredientes destacados componen la Bruma Perfumada Ámbar de Mercado?
+Preguntas alternativas: ¿Cuál es la base e ingredientes principales de la bruma Ámbar de Mercado? | ¿Qué componentes incluye la formulación de Ámbar de Mercado?
+Respuesta: La Bruma Perfumada Ámbar de Mercado está elaborada con alcohol desnaturalizado de grado cosmético, agua purificada, glicerina humectante ligera y una composición aromática de ámbar y especias suaves.
+Detalles: Es un producto libre de pruebas en animales; la declaración completa de ingredientes y posibles alérgenos aromáticos se consulta directamente en la etiqueta física del envase de 236 ml.
+Condiciones:
+Palabras clave: ingredientes, Ámbar de Mercado, alcohol cosmético, glicerina, sin pruebas en animales
+Fuente: Ficha de producto WM-FR-3101; POL-INGR-001, sección 1; POL-INGR-002, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-015
+Categoría: product
+Subcategoría: modo de uso
+Intención: product_usage
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: ¿Cómo debo aplicar la Bruma Perfumada Ámbar de Mercado y qué precauciones tiene?
+Preguntas alternativas: ¿Cuál es el modo de uso y las advertencias de seguridad de Ámbar de Mercado? | ¿A qué distancia se atomiza la bruma Ámbar de Mercado y qué superficies debo evitar?
+Respuesta: Sostén el envase verticalmente a entre 15 y 20 cm del cuerpo y pulveriza de 2 a 4 veces sobre puntos de pulso limpios como muñecas, cuello y antebrazos, dejando secar al aire sin frotar.
+Detalles: Por su base alcohólica es un líquido inflamable de uso externo: mantenlo entre 15 °C y 25 °C lejos de llamas abiertas, chispas y fuentes de calor, y no lo atomices hacia los ojos, piel lesionada, madera barnizada ni telas delicadas.
+Condiciones: Si presentas irritación al aplicarla, suspende su uso de inmediato y consulta a un profesional de la salud.
+Palabras clave: modo de uso, precauciones, Ámbar de Mercado, inflamable, puntos de pulso
+Fuente: Ficha de producto WM-FR-3101; POL-USO-001, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-016
+Categoría: product
+Subcategoría: descripción
+Intención: product_description
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: ¿Qué es la Vela de Hogar Vainilla de Nube y cuál es su peso neto?
+Preguntas alternativas: ¿Cuál es la descripción y tamaño de presentación de la vela Vainilla de Nube? | ¿Cómo es Vainilla de Nube dentro de la categoría Hogar de Wellmart?
+Respuesta: Vainilla de Nube es una vela aromática para interiores en recipiente de vidrio resistente perteneciente a la línea Vela de Hogar de la categoría Hogar, con presentación de 411 g.
+Detalles: Combina ceras de combustión uniforme con mechas de algodón sin plomo para ambientar estancias medianas y amplias con un perfil cálido.
+Condiciones:
+Palabras clave: Vainilla de Nube, Vela de Hogar, 411 g, descripción, categoría Hogar
+Fuente: Ficha de producto WM-HG-4201
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-017
+Categoría: product
+Subcategoría: beneficios
+Intención: product_benefits
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: ¿Qué beneficios ofrece la Vela de Hogar Vainilla de Nube para ambientar espacios?
+Preguntas alternativas: ¿Cuáles son las ventajas de encender la vela aromática Vainilla de Nube en casa? | ¿Qué desempeño aromático brinda la Vela de Hogar Vainilla de Nube?
+Respuesta: La Vela de Hogar Vainilla de Nube distribuye su fragancia de manera constante y equilibrada en salas, comedores o estudios, logrando una fusión pareja de la cera y una atmósfera acogedora.
+Detalles: Sus mechas de algodón sin núcleo metálico favorecen un quemado limpio cuando se respetan las instrucciones de recorte y tiempo máximo de encendido.
+Condiciones:
+Palabras clave: beneficios, Vainilla de Nube, ambientación del hogar, combustión uniforme
+Fuente: Ficha de producto WM-HG-4201
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-018
+Categoría: product
+Subcategoría: fragancia
+Intención: product_fragrance
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: ¿Cuáles son las notas aromáticas de la Vela de Hogar Vainilla de Nube?
+Preguntas alternativas: ¿A qué huele la vela Vainilla de Nube de Wellmart? | ¿Qué familia olfativa y acordes integran la fragancia de Vainilla de Nube?
+Respuesta: Vainilla de Nube pertenece a la familia cálida gourmand suave, con notas de salida de flor de vainilla y leche de almendra tibia, corazón de azúcar morena ligera y heliotropo, y fondo de madera de cachemira con almizcle blanco.
+Detalles: Su combinación envuelve las habitaciones con un aroma dulce equilibrado y maderoso suave.
+Condiciones:
+Palabras clave: fragancia, Vainilla de Nube, flor de vainilla, leche de almendra, madera de cachemira
+Fuente: Ficha de producto WM-HG-4201
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-019
+Categoría: product
+Subcategoría: ingredientes
+Intención: product_ingredients
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: ¿De qué materiales e ingredientes está elaborada la Vela de Hogar Vainilla de Nube?
+Preguntas alternativas: ¿Qué tipo de cera y mechas contiene la vela Vainilla de Nube? | ¿Cuáles son los componentes destacados de la Vela de Hogar Vainilla de Nube?
+Respuesta: La Vela de Hogar Vainilla de Nube está elaborada con una mezcla de cera vegetal de soya y cera refinada de grado aromático, mechas trenzadas de algodón 100 % sin núcleo metálico y aceites aromáticos concentrados de vainilla y maderas suaves.
+Detalles: Ninguno de sus componentes ha sido probado en animales y la información de composición y advertencias figura en la etiqueta adherida a la base del recipiente de vidrio.
+Condiciones:
+Palabras clave: ingredientes, materiales, Vainilla de Nube, cera de soya, mecha de algodón sin plomo
+Fuente: Ficha de producto WM-HG-4201; POL-INGR-001, sección 1; POL-INGR-002, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-020
+Categoría: product
+Subcategoría: modo de uso
+Intención: product_usage
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: ¿Cómo se enciende de forma segura la Vela de Hogar Vainilla de Nube y cuándo debo dejar de usarla?
+Preguntas alternativas: ¿Cuáles son las instrucciones de uso y seguridad de la vela Vainilla de Nube? | ¿A qué medida recorto la mecha y cuántas horas seguidas puedo encender Vainilla de Nube?
+Respuesta: Antes de cada encendido recorta las mechas a 6 mm, colócala sobre una superficie plana resistente al calor lejos de corrientes de aire, niños y mascotas, no la mantengas encendida más de 4 horas continuas y suspende su uso cuando queden 10 mm de cera en el fondo.
+Detalles: Mantén la vela encendida siempre a la vista, no muevas el envase con cera líquida o vidrio caliente, nunca la apagues con agua y almacénala entre 15 °C y 25 °C lejos del sol directo.
+Condiciones: Si notas molestia respiratoria al usarla en interiores, apágala, ventila la habitación, consulta a un profesional médico y repórtalo para escalamiento a Calidad y Seguridad de Producto.
+Palabras clave: modo de uso, seguridad en velas, Vainilla de Nube, mecha 6 mm, máximo 4 horas, 10 mm de cera
+Fuente: Ficha de producto WM-HG-4201; POL-USO-001, sección 3; POL-USO-001, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo

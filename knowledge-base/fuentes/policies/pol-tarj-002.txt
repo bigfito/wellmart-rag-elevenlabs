@@ -1,0 +1,35 @@
+ID de política: POL-TARJ-002
+Nombre: Saldo, pérdida y robo de tarjetas de regalo
+Tipo: policy
+Categoría: gift_cards
+Subcategoría: consulta y protección de saldo
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Finanzas y Pagos de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-TARJ-001, POL-TARJ-003, POL-SEGU-002
+Estado: active
+
+Sección 1. Canales oficiales para consultar el saldo disponible
+Puedes revisar en cualquier momento el saldo exacto y la moneda de tu tarjeta de regalo Wellmart ingresando su número identificador dentro de tu cuenta en tienda.wellmart.example, solicitando la verificación en el chat de soporte.wellmart.example de lunes a domingo de 08:00 a 22:00 hora local, o acudiendo al mostrador de cualquiera de las cinco tiendas físicas propias en Ciudad de México, Bogotá, Lima, Santiago o Madrid. En Argentina y Portugal la consulta de saldo se realiza siempre a través del portal en línea o del chat oficial de soporte.
+
+Sección 2. Reporte de pérdida o robo y bloqueo de saldo remanente
+Debes resguardar tu tarjeta de regalo como dinero en efectivo. En caso de extravío, robo o borrado accidental del correo de entrega, comunícate de inmediato a soporte.wellmart.example o escribe a soporte@wellmart.example acreditando el folio WM-XXXX del pedido donde se adquirió originalmente la tarjeta y el correo del comprador registrado. Si la compra se comprueba y aún existe saldo sin utilizar, Wellmart bloquea el código anterior y emite una nueva tarjeta digital por el saldo remanente intacto; Wellmart nunca repone saldos ya consumidos antes del bloqueo ni tarjetas cuyo folio de compra no pueda acreditarse.
+
+Sección 3. Atención de errores técnicos al aplicar una tarjeta de regalo
+Si al intentar pagar en tienda.wellmart.example el sistema rechaza el código de tu tarjeta de regalo válida, verifica primero que estés navegando en el catálogo del mismo país y moneda en que fue emitida la tarjeta y que no estés intentando usar dos tarjetas de regalo en la misma orden. Si la tarjeta física presenta desgaste en su etiqueta de seguridad o el código digital marca error de lectura teniendo saldo vigente, escribe a soporte@wellmart.example con tu folio de compra original para recibir validación y reposición técnica en 24 horas hábiles.
+
+Sección 4. Prevención de estafas con códigos de tarjetas de regalo
+Wellmart jamás solicita que pagues adeudos, cargos de paquetería, verificaciones de cuenta ni trámites de soporte mediante códigos o números PIN de tarjetas de regalo, ni pide por teléfono, correo o chat que reveles el PIN completo fuera de la pantalla segura de pago en tienda.wellmart.example. No adquieras tarjetas de regalo Wellmart en sitios de reventa ni portales de anuncios entre particulares. Si sospechas que fuiste víctima de engaño o robo del código de tu tarjeta, repórtalo de inmediato para escalamiento a Seguridad y Prevención de Fraude en seguridad@wellmart.example.

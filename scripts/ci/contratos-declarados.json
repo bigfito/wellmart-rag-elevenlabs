@@ -1,0 +1,38 @@
+{
+  "descripcion": "Contratos PowerShell con una dependencia local conocida. contratos.ps1 exige que este archivo esté rastreado, sea válido y contenga completo el canon de P07 que lleva fijado; si no, la selección falla y P07 sigue siendo obligatorio. Cada contrato solo se ejecuta si el AST prueba que la dependencia cargada por dot-source solo define funciones y constantes y que el contrato redefine la puerta; corre con la barrera estricta. Si alguna marca del paquete está rastreada, todos sus contratos son obligatorios.",
+  "paquetes": [
+    {
+      "paquete": "P07",
+      "marcas": [
+        "data-models/mongodb-model/tests/rf33.test.cjs",
+        "docs/rf-33-borrado.md",
+        "scripts/tests/eliminar-datos-cliente.pruebas.ps1",
+        "scripts/tests/rf33-laboratorio.js",
+        "scripts/tests/rf33-laboratorio.pruebas.ps1",
+        "scripts/tests/rf33-laboratorio.ps1",
+        "scripts/tests/rf33-laboratorio.test.cjs",
+        "src/main/java/cloud/bigfito/rag/repository/memoria/ClienteEnEliminacionException.java",
+        "src/main/java/cloud/bigfito/rag/repository/memoria/ExclusionBorradoCliente.java",
+        "src/test/java/cloud/bigfito/rag/repository/memoria/ExclusionBorradoClienteTests.java"
+      ],
+      "marcasFuncion": [
+        {
+          "archivo": "scripts/eliminar-datos-cliente.ps1",
+          "funcion": "Invoke-DockerRf33"
+        }
+      ],
+      "contratos": [
+        {
+          "contrato": "scripts/tests/eliminar-datos-cliente.pruebas.ps1",
+          "dependencia": "scripts/eliminar-datos-cliente.ps1",
+          "puerta": "Invoke-DockerRf33"
+        },
+        {
+          "contrato": "scripts/tests/rf33-laboratorio.pruebas.ps1",
+          "dependencia": "scripts/tests/rf33-laboratorio.ps1",
+          "puerta": "Invoke-Docker"
+        }
+      ]
+    }
+  ]
+}

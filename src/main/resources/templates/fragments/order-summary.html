@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- CMP-05: detalle transaccional de solo lectura. -->
+  <article class="order-panel" th:fragment="resumen-pedido(detalle, zonaHoraria)"
+           th:with="r=${detalle.resumen}, envio=${detalle.envio}">
+    <section class="order-section" aria-labelledby="order-context-title">
+      <div class="between">
+        <h2 id="order-context-title">Resumen del pedido</h2>
+        <th:block th:replace="~{fragments/status-badge :: estado(${presentador.pedido(r.estado)})}"></th:block>
+      </div>
+      <dl class="meta-list">
+        <div><dt>Folio</dt><dd class="cluster"><span class="mono" id="order-folio" th:text="${r.numeroOrden}">WM-0010</span><button class="btn btn-tertiary" type="button" data-copy-target="order-folio" data-copy-label="Folio" data-icon="copy">Copiar folio</button></dd></div>
+        <div><dt>Fecha de orden</dt><dd><time th:datetime="${r.fechaOrden}" th:text="${T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(r.fechaOrden, zonaHoraria)}">10 dic 2026, 12:00:00 CST (UTC−06:00)</time></dd></div>
+        <div><dt>Canal</dt><dd th:insert="~{fragments/status-badge :: estado(${presentador.canal(r.canal)})}">En línea</dd></div>
+        <div><dt>País y moneda</dt><dd th:text="${r.pais} + ' · ' + ${r.moneda}">México · MXN</dd></div>
+        <div><dt>Tipo de entrega</dt><dd th:insert="~{fragments/status-badge :: estado(${presentador.entrega(r.tipoEntrega)})}">Domicilio</dd></div>
+        <div><dt>Tienda</dt><dd th:text="${r.tiendaNombre != null ? r.tiendaNombre + ' · ' + r.tiendaCiudad : 'No registrado'}">Wellmart Centro · Ciudad de México</dd></div>
+        <div><dt>Promoción</dt><dd class="mono" th:text="${r.codigoPromocion != null ? r.codigoPromocion : 'No registrado'}">BIENVENIDA</dd></div>
+      </dl>
+    </section>
+
+    <section class="order-section" aria-labelledby="order-lines-title">
+      <h2 id="order-lines-title">Productos</h2>
+      <p class="muted" th:if="${#lists.isEmpty(detalle.lineas)}">No hay líneas registradas para este pedido.</p>
+      <div class="table-scroll" th:if="${!#lists.isEmpty(detalle.lineas)}">
+        <table class="data-table">
+          <thead><tr><th scope="col">SKU</th><th scope="col">Producto</th><th scope="col">Cantidad</th><th scope="col">Precio unitario</th><th scope="col">Descuento</th><th scope="col">Importe</th></tr></thead>
+          <tbody>
+            <tr th:each="linea : ${detalle.lineas}">
+              <td class="mono" th:text="${linea.sku}">SKU-001</td>
+              <td><span th:text="${linea.nombre}">Producto</span><br><span class="muted small"
+                    th:text="${linea.linea + ' · ' + (linea.tamano != null ? linea.tamano : '—')}"
+                    th:attr="aria-label=${linea.tamano == null ? 'Tamaño: Sin dato' : null}">Línea · Tamaño</span></td>
+              <td class="num" th:text="${linea.cantidad}">1</td>
+              <td class="money" th:text="${#numbers.formatDecimal(linea.precioUnitario, 1, 'COMMA', 2, 'POINT')} + ' ' + ${r.moneda}">100.00 MXN</td>
+              <td class="money" th:text="${#numbers.formatDecimal(linea.descuento.negate(), 1, 'COMMA', 2, 'POINT').replace('-', '−') + ' ' + r.moneda}">0.00 MXN</td>
+              <td class="money" th:text="${#numbers.formatDecimal(linea.importe, 1, 'COMMA', 2, 'POINT')} + ' ' + ${r.moneda}">100.00 MXN</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd class="money" th:text="${#numbers.formatDecimal(r.subtotal, 1, 'COMMA', 2, 'POINT')} + ' ' + ${r.moneda}">1,000.00 MXN</dd></div>
+        <div><dt>Descuento</dt><dd class="money" th:text="${#numbers.formatDecimal(r.descuento.negate(), 1, 'COMMA', 2, 'POINT').replace('-', '−') + ' ' + r.moneda}">0.00 MXN</dd></div>
+        <div><dt>Envío</dt><dd class="money" th:text="${#numbers.formatDecimal(r.costoEnvio, 1, 'COMMA', 2, 'POINT')} + ' ' + ${r.moneda}">99.00 MXN</dd></div>
+        <div class="totals-total"><dt>Total</dt><dd class="money" th:text="${#numbers.formatDecimal(r.total, 1, 'COMMA', 2, 'POINT')} + ' ' + ${r.moneda}">1,099.00 MXN</dd></div>
+      </dl>
+      <p class="muted small">Impuestos incluidos.</p>
+    </section>
+
+    <section class="order-section" aria-labelledby="order-payments-title">
+      <h2 id="order-payments-title">Pagos</h2>
+      <p class="muted" th:if="${#lists.isEmpty(detalle.pagos)}">No hay pagos registrados.</p>
+      <div class="table-scroll" th:if="${!#lists.isEmpty(detalle.pagos)}">
+        <table class="data-table">
+          <thead><tr><th scope="col">Forma</th><th scope="col">Estado</th><th scope="col">Referencia</th><th scope="col">Fecha</th><th scope="col">Monto</th></tr></thead>
+          <tbody><tr th:each="pago : ${detalle.pagos}">
+            <td th:insert="~{fragments/status-badge :: estado(${presentador.formaPago(pago.formaPago)})}">Tarjeta</td>
+            <td th:insert="~{fragments/status-badge :: estado(${presentador.pago(pago.estado)})}">Capturado</td>
+            <td class="mono order-payment-reference" th:text="${pago.referencia != null ? pago.referencia : '—'}" th:attr="aria-label=${pago.referencia == null ? 'Sin dato' : null}">REF-001</td>
+            <td><time th:if="${pago.pagadoEn != null}" th:datetime="${pago.pagadoEn}" th:text="${T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(pago.pagadoEn, zonaHoraria)}">10 dic 2026, 12:01:00 CST (UTC−06:00)</time><span th:if="${pago.pagadoEn == null}" aria-label="Sin dato">—</span></td>
+            <td class="money" th:text="${#numbers.formatDecimal(pago.monto, 1, 'COMMA', 2, 'POINT')} + ' ' + ${r.moneda}">1,099.00 MXN</td>
+          </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="order-section" aria-labelledby="order-shipping-title" th:if="${envio != null}">
+      <h2 id="order-shipping-title">Envío y entrega</h2>
+      <dl class="meta-list">
+        <div><dt>Paquetería</dt><dd th:text="${envio.paqueteria != null ? envio.paqueteria : 'No registrado'}">Paquetería</dd></div>
+        <div><dt>Guía</dt><dd class="cluster"><span class="mono" id="order-guide" th:text="${envio.numeroGuia != null ? envio.numeroGuia : 'No registrado'}">CE-00042</span><button class="btn btn-tertiary" type="button" data-copy-target="order-guide" data-copy-label="Guía" data-icon="copy" th:disabled="${envio.numeroGuia == null}">Copiar guía</button></dd></div>
+        <div><dt>Fecha de envío</dt><dd><time th:if="${envio.fechaEnvio != null}" th:datetime="${envio.fechaEnvio}" th:text="${T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearFecha(envio.fechaEnvio)}">11 dic 2026</time><span th:if="${envio.fechaEnvio == null}">No registrado</span></dd></div>
+        <div><dt>Entrega estimada</dt><dd><time th:if="${envio.fechaEntregaEstimada != null}" th:datetime="${envio.fechaEntregaEstimada}" th:text="${T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearFecha(envio.fechaEntregaEstimada)}">14 dic 2026</time><span th:if="${envio.fechaEntregaEstimada == null}">No registrado</span></dd></div>
+        <div><dt>Entrega real</dt><dd><time th:if="${envio.fechaEntrega != null}" th:datetime="${envio.fechaEntrega}" th:text="${T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearFecha(envio.fechaEntrega)}">13 dic 2026</time><span th:if="${envio.fechaEntrega == null}">No registrado</span></dd></div>
+      </dl>
+      <details class="address-details" th:if="${r.envioLinea1 != null}">
+        <summary><span data-icon="chevron-right"></span><span>Ver dirección de entrega</span></summary>
+        <address class="address-lines">
+          <span th:text="${r.envioLinea1}">Calle y número</span>
+          <span th:if="${r.envioLinea2 != null}" th:text="${r.envioLinea2}">Colonia</span>
+          <span th:text="${r.envioCiudad + (r.envioRegion != null ? ', ' + r.envioRegion : '')}">Ciudad, región</span>
+          <span th:text="${(r.envioCodigoPostal != null ? r.envioCodigoPostal + ' · ' : '') + r.envioPais}">00000 · México</span>
+        </address>
+      </details>
+    </section>
+
+    <section class="order-section" aria-labelledby="order-returns-title">
+      <h2 id="order-returns-title">Devoluciones</h2>
+      <p class="muted" th:if="${#lists.isEmpty(detalle.devoluciones)}">No hay devoluciones registradas.</p>
+      <div class="table-scroll" th:if="${!#lists.isEmpty(detalle.devoluciones)}">
+        <table class="data-table">
+          <thead><tr><th scope="col">Producto</th><th scope="col">Cantidad</th><th scope="col">Motivo</th><th scope="col">Estado</th><th scope="col">Reembolso</th></tr></thead>
+          <tbody><tr th:each="devolucion : ${detalle.devoluciones}">
+            <td><span class="mono" th:text="${devolucion.sku}">SKU-001</span> · <span th:text="${devolucion.producto}">Producto</span></td>
+            <td class="num" th:text="${devolucion.cantidad}">1</td>
+            <td th:insert="~{fragments/status-badge :: estado(${presentador.motivoDevolucion(devolucion.motivo)})}">Motivo</td>
+            <td th:insert="~{fragments/status-badge :: estado(${presentador.devolucion(devolucion.estado)})}">Solicitada</td>
+            <td class="money" th:text="${devolucion.montoReembolsado != null ? #numbers.formatDecimal(devolucion.montoReembolsado, 1, 'COMMA', 2, 'POINT') + ' ' + r.moneda : '—'}" th:attr="aria-label=${devolucion.montoReembolsado == null ? 'Sin dato' : null}">0.00 MXN</td>
+          </tr></tbody>
+        </table>
+      </div>
+      <dl class="totals" th:if="${r.montoReembolsado != null}">
+        <div><dt>Total reembolsado</dt><dd class="money" th:text="${#numbers.formatDecimal(r.montoReembolsado, 1, 'COMMA', 2, 'POINT')} + ' ' + ${r.moneda}">0.00 MXN</dd></div>
+      </dl>
+    </section>
+    <div id="copy-feedback" class="muted small" role="status" aria-live="polite"></div>
+  </article>
+</body>
+</html>

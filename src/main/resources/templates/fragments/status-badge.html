@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Componente visual único: el texto siempre acompaña al color y al icono. -->
+  <span th:fragment="estado(vista)" th:class="${vista.clase()}">
+    <span th:if="${vista.icono() != null}" th:attr="data-icon=${vista.icono()}" aria-hidden="true"></span>
+    <span th:text="${vista.texto()}">Estado</span>
+  </span>
+</body>
+</html>

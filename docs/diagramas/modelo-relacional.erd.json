@@ -1,0 +1,662 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Wellmart — pedidos en PostgreSQL 18.7",
+    "locale": "es",
+    "output": "data-models/postgresql-model/modelo-relacional.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 56,
+    "gapY": 48,
+    "entityW": 248
+  },
+  "entities": [
+    {
+      "id": "pais",
+      "label": "pais",
+      "row": 0,
+      "col": 0,
+      "width": 220,
+      "attributes": [
+        {
+          "name": "codigo",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "nombre",
+          "type": "text"
+        },
+        {
+          "name": "moneda",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "precio_producto",
+      "label": "precio_producto",
+      "row": 0,
+      "col": 1,
+      "width": 260,
+      "attributes": [
+        {
+          "name": "producto_id",
+          "type": "bigint",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "producto.producto_id"
+        },
+        {
+          "name": "pais",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "pais.codigo"
+        },
+        {
+          "name": "precio_lista",
+          "type": "numeric(12,2)"
+        }
+      ]
+    },
+    {
+      "id": "categoria",
+      "label": "categoria",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "categoria_id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "nombre",
+          "type": "text",
+          "key": "uk"
+        }
+      ]
+    },
+    {
+      "id": "producto",
+      "label": "producto",
+      "row": 0,
+      "col": 2,
+      "width": 260,
+      "attributes": [
+        {
+          "name": "producto_id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "categoria_id",
+          "type": "bigint",
+          "key": "fk",
+          "references": "categoria.categoria_id"
+        },
+        {
+          "name": "sku",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "nombre",
+          "type": "text"
+        },
+        {
+          "name": "linea",
+          "type": "text"
+        },
+        {
+          "name": "tamano",
+          "type": "text"
+        },
+        {
+          "name": "peso_gramos",
+          "type": "integer"
+        },
+        {
+          "name": "activo",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "tienda",
+      "label": "tienda",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "tienda_id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "codigo",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "nombre",
+          "type": "text"
+        },
+        {
+          "name": "pais",
+          "type": "text",
+          "key": "fk",
+          "references": "pais.codigo"
+        },
+        {
+          "name": "ciudad",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "cliente",
+      "label": "cliente",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "cliente_id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "nombre",
+          "type": "text"
+        },
+        {
+          "name": "apellido",
+          "type": "text"
+        },
+        {
+          "name": "correo",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "telefono",
+          "type": "text?"
+        },
+        {
+          "name": "creado_en",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "direccion",
+      "label": "direccion",
+      "row": 3,
+      "col": 0,
+      "width": 260,
+      "attributes": [
+        {
+          "name": "direccion_id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "cliente_id",
+          "type": "bigint",
+          "key": "fk",
+          "references": "cliente.cliente_id"
+        },
+        {
+          "name": "linea1",
+          "type": "text"
+        },
+        {
+          "name": "linea2",
+          "type": "text?"
+        },
+        {
+          "name": "ciudad",
+          "type": "text"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "codigo_postal",
+          "type": "text"
+        },
+        {
+          "name": "pais",
+          "type": "text",
+          "key": "fk",
+          "references": "pais.codigo"
+        },
+        {
+          "name": "es_predeterminada",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "orden",
+      "label": "orden",
+      "row": 2,
+      "col": 1,
+      "width": 280,
+      "attributes": [
+        {
+          "name": "orden_id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "numero_orden",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "cliente_id",
+          "type": "bigint",
+          "key": "fk",
+          "references": "cliente.cliente_id"
+        },
+        {
+          "name": "canal",
+          "type": "text"
+        },
+        {
+          "name": "tienda_id",
+          "type": "bigint?",
+          "key": "fk",
+          "references": "tienda.tienda_id"
+        },
+        {
+          "name": "tipo_entrega",
+          "type": "text"
+        },
+        {
+          "name": "direccion_id",
+          "type": "bigint?",
+          "key": "fk",
+          "references": "direccion.direccion_id"
+        },
+        {
+          "name": "envio_linea1",
+          "type": "text?"
+        },
+        {
+          "name": "envio_linea2",
+          "type": "text?"
+        },
+        {
+          "name": "envio_ciudad",
+          "type": "text?"
+        },
+        {
+          "name": "envio_region",
+          "type": "text?"
+        },
+        {
+          "name": "envio_codigo_postal",
+          "type": "text?"
+        },
+        {
+          "name": "envio_pais",
+          "type": "text?",
+          "key": "fk",
+          "references": "pais.codigo"
+        },
+        {
+          "name": "pais",
+          "type": "text",
+          "key": "fk",
+          "references": "pais.codigo"
+        },
+        {
+          "name": "moneda",
+          "type": "text"
+        },
+        {
+          "name": "codigo_promocion",
+          "type": "text?"
+        },
+        {
+          "name": "estado",
+          "type": "text"
+        },
+        {
+          "name": "fecha_orden",
+          "type": "timestamptz"
+        },
+        {
+          "name": "fecha_envio",
+          "type": "date?"
+        },
+        {
+          "name": "paqueteria",
+          "type": "text?"
+        },
+        {
+          "name": "numero_guia",
+          "type": "text?"
+        },
+        {
+          "name": "costo_envio",
+          "type": "numeric(12,2)"
+        },
+        {
+          "name": "fecha_entrega_estimada",
+          "type": "date?"
+        },
+        {
+          "name": "fecha_entrega",
+          "type": "date?"
+        }
+      ]
+    },
+    {
+      "id": "detalle_orden",
+      "label": "detalle_orden",
+      "row": 2,
+      "col": 2,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "detalle_orden_id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "orden_id",
+          "type": "bigint",
+          "key": "fk",
+          "references": "orden.orden_id"
+        },
+        {
+          "name": "producto_id",
+          "type": "bigint",
+          "key": "fk",
+          "references": "producto.producto_id"
+        },
+        {
+          "name": "cantidad",
+          "type": "integer"
+        },
+        {
+          "name": "precio_unitario",
+          "type": "numeric(12,2)"
+        },
+        {
+          "name": "descuento",
+          "type": "numeric(12,2)"
+        }
+      ]
+    },
+    {
+      "id": "pago",
+      "label": "pago",
+      "row": 3,
+      "col": 1,
+      "width": 250,
+      "attributes": [
+        {
+          "name": "pago_id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "orden_id",
+          "type": "bigint",
+          "key": "fk",
+          "references": "orden.orden_id"
+        },
+        {
+          "name": "forma_pago",
+          "type": "text"
+        },
+        {
+          "name": "estado",
+          "type": "text"
+        },
+        {
+          "name": "monto",
+          "type": "numeric(12,2)"
+        },
+        {
+          "name": "referencia",
+          "type": "text?"
+        },
+        {
+          "name": "pagado_en",
+          "type": "timestamptz?"
+        }
+      ]
+    },
+    {
+      "id": "devolucion",
+      "label": "devolucion",
+      "row": 3,
+      "col": 2,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "devolucion_id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "detalle_orden_id",
+          "type": "bigint",
+          "key": "fk",
+          "references": "detalle_orden.detalle_orden_id"
+        },
+        {
+          "name": "cantidad",
+          "type": "integer"
+        },
+        {
+          "name": "motivo",
+          "type": "text"
+        },
+        {
+          "name": "estado",
+          "type": "text"
+        },
+        {
+          "name": "monto_reembolsado",
+          "type": "numeric(12,2)"
+        },
+        {
+          "name": "fecha_solicitud",
+          "type": "timestamptz"
+        },
+        {
+          "name": "fecha_resolucion",
+          "type": "timestamptz?"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "direccion_cliente",
+      "from": "direccion",
+      "to": "cliente",
+      "label": "libreta",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "orden_cliente",
+      "from": "orden",
+      "to": "cliente",
+      "label": "compra",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "tienda_pais",
+      "from": "tienda",
+      "to": "pais",
+      "label": "país",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "direccion_pais",
+      "from": "direccion",
+      "to": "pais",
+      "label": "país",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "precio_producto_producto",
+      "from": "precio_producto",
+      "to": "producto",
+      "label": "lista",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "precio_producto_pais",
+      "from": "precio_producto",
+      "to": "pais",
+      "label": "moneda del país",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "orden_pais",
+      "from": "orden",
+      "to": "pais",
+      "label": "país y moneda",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "orden_tienda",
+      "from": "orden",
+      "to": "tienda",
+      "label": "mismo país",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed",
+      "toOptional": true
+    },
+    {
+      "id": "orden_direccion",
+      "from": "orden",
+      "to": "direccion",
+      "label": "mismo cliente",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed",
+      "toOptional": true
+    },
+    {
+      "id": "detalle_orden_orden",
+      "from": "detalle_orden",
+      "to": "orden",
+      "label": "líneas",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "detalle_producto",
+      "from": "detalle_orden",
+      "to": "producto",
+      "label": "un sku",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "producto_categoria",
+      "from": "producto",
+      "to": "categoria",
+      "label": "catálogo",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "pago_orden",
+      "from": "pago",
+      "to": "orden",
+      "label": "cobros",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "devolucion_detalle",
+      "from": "devolucion",
+      "to": "detalle_orden",
+      "label": "devolución",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Compra",
+      "items": [
+        "cliente 1:N orden 1:N detalle_orden N:1 producto",
+        "UNIQUE (orden_id, producto_id): un sku por pedido",
+        "El descuento de la línea no puede pasar el importe",
+        "precio_producto guarda el precio de lista por país"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Dirección histórica",
+      "items": [
+        "orden copia envio_* al vender",
+        "FK (direccion_id, cliente_id) obliga a que la fila sea de ese cliente",
+        "Recogida deja direccion_id y la copia en NULL"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Atención a clientes",
+      "items": [
+        "numero_orden es el folio que dictan por teléfono",
+        "Guía, costo y fechas están en orden",
+        "pago no guarda el número de tarjeta",
+        "devolucion cuelga de la línea, con uno de cuatro motivos"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Lo que el diagrama no dibuja",
+      "items": [
+        "Un tipo con ? acepta NULL",
+        "Claves compuestas: orden (pais, moneda), (tienda_id, pais) y (direccion_id, cliente_id)",
+        "El copiloto lee 6 vistas v_*, nunca las tablas",
+        "peso_gramos decide el tramo de envío en España y Portugal",
+        "orden.envio_pais también referencia a pais: es el país al que se envía, y puede faltar", "control_fechas: una fila con el día de referencia de las fechas; el copiloto no la lee"
+      ]
+    }
+  ]
+}

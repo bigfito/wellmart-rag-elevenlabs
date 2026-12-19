@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Historial de conversaciones del cliente identificado en Wellmart ROC.">
+  <title>Historial | Wellmart ROC</title>
+  <link rel="stylesheet" href="css/wellmart.css">
+  <link rel="stylesheet" href="css/mockups.css">
+  <link rel="stylesheet" href="css/historial.css">
+
+<script src="js/mockups-estatico.js" defer></script></head>
+<body data-page="historial">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <link rel="stylesheet" href="css/acceso.css">
+    <header class="topbar app-topbar">
+      <div class="topbar-start">
+        <button class="btn btn-secondary nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="app-nav" data-icon="menu-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6l16 0" />
+  <path d="M4 12l16 0" />
+  <path d="M4 18l16 0" /></svg>
+          <span>Menú</span>
+        </button>
+        <a class="brand" href="home.html" aria-label="Wellmart ROC, espacio de atención">
+          <span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <p class="session-status" id="session-status">
+          <span data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>
+          <span>Sesión activa</span>
+        </p>
+        <div class="operator" id="operator">
+          <span class="initials" id="agent-initials" aria-hidden="true">OD</span>
+          <span class="operator-text">
+            <span class="operator-name" id="agent-name">Operador Demo</span>
+            <span class="operator-user mono" id="agent-username">operador.demo</span>
+          </span>
+        </div>
+        <form class="logout-form" method="post" action="#" novalidate>
+          <button class="btn btn-tertiary" id="logout-submit" type="submit" data-icon="logout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" />
+  <path d="M9 12h12l-3 -3" />
+  <path d="M18 15l3 -3" /></svg>
+            <span>Cerrar sesión</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+  <nav class="app-nav" id="app-nav" aria-label="Navegación principal">
+    <div class="app-nav-inner">
+      <div class="app-nav-items">
+        <a class="app-nav-item" href="home.html" id="nav-home" data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg>
+          <span class="nav-label">Conversación</span>
+        </a>
+
+        <a class="app-nav-item" href="pedidos.html" id="nav-orders" data-icon="package"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+  <path d="M12 12l8 -4.5" />
+  <path d="M12 12l0 9" />
+  <path d="M12 12l-8 -4.5" />
+  <path d="M16 5.25l-8 4.5" /></svg>
+          <span class="nav-label">Pedidos</span>
+        </a>
+
+        <a class="app-nav-item" href="faqs.html" id="nav-faqs" data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg>
+          <span class="nav-label">FAQs</span>
+        </a>
+
+        <a class="app-nav-item" href="politicas.html" id="nav-policies" data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg>
+          <span class="nav-label">Políticas</span>
+        </a>
+
+        <a class="app-nav-item" href="historial.html" id="nav-history" data-icon="clock" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+  <path d="M12 7v5l3 3" /></svg>
+          <span class="nav-label">Historial</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="historial-main" id="contenido">
+    <div class="page-actions-top">
+      <a class="btn btn-secondary" href="home.html" data-icon="arrow-left"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l14 0" />
+  <path d="M5 12l6 6" />
+  <path d="M5 12l6 -6" /></svg>Volver a la consulta</a>
+    </div>
+    <header class="page-header">
+      <h1>Historial</h1>
+      <p>Conversaciones anteriores del cliente identificado. Solo lectura.</p>
+    </header>
+
+    <div class="historial-panel" data-fragment="panel-historial">
+
+    <form class="historial-busqueda" method="get" action="historial.html">
+      <div class="field">
+        <label for="consulta-historial">Buscar por título</label>
+        <input id="consulta-historial" name="consulta" type="search" value="" placeholder="Ejemplo: devolución de un pedido">
+      </div>
+      <div class="field">
+        <label for="tipo-historial">Tipo de búsqueda</label>
+        <div class="select-wrap">
+          <select id="tipo-historial" name="tipo">
+            <option value="texto">Texto</option>
+            <option value="semantica">Semántica</option>
+            <option value="hibrida" selected>Híbrida</option>
+          </select>
+          <span data-icon="chevron-down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6l6 -6" /></svg></span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tamano-historial">Por página</label>
+        <div class="select-wrap">
+          <select id="tamano-historial" name="tamano">
+            <option value="50" selected>50</option>
+            <option value="75">75</option>
+            <option value="100">100</option>
+          </select>
+          <span data-icon="chevron-down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6l6 -6" /></svg></span>
+        </div>
+      </div>
+      <input type="hidden" name="orden" value="fecha-desc">
+      <button class="btn btn-primary" type="submit" data-icon="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+  <path d="M21 21l-6 -6" /></svg>Buscar</button>
+      <a class="btn btn-secondary" href="historial.html">Limpiar</a>
+    </form>
+
+    <section aria-labelledby="lista-titulo">
+      <div class="between">
+        <h2 id="lista-titulo">Conversaciones</h2>
+        <p class="muted">1 conversaciones</p>
+      </div>
+      <nav class="historial-orden" aria-label="Orden por fecha">
+        <a href="historial.html" aria-current="true">Fecha descendente</a><a href="historial.html">Fecha ascendente</a>
+      </nav>
+
+      <ol class="historial-lista" tabindex="0" aria-label="Lista de conversaciones del historial">
+        <li>
+          <a href="historial-detalle.html">
+            <span>Retraso del pedido WM-0016</span>
+            <time datetime="2026-12-17T18:00:00Z">17 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+            <span class="muted">operador.demo</span>
+          </a>
+        </li>
+      </ol>
+
+    </section>
+  </div>
+  </main>
+</body>
+</html>

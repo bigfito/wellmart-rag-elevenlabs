@@ -1,0 +1,35 @@
+ID de política: POL-USO-001
+Nombre: Uso, precauciones y advertencias de los productos
+Tipo: policy
+Categoría: product_safety
+Subcategoría: seguridad de uso
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Calidad y Seguridad de Producto de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-USO-002, POL-INGR-002, POL-DEVO-007, POL-ATEN-002
+Estado: active
+
+Sección 1. Uso externo y precauciones en productos de cuidado corporal
+Todos los artículos de la categoría Cuidado corporal de Wellmart, incluidas las líneas Crema Corporal Seda, Gel de Ducha, Loción de Manos y Bálsamo, son productos cosméticos formulados exclusivamente para aplicación tópica externa sobre piel sana e intacta. No deben ingerirse, aplicarse dentro de los ojos ni colocarse sobre heridas abiertas, quemaduras o piel irritada. En caso de contacto ocular accidental debes enjuagar de inmediato con abundante agua limpia, y mantener siempre los envases bien cerrados entre 15 °C y 25 °C fuera del alcance de niños pequeños.
+
+Sección 2. Advertencias de inflamabilidad en brumas perfumadas y difusores
+Los artículos de la línea Bruma Perfumada dentro de la categoría Fragancia y los productos de la línea Difusor de Ambiente dentro de la categoría Hogar contienen bases inflamables, por lo que nunca deben utilizarse, pulverizarse ni colocarse cerca de llamas abiertas, velas encendidas, chispas, cigarrillos o superficies calientes, y deben conservarse entre 15 °C y 25 °C. Evita vaporizar brumas hacia el rostro o los ojos, y no apliques ni derrames líquido de brumas o difusores sobre maderas barnizadas, plásticos pintados o textiles delicados porque los aceites aromáticos pueden mancharlos.
+
+Sección 3. Instrucciones obligatorias de seguridad en velas de hogar
+Al utilizar cualquier artículo de la línea Vela de Hogar de 411 g debes recortar las mechas de algodón a 6 mm antes de cada encendido y retirar restos de mecha sobre la cera. Coloca siempre la vela encendida a la vista sobre una superficie plana y resistente al calor, lejos de corrientes de aire, cortinas, niños y mascotas, sin mantenerla encendida por más de 4 horas seguidas. Nunca muevas el vidrio caliente ni apagues la llama con agua, consérvala entre 15 °C y 25 °C y suspende definitivamente su uso cuando resten 10 mm de cera en la base.
+
+Sección 4. Actuación y escalamiento obligatorio ante reacciones de salud
+Si al utilizar cualquier crema, gel, loción, bálsamo, bruma, difusor o vela de Wellmart experimentas enrojecimiento, picazón, irritación cutánea, molestia ocular o incomodidad respiratoria, debes suspender el uso del artículo de forma inmediata y consultar a un profesional de la salud. Ni los operadores de soporte ni el copiloto emiten diagnósticos médicos o recomendaciones clínicas. Al reportar una reacción de salud en soporte.wellmart.example o en soporte@wellmart.example, atención a clientes escala obligatoriamente el incidente a Calidad y Seguridad de Producto en calidad@wellmart.example con primera respuesta en un máximo de 24 horas.

@@ -1,0 +1,200 @@
+:root {
+  /* Color: primario */
+  --wm-color-primario-50: #F1F6F2;
+  --wm-color-primario-100: #DFEDE2;
+  --wm-color-primario-200: #C0DCC6;
+  --wm-color-primario-300: #96BEA1;
+  --wm-color-primario-400: #6A9B79;
+  --wm-color-primario-500: #4B7D5C;
+  --wm-color-primario-600: #39654A;
+  --wm-color-primario-700: #2D523D;
+  --wm-color-primario-800: #254232;
+  --wm-color-primario-900: #1F362A;
+  --wm-color-primario-950: #102018;
+
+  /* Color: secundario */
+  --wm-color-secundario-50: #F7F8F1;
+  --wm-color-secundario-100: #EDF1E2;
+  --wm-color-secundario-200: #DCE4C9;
+  --wm-color-secundario-300: #C2D0A6;
+  --wm-color-secundario-400: #A4B782;
+  --wm-color-secundario-500: #879C67;
+  --wm-color-secundario-600: #697E4E;
+  --wm-color-secundario-700: #52633D;
+  --wm-color-secundario-800: #434F34;
+  --wm-color-secundario-900: #38422D;
+  --wm-color-secundario-950: #1C2217;
+
+  /* Color: acento */
+  --wm-color-acento-50: #FDF5EE;
+  --wm-color-acento-100: #F9E5D5;
+  --wm-color-acento-200: #F1C7A8;
+  --wm-color-acento-300: #E6A277;
+  --wm-color-acento-400: #D77E4F;
+  --wm-color-acento-500: #C26337;
+  --wm-color-acento-600: #A74E2D;
+  --wm-color-acento-700: #863E26;
+  --wm-color-acento-800: #6B3322;
+  --wm-color-acento-900: #552A1E;
+  --wm-color-acento-950: #2E160F;
+
+  /* Color: neutros */
+  --wm-color-neutro-0: #FFFFFF;
+  --wm-color-neutro-25: #FCFBF8;
+  --wm-color-neutro-50: #F7F4EE;
+  --wm-color-neutro-100: #EEE9E0;
+  --wm-color-neutro-200: #DCD4C7;
+  --wm-color-neutro-300: #C4B9A8;
+  --wm-color-neutro-400: #9B8E7C;
+  --wm-color-neutro-500: #7B6F60;
+  --wm-color-neutro-600: #62574B;
+  --wm-color-neutro-700: #4B4239;
+  --wm-color-neutro-800: #352F29;
+  --wm-color-neutro-900: #25211D;
+  --wm-color-neutro-950: #171411;
+
+  /* Color: roles */
+  --wm-color-fondo-pagina: #FCFBF8;
+  --wm-color-fondo-superficie: #FFFFFF;
+  --wm-color-fondo-suave: #F7F4EE;
+  --wm-color-fondo-invertido: #25211D;
+  --wm-color-texto: #25211D;
+  --wm-color-texto-secundario: #62574B;
+  --wm-color-texto-invertido: #FFFFFF;
+  --wm-color-texto-deshabilitado: #62574B;
+  --wm-color-borde: #9B8E7C;
+  --wm-color-borde-suave: #DCD4C7;
+  --wm-color-borde-control: #7B6F60;
+  --wm-color-foco: #863E26;
+  --wm-color-enlace: #2D523D;
+  --wm-color-seleccion-fondo: #F1C7A8;
+  --wm-color-seleccion-texto: #25211D;
+  --wm-color-velo: rgba(23, 20, 17, 0.56);
+
+  /* Color: semánticos */
+  --wm-color-exito-fondo: #E5F3E8;
+  --wm-color-exito-borde: #568365;
+  --wm-color-exito-texto: #205632;
+  --wm-color-advertencia-fondo: #FFF0D4;
+  --wm-color-advertencia-borde: #93600F;
+  --wm-color-advertencia-texto: #62400A;
+  --wm-color-error-fondo: #FBE8E5;
+  --wm-color-error-borde: #AC5148;
+  --wm-color-error-texto: #832A23;
+  --wm-color-info-fondo: #E7EFF7;
+  --wm-color-info-borde: #5B7FA4;
+  --wm-color-info-texto: #294F72;
+  --wm-color-error-hover: #6E211C;
+  --wm-color-error-presionado: #521914;
+
+  /* Tipografía */
+  --wm-fuente-texto: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --wm-fuente-titulo: Fraunces, Georgia, "Times New Roman", serif;
+  --wm-fuente-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  --wm-peso-regular: 400;
+  --wm-peso-medio: 500;
+  --wm-peso-seminegrita: 600;
+  --wm-peso-negrita: 700;
+  --wm-tamano-h1: 2rem;
+  --wm-tamano-h2: 1.625rem;
+  --wm-tamano-h3: 1.375rem;
+  --wm-tamano-h4: 1.125rem;
+  --wm-tamano-h5: 1rem;
+  --wm-tamano-h6: 0.875rem;
+  --wm-tamano-cuerpo: 1rem;
+  --wm-tamano-cuerpo-sm: 0.875rem;
+  --wm-tamano-auxiliar: 0.75rem;
+  --wm-tamano-etiqueta: 0.875rem;
+  --wm-tamano-dato: 0.875rem;
+  --wm-tamano-codigo: 0.8125rem;
+  --wm-tamano-logotipo: 1.5rem;
+  --wm-interlineado-h1: 2.5rem;
+  --wm-interlineado-h2: 2.125rem;
+  --wm-interlineado-h3: 1.875rem;
+  --wm-interlineado-h4: 1.625rem;
+  --wm-interlineado-h5: 1.5rem;
+  --wm-interlineado-h6: 1.25rem;
+  --wm-interlineado-cuerpo: 1.5rem;
+  --wm-interlineado-cuerpo-sm: 1.25rem;
+  --wm-interlineado-auxiliar: 1rem;
+  --wm-interlineado-etiqueta: 1.25rem;
+  --wm-interlineado-dato: 1.25rem;
+  --wm-interlineado-codigo: 1.25rem;
+  --wm-interlineado-logotipo: 1.75rem;
+  --wm-tracking-titulo: -0.02em;
+  --wm-tracking-ajustado: -0.01em;
+  --wm-tracking-normal: 0;
+  --wm-tracking-etiqueta: 0.01em;
+  --wm-tracking-mayusculas: 0.08em;
+
+  /* Espaciado */
+  --wm-espacio-0: 0;
+  --wm-espacio-1: 0.25rem;
+  --wm-espacio-2: 0.5rem;
+  --wm-espacio-3: 0.75rem;
+  --wm-espacio-4: 1rem;
+  --wm-espacio-5: 1.25rem;
+  --wm-espacio-6: 1.5rem;
+  --wm-espacio-8: 2rem;
+  --wm-espacio-10: 2.5rem;
+  --wm-espacio-12: 3rem;
+  --wm-espacio-16: 4rem;
+  --wm-espacio-20: 5rem;
+  --wm-espacio-24: 6rem;
+
+  /* Dimensiones y retícula */
+  --wm-ancho-maximo: 90rem;
+  --wm-ancho-lectura: 46.25rem;
+  --wm-ancho-nav: 15rem;
+  --wm-ancho-nav-compacta: 4.5rem;
+  --wm-ancho-panel: 22.5rem;
+  --wm-ancho-campo: 32rem;
+  --wm-ancho-tabla-min: 48rem;
+  --wm-ancho-modal: 36rem;
+  --wm-ancho-toast: 24rem;
+  --wm-alto-topbar: 4rem;
+  --wm-alto-control: 2.75rem;
+  --wm-toque-min: 2.75rem;
+  --wm-logo-completo-min: 7.5rem;
+  --wm-logo-reducido: 2rem;
+  --wm-bp-sm: 40rem;
+  --wm-bp-md: 48rem;
+  --wm-bp-lg: 64rem;
+  --wm-bp-xl: 80rem;
+  --wm-bp-2xl: 96rem;
+  --wm-z-nav: 20;
+  --wm-z-fija: 30;
+  --wm-z-modal: 1000;
+  --wm-z-toast: 1100;
+
+  /* Formas y elevación */
+  --wm-radio-xs: 0.25rem;
+  --wm-radio-sm: 0.375rem;
+  --wm-radio-md: 0.5rem;
+  --wm-radio-lg: 0.75rem;
+  --wm-radio-xl: 1rem;
+  --wm-radio-pill: 999px;
+  --wm-borde-1: 1px;
+  --wm-borde-2: 2px;
+  --wm-sombra-sm: 0 1px 2px rgba(23, 20, 17, 0.08);
+  --wm-sombra-md: 0 4px 12px rgba(23, 20, 17, 0.10);
+  --wm-sombra-lg: 0 16px 40px rgba(23, 20, 17, 0.16);
+  --wm-sombra-foco: 0 0 0 2px #FFFFFF, 0 0 0 4px #863E26;
+
+  /* Iconografía */
+  --wm-icono-sm: 1rem;
+  --wm-icono-md: 1.25rem;
+  --wm-icono-lg: 1.5rem;
+  --wm-icono-trazo: 2px;
+
+  /* Movimiento */
+  --wm-duracion-rapida: 120ms;
+  --wm-duracion-base: 180ms;
+  --wm-duracion-lenta: 240ms;
+  --wm-duracion-giro: 800ms;
+  --wm-duracion-pulso: 1200ms;
+  --wm-curva-estandar: cubic-bezier(0.2, 0, 0, 1);
+  --wm-curva-entrada: cubic-bezier(0, 0, 0.2, 1);
+  --wm-curva-salida: cubic-bezier(0.4, 0, 1, 1);
+  --wm-curva-lineal: linear;
+}

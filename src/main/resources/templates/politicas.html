@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Políticas | Wellmart ROC</title>
+  <link rel="stylesheet" th:href="@{/css/wellmart.css}">
+  <link rel="stylesheet" th:href="@{/css/mockups.css}">
+  <link rel="stylesheet" th:href="@{/css/catalogo.css}">
+  <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/interfaz.js}" defer></script>
+  <script th:src="@{/js/catalogo.js}" defer></script>
+</head>
+<body class="pagina-catalogo" data-page="politicas" data-catalogo="politicas">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <th:block th:replace="~{fragments/header :: cabecera-operador}"></th:block>
+  <th:block th:replace="~{fragments/navigation :: navegacion-principal('politicas')}"></th:block>
+  <main class="page" id="contenido">
+    <header class="page-header">
+      <h1>Políticas</h1>
+      <p>Políticas de la base de conocimiento. Solo consulta.</p>
+    </header>
+    <form class="surface catalogo-busqueda" id="busqueda" method="get" th:action="@{/politicas}" role="search" novalidate>
+      <div class="field">
+        <label for="consulta">Consulta</label>
+        <input id="consulta" name="consulta" type="search" th:value="${vista.criterios().consulta()}"
+               th:attr="aria-invalid=${vista.criterios().consultaVacia()} ? 'true' : null">
+        <p class="field-error" id="consulta-error" role="alert" th:hidden="${!vista.criterios().consultaVacia()}">Escribe una consulta para buscar.</p>
+      </div>
+      <div class="catalogo-busqueda-pie">
+        <fieldset class="opciones">
+          <legend>Tipo de búsqueda</legend>
+          <div class="opciones-lista">
+            <label class="opcion"><input type="radio" name="tipo" value="texto" th:checked="${vista.criterios().tipo().name() == 'TEXTO'}"><span>Texto completo</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="semantica" th:checked="${vista.criterios().tipo().name() == 'SEMANTICA'}"><span>Semántica</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="hibrida" th:checked="${vista.criterios().tipo().name() == 'HIBRIDA'}"><span>Híbrida</span></label>
+          </div>
+        </fieldset>
+        <div class="catalogo-acciones">
+          <a class="btn btn-tertiary" id="limpiar" th:href="@{/politicas}" th:hidden="${!vista.criterios().buscando()}">Limpiar</a>
+          <button class="btn btn-primary" type="submit">Buscar</button>
+        </div>
+      </div>
+    </form>
+    <section class="catalogo-resultados">
+      <div class="catalogo-controles">
+        <h2 id="resumen" th:text="${vista.resumen()}">Políticas</h2>
+        <form th:if="${vista.tabla()}" class="catalogo-selectores" id="criterios" method="get" th:action="@{/politicas}">
+          <input type="hidden" name="consulta" th:if="${vista.criterios().buscando()}" th:value="${vista.criterios().consulta()}">
+          <input type="hidden" name="tipo" th:value="${vista.criterios().tipo().codigo()}">
+          <div class="field"><label for="orden">Ordenar por</label><div class="select-wrap"><select id="orden" name="orden">
+            <option th:if="${vista.criterios().buscando()}" value="relevancia" th:selected="${vista.criterios().orden().codigo() == 'relevancia'}">Relevancia</option>
+            <option value="id" th:selected="${vista.criterios().orden().codigo() == 'id'}">Identificador</option>
+            <option value="titulo" th:selected="${vista.criterios().orden().codigo() == 'titulo'}">Nombre</option>
+            <option value="categoria" th:selected="${vista.criterios().orden().codigo() == 'categoria'}">Categoría</option>
+            <option value="tipo" th:selected="${vista.criterios().orden().codigo() == 'tipo'}">Tipo de documento</option>
+            <option value="version" th:selected="${vista.criterios().orden().codigo() == 'version'}">Versión</option>
+            <option value="desde" th:selected="${vista.criterios().orden().codigo() == 'desde'}">Fecha de inicio</option>
+            <option value="hasta" th:selected="${vista.criterios().orden().codigo() == 'hasta'}">Fecha de fin</option>
+            <option value="verificacion" th:selected="${vista.criterios().orden().codigo() == 'verificacion'}">Fecha de verificación</option>
+            <option value="secciones" th:selected="${vista.criterios().orden().codigo() == 'secciones'}">Número de secciones</option>
+            <option value="tamano" th:selected="${vista.criterios().orden().codigo() == 'tamano'}">Tamaño</option>
+            <option value="estado" th:selected="${vista.criterios().orden().codigo() == 'estado'}">Estado</option>
+          </select><span data-icon="chevron-down"></span></div></div>
+          <div class="field"><label for="direccion">Dirección</label><div class="select-wrap"><select id="direccion" name="direccion">
+            <option value="asc" th:selected="${vista.criterios().direccion().codigo() == 'asc'}">Ascendente</option>
+            <option value="desc" th:selected="${vista.criterios().direccion().codigo() == 'desc'}">Descendente</option>
+          </select><span data-icon="chevron-down"></span></div></div>
+          <div class="field"><label for="tamano">Por página</label><div class="select-wrap"><select id="tamano" name="tamano">
+            <option value="25" th:selected="${vista.criterios().tamano() == 25}">25</option>
+            <option value="50" th:selected="${vista.criterios().tamano() == 50}">50</option>
+            <option value="100" th:selected="${vista.criterios().tamano() == 100}">100</option>
+          </select><span data-icon="chevron-down"></span></div></div>
+          <div class="field"><button class="btn btn-secondary" id="aplicar" type="submit">Aplicar</button></div>
+        </form>
+      </div>
+      <div th:if="${vista.avisoTitulo() != null}" th:class="${vista.avisoClase()}" role="alert">
+        <strong class="alert-title" th:text="${vista.avisoTitulo()}">Aviso</strong>
+        <p th:text="${vista.avisoTexto()}">Detalle</p>
+        <a th:if="${vista.avisoEnlace() != null}" class="btn btn-secondary" th:href="${vista.avisoEnlace()}" th:text="${vista.avisoEnlaceTexto()}">Continuar</a>
+      </div>
+      <div th:if="${vista.tabla()}" class="table-scroll">
+        <table class="data-table catalogo-tabla">
+          <caption class="sr-only">Políticas</caption>
+          <thead><tr>
+            <th th:if="${vista.lugar()}">Lugar</th><th>Identificador</th><th>Política</th><th>Categoría</th><th>Tipo</th><th>Canal</th><th>Vigencia</th><th class="num">Secciones</th><th class="num">Tamaño</th><th>Estado</th>
+          </tr></thead>
+          <tbody>
+            <tr th:each="fila : ${vista.filas()}">
+              <td th:if="${vista.lugar()}" class="num" th:text="${fila.lugar()}">1.º</td>
+              <td><span class="mono" th:text="${fila.id()}">POL</span><span th:if="${fila.version() != null}" class="celda-secundaria" th:text="${fila.version()}">Versión 1</span></td>
+              <td class="celda-titulo">
+                <a th:href="${fila.href()}" th:text="${fila.nombre()}">Nombre</a>
+                <a th:if="${fila.seccionHref() != null}" class="celda-secundaria" th:href="${fila.seccionHref()}" th:text="${fila.seccionEtiqueta()}">Sección 4. Título</a>
+                <span th:if="${fila.fragmento() != null}" class="celda-fragmento" th:text="${fila.fragmento()}"></span>
+                <span th:if="${fila.origen() != null}" class="celda-secundaria" th:text="${fila.origen()}"></span>
+              </td>
+              <td><span th:text="${fila.categoria()}"></span><span th:if="${fila.subcategoria() != null}" class="celda-secundaria" th:text="${fila.subcategoria()}"></span></td>
+              <td><span th:text="${fila.tipo()}"></span><span th:if="${fila.autoridad() != null}" class="celda-secundaria" th:text="${fila.autoridad()}"></span></td>
+              <td th:text="${fila.canal()}">Todos</td>
+              <td><span th:text="${fila.desde()}"></span><span class="celda-secundaria" th:text="${fila.hasta()}"></span></td>
+              <td class="num" th:text="${fila.secciones()}">1</td>
+              <td class="num"><span th:text="${fila.tamano()}"></span><span class="celda-secundaria">caracteres</span></td>
+              <td><span th:class="${fila.estadoClase()}" th:text="${fila.estado()}">Vigente</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <nav th:if="${vista.paginacion() != null}" class="pagination" aria-label="Páginas de políticas">
+        <p class="pagination-summary" th:text="${vista.paginacion()}"></p>
+        <div th:if="${!vista.numeros().isEmpty()}" class="pagination-buttons">
+          <a th:each="n : ${vista.numeros()}" class="btn btn-tertiary page-number" th:text="${n.numero()}"
+             th:href="${n.href()}">1</a>
+        </div>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

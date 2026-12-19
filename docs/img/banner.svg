@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Wellmart ROC</title>
+  <desc id="d">Retail Operations Copilot: copiloto RAG para atención a clientes</desc>
+  <rect x="1" y="1" width="1198" height="298" rx="20" fill="#FFFFFF" stroke="#DCD4C7" stroke-width="2"/>
+  <!-- Logotipo completo de la guía de marca (sección 4): solo tipográfico, sobre blanco,
+       sin la marca reducida "W" al lado. ROC mide 2/3 de Wellmart y comparte su línea de base.
+       Fraunces y Source Sans 3 se usan si están instaladas; si no, la tipografía de reserva. -->
+  <text x="64" y="118" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="76" font-weight="600" fill="#254232">Wellmart<tspan dx="25" font-family="'Source Sans 3', 'Segoe UI', Arial, sans-serif" font-size="51" font-weight="700" fill="#863E26" letter-spacing="3">ROC</tspan></text>
+  <text x="66" y="182" font-family="'Source Sans 3', 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="600" fill="#25211D">Retail Operations Copilot</text>
+  <text x="66" y="226" font-family="'Source Sans 3', 'Segoe UI', Arial, sans-serif" font-size="22" fill="#62574B">Copiloto RAG para atención a clientes · MongoDB Search · Spring AI · Claude</text>
+  <g>
+    <rect x="64" y="256" width="300" height="10" rx="5" fill="#39654A"/>
+    <rect x="376" y="256" width="180" height="10" rx="5" fill="#879C67"/>
+    <rect x="568" y="256" width="90" height="10" rx="5" fill="#C26337"/>
+  </g>
+  <g fill="none" stroke-width="3" stroke-linecap="round">
+    <circle cx="1010" cy="120" r="72" stroke="#C0DCC6"/>
+    <circle cx="1068" cy="162" r="46" stroke="#DCE4C9"/>
+    <circle cx="952" cy="176" r="26" stroke="#F1C7A8"/>
+  </g>
+</svg>

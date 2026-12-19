@@ -1,0 +1,171 @@
+package cloud.bigfito.rag.service.memoriacliente;
+
+import java.util.List;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * El filtro de privacidad de las memorias rechaza datos personales y sensibles sin confiar en
+ * el modelo, y deja pasar importes, folios, productos y tiendas (RF-04 y RF-28).
+ */
+class FiltroPrivacidadMemoriaTests {
+
+    private static final List<String> NOMBRES = List.of("Bruno", "Keller");
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Prefiere que le escriban a bruno.keller@correo.demo.",
+            "Su teléfono es 55 1234 5678.",
+            "Su celular es +52 (55) 1234-5678.",
+            "Pagó con la tarjeta 4111 1111 1111 1111.",
+            "Su tarjeta terminada en 4321 es la que usa.",
+            "Su contraseña es primavera.",
+            "Vive en la calle Reforma 222.",
+            "Es alérgico a las fragancias con almizcle.",
+            "Está embarazada y prefiere productos sin aroma.",
+            "Bruno prefiere devolver en la tienda.",
+            "El señor KELLER prefiere la paquetería.",
+            "Prefiere que lo contacten por WhatsApp.",
+            "Paseo de la Reforma 222, Juárez",
+            "Insurgentes Sur 1602, interior 4",
+            "CP 06600",
+            "Comentó que tiene piel sensible.",
+            "Presentó irritación y ronchas tras aplicarlo.",
+            "Mencionó que tiene rosácea.",
+            "Consultó por productos para el acné.",
+            "Indicó que está en quimioterapia.",
+            "Comentó que toma antidepresivos.",
+            "Indicó que es celíaco.",
+            "Su RFC es KEBR800101AB1",
+            "Su CURP es KEBR800101HDFRRL09",
+            "Su DNI es 45891234",
+            "Su RUT es 12.345.678-5",
+            "Su CUIT es 20-12345678-3",
+            "Su clave es Gato2024",
+            "La Visa que acaba en 4242",
+            "Pagó con la Visa que acaba en 4242",
+            "Vive en la colonia Roma, departamento 302",
+            "Reportó que le ardió la piel después de usar la crema.",
+            "Tuvo una reacción cutánea con la crema.",
+            "Reportó enrojecimiento y picazón tras usar el gel.",
+            "Le salieron manchas en la cara por la loción.",
+            "Sintió molestia ocular y dificultad para respirar con la vela.",
+            "Tiene comezón",
+            "Es VIH positivo",
+            "Usa silla de ruedas",
+            "Tiene presión alta",
+            "Entregar en Av. Juárez 15",
+            "Entregar en Calz. de Tlalpan 300",
+            "Vive en Gran Vía 45",
+            "Vive en Reforma 222",
+            "Vive en Las Condes, Los Leones 1240",
+            "Pagó con la tarjeta 4242 de BBVA",
+            "TEL-5512345678",
+            "Le arde la piel desde que usó la crema.",
+            "Siente ardor en los ojos.",
+            "Le salieron manchas rojas en los brazos.",
+            "La crema le irritó la piel.",
+            "Tuvo una reacción en la piel con el gel.",
+            "Se le hinchó la cara después de usar la loción.",
+            "Su domicilio es Insurgentes 300",
+            "La terminación es 4242",
+            "La clave del cliente es Gato2024",
+            "Clave: Gato2024",
+            "Cel-5512345678",
+            "ana@wellmart.example.correo.demo",
+            "Dejó el número cinco cinco uno dos tres cuatro cinco seis siete ocho.",
+            "Pidió llamar al cincuenta y cinco, doce, treinta y cuatro, cincuenta y seis, setenta y ocho.",
+            "Móvil-5512345678",
+            "Casa-5512345678",
+            "WA-5512345678",
+            "Visa-4242",
+            "Su número es 55.12.34.56.78",
+            "Su contraseña: Gato2024",
+            "Contraseña Gato2024",
+            "Entregar en Insurgentes 300",
+            "Entregar en 5 de mayo 20, Centro",
+            "Pidió la entrega en Reforma 222",
+            "Su domicilio: Insurgentes 300",
+            "Su domicilio está en Insurgentes 300",
+            "Su dirección es Reforma 222",
+            "Se le puso roja la cara.",
+            "Se le quemó la piel con el gel.",
+            "Se le resecó la piel.",
+            "Le lloran los ojos con el perfume.",
+            "Le salieron granos en la cara.",
+            "Le pica el cuero cabelludo.",
+            "Siente ardor en la nariz.",
+            "Se le irritó el rostro.",
+            "Tiene los párpados hinchados.",
+            "La crema para la cara le causó ardor."
+    })
+    void rechazaDatosPersonalesYSensibles(String texto) {
+        assertThat(FiltroPrivacidadMemoria.motivoDeRechazo(texto, NOMBRES)).isPresent();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Prefiere devolver sus compras en la tienda física de su país.",
+            "Prefiere devolver sus compras por paquetería.",
+            "Prefiere recibir sus compras en línea en su domicilio.",
+            "Prefiere recoger sus compras en línea en la tienda.",
+            "Prefiere recoger en la tienda Wellmart Reforma sus pedidos en línea.",
+            "Prefiere el envío a domicilio con Centro Envíos.",
+            "Preguntó por el pedido WM-0010 y se le explicó que pagó 602.10 MXN.",
+            "Consultó si el envío de 101,000.00 COP se reembolsa.",
+            "Preguntó por la crema de flor de naranjo.",
+            "Se le explicó que recibirá un correo cuando el pedido esté listo.",
+            "En una conversación anterior se le indicó al cliente la tienda Wellmart Reforma, en Ciudad de México.",
+            "Consultó el envío del pedido WM-0010 con guía CE-20261234.",
+            "El pedido WM-0010 se entregó el 2026-12-10 y se revisó el 11/12/2026.",
+            "Su devolución se abonará a la tarjeta de crédito en 3 a 5 días hábiles.",
+            "Preguntó si puede pagar con tarjeta de crédito.",
+            "Se le explicó que puede combinar una tarjeta de regalo con una tarjeta de débito.",
+            "Se le explicó que la promoción TRIO3X2 termina en mayo.",
+            "Preguntó por la colonia Cedro Nocturno de 100 ml.",
+            "La tienda estaba cerrada cuando fue.",
+            "El caso se derivó al departamento de Seguridad y Prevención de Fraude.",
+            "Se le explicó el Aviso de Privacidad y la venta privada.",
+            "Se le informó que el punto clave es la fecha de entrega.",
+            "Preguntó por una crema para la piel.",
+            "Se le indicó la tienda Wellmart Reforma, en Ciudad de México.",
+            "Pidió recoger en Wellmart Reforma el 8 de diciembre.",
+            "El pedido WM-0016 sigue enviado con Centro Envíos, guía CE-1016.",
+            "Compró 2 unidades de WM-CC-2402 por 349.00 MXN.",
+            "Se le explicó que la entrega en México tarda de 2 a 8 días naturales.",
+            "Se le confirmó la entrega en 5 días hábiles.",
+            "Pidió la entrega en la tienda Wellmart Reforma el 8 de diciembre.",
+            "La entrega en domicilio tiene un costo de 99.00 MXN.",
+            "Preguntó por la fecha de entrega en su pedido WM-0016.",
+            "Se abonará a la tarjeta del pedido WM-0009.",
+            "Pagó con tarjeta 1250.00 MXN.",
+            "Pagó con Visa el pedido WM-0010.",
+            "Se le explicó que la promoción termina en 3 días.",
+            "La tienda estaba cerrada el 8 de diciembre.",
+            "Se le indicó escribir a privacidad@wellmart.example.",
+            "Se le indicó llamar a la línea +00-800-000-0100, extensión 100.",
+            "Se le explicó que no se puede cambiar la dirección de entrega.",
+            "Se le pidió el teléfono registrado para localizar el pedido.",
+            "Preguntó por una crema para las manos.",
+            "Su dirección de entrega es otra.",
+            "Pagó con Visa 349 MXN.",
+            "Pagó con tarjeta 1250 MXN.",
+            "Compró 3 cremas con una tarjeta de regalo de 1000 MXN.",
+            "Pagó con Visa y recibió 2 de 3 productos.",
+            "Se le explicó que la clave del producto es WM-CC-2402.",
+            "Se le explicó cómo cambiar su contraseña en 24 horas.",
+            "Preguntó si puede cambiar su dirección de entrega.",
+            "Se le confirmó la entrega en 2 paquetes.",
+            "Pidió la entrega en la tienda a las 18 horas.",
+            "El envase de la crema de manos llegó manchado.",
+            "La crema para manos llegó con la tapa picada.",
+            "Preguntó por un labial rojo para los labios.",
+            "Preguntó por un gel que limpia sin resecar la piel."
+    })
+    void permiteImportesFoliosProductosYTiendas(String texto) {
+        assertThat(FiltroPrivacidadMemoria.motivoDeRechazo(texto, NOMBRES)).isEmpty();
+    }
+}

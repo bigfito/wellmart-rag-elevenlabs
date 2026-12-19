@@ -1,0 +1,167 @@
+{
+  "_origen": {
+    "historial": "src/test/resources/historial/casos-puntaje-semantico.json",
+    "memoria": "src/test/java/cloud/bigfito/rag/MemoriaClienteMedicionIT.java (MEMORIAS, RELACIONADAS y DIEZ_AJENAS); frases fijas de ClaveMemoria.java"
+  },
+  "historial": {
+    "titulos": [
+      "¿Cuántos días tengo para devolver un producto comprado en línea?",
+      "¿Puedo cambiar la dirección de envío después de pagar?",
+      "¿Cómo aplico un cupón de bienvenida en la app?",
+      "¿Qué productos de aromaterapia recomiendan para dormir mejor?",
+      "¿Cuándo llega un pedido con envío estándar a Monterrey?",
+      "¿Puedo pagar con monedero de regalo y tarjeta al mismo tiempo?",
+      "¿Cómo cancelo un pedido que todavía no han enviado?",
+      "¿Qué hago si el paquete llegó dañado?",
+      "¿Cómo acumulo puntos Aura en compras en línea?",
+      "¿Puedo devolver en tienda un pedido comprado por internet?",
+      "¿Cuál es la política de cambios sin ticket de compra?",
+      "¿Los velas aromáticas tienen garantía?",
+      "¿Cómo rastreo mi pedido WM-0010?",
+      "¿El envío gratis aplica después de un descuento?",
+      "¿Puedo solicitar factura de una compra en línea?",
+      "¿Qué aromatizantes son aptos para mascotas?",
+      "¿Cómo reporto un cobro duplicado en mi tarjeta?",
+      "¿Cuándo vence una tarjeta de regalo digital?",
+      "¿Puedo cambiar talla de un artículo por correo?",
+      "¿Qué requisitos tiene la promoción TRIO3X2?"
+    ],
+    "parafrasis": [
+      "¿Cuál es el plazo para regresar algo que compré por internet?",
+      "¿Puedo modificar la dirección de entrega luego de pagar el pedido?",
+      "¿Dónde ingreso el código promocional de bienvenida?",
+      "¿Qué aceites o difusores ayudan a conciliar el sueño?",
+      "¿En cuántos días llega el envío estándar a Monterrey?",
+      "¿Se puede combinar saldo de monedero con tarjeta bancaria?",
+      "¿Cómo anulo una compra que aún no sale del almacén?",
+      "¿Qué proceso sigo si mi paquete llegó roto?",
+      "¿Cómo sumo puntos del programa Aura comprando en la web?",
+      "¿Aceptan devoluciones en tienda física de compras en línea?",
+      "¿Puedo cambiar un producto si perdí el ticket?",
+      "¿Las velas tienen alguna garantía del fabricante?",
+      "¿Dónde veo el estatus del pedido WM-0010?",
+      "¿El envío gratuito cuenta después de restar cupones?",
+      "¿Cómo pido factura de mi compra digital?",
+      "¿Hay fragancias seguras para casas con perros?",
+      "¿Cómo reclamo un doble cargo en mi tarjeta?",
+      "¿Las tarjetas de regalo digitales expiran?",
+      "¿Puedo solicitar cambio de talla por paquetería?",
+      "¿Qué condiciones tiene la oferta de tres por dos?"
+    ],
+    "ajenas": [
+      "¿Cómo se forma un huracán en el Atlántico?",
+      "¿Cuál es la capital de Australia?",
+      "¿Quién ganó el mundial de fútbol de 2022?",
+      "Dame la receta de los chiles en nogada",
+      "¿Cómo le cambio el aceite a mi coche?",
+      "Explícame la teoría de la relatividad",
+      "¿A cuánto está el bitcoin hoy?",
+      "¿Cómo se mueve el caballo en el ajedrez?",
+      "¿A qué hora sale el vuelo a Cancún?",
+      "Recomiéndame una película de terror",
+      "¿Cuál es la fórmula del agua destilada?",
+      "¿Cómo instalo Arch Linux en un VPS?",
+      "¿Quién escribió Cien años de soledad?",
+      "¿Cuántos planetas hay en el sistema solar?",
+      "¿Cómo entreno para un maratón en seis semanas?",
+      "¿Qué temperatura hierve el nitrógeno líquido?",
+      "¿Dónde quedó el imperio azteca?",
+      "Traduce al inglés: me gusta el café por la mañana",
+      "¿Cómo configuro un router Mikrotik?",
+      "¿Cuál es la mejor época para ver auroras boreales?"
+    ],
+    "cercanas": [
+      "Receta de pastel de chocolate casero",
+      "¿Cómo cambio una llanta ponchada en la carretera?",
+      "Horario de la farmacia del hospital central",
+      "La aplicación del banco no abre en mi celular",
+      "Vacantes de empleo en la tienda del centro comercial",
+      "¿Cuánto cuesta rentar un local en el mall?",
+      "Mejores marcas de shampoo en el súper",
+      "¿Dónde compro boletos para el concierto de rock?",
+      "Precio del dólar en el mercado cambiario hoy",
+      "¿Cómo declaro impuestos si vendo por internet?",
+      "Comparativa de planes de celular prepago",
+      "¿Qué escuela de idiomas es mejor en mi ciudad?",
+      "Renta de autos en el aeropuerto sin tarjeta",
+      "¿Cómo funciona el crédito INFONAVIT?",
+      "Horarios del metro los domingos"
+    ]
+  },
+  "memoria": {
+    "memorias": [
+      {
+        "kind": "fact",
+        "key": "return_preference",
+        "content": "Prefiere devolver sus compras en la tienda física de su país."
+      },
+      {
+        "kind": "fact",
+        "key": "delivery_preference",
+        "content": "Prefiere recoger sus compras en línea en la tienda."
+      },
+      {
+        "kind": "summary",
+        "content": "Preguntó cuánto tiempo tiene para devolver una crema corporal; se le explicó el plazo de devolución desde la entrega."
+      },
+      {
+        "kind": "summary",
+        "content": "Consultó cómo combinar tarjeta de regalo y tarjeta bancaria en un mismo pedido."
+      }
+    ],
+    "relacionadas": [
+      {
+        "pregunta": "¿Cómo prefiere hacer sus devoluciones?",
+        "fragmento": "devolver sus compras en la tienda física de su país"
+      },
+      {
+        "pregunta": "Quiere devolver un perfume, ¿cuál opción le acomoda más?",
+        "fragmento": "devolver sus compras en la tienda física de su país"
+      },
+      {
+        "pregunta": "¿Dónde suele regresar los productos que no le gustan?",
+        "fragmento": "devolver sus compras en la tienda física de su país"
+      },
+      {
+        "pregunta": "¿Le conviene devolverlo en sucursal o mandarlo por mensajería?",
+        "fragmento": "devolver sus compras en la tienda física de su país"
+      },
+      {
+        "pregunta": "¿Quiere devolver el pedido, cómo lo hacemos?",
+        "fragmento": "devolver sus compras en la tienda física de su país"
+      },
+      {
+        "pregunta": "¿Cómo le gusta recibir lo que compra por internet?",
+        "fragmento": "recoger sus compras en línea en la tienda"
+      },
+      {
+        "pregunta": "¿Se lo enviamos a su casa o pasa a la tienda por él?",
+        "fragmento": "recoger sus compras en línea en la tienda"
+      },
+      {
+        "pregunta": "¿De qué hablamos con este cliente la vez pasada?",
+        "fragmento": "Preguntó cuánto tiempo"
+      },
+      {
+        "pregunta": "¿Ya había preguntado antes por el tiempo para devolver?",
+        "fragmento": "Preguntó cuánto tiempo"
+      },
+      {
+        "pregunta": "¿Qué le explicamos sobre pagar con su tarjeta de regalo?",
+        "fragmento": "tarjeta de regalo y tarjeta bancaria"
+      }
+    ],
+    "ajenas": [
+      "¿Quién ganó el mundial de futbol de 2022?",
+      "¿Cuál es la capital de Australia?",
+      "Dame la receta de los chiles en nogada",
+      "¿Cómo le cambio el aceite a mi coche?",
+      "¿Qué clima hará mañana en Monterrey?",
+      "Explícame la teoría de la relatividad",
+      "¿A cuánto está el bitcoin hoy?",
+      "Recomiéndame una película de terror",
+      "¿Cómo se mueve el caballo en el ajedrez?",
+      "¿A qué hora sale el vuelo a Cancún?"
+    ]
+  }
+}

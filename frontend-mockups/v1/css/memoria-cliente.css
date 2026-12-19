@@ -1,0 +1,177 @@
+/* Memoria de largo plazo del cliente (RF-04): panel de memorias (CMP-03), propuesta en el turno
+ * y diálogo de confirmación (CMP-04), cierre de la conversación (CMP-06) y frase de memoria.
+ * Usa exclusivamente las variables corporativas --wm-* de wellmart.css (BRANDING.md).
+ * Las clases van con su propio prefijo para que el panel funcione donde se inserte.
+ */
+
+/* CMP-03: panel de memorias vigentes, solo lectura */
+.memorias-cliente {
+  display: grid;
+  gap: var(--wm-espacio-3);
+  padding: var(--wm-espacio-4);
+  border: var(--wm-borde-1) solid var(--wm-color-borde);
+  border-radius: var(--wm-radio-lg);
+  background: var(--wm-color-fondo-superficie);
+  min-width: 0;
+}
+/* Dentro de la pestaña «Memoria» el marco ya lo pone el panel lateral. */
+.context-panel .memorias-cliente {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.context-panel .memorias-cliente .memory-list {
+  max-height: min(33rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.memorias-cliente-cabecera {
+  display: grid;
+  gap: var(--wm-espacio-2);
+}
+.memorias-cliente h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espacio-2);
+  margin: 0;
+  font-family: var(--wm-fuente-titulo);
+  font-size: var(--wm-tamano-h4);
+  line-height: var(--wm-interlineado-h4);
+}
+.memorias-cliente .retention {
+  margin: 0;
+}
+.memorias-cliente .memory-list {
+  display: grid;
+  gap: var(--wm-espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.memorias-cliente .memory-item {
+  display: grid;
+  gap: var(--wm-espacio-2);
+  padding: var(--wm-espacio-3);
+  border: var(--wm-borde-1) solid var(--wm-color-borde);
+  border-radius: var(--wm-radio-md);
+  background: var(--wm-color-secundario-50);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.memorias-cliente .memory-content {
+  margin: 0;
+}
+.memorias-cliente .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espacio-1) var(--wm-espacio-2);
+  margin: 0;
+}
+
+/* Frase que sale de una memoria aprobada del cliente */
+.cite.cite-inline.cite-memoria {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espacio-1);
+  margin-inline-start: var(--wm-espacio-1);
+  color: var(--wm-color-secundario-700);
+  white-space: nowrap;
+}
+.cite.cite-inline.cite-memoria .icon {
+  width: 1em;
+  height: 1em;
+}
+
+/* Turno al que se lleva al operador después de preguntar: no queda debajo de la barra superior. */
+.thread-item-copilot .copilot-card,
+.thread-item-status .alert {
+  scroll-margin-top: calc(var(--wm-alto-topbar) + var(--wm-espacio-4));
+}
+.thread-item-copilot .copilot-card:focus,
+.thread-item-status .alert:focus {
+  outline: none;
+}
+.thread-item-copilot .copilot-card:focus-visible,
+.thread-item-status .alert:focus-visible {
+  outline: var(--wm-borde-2) solid var(--wm-color-foco);
+  outline-offset: var(--wm-espacio-1);
+}
+
+/* CMP-04: propuesta dentro del turno */
+.copilot-card .memory-proposal {
+  margin-top: var(--wm-espacio-4);
+}
+.memory-proposal .memory-proposal-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espacio-2);
+}
+.memory-proposal-content {
+  overflow-wrap: anywhere;
+}
+
+/* Botón «Terminar conversación» en la cabecera del hilo */
+.end-conversation-form {
+  margin: 0;
+  margin-inline-start: auto;
+}
+#end-conversation {
+  max-width: 100%;
+  white-space: nowrap;
+}
+#end-conversation:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* CMP-06: diálogo de cierre mostrado por el servidor */
+#end-dialog .end-actions form {
+  margin: 0;
+}
+#end-dialog .end-actions .btn {
+  min-height: var(--wm-toque-min);
+}
+#end-summary {
+  overflow-wrap: anywhere;
+}
+
+/* Avisos de la última decisión de memoria o del cierre */
+.memoria-cliente-aviso {
+  position: fixed;
+  z-index: var(--wm-z-toast);
+  inset-inline: var(--wm-espacio-4);
+  bottom: var(--wm-espacio-4);
+  max-width: var(--wm-ancho-lectura);
+  margin-inline: auto;
+  box-shadow: var(--wm-sombra-md);
+}
+.memoria-cliente-aviso p {
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .end-conversation-form {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+  #end-conversation {
+    width: 100%;
+    justify-content: center;
+  }
+  #end-dialog .end-actions,
+  #end-dialog .end-actions form,
+  #end-dialog .end-actions .btn,
+  #memory-dialog .end-actions .btn,
+  .memory-proposal .memory-proposal-form .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memoria-cliente-aviso,
+  .memorias-cliente,
+  .memory-proposal {
+    transition: none;
+    animation: none;
+  }
+}

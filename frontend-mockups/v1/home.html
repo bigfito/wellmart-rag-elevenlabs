@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wellmart ROC: copiloto RAG de consulta sobre políticas y preguntas frecuentes vigentes.">
+  <title>Consulta al copiloto | Wellmart ROC</title>
+  <link rel="stylesheet" href="css/wellmart.css">
+  <link rel="stylesheet" href="css/mockups.css">
+  <link rel="stylesheet" href="css/rastro.css">
+  <link rel="stylesheet" href="css/conexion-agente.css">
+  <link rel="stylesheet" href="css/chat.css">
+  <link rel="stylesheet" href="css/fuentes-consulta.css">
+
+<script src="js/mockups-estatico.js" defer></script></head>
+<body data-page="fase1">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <link rel="stylesheet" href="css/acceso.css">
+    <header class="topbar app-topbar">
+      <div class="topbar-start">
+        <button class="btn btn-secondary nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="app-nav" data-icon="menu-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6l16 0" />
+  <path d="M4 12l16 0" />
+  <path d="M4 18l16 0" /></svg>
+          <span>Menú</span>
+        </button>
+        <a class="brand" href="home.html" aria-label="Wellmart ROC, espacio de atención">
+          <span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <p class="session-status" id="session-status">
+          <span data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>
+          <span>Sesión activa</span>
+        </p>
+        <div class="operator" id="operator">
+          <span class="initials" id="agent-initials" aria-hidden="true">OD</span>
+          <span class="operator-text">
+            <span class="operator-name" id="agent-name">Operador Demo</span>
+            <span class="operator-user mono" id="agent-username">operador.demo</span>
+          </span>
+        </div>
+        <form class="logout-form" method="post" action="#" novalidate>
+          <button class="btn btn-tertiary" id="logout-submit" type="submit" data-icon="logout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" />
+  <path d="M9 12h12l-3 -3" />
+  <path d="M18 15l3 -3" /></svg>
+            <span>Cerrar sesión</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+  <nav class="app-nav" id="app-nav" aria-label="Navegación principal">
+    <div class="app-nav-inner">
+      <div class="app-nav-items">
+        <a class="app-nav-item" href="home.html" id="nav-home" data-icon="message-circle" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg>
+          <span class="nav-label">Conversación</span>
+        </a>
+
+        <a class="app-nav-item" href="pedidos.html" id="nav-orders" data-icon="package"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+  <path d="M12 12l8 -4.5" />
+  <path d="M12 12l0 9" />
+  <path d="M12 12l-8 -4.5" />
+  <path d="M16 5.25l-8 4.5" /></svg>
+          <span class="nav-label">Pedidos</span>
+        </a>
+
+        <a class="app-nav-item" href="faqs.html" id="nav-faqs" data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg>
+          <span class="nav-label">FAQs</span>
+        </a>
+
+        <a class="app-nav-item" href="politicas.html" id="nav-policies" data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg>
+          <span class="nav-label">Políticas</span>
+        </a>
+
+        <a class="app-nav-item" href="historial.html" id="nav-history" data-icon="clock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+  <path d="M12 7v5l3 3" /></svg>
+          <span class="nav-label">Historial</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="phase1-main" id="contenido">
+    <section class="client-panel cliente-activo" id="cliente" aria-labelledby="identify-title">
+    <link rel="stylesheet" href="css/identificar-cliente.css">
+
+    <div>
+      <div class="cliente-banda">
+        <div class="cliente-identidad">
+          <h2 id="identify-title">
+            <span data-icon="circle-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>Cliente identificado
+            <span class="cliente-numero">N.º 1</span>
+          </h2>
+          <strong class="cliente-nombre">Ana Solís</strong>
+        </div>
+        <div class="cliente-herramientas">
+          <a class="cliente-pedidos" href="pedidos.html">
+            <span data-icon="package" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+  <path d="M12 12l8 -4.5" />
+  <path d="M12 12l0 9" />
+  <path d="M12 12l-8 -4.5" />
+  <path d="M16 5.25l-8 4.5" /></svg></span>Ver pedidos
+            <span class="cliente-cantidad">1</span>
+          </a>
+          <label class="cliente-contacto">
+            <input type="checkbox" class="sr-only" aria-controls="datos-contacto">
+            <span class="sr-only">Mostrar datos de </span>Contacto
+            <span data-icon="chevron-down" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6l6 -6" /></svg></span>
+          </label>
+          <details class="cliente-acciones">
+            <summary aria-label="Más acciones del cliente"><span aria-hidden="true">•••</span></summary>
+            <div>
+              <form method="post" action="#" novalidate>
+                <button type="submit">Cambiar cliente</button>
+              </form>
+              <form method="post" action="#" novalidate>
+                <button type="submit">Quitar cliente</button>
+              </form>
+            </div>
+          </details>
+        </div>
+      </div>
+      <dl id="datos-contacto">
+        <div><dt><span data-icon="mail" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+  <path d="M3 7l9 6l9 -6" /></svg></span>Correo</dt><dd>ana.solis@correo.demo</dd></div>
+        <div><dt><span data-icon="phone" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" /></svg></span>Teléfono</dt><dd>+525500010001</dd></div>
+      </dl>
+    </div>
+
+  </section>
+
+    <section class="thread-panel chat-panel" id="chat-panel" aria-labelledby="thread-title" data-conversacion-id="conversacion-demo" data-cliente-id="1">
+      <header class="thread-header chat-cabecera">
+        <span class="chat-avatar chat-avatar-agente" data-icon="sparkles" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></span>
+        <div class="thread-kicker">
+          <span class="copilot-mark"><span data-icon="sparkles"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></span><span>ROC</span></span>
+          <h1 id="thread-title">Consulta al copiloto</h1>
+        </div>
+        <p id="thread-status" class="muted" aria-live="polite">Modalidad ejecutada: Híbrida</p>
+        <div class="conexion-agente" id="conexion-agente" data-conexion="conectado">
+          <p class="conexion-estado" id="conexion-estado" role="status" aria-live="polite">
+            <span class="conexion-punto" aria-hidden="true"></span>
+            <span id="conexion-estado-texto">Agente conectado</span>
+          </p>
+          <form class="conexion-form" method="post" action="#" novalidate>
+            <button class="btn btn-primary" type="submit" id="conectar" data-icon="message-circle" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg><span>Conectar agente</span></button>
+          </form>
+          <form class="conexion-form" method="post" action="#" novalidate>
+            <input type="hidden" name="conversacionId" value="conversacion-demo">
+            <button class="btn btn-secondary" type="submit" id="desconectar" data-icon="circle-x"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M10 10l4 4m0 -4l-4 4" /></svg><span>Desconectar agente</span></button>
+          </form>
+        </div>
+      </header>
+
+      <link rel="stylesheet" href="css/memoria.css">
+
+      <div class="chat-historial" id="chat-historial" tabindex="0" role="region" aria-label="Mensajes de la conversación">
+
+      <ol class="thread-list chat-mensajes" id="thread-list" role="log" aria-relevant="additions" aria-label="Conversación activa" data-conversacion-id="conversacion-demo">
+
+          <li class="thread-item thread-item-operator chat-mensaje chat-mensaje-operador" data-turno-numero="1">
+    <article class="msg-operator chat-burbuja">
+      <div class="msg-operator-head">
+        <strong class="chat-autor">Tú</strong>
+        <span class="turn-badge">Turno 1</span>
+        <time datetime="2026-12-18T18:00:00Z">18 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+      </div>
+      <p>Compré hace 35 días y recibí el pedido hace 21. ¿Aún puedo devolverlo? Prefiero devolver en tienda.</p>
+    </article>
+    <span class="chat-avatar chat-avatar-operador" aria-hidden="true">OD</span>
+  </li>
+
+            <li class="thread-item thread-item-copilot chat-mensaje chat-mensaje-agente" data-turno-respuesta="1">
+    <span class="chat-avatar chat-avatar-agente" data-icon="sparkles" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></span>
+    <article class="copilot-card chat-burbuja" data-turn="done">
+      <header class="copilot-head">
+        <strong class="chat-autor">Copiloto ROC</strong>
+        <h2>Respuesta del copiloto</h2>
+        <span class="copilot-mark"><span data-icon="sparkles"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></span><span>ROC</span></span>
+        <time datetime="2026-12-18T18:00:00Z">18 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+        <span class="badge badge-secondary">
+          <span data-icon="sparkles"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></span><span>Respuesta generada con fuentes</span>
+        </span>
+      </header>
+      <div class="copilot-direct">
+        <p><span>Sí, aún estás dentro del plazo. Los 30 días naturales cuentan desde la recepción. Han pasado 21. Para confirmar la devolución hay que revisar el motivo y el estado del producto.</span><a class="cite cite-inline" href="#fuente-POL-DEVO-001-2" data-cite="POL-DEVO-001-2" data-cita-textual="Dispones de un plazo único de 30 días naturales contados a partir de la fecha de entrega registrada del pedido para solicitar la devolución de uno o varios artículos elegibles. En compras presenciales de mostrador en tienda física, el cómputo de los 30 días naturales inicia el mismo día en que retiraste los productos en caja; en pedidos con envío a domicilio o recogida en tienda, inicia en la fecha efectiva de recepción. Cualquier solicitud presentada una vez transcurridos los 30 días naturales posteriores a la entrega se rechaza por extemporánea y no genera derecho a cambio ni a reembolso." aria-label="Ver fuente POL-DEVO-001, sección 2">POL-DEVO-001, sección 2</a> </p>
+      </div>
+
+      <section>
+        <h3>Fuentes</h3>
+        <div class="source-list">
+          <a class="cite" href="#fuente-POL-DEVO-001-2" data-cite="POL-DEVO-001-2" data-titulo="Política general de devoluciones" data-identificador="POL-DEVO-001, sección 2" data-fragmento="Dispones de un plazo único de 30 días naturales contados a partir de la fecha de entrega registrada del pedido para solicitar la devolución de uno o varios artículos elegibles. En compras presenciales de mostrador en tienda física, el cómputo de los 30 días naturales inicia el mismo día en que retiraste los productos en caja; en pedidos con envío a domicilio o recogida en tienda, inicia en la fecha efectiva de recepción. Cualquier solicitud presentada una vez transcurridos los 30 días naturales posteriores a la entrega se rechaza por extemporánea y no genera derecho a cambio ni a reembolso." data-tipo="Política oficial (nivel 1)" data-version="2" data-mercado="global" data-idioma="es" data-verificacion="10 dic 2026 (2026-12-10)" data-vigencia="Vigente desde 2026-01-01">
+            <span data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg></span>
+            <span>POL-DEVO-001, sección 2</span>
+            <span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+          </a>
+        </div>
+      </section>
+
+        <section class="memory-proposal" aria-labelledby="propuesta-memoria-1" data-propuesta-turno="turno-demo">
+
+      <div class="cluster"><span class="badge badge-secondary"><span data-icon="brain"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" />
+  <path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" />
+  <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" />
+  <path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" />
+  <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" />
+  <path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" /></svg></span><span>Propuesta de memoria</span></span></div>
+      <h3 id="propuesta-memoria-1">¿Recordar esta preferencia para futuras conversaciones?</h3>
+      <p><strong>Dato propuesto:</strong> <span class="memory-proposal-content">Prefiere devolver en tienda.</span></p>
+      <p class="small muted">Cómo prefiere devolver</p>
+      <form class="cluster memory-proposal-form" method="post" action="#" novalidate>
+        <input type="hidden" name="turnId" value="turno-demo">
+        <button class="btn btn-primary" type="submit" name="decision" value="approved" data-open-memory-dialog data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg>
+          <span>Revisar y aprobar</span>
+        </button>
+        <button class="btn btn-secondary" type="submit" name="decision" value="discarded" data-icon="x"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6l-12 12" />
+  <path d="M6 6l12 12" /></svg>
+          <span>Descartar</span>
+        </button>
+      </form>
+
+  </section>
+
+      <div class="copilot-actions">
+        <label class="sr-only" for="texto-copiable-respuesta">Texto completo de la respuesta para copiar</label>
+        <textarea id="texto-copiable-respuesta" class="plain-copy" data-copia-respuesta readonly tabindex="-1">Sí, aún estás dentro del plazo. Los 30 días naturales cuentan desde la recepción. Han pasado 21. Para confirmar la devolución hay que revisar el motivo y el estado del producto. [POL-DEVO-001, sección 2]</textarea>
+        <button class="btn btn-secondary" type="button" data-copy="respuesta" data-icon="copy" data-copy-target="texto-copiable-respuesta"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" />
+  <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></svg>
+          <span>Copiar respuesta</span>
+        </button>
+      </div>
+    </article>
+  </li>
+
+          <li class="thread-item">
+            <details class="trail">
+    <summary>
+      <span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+      Cómo se obtuvo la respuesta
+    </summary>
+
+    <div>
+      <p class="muted">Duración: 850 ms</p>
+
+      <ol class="trail-pasos">
+        <li class="trail-paso">
+          <p class="trail-ok">
+            <span data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>
+            <span>Correcto</span>
+            <time datetime="2026-12-18T18:00:00Z">18 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+          </p>
+          <p class="trail-nombre">Búsqueda de conocimiento</p>
+          <p>Búsqueda híbrida</p>
+        </li>
+        <li class="trail-paso">
+          <p class="trail-ok">
+            <span data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>
+            <span>Correcto</span>
+            <time datetime="2026-12-18T18:00:00.430Z">18 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+          </p>
+          <p class="trail-nombre">Comprobación de vigencia</p>
+          <p>Fuente vigente</p>
+        </li>
+        <li class="trail-paso">
+          <p class="trail-ok">
+            <span data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>
+            <span>Correcto</span>
+            <time datetime="2026-12-18T18:00:00.850Z">18 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+          </p>
+          <p class="trail-nombre">Respuesta</p>
+          <p>Cita verificada</p>
+        </li>
+      </ol>
+
+        <h3>Fuentes consultadas</h3>
+        <ul class="trail-fuentes">
+          <li>
+            <span data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg></span>
+            <span>POL-DEVO-001, sección 2</span>
+            <span class="muted">Texto y semántica</span>
+          </li>
+        </ul>
+
+        <h3>Fuentes citadas</h3>
+        <ul class="trail-fuentes">
+          <li>
+            <span data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg></span>
+            <span>POL-DEVO-001, sección 2</span>
+            <span class="muted">Texto y semántica</span>
+          </li>
+        </ul>
+
+    </div>
+  </details>
+          </li>
+
+      </ol>
+
+      <section class="actividad" id="actividad" aria-label="Actividad del agente" hidden>
+        <div class="actividad-actual">
+          <span class="actividad-indicador" aria-hidden="true" data-icon="loader-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9" /></svg></span>
+          <strong id="actividad-titulo"></strong>
+        </div>
+        <p id="actividad-nota" hidden></p>
+        <ol id="actividad-pasos" aria-label="Pasos del turno" hidden></ol>
+        <div class="actividad-acciones">
+          <button class="btn btn-secondary" type="button" id="actividad-vista" aria-controls="actividad-pasos" aria-expanded="false">
+            <span data-icon="chevron-down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6l6 -6" /></svg></span><span id="actividad-vista-texto">Ver actividades</span>
+          </button>
+          <button class="btn btn-secondary" type="button" id="actividad-recuperar" hidden>Reintentar recuperación</button>
+          <button class="btn btn-secondary" type="button" id="actividad-cancelar">Cancelar turno</button>
+        </div>
+      </section>
+      <p id="actividad-anuncio" class="sr-only" role="status" aria-atomic="true"></p>
+
+      </div>
+      <div class="chat-nuevo" id="chat-nuevo" hidden>
+        <button class="btn btn-secondary" id="ir-respuesta" type="button" data-icon="chevron-down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6l6 -6" /></svg>Nueva respuesta</button>
+      </div>
+
+      <form class="composer chat-redactar" id="query-form" method="post" action="#" novalidate>
+        <input type="hidden" name="conversacionId" value="conversacion-demo">
+
+        <input type="hidden" name="modo" value="hibrida">
+        <div class="field chat-caja">
+          <label class="sr-only" for="customer-query">Mensaje para el agente</label>
+          <textarea id="customer-query" name="consulta" rows="1" placeholder="Escribe la consulta del cliente…" aria-describedby="customer-query-help"></textarea>
+          <button class="btn btn-primary btn-icon chat-enviar" id="send-submit" type="submit" data-icon="send" aria-label="Enviar mensaje"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14l11 -11" />
+  <path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></svg><span>Enviar</span></button>
+        </div>
+        <p class="help" id="customer-query-help">No incluyas contraseñas, CVV ni números completos de tarjeta.</p>
+
+      </form>
+    </section>
+
+    <aside class="context-panel" id="context-panel" aria-label="Contexto del cliente">
+      <link rel="stylesheet" href="css/historial.css">
+      <div class="historial-pestanas" role="tablist" aria-label="Vistas del cliente">
+        <button type="button" role="tab" id="tab-historial" aria-selected="true" aria-controls="panel-historial" tabindex="0">Historial</button>
+        <button type="button" role="tab" id="tab-memoria" aria-selected="false" aria-controls="panel-memoria" tabindex="-1">Memoria</button>
+      </div>
+
+      <div id="panel-historial" role="tabpanel" aria-labelledby="tab-historial"><div class="historial-panel" data-fragment="panel-historial">
+
+    <form class="historial-busqueda" method="get" action="historial.html">
+      <div class="field">
+        <label for="consulta-historial">Buscar por título</label>
+        <input id="consulta-historial" name="consulta" type="search" value="" placeholder="Ejemplo: devolución de un pedido">
+      </div>
+      <div class="field">
+        <label for="tipo-historial">Tipo de búsqueda</label>
+        <div class="select-wrap">
+          <select id="tipo-historial" name="tipo">
+            <option value="texto">Texto</option>
+            <option value="semantica">Semántica</option>
+            <option value="hibrida" selected>Híbrida</option>
+          </select>
+          <span data-icon="chevron-down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6l6 -6" /></svg></span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tamano-historial">Por página</label>
+        <div class="select-wrap">
+          <select id="tamano-historial" name="tamano">
+            <option value="50" selected>50</option>
+            <option value="75">75</option>
+            <option value="100">100</option>
+          </select>
+          <span data-icon="chevron-down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6l6 -6" /></svg></span>
+        </div>
+      </div>
+      <input type="hidden" name="orden" value="fecha-desc">
+      <button class="btn btn-primary" type="submit" data-icon="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+  <path d="M21 21l-6 -6" /></svg>Buscar</button>
+      <a class="btn btn-secondary" href="historial.html">Limpiar</a>
+    </form>
+
+    <section aria-labelledby="lista-titulo">
+      <div class="between">
+        <h2 id="lista-titulo">Conversaciones</h2>
+        <p class="muted">1 conversaciones</p>
+      </div>
+      <nav class="historial-orden" aria-label="Orden por fecha">
+        <a href="historial.html" aria-current="true">Fecha descendente</a><a href="historial.html">Fecha ascendente</a>
+      </nav>
+
+      <ol class="historial-lista" tabindex="0" aria-label="Lista de conversaciones del historial">
+        <li>
+          <a href="historial-detalle.html">
+            <span>Retraso del pedido WM-0016</span>
+            <time datetime="2026-12-17T18:00:00Z">17 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+            <span class="muted">operador.demo</span>
+          </a>
+        </li>
+      </ol>
+
+    </section>
+  </div></div>
+
+      <div id="panel-memoria" role="tabpanel" aria-labelledby="tab-memoria" hidden>
+        <section class="memorias-cliente surface" id="memorias-cliente" aria-labelledby="memorias-cliente-titulo">
+    <link rel="stylesheet" href="css/memoria-cliente.css">
+    <div class="memorias-cliente-cabecera">
+      <h2 id="memorias-cliente-titulo"><span data-icon="brain"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" />
+  <path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" />
+  <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" />
+  <path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" />
+  <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" />
+  <path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" /></svg></span><span>Memoria del cliente</span></h2>
+      <p class="retention">Vigencia de 12 meses desde su último uso. Solo se guardan con aprobación del operador; sin datos de pago ni de salud.</p>
+    </div>
+
+    <ul class="memory-list">
+      <li class="memory-item">
+        <div class="cluster">
+          <span class="badge badge-info">
+            <span data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg></span>
+            <span>Resumen</span>
+          </span>
+        </div>
+        <p class="memory-content">Consultó el retraso de WM-0016.</p>
+        <p class="meta small muted">
+          <span>Aprobó <span class="mono">operador.demo</span></span>
+          <span aria-hidden="true">·</span>
+          <time datetime="2026-12-17T18:05:00Z">17 dic 2026, 12:05</time>
+          <span aria-hidden="true">·</span>
+          <span>Vigente hasta <time datetime="2027-12-17">17 dic 2027</time></span>
+        </p>
+      </li>
+    </ul>
+  </section>
+
+      </div>
+
+    </aside>
+
+        <section class="sources-section" id="retrieved-sources" aria-labelledby="retrieved-sources-title">
+    <div class="fuentes-cabecera">
+      <h2 id="retrieved-sources-title">Fuentes de la consulta</h2>
+      <label class="fuentes-filtro">
+        <input type="checkbox" role="switch"><span>Solo las citadas (1)</span>
+      </label>
+    </div>
+    <div class="fuentes-contexto">
+      <img src="assets/icons/fuentes-consulta.svg" alt="" width="184" height="142">
+      <div>
+        <p class="fuentes-rotulo">Consulta del operador</p>
+        <p class="fuentes-pregunta">Compré hace 35 días y recibí el pedido hace 21. ¿Aún puedo devolverlo? Prefiero devolver en tienda.</p>
+        <p>
+          <span>La búsqueda híbrida comparó las palabras y el sentido de tu consulta con políticas y preguntas frecuentes vigentes.</span>
+
+          Revisa los fragmentos para comprobar qué información se aplica a tu caso.
+        </p>
+        <p class="fuentes-guia">Las fuentes <strong>citadas</strong> respaldan la respuesta. Las demás aportan contexto.</p>
+
+      </div>
+    </div>
+    <div class="fuentes-columnas">
+      <section class="fuentes-panel" aria-labelledby="policies-title">
+    <div class="fuentes-panel-titulo">
+      <span aria-hidden="true" data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg></span>
+      <h3 id="policies-title">Políticas</h3>
+      <span class="fuentes-cuenta">1 sección</span>
+    </div>
+
+    <p class="fuentes-no-citadas">La respuesta no cita fuentes de este tipo.</p>
+    <ol class="fuentes-lista" tabindex="0" aria-label="Políticas por relevancia">
+      <li data-citada="true">
+        <article class="result-card" id="fuente-POL-DEVO-001-2" data-titulo="Política general de devoluciones" data-identificador="POL-DEVO-001, sección 2" data-fragmento="Dispones de un plazo único de 30 días naturales contados a partir de la fecha de entrega registrada del pedido para solicitar la devolución de uno o varios artículos elegibles. En compras presenciales de mostrador en tienda física, el cómputo de los 30 días naturales inicia el mismo día en que retiraste los productos en caja; en pedidos con envío a domicilio o recogida en tienda, inicia en la fecha efectiva de recepción. Cualquier solicitud presentada una vez transcurridos los 30 días naturales posteriores a la entrega se rechaza por extemporánea y no genera derecho a cambio ni a reembolso." data-tipo="Política oficial (nivel 1)" data-version="2" data-mercado="global" data-idioma="es" data-verificacion="10 dic 2026 (2026-12-10)" data-vigencia="Vigente desde 2026-01-01" data-seccion="Sección 2: Plazo oficial para solicitar una devolución" data-categoria="returns" data-puntaje="Puntaje combinado RRF: 0.0328" data-origen="Texto: posición 1 · Semántica: posición 1">
+          <span class="fuentes-indice">1</span>
+          <div class="fuentes-codigo">
+            <span>POL-DEVO-001, sección 2</span>
+            <span class="fuentes-citada">Citada</span>
+          </div>
+          <h4><a class="result-title" href="#fuente-POL-DEVO-001-2" data-cite="POL-DEVO-001-2">Sección 2: Plazo oficial para solicitar una devolución</a></h4>
+          <p class="fuentes-extracto">Dispones de un plazo único de 30 días naturales contados a partir de la fecha de entrega registrada del pedido para solicitar la devolución de uno o varios artículos elegibles. En compras presenciales de mostrador en tienda física, el cómputo de los 30 días naturales inicia el mismo día en que retiraste los productos en caja; en pedidos con envío a domicilio o recogida en tienda, inicia en la fecha efectiva de recepción. Cualquier solicitud presentada una vez transcurridos los 30 días naturales posteriores a la entrega se rechaza por extemporánea y no genera derecho a cambio ni a reembolso.</p>
+          <span class="fuentes-abrir" data-icon="chevron-right" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+          <div class="fuentes-detalle">
+            <p>Política general de devoluciones</p>
+
+            <strong>Puntaje combinado RRF: 0.0328</strong>
+            <p>Texto: posición 1 · Semántica: posición 1</p>
+            <p>Vigente desde 2026-01-01 · Categoría: returns · Versión: 2 · Verificación: 10 dic 2026 (2026-12-10)</p>
+          </div>
+        </article>
+      </li>
+    </ol>
+  </section>
+      <section class="fuentes-panel" aria-labelledby="faqs-title">
+    <div class="fuentes-panel-titulo">
+      <span aria-hidden="true" data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg></span>
+      <h3 id="faqs-title">Preguntas frecuentes</h3>
+      <span class="fuentes-cuenta">1 pregunta</span>
+    </div>
+
+    <p class="fuentes-no-citadas">La respuesta no cita fuentes de este tipo.</p>
+    <ol class="fuentes-lista" tabindex="0" aria-label="Preguntas frecuentes por relevancia">
+      <li data-citada="false">
+        <article class="result-card" id="fuente-FAQ-DEVO-001" data-titulo="¿Cuánto tiempo tengo para devolver un producto comprado en Wellmart?" data-identificador="FAQ-DEVO-001" data-fragmento="Tienes 30 días naturales contados a partir de la fecha de entrega registrada de tu pedido para solicitar la devolución de un producto elegible comprado en la tienda en línea o en una tienda física de Wellmart." data-condiciones="En compras de mostrador en tienda física los 30 días naturales cuentan desde el día en que retiraste el producto en caja, y en pedidos con envío o recogida cuentan desde la fecha efectiva de recepción; las solicitudes posteriores a ese plazo se rechazan por extemporáneas." data-tipo="Pregunta frecuente" data-version="1" data-mercado="global" data-idioma="es" data-verificacion="10 dic 2026 (2026-12-10)" data-vigencia="Vigente" data-categoria="returns" data-puntaje="Puntaje combinado RRF: 0.0311" data-origen="Texto: posición 8 · Semántica: posición 1">
+          <span class="fuentes-indice">1</span>
+          <div class="fuentes-codigo">
+            <span>FAQ-DEVO-001</span>
+
+          </div>
+          <h4><a class="result-title" href="#fuente-FAQ-DEVO-001" data-cite="FAQ-DEVO-001">¿Cuánto tiempo tengo para devolver un producto comprado en Wellmart?</a></h4>
+          <p class="fuentes-extracto">Tienes 30 días naturales contados a partir de la fecha de entrega registrada de tu pedido para solicitar la devolución de un producto elegible comprado en la tienda en línea o en una tienda física de Wellmart.</p>
+          <span class="fuentes-abrir" data-icon="chevron-right" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+          <div class="fuentes-detalle">
+
+            <p>Condiciones: En compras de mostrador en tienda física los 30 días naturales cuentan desde el día en que retiraste el producto en caja, y en pedidos con envío o recogida cuentan desde la fecha efectiva de recepción; las solicitudes posteriores a ese plazo se rechazan por extemporáneas.</p>
+            <strong>Puntaje combinado RRF: 0.0311</strong>
+            <p>Texto: posición 8 · Semántica: posición 1</p>
+            <p>Vigente · Categoría: returns · Versión: 1 · Verificación: 10 dic 2026 (2026-12-10)</p>
+          </div>
+        </article>
+      </li>
+    </ol>
+  </section>
+    </div>
+    <details class="fuentes-metodo">
+      <summary>¿Cómo se ordenan los resultados?</summary>
+      <p>Fuentes vigentes recuperadas por relevancia en dos listas independientes. Cada modalidad usa su propia escala. El puntaje indica relevancia y la marca «Citada» indica respaldo.</p>
+      <p>La búsqueda híbrida combina las posiciones por texto y por significado mediante la fusión de rangos recíprocos (RRF).</p>
+    </details>
+  </section>
+
+  </main>
+
+  <footer class="home-footer">
+    <div class="home-footer-inner">
+      <div class="home-footer-entity">
+        <strong>Wellmart Care Stores</strong>
+        <span aria-hidden="true">·</span>
+        <span>Wellmart ROC (Retail Operations Copilot)</span>
+      </div>
+      <div class="home-footer-meta">
+        <span>Sistema interno de atención</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="source-dialog" class="source-dialog" hidden>
+    <div class="source-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="source-dialog-title">
+      <div class="source-dialog-top">
+        <h2 id="source-dialog-title" tabindex="-1">Detalle de fuente</h2>
+        <button class="btn btn-tertiary btn-icon" type="button" id="source-close" aria-label="Cerrar fuente">
+          <span data-icon="x"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6l-12 12" />
+  <path d="M6 6l12 12" /></svg></span>
+        </button>
+      </div>
+      <div class="source-dialog-body">
+        <p id="source-identifier"></p>
+        <div id="source-fragment"></div>
+        <dl class="source-meta" id="source-meta"></dl>
+      </div>
+      <div class="source-actions">
+        <button class="btn btn-secondary" type="button" id="source-back" data-icon="arrow-left"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l14 0" />
+  <path d="M5 12l6 6" />
+  <path d="M5 12l6 -6" /></svg>
+          <span class="back-label">Volver a la respuesta</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden role="status"></div>
+
+  <div id="memory-dialog" class="source-dialog" hidden>
+    <div class="source-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="memory-dialog-title">
+      <div class="source-dialog-top">
+        <h2 id="memory-dialog-title" tabindex="-1">Confirmar memoria del cliente</h2>
+        <button class="btn btn-tertiary btn-icon" type="button" id="memory-dialog-close" aria-label="Cerrar propuesta de memoria">
+          <span data-icon="x"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6l-12 12" />
+  <path d="M6 6l12 12" /></svg></span>
+        </button>
+      </div>
+      <div class="source-dialog-body">
+        <p class="muted">Nada se almacena automáticamente en la memoria persistente sin tu aprobación explícita.</p>
+        <dl class="source-meta" id="memory-dialog-meta">
+          <div><dt>Cliente</dt><dd><span>Ana Solís</span> <span class="mono">Cliente 1</span></dd></div>
+          <div><dt>Tipo de memoria</dt><dd>Dato o preferencia del cliente</dd></div>
+          <div><dt>Vigencia</dt><dd>12 meses desde su último uso</dd></div>
+          <div><dt>Operador que aprueba</dt><dd><span>Operador Demo</span> (<span class="mono">operador.demo</span>)</dd></div>
+        </dl>
+        <blockquote class="source-fragment" id="memory-dialog-content"></blockquote>
+        <p class="help">Por privacidad (RF-28), verifica que el texto no incluya datos de pago, contraseñas ni información médica.</p>
+      </div>
+      <div class="source-actions end-actions">
+        <button class="btn btn-primary" type="button" id="memory-dialog-approve" data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg><span>Aprobar y guardar memoria</span></button>
+        <button class="btn btn-secondary" type="button" id="memory-dialog-discard" data-icon="x"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6l-12 12" />
+  <path d="M6 6l12 12" /></svg><span>Descartar propuesta</span></button>
+        <button class="btn btn-tertiary" type="button" id="memory-dialog-cancel"><span>Volver a la conversación</span></button>
+      </div>
+    </div>
+  </div>
+  <link rel="stylesheet" href="css/memoria-cliente.css">
+
+</body>
+</html>

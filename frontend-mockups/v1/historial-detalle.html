@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lectura de una conversación anterior en Wellmart ROC.">
+  <title>Conversación | Wellmart ROC</title>
+  <link rel="stylesheet" href="css/wellmart.css">
+  <link rel="stylesheet" href="css/mockups.css">
+  <link rel="stylesheet" href="css/historial.css">
+  <link rel="stylesheet" href="css/memoria.css">
+  <link rel="stylesheet" href="css/fuentes.css">
+  <link rel="stylesheet" href="css/rastro.css">
+  <link rel="stylesheet" href="css/memoria-cliente.css">
+
+<script src="js/mockups-estatico.js" defer></script></head>
+<body data-page="historial">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <link rel="stylesheet" href="css/acceso.css">
+    <header class="topbar app-topbar">
+      <div class="topbar-start">
+        <button class="btn btn-secondary nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="app-nav" data-icon="menu-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6l16 0" />
+  <path d="M4 12l16 0" />
+  <path d="M4 18l16 0" /></svg>
+          <span>Menú</span>
+        </button>
+        <a class="brand" href="home.html" aria-label="Wellmart ROC, espacio de atención">
+          <span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <p class="session-status" id="session-status">
+          <span data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>
+          <span>Sesión activa</span>
+        </p>
+        <div class="operator" id="operator">
+          <span class="initials" id="agent-initials" aria-hidden="true">OD</span>
+          <span class="operator-text">
+            <span class="operator-name" id="agent-name">Operador Demo</span>
+            <span class="operator-user mono" id="agent-username">operador.demo</span>
+          </span>
+        </div>
+        <form class="logout-form" method="post" action="#" novalidate>
+          <button class="btn btn-tertiary" id="logout-submit" type="submit" data-icon="logout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" />
+  <path d="M9 12h12l-3 -3" />
+  <path d="M18 15l3 -3" /></svg>
+            <span>Cerrar sesión</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+  <nav class="app-nav" id="app-nav" aria-label="Navegación principal">
+    <div class="app-nav-inner">
+      <div class="app-nav-items">
+        <a class="app-nav-item" href="home.html" id="nav-home" data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg>
+          <span class="nav-label">Conversación</span>
+        </a>
+
+        <a class="app-nav-item" href="pedidos.html" id="nav-orders" data-icon="package"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+  <path d="M12 12l8 -4.5" />
+  <path d="M12 12l0 9" />
+  <path d="M12 12l-8 -4.5" />
+  <path d="M16 5.25l-8 4.5" /></svg>
+          <span class="nav-label">Pedidos</span>
+        </a>
+
+        <a class="app-nav-item" href="faqs.html" id="nav-faqs" data-icon="message-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg>
+          <span class="nav-label">FAQs</span>
+        </a>
+
+        <a class="app-nav-item" href="politicas.html" id="nav-policies" data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg>
+          <span class="nav-label">Políticas</span>
+        </a>
+
+        <a class="app-nav-item" href="historial.html" id="nav-history" data-icon="clock" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+  <path d="M12 7v5l3 3" /></svg>
+          <span class="nav-label">Historial</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+  <main class="historial-main" id="contenido">
+    <div class="page-actions-top">
+      <a class="btn btn-secondary" href="historial.html" data-icon="arrow-left"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l14 0" />
+  <path d="M5 12l6 6" />
+  <path d="M5 12l6 -6" /></svg>Volver al historial</a>
+    </div>
+
+    <header class="page-header">
+      <h1>Retraso del pedido WM-0016</h1>
+      <p>
+        <time datetime="2026-12-17T18:00:00Z">17 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+        <span>operador.demo</span>
+      </p>
+    </header>
+    <ol class="thread-list">
+
+        <li class="thread-item thread-item-operator chat-mensaje chat-mensaje-operador" data-turno-numero="1">
+    <article class="msg-operator chat-burbuja">
+      <div class="msg-operator-head">
+        <strong class="chat-autor">Tú</strong>
+        <span class="turn-badge">Turno 1</span>
+        <time datetime="2026-12-17T18:00:00Z">17 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+      </div>
+      <p>¿Dónde está el pedido WM-0016 y qué puedo hacer si ya se retrasó?</p>
+    </article>
+    <span class="chat-avatar chat-avatar-operador" aria-hidden="true">ML</span>
+  </li>
+
+          <li class="thread-item thread-item-copilot chat-mensaje chat-mensaje-agente" data-turno-respuesta="1">
+    <span class="chat-avatar chat-avatar-agente" data-icon="sparkles" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></span>
+    <article class="copilot-card chat-burbuja" data-turn="done">
+      <header class="copilot-head">
+        <strong class="chat-autor">Copiloto ROC</strong>
+        <h2>Respuesta del copiloto</h2>
+        <span class="copilot-mark"><span data-icon="sparkles"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></span><span>ROC</span></span>
+        <time datetime="2026-12-17T18:00:00Z">17 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+        <span class="badge badge-secondary">
+          <span data-icon="sparkles"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></span><span>Respuesta generada con fuentes</span>
+        </span>
+      </header>
+      <div class="copilot-direct">
+        <p><span>El pedido sigue en tránsito con Centro Envíos, guía CE-1016. La entrega estimada era el 16 de diciembre. Ya puedes reportar el retraso a atención a clientes.</span><a class="cite cite-inline" href="#source-dialog" data-cite="POL-ENVI-004-1" data-cita-textual="Un envío presenta retraso logístico cuando tu pedido continúa en estado de orden enviada con guía activa y ya transcurrió la fecha estimada de entrega prometida sin que exista registro de recepción. Puedes reportar el retraso ante atención a clientes en soporte.wellmart.example o en soporte@wellmart.example a partir de 1 día natural después de vencida la fecha estimada. El operador abre un folio de rastreo prioritario con Centro Envíos, Andes Express o Rio Guía y te informa el resultado de la investigación logística en un plazo máximo de 5 días hábiles." aria-label="Ver fuente POL-ENVI-004, sección 1">POL-ENVI-004, sección 1</a> </p>
+      </div>
+
+      <section>
+        <h3>Fuentes</h3>
+        <div class="source-list">
+          <a class="cite" href="#source-dialog" data-cite="POL-ENVI-004-1" data-titulo="Incidencias de entrega" data-identificador="POL-ENVI-004, sección 1" data-fragmento="Un envío presenta retraso logístico cuando tu pedido continúa en estado de orden enviada con guía activa y ya transcurrió la fecha estimada de entrega prometida sin que exista registro de recepción. Puedes reportar el retraso ante atención a clientes en soporte.wellmart.example o en soporte@wellmart.example a partir de 1 día natural después de vencida la fecha estimada. El operador abre un folio de rastreo prioritario con Centro Envíos, Andes Express o Rio Guía y te informa el resultado de la investigación logística en un plazo máximo de 5 días hábiles." data-tipo="Política oficial (nivel 1)" data-version="1" data-mercado="global" data-idioma="es" data-verificacion="10 dic 2026 (2026-12-10)" data-vigencia="Vigente desde 2026-01-01">
+            <span data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg></span>
+            <span>POL-ENVI-004, sección 1</span>
+            <span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+          </a>
+        </div>
+      </section>
+
+      <div class="copilot-actions">
+        <label class="sr-only" for="texto-copiable-respuesta">Texto completo de la respuesta para copiar</label>
+        <textarea id="texto-copiable-respuesta" class="plain-copy" data-copia-respuesta readonly tabindex="-1">El pedido sigue en tránsito con Centro Envíos, guía CE-1016. La entrega estimada era el 16 de diciembre. Ya puedes reportar el retraso a atención a clientes. [POL-ENVI-004, sección 1]</textarea>
+        <button class="btn btn-secondary" type="button" data-copy="respuesta" data-icon="copy" data-copy-target="texto-copiable-respuesta"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" />
+  <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></svg>
+          <span>Copiar respuesta</span>
+        </button>
+      </div>
+    </article>
+  </li>
+
+        <li class="thread-item">
+          <details class="trail">
+    <summary>
+      <span data-icon="chevron-right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6l-6 6" /></svg></span>
+      Cómo se obtuvo la respuesta
+    </summary>
+
+    <div>
+      <p class="muted">Duración: 850 ms</p>
+
+      <ol class="trail-pasos">
+        <li class="trail-paso">
+          <p class="trail-ok">
+            <span data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>
+            <span>Correcto</span>
+            <time datetime="2026-12-17T18:00:00Z">17 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+          </p>
+          <p class="trail-nombre">Búsqueda de conocimiento</p>
+          <p>Búsqueda híbrida</p>
+        </li>
+        <li class="trail-paso">
+          <p class="trail-ok">
+            <span data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>
+            <span>Correcto</span>
+            <time datetime="2026-12-17T18:00:00.430Z">17 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+          </p>
+          <p class="trail-nombre">Comprobación de vigencia</p>
+          <p>Fuente vigente</p>
+        </li>
+        <li class="trail-paso">
+          <p class="trail-ok">
+            <span data-icon="circle-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M9 12l2 2l4 -4" /></svg></span>
+            <span>Correcto</span>
+            <time datetime="2026-12-17T18:00:00.850Z">17 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+          </p>
+          <p class="trail-nombre">Respuesta</p>
+          <p>Cita verificada</p>
+        </li>
+      </ol>
+
+        <h3>Fuentes consultadas</h3>
+        <ul class="trail-fuentes">
+          <li>
+            <span data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg></span>
+            <span>POL-ENVI-004, sección 1</span>
+            <span class="muted">Texto y semántica</span>
+          </li>
+        </ul>
+
+        <h3>Fuentes citadas</h3>
+        <ul class="trail-fuentes">
+          <li>
+            <span data-icon="book-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" /></svg></span>
+            <span>POL-ENVI-004, sección 1</span>
+            <span class="muted">Texto y semántica</span>
+          </li>
+        </ul>
+
+    </div>
+  </details>
+        </li>
+
+    </ol>
+  </main>
+  <div id="source-dialog" class="source-dialog" hidden>
+    <div class="source-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="source-dialog-title">
+      <div class="source-dialog-top">
+        <h2 id="source-dialog-title" tabindex="-1">Detalle de fuente</h2>
+        <button class="btn btn-tertiary btn-icon" type="button" id="source-close" aria-label="Cerrar fuente">
+          <span data-icon="x"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6l-12 12" />
+  <path d="M6 6l12 12" /></svg></span>
+        </button>
+      </div>
+      <div class="source-dialog-body">
+        <p id="source-identifier"></p>
+        <div id="source-fragment"></div>
+        <dl class="source-meta" id="source-meta"></dl>
+      </div>
+      <div class="source-actions">
+        <button class="btn btn-secondary" type="button" id="source-back" data-icon="arrow-left"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l14 0" />
+  <path d="M5 12l6 6" />
+  <path d="M5 12l6 -6" /></svg>
+          <span class="back-label">Volver a la conversación</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

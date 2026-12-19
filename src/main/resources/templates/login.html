@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inicio de sesión de operadores en Wellmart ROC (Retail Operations Copilot).">
+  <title>Iniciar sesión | Wellmart ROC</title>
+  <link rel="stylesheet" th:href="@{/css/wellmart.css}">
+  <link rel="stylesheet" th:href="@{/css/mockups.css}">
+  <link rel="stylesheet" th:href="@{/css/acceso.css}">
+  <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/acceso.js}" defer></script>
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header th:replace="~{fragments/header :: cabecera-home}"></header>
+
+  <main class="home-main" id="contenido">
+    <div class="home-layout">
+      <header class="home-intro">
+        <p class="home-kicker">
+          <span data-icon="sparkles"></span>
+          <span>Wellmart Care Stores · Operaciones de retail</span>
+        </p>
+        <h1 id="home-title">Tu copiloto de operaciones de atención</h1>
+        <p class="home-lead">Consulta políticas y preguntas frecuentes vigentes con cita exacta, verifica pedidos en modo de solo lectura y conserva el contexto de cada cliente identificado.</p>
+      </header>
+
+      <section class="surface surface-lg login-card" aria-labelledby="login-title">
+        <div class="login-card-head">
+          <span class="login-card-icon" aria-hidden="true" data-icon="user"></span>
+          <div class="login-card-titles">
+            <h2 id="login-title">Acceso de operadores</h2>
+            <p class="muted">Ingresa con tus credenciales asignadas de Wellmart ROC.</p>
+          </div>
+        </div>
+
+        <!-- Estados D, E, F y G renderizados desde el servidor -->
+        <div class="login-alerts" id="login-alerts">
+          <!-- Estado D: Credenciales incorrectas (/login?error) -->
+          <div class="alert alert-error"
+               role="alert"
+               id="alert-error"
+               th:if="${estadoError}">
+            <span data-icon="alert-circle"></span>
+            <div>
+              <strong class="alert-title">Credenciales incorrectas.</strong>
+              <p>Revisa tu nombre de usuario y contraseña e inténtalo de nuevo.</p>
+            </div>
+          </div>
+
+          <!-- Estado E: Cuenta temporalmente bloqueada (/login?locked, RF-39) -->
+          <div class="alert alert-error"
+               role="alert"
+               id="alert-locked"
+               th:if="${estadoBloqueado}">
+            <span data-icon="alert-circle"></span>
+            <div>
+              <strong class="alert-title">Demasiados intentos.</strong>
+              <p>Espera 15 minutos y vuelve a intentarlo.</p>
+            </div>
+          </div>
+
+          <!-- Estado F: Sesión cerrada (/login?logout, RF-37) -->
+          <div class="alert alert-success"
+               role="status"
+               id="alert-logout"
+               th:if="${estadoCerrada}">
+            <span data-icon="circle-check"></span>
+            <div>
+              <strong class="alert-title">Cerraste sesión.</strong>
+              <p>Tu sesión finalizó correctamente. Puedes iniciar una nueva sesión.</p>
+            </div>
+          </div>
+
+          <!-- Estado G: Sesión caducada (/login?expired, RF-36) -->
+          <div class="alert alert-warning"
+               role="status"
+               id="alert-expired"
+               th:if="${estadoExpirada}">
+            <span data-icon="clock"></span>
+            <div>
+              <strong class="alert-title">Tu sesión caducó por inactividad.</strong>
+              <p>Es necesario autenticarte nuevamente para continuar con la atención.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario de autenticación compatible con Spring Security + CSRF (Estados A, B y C) -->
+        <form class="stack login-form"
+              id="login-form"
+              method="post"
+              th:action="@{/login}"
+              novalidate>
+          <div class="field">
+            <label for="login-user">Usuario</label>
+            <input id="login-user"
+                   name="username"
+                   type="text"
+                   autocomplete="username"
+                   autocapitalize="none"
+                   autocorrect="off"
+                   spellcheck="false"
+                   maxlength="64"
+                   th:attr="aria-invalid=${estadoIncompleto ? 'true' : null}"
+                   aria-describedby="login-user-help login-user-error"
+                   required>
+            <p class="help" id="login-user-help">Escribe tu usuario asignado de Atención a clientes.</p>
+            <p class="field-error"
+               id="login-user-error"
+               th:attr="role=${estadoIncompleto ? 'alert' : null}"
+               th:hidden="${!estadoIncompleto}">
+              <span data-icon="alert-circle" th:if="${estadoIncompleto}"></span>
+              <span th:text="${estadoIncompleto ? 'Escribe tu nombre de usuario.' : ''}"></span>
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Contraseña</label>
+            <div class="password-wrap">
+              <input id="login-password"
+                     name="password"
+                     type="password"
+                     autocomplete="current-password"
+                     maxlength="72"
+                     th:attr="aria-invalid=${estadoIncompleto ? 'true' : null}"
+                     aria-describedby="login-password-error"
+                     required>
+              <button class="btn btn-tertiary btn-icon password-toggle"
+                      id="toggle-password"
+                      type="button"
+                      aria-label="Mostrar contraseña"
+                      aria-pressed="false"
+                      data-icon="eye"></button>
+            </div>
+            <p class="field-error"
+               id="login-password-error"
+               th:attr="role=${estadoIncompleto ? 'alert' : null}"
+               th:hidden="${!estadoIncompleto}">
+              <span data-icon="alert-circle" th:if="${estadoIncompleto}"></span>
+              <span th:text="${estadoIncompleto ? 'Escribe tu contraseña.' : ''}"></span>
+            </p>
+          </div>
+
+          <button class="btn btn-primary full"
+                  id="login-submit"
+                  type="submit"
+                  th:disabled="${estadoBloqueado}"
+                  data-icon="login">
+            <span id="login-submit-label"
+                  th:text="${estadoBloqueado ? 'Cuenta bloqueada temporalmente' : 'Entrar'}">Entrar</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="home-context" aria-labelledby="home-pillars-title">
+        <h2 class="sr-only" id="home-pillars-title">Capacidades principales del sistema</h2>
+        <ul class="home-pillars">
+          <li class="home-pillar">
+            <span class="home-pillar-icon" aria-hidden="true" data-icon="book-2"></span>
+            <div class="home-pillar-body">
+              <h3>Respuestas fundamentadas</h3>
+              <p>Recuperación híbrida sobre políticas y preguntas frecuentes vigentes con cita verificable por sección.</p>
+            </div>
+          </li>
+          <li class="home-pillar">
+            <span class="home-pillar-icon" aria-hidden="true" data-icon="package"></span>
+            <div class="home-pillar-body">
+              <h3>Pedidos por cliente identificado</h3>
+              <p>Consulta de folios, pagos, envíos y devoluciones en modo de solo lectura para el titular de la sesión.</p>
+            </div>
+          </li>
+          <li class="home-pillar">
+            <span class="home-pillar-icon" aria-hidden="true" data-icon="message-circle"></span>
+            <div class="home-pillar-body">
+              <h3>Continuidad y memoria controlada</h3>
+              <p>Historial de conversaciones recientes y memoria del cliente sujeta a confirmación del operador.</p>
+            </div>
+          </li>
+        </ul>
+        <p class="home-security-note">
+          <span data-icon="clock"></span>
+          <span>Uso exclusivo para operadores autorizados. Por seguridad, la sesión caduca tras 8 horas de inactividad.</span>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="home-footer">
+    <div class="home-footer-inner">
+      <p class="home-footer-entity">
+        <strong>Wellmart Care Stores</strong>
+        <span aria-hidden="true">·</span>
+        <span>Wellmart ROC (Retail Operations Copilot)</span>
+      </p>
+      <p class="home-footer-meta">
+        <span>Sistema interno de atención</span>
+        <span aria-hidden="true">·</span>
+        <span th:text="${anioActual != null ? anioActual : 2026}">2026</span>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-004
+Nombre: Incidencias de entrega
+Tipo: policy
+Categoría: shipping
+Subcategoría: incidencias logísticas
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Operaciones y Logística de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-002, POL-DEVO-007, POL-ATEN-002
+Estado: active
+
+Sección 1. Pedidos en tránsito con fecha estimada de entrega vencida
+Un envío presenta retraso logístico cuando tu pedido continúa en estado de orden enviada con guía activa y ya transcurrió la fecha estimada de entrega prometida sin que exista registro de recepción. Puedes reportar el retraso ante atención a clientes en soporte.wellmart.example o en soporte@wellmart.example a partir de 1 día natural después de vencida la fecha estimada. El operador abre un folio de rastreo prioritario con Centro Envíos, Andes Express o Rio Guía y te informa el resultado de la investigación logística en un plazo máximo de 5 días hábiles.
+
+Sección 2. Confirmación de paquete extraviado y compensación al cliente
+Se declara extravío en tránsito cuando el número de guía acumula 10 días naturales consecutivos sin actualización de movimiento en la red de la paquetería o cuando el operador logístico confirma formalmente la pérdida dentro de los 5 días hábiles de investigación. Ante un extravío confirmado en cualquiera de los siete países, atención a clientes escala el expediente a Supervisión de Operaciones en supervision@wellmart.example con resolución en 2 días hábiles para ofrecerte, a tu elección, el reenvío sin costo de los artículos disponibles o el reembolso total incluyendo el costo de envío pagado.
+
+Sección 3. Paquetes marcados como entregados que el cliente no recibió
+Si el rastreo de la guía indica entrega completada pero no recibiste el paquete ni lo recibió un vecino, familiar o recepción de tu domicilio, dispones de un plazo máximo de 7 días naturales contados desde la fecha de entrega registrada para reportar la incidencia en soporte.wellmart.example o en soporte@wellmart.example con tu folio WM-XXXX. Atención a clientes solicita a la paquetería el comprobante de entrega firmado o georreferenciado y resuelve la reclamación en un máximo de 5 días hábiles, escalando a Supervisión de Operaciones si procede reposición o reembolso.
+
+Sección 4. Artículos faltantes en la caja o dañados durante el transporte
+Cuando recibes tu caja con unidades faltantes respecto a las líneas facturadas en tu pedido, debes reportarlo dentro de los 7 días naturales siguientes a la entrega indicando el folio WM-XXXX y fotografías del empaque recibido para validar el peso despachado desde almacén. Si en cambio los artículos llegaron rotos, derramados o alterados por temperatura durante el traslado, dispones del plazo general de 30 días naturales desde la entrega para tramitar la devolución o reposición sin costo bajo el motivo de daño en tránsito con guía prepagada emitida por Wellmart.

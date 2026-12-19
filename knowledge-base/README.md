@@ -1,0 +1,135 @@
+# Wellmart ROC synthetic document corpus (`knowledge-base/`)
+
+**English** · [Español (México)](README.es.md)
+
+This directory contains the master fact sheet, editable plain-text sources, deterministic scripts that generate and verify PDFs with **Apache PDFBox 3.0.4**, and the numerical consistency matrix for the **Wellmart Care Stores** RAG corpus.
+
+## Directory structure
+
+- `hechos-wellmart.md` is the single source of truth for all numbered business and operational facts (`H-001` through `H-061`). It also sets the reference date for the entire corpus (`2026-12-10`) and includes a glossary that maps internal values from `01-esquema.sql` to customer-facing terms.
+- `fichas-producto.md` contains detailed product sheets for the 4 products referenced in `faq-producto.pdf` (`WM-CC-2401`, `WM-CC-2403`, `WM-FR-3101`, and `WM-HG-4201`). The sheets match `02-datos-sinteticos.sql`.
+- `fuentes/policies/*.txt` contains 55 editable policy source files (52 active catalog policies + 3 test policies). The test policies are `pol-devo-011.txt` (`superseded`), `pol-prom-006.txt` (`expired`), and `pol-envi-006.txt` (`under_review`).
+- `fuentes/faqs/*.txt` contains 5 editable FAQ source files (`faq-producto.txt`, `faq-proceso-de-compra.txt`, `faq-devoluciones.txt`, `faq-descuentos.txt`, and `faq-programa-de-fidelidad.txt`).
+- `tools/PdfBoxHelper.java` uses Apache PDFBox 3.0.4 to render single-column PDFs with an embedded, freely licensed Unicode font (**Liberation Sans**, **Noto Sans**, or **DejaVu Sans**). It disables ligatures and hyphenation, excludes local paths and usernames from the metadata, and extracts the exact text with `PDFTextStripper`.
+- `generar_pdfs.py` compiles `PdfBoxHelper.java` and deterministically regenerates all PDFs in `src/main/resources/policies/` and `src/main/resources/faqs/`.
+- `verificar_corpus.py` uses Apache PDFBox to extract text and metadata directly from each generated PDF without reading `fuentes/`. It runs all structural, referential integrity, and content checks.
+- `matriz-coherencia.md` maps each numerical fact to the policy sections and FAQs where it appears.
+- `carga/` contains scripts for PDFBox text extraction, local embedding generation with `voyage-4-nano`, transactional loading into MongoDB (`cargar_base_conocimiento.py`), and end-to-end verification of the `wellmart` database (`verificar_mongodb.py`).
+- `.gitignore` excludes the local directories for tools and intermediate vector files (`.tools/`, `.carga/`).
+
+## Requirements
+
+- **Java 25** (`java` and `javac` on `PATH`).
+- **Python 3.13** (`python` on `PATH`). The scripts use only the standard library.
+- A freely licensed Unicode TrueType font installed on the system (`LiberationSans-Regular.ttf`, `NotoSans-Regular.ttf`, or `DejaVuSans.ttf`).
+- On the first run, if `knowledge-base/.tools/pdfbox-app.jar` is missing, the scripts automatically download `pdfbox-app-3.0.4.jar` from Maven Central to `knowledge-base/.tools/`.
+
+## Regenerate the PDFs
+
+Run this command from the project root.
+
+```powershell
+python knowledge-base\generar_pdfs.py
+```
+
+The generator removes orphaned PDFs from `src/main/resources/policies/` and `src/main/resources/faqs/`, preserves `.gitkeep`, and produces deterministic binary output from `knowledge-base/fuentes/`.
+
+## Verify the corpus
+
+Run this command from the project root.
+
+```powershell
+python knowledge-base\verificar_corpus.py
+```
+
+The script also supports the following options.
+
+```powershell
+# Imprimir en consola el texto íntegro devuelto por Apache PDFBox para uno o más PDF:
+python knowledge-base\verificar_corpus.py --print-extracted src\main\resources\policies\pol-devo-001.pdf
+
+# Evaluar el corpus contra una fecha de referencia distinta sin editar código:
+python knowledge-base\verificar_corpus.py --reference-date 2026-12-10
+```
+
+The script exits with code `0` only if all **55 policy PDFs** and **5 FAQ PDFs** pass every check. It checks file counts and names, required tags and their order, types and authority levels, effective dates, word counts per section (60 to 150), and the integrity of references to `active` policies and `02-datos-sinteticos.sql`. It verifies that each PDF embeds a freely licensed font, uses no ligatures or hyphenation, and contains only domains under `wellmart.example`. It also checks for prohibited real-world brands (PayPal is exempt) and verifies the exact number of test documents in each status.
+
+## Load and verify the corpus in MongoDB (`wellmart`)
+
+In local mode, the scripts in `knowledge-base/carga/` use Apache PDFBox to read the 60 PDFs directly from `src/main/resources/{faqs,policies}/`. They compute 1024-dimensional unit vectors (`double`) using the local `embeddings` container (`voyage-4-nano` at `http://127.0.0.1:8082/v1/embeddings`) and use `data-models/mongodb-model/01-colecciones-e-indices.js` to ensure that validators and indexes are in place. They then synchronize the `faq` (87 documents) and `policy` (227 sections) collections in the `wellmart` database in a single, repeatable, atomic operation. The scripts do not read an environment file.
+
+> **Local synchronization replaces data.** `WELLMART_DB` selects the database and defaults to `wellmart`.
+> [The loader](carga/cargar_mongodb.js) replaces documents by ID and deletes documents from `faq` and `policy`
+> if they are missing from the corpus. The transaction covers the documents.
+> The loader prepares indexes and validators beforehand. Confirm the target server and keep a restorable backup of any changes you need to preserve.
+
+To load the local environment from PowerShell at the project root, first verify
+that your shell is using the local target and the local provider.
+
+```powershell
+if ($env:CARGA_MONGODB_URI -or ($env:CARGA_EMBEDDINGS -and $env:CARGA_EMBEDDINGS -ne 'local')) {
+    throw 'Revisa el destino y el proveedor de vectores antes de cargar.'
+}
+docker compose up -d --wait mongod mongot embeddings
+if ($LASTEXITCODE -ne 0) { throw 'Los servicios locales no están listos.' }
+python knowledge-base\carga\cargar_base_conocimiento.py
+```
+
+Use `--skip-repeat` to check the content without rewriting the collections.
+The verifier checks counts, vector norms, BSON types, relationships, consistency
+with the PDFs, validity periods, indexes, and all three search modes.
+It also computes vectors for the test queries.
+
+```powershell
+python knowledge-base\carga\verificar_mongodb.py --skip-repeat
+```
+
+To check repeatability on a target you can safely overwrite, omit
+`--skip-repeat`. The [verifier](carga/verificar_mongodb.py) reruns the full load,
+including deletions, and compares the results.
+
+### Prepare the corpus for Atlas without uploading data
+
+The [RF-64 log](../migration/OLA-8-AVANCE.md) documents the migration to Atlas. The initial Atlas load is complete. Avoid rerunning it on `wellmart`.
+To check extraction in a separate process, run this command from the repository root.
+
+```powershell
+python -B -c "import os, runpy, sys; os.environ['CARGA_EMBEDDINGS']='atlas_autoembed'; sys.path.insert(0, 'knowledge-base/carga'); runpy.run_module('preparar_documentos', run_name='__main__')"
+```
+
+The preparation step regenerates the intermediate files in `knowledge-base/.carga/` without manually computed vectors. Expect 87 FAQs and 227 sections. This step creates no indexes and runs no queries. The `content` indexes in Atlas generate embeddings with `voyage-4`.
+
+In `atlas_autoembed` mode, the initial load requires both `faq` and `policy` to be empty in `wellmart`. Verifying that database requires `--skip-repeat`. Run repeatability checks and make test changes only in `wellmart_prueba`, with permissions limited to that database.
+
+### Load the corpus on another MongoDB server
+
+Spring profiles and application variables do not select the server that the Python scripts use. The following steps apply only to an authorized lab environment. For Atlas, this example requires `atlas_autoembed` and a dedicated, disposable database, even on the same cluster.
+
+For another server, use a secrets manager to set the variables in the process environment.
+Keep URIs that contain credentials out of your command history.
+
+| Variable | Purpose |
+|---|---|
+| `CARGA_MONGODB_URI` | Target URI. Required for Atlas. Use an identity authorized to access the collections and indexes in the intended database. Local mode uses the `mongod` container when no URI is set. |
+| `CARGA_EMBEDDINGS` | Defaults to `local`. Use `atlas_autoembed` for Atlas-managed indexes. The experimental `voyage` mode calls an external service. RF-64 does not use it. |
+| `WELLMART_DB` | Defaults to `wellmart`. Use `wellmart_prueba` exclusively for disposable tests. |
+| `CARGA_EMBEDDINGS_URL` | Set this only if the local service uses a port other than 8082. Use `http://127.0.0.1:<puerto>/v1/embeddings`. |
+
+```powershell
+if (-not $env:CARGA_MONGODB_URI) { throw 'Falta la URI de destino.' }
+if ($env:WELLMART_DB -ne 'wellmart_prueba') { throw 'Reserva wellmart_prueba para este ensayo.' }
+if ($env:CARGA_MONGODB_URI -match 'mongodb\.net' -and $env:CARGA_EMBEDDINGS -ne 'atlas_autoembed') {
+    throw 'Comprueba el modo de carga de Atlas.'
+}
+python knowledge-base\carga\cargar_base_conocimiento.py
+if ($LASTEXITCODE -ne 0) { throw 'Falló la carga.' }
+python knowledge-base\carga\verificar_mongodb.py --skip-repeat
+```
+
+When you set `CARGA_MONGODB_URI`, `mongosh` runs in a disposable container. The `local` provider requires the `embeddings` service for loading and querying. With `atlas_autoembed`, knowledge retrieval sends the query text to the Atlas index. Matching vector dimensions alone does not guarantee model compatibility. See the [document model](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md) and [post-migration checks](../migration/8H-VERIFICACION.md).
+
+In a standalone lab environment, you can stop these services when you finish. With the `atlas` profile, the application does not use the local vector service.
+
+```powershell
+docker compose stop mongod mongot embeddings
+```

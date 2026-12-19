@@ -1,0 +1,42 @@
+ID de política: POL-FIDE-003
+Nombre: Acumulación de puntos
+Tipo: policy
+Categoría: loyalty
+Subcategoría: acumulación
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente: miembro Círculo Aura
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial y de Fidelidad de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-001, POL-FIDE-002, POL-FIDE-004, POL-FIDE-005
+Estado: active
+
+Sección 1. Equivalencia de acumulación base de Puntos Aura por país
+Como miembro de Círculo Aura acumulas Puntos Aura sobre el importe neto efectivamente pagado en productos elegibles de cada pedido, redondeando hacia abajo al número entero inferior conforme a la tarifa oficial de tu país:
+México (MXN): 1 Punto Aura por cada 10.00
+Colombia (COP): 1 Punto Aura por cada 2500.00
+Perú (PEN): 1 Punto Aura por cada 2.00
+Chile (CLP): 1 Punto Aura por cada 500.00
+Argentina (ARS): 1 Punto Aura por cada 750.00
+España (EUR): 1 Punto Aura por cada 0.50
+Portugal (EUR): 1 Punto Aura por cada 0.50
+
+Sección 2. Compras que generan puntos y conceptos excluidos
+Generan Puntos Aura todos los productos de Cuidado corporal, Fragancia y Hogar adquiridos en tienda.wellmart.example o en las cinco tiendas físicas propias cuando identificas tu cuenta con tu correo registrado al comprar, incluyendo las líneas pagadas mediante una tarjeta de regalo Wellmart. No generan Puntos Aura los cargos pagados por envío estándar a domicilio, la compra o recarga inicial de tarjetas de regalo físicas o digitales, la fracción del pedido cubierta con un Bono Aura ni las compras realizadas en vendedores externos autorizados.
+
+Sección 3. Momento de acreditación y bono adicional del Nivel Esencia
+Los Puntos Aura no se acreditan al crear o pagar la orden, sino 24 horas después de que el pedido alcanza el estado de orden entregada, tanto en envíos a domicilio y recogida en tienda como en compras de mostrador. Si perteneces al Nivel Esencia por haber reunido al menos 500 Puntos Aura base en el año calendario, recibes automáticamente un 25 % adicional sobre los puntos base del pedido, redondeado al entero inferior. Los puntos permanecen vigentes mientras registres al menos una compra elegible entregada cada 12 meses consecutivos.
+
+Sección 4. Reporte y escalamiento de puntos faltantes
+Si transcurrieron más de 24 horas desde que tu pedido figura como orden entregada y no visualizas los Puntos Aura correspondientes en tu perfil, cuentas con un plazo máximo de 45 días naturales contados desde la fecha de entrega para solicitar su revisión en soporte.wellmart.example o en soporte@wellmart.example indicando tu folio WM-XXXX y tu correo electrónico. Dado que atención general no consulta ni edita saldos de fidelidad en la base de pedidos, el operador escala tu solicitud a Soporte de Fidelidad en aura@wellmart.example con resolución en un máximo de 3 días hábiles.

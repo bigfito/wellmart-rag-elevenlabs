@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Aviso de escalamiento de un turno (RF-21): el operador copia el resumen y lo envía al equipo.
+       No ofrece resolver ni descartar: la decisión es del equipo destino. -->
+  <div th:fragment="aviso(aviso, numeroTurno)"
+       class="alert alert-warning"
+       role="status"
+       th:with="idResumen=${'resumen-escalamiento-' + numeroTurno}">
+    <span data-icon="arrow-up-right"></span>
+    <div class="stack">
+      <div>
+        <strong class="alert-title">Este caso debe escalarse</strong>
+        <p th:text="'Motivo: ' + ${aviso.motivo}">Motivo: posible fraude</p>
+        <p th:text="${aviso.canal != null} ? 'Destino: ' + ${aviso.canal} : 'Canal de escalamiento no disponible en las fuentes consultadas'">Destino: Equipo de revisión (revision@wellmart.example)</p>
+        <p>Siguiente paso: copia el resumen y envíalo al equipo. No confirmes al cliente una excepción, plazo o importe que no conste en las fuentes.</p>
+      </div>
+      <div class="copilot-actions">
+        <label class="sr-only" th:for="${idResumen}">Resumen del caso para escalar</label>
+        <textarea th:id="${idResumen}" class="plain-copy" readonly tabindex="-1" th:text="${aviso.resumen}"></textarea>
+        <button class="btn btn-primary"
+                type="button"
+                data-copy="respuesta"
+                th:attr="data-copy-target=${idResumen}"
+                data-copy-success="Resumen copiado."
+                data-copy-error="No se pudo copiar. Selecciona el resumen manualmente."
+                data-icon="copy">
+          <span>Copiar resumen para escalar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

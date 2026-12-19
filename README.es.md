@@ -1,0 +1,99 @@
+# Wellmart ROC
+
+[English](README.md) · **Español (México)**
+
+[![CI](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-roc/actions/workflows/ci.yml) [![Versión v0.1.0](https://img.shields.io/badge/versi%C3%B3n-v0.1.0-294F72)](pom.xml)
+
+**Compré hace 35 días y recibí el pedido hace 21. ¿Aún puedo pedir la devolución?** Sí. Los 30 días naturales cuentan desde la entrega. La aceptación depende del producto y de su estado.
+
+Wellmart ROC (Retail Operations Copilot) ayuda al personal de una tienda ficticia a comprobar la política y el pedido. **Adolfo Orozco eligió PostgreSQL para los pedidos (D1)**. La aplicación limita cada consulta al cliente de la sesión. MongoDB aporta la política vigente. Con datos sintéticos, **30/30 casos aprobados** tras un único rejuicio de las respuestas originales.
+
+[Caso de estudio](docs/case-study.es.md) · [Wiki (Guía no técnica)](https://github.com/bigfito/wellmart-roc/wiki/Inicio) · [Demo ejecutiva](guided-demo/demos.es.md#pieza-1--ejecutiva-117-s) · [Demo técnica](guided-demo/demos.es.md#pieza-2--técnica-592-s--9-min-52-s) · [Arranque rápido](#arranque-rápido)
+
+[Arquitectura interactiva](docs/wellmart-roc-architecture.html) · [Guía técnica](docs/guia-tecnica.es.md) · [Resultados de pruebas](docs/guia-tecnica.es.md#-resultados-de-pruebas) · [Snapshots de datos](data-backup/README.es.md) · [Maquetas UI](frontend-mockups/README.es.md) · [Instalación de Atlas](docs/guia-tecnica.es.md#atlas-m10-desde-cero)
+
+![El pasaje citado sitúa el inicio del plazo en la entrega](guided-demo/img/demo-01-plazo-politica.png)
+
+## Demostraciones en español
+
+2 MP4 silenciosos con rótulos en español y 0 pistas de audio. La [ficha](guided-demo/demos.es.md) incluye capturas y huellas. Los videos se distribuyen por separado.
+
+[Guía textual ejecutiva · 117 s](guided-demo/guia-textual-ejecutiva.es.md) · [Guía textual técnica · 592 s](guided-demo/guia-textual-tecnica.es.md)
+
+[![Demo ejecutiva · la respuesta](guided-demo/img/miniatura-ejecutiva-respuesta.png)](guided-demo/demos.es.md#pieza-1--ejecutiva-117-s)
+
+[![Demo técnica · siete pasos](guided-demo/img/miniatura-tecnica-siete-pasos.png)](guided-demo/demos.es.md#pieza-2--técnica-592-s--9-min-52-s)
+
+<picture>
+  <source media="(max-width: 720px)" srcset="docs/img/rf-66-movil.png">
+  <img src="docs/img/rf-66-escritorio.png" alt="El panel de fuentes marca la política de devoluciones citada y muestra las preguntas relacionadas">
+</picture>
+
+[Vista móvil](docs/img/rf-66-movil.png) · [Cómo se seleccionan las fuentes](docs/rf-66-fuentes-consulta.es.md)
+
+## Cómo se construye una respuesta
+
+Las búsquedas textual y vectorial recuperan políticas y preguntas frecuentes vigentes. El operador puede abrir el pasaje citado y revisar otras coincidencias. La aplicación pide su aprobación antes de guardar una memoria de largo plazo del cliente.
+
+[![Arquitectura de una consulta de soporte](docs/img/arquitectura.png)](docs/img/arquitectura.png)
+
+[Abrir el diagrama completo](docs/img/arquitectura.png) · [Leer los pasos](docs/guia-tecnica.es.md#-el-flujo-de-un-turno)
+
+**Adolfo Orozco** tomó tres decisiones de arquitectura.
+
+- [D1 · PostgreSQL](docs/operacion-y-decisiones.es.md#d1--postgresql-como-herramienta-del-agente) conserva pedidos y productos en tablas relacionales. El modelo puede solicitar una herramienta. La aplicación controla el SQL y el alcance por cliente.
+- [D6 · Spring AI](docs/operacion-y-decisiones.es.md#d6--spring-ai-en-lugar-de-langgraph) integra el ciclo de herramientas en Java y Spring Boot. El flujo no requería coordinación de varios agentes con LangGraph.
+- [D7 · MongoDB Atlas](docs/operacion-y-decisiones.es.md#d7--mongodb-atlas-para-la-memoria-y-el-conocimiento) reúne documentos, contexto de conversación e índices textuales y vectoriales. El laboratorio local usa su propio servicio de vectores.
+
+<a name="-modelo-de-datos-en-mongodb"></a><a name="-el-flujo-de-un-turno"></a>[Flujo de un turno](docs/guia-tecnica.es.md#-el-flujo-de-un-turno) · [Conocimiento](data-models/mongodb-model/modelo-documental.html) · [Memoria](data-models/mongodb-model/modelo-memoria.html) · [Pedidos](data-models/postgresql-model/modelo-relacional.html) · [68 requerimientos](docs/matriz-trazabilidad.es.md) · [Modelo de datos en MongoDB](docs/guia-tecnica.es.md#-modelo-de-datos-en-mongodb)
+
+[Auditoría documental](docs/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md)
+
+## Evidencia de la versión v1.3.0
+
+- **La aplicación** convierte los instantes a la zona horaria configurada y conserva las fechas sin hora.
+- **El ensayo** cubrió una instalación en un M10 aislado sin LLM. Los 32 pasos incluyeron 7 comprobaciones de permisos y 50 reglas SQL. Se retiraron los accesos temporales.
+- [Especificación v0.61](docs/wellmart-mongodb-rag-v1.docx), 90 páginas en DOCX y [PDF](docs/wellmart-mongodb-rag-v1.pdf). [68 requerimientos](docs/matriz-trazabilidad.es.md) = 64 cerrados + 2 unidos + 2 aprobados opcionales. La auditoría cotejó 311 aristas directas y 311 inversas sobre un inventario de 413 rutas.
+- **La regresión** registró **1 747 pruebas locales** en la versión de pruebas congelada. Otras **133 comprobaciones PowerShell** usaron dobles y se cuentan aparte.
+- **La integración continua** registró la [validación histórica 6/6](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) en `b5b01e7`. La insignia ahora sigue la rama `main`, donde CI cierra 6/6 en verde.
+- <a name="️-eliminar-los-datos-de-un-cliente"></a>**[El procedimiento](docs/guia-tecnica.es.md#-eliminar-los-datos-de-un-cliente)** cubrió el borrado en Community y Atlas aislados. Las cuentas de operadores en la colección `USUARIO` de MongoDB y los pedidos en PostgreSQL quedan fuera de su alcance. El acceso comercial es de solo lectura en 6 vistas SQL. Borrar la memoria de un cliente preservó los registros del otro.
+- [Recuperación entre los 3 primeros](docs/guia-tecnica.es.md#recuperación-por-perfil) en 19 preguntas. Las búsquedas textual y semántica encontraron las fuentes esperadas en 14/19 y 17/19 en ambos perfiles. La híbrida alcanzó 19/19 en Community y 18/19 en Atlas.
+- **Calidad de las respuestas** · [30/30 evaluadas y aprobadas](docs/guia-tecnica.es.md#evaluación-vigente), 29/30 estrictas, 9/9 críticas (Q22–Q30), 0 citas no vigentes y 5/5 revisiones independientes. La conversación separada (23a–23e) superó 5/5 controles. El gasto total de LLM con conversación y rejuicio fue de 6,057800 USD.
+
+## Arranque rápido
+
+Usa Java 25, Docker Compose y PostgreSQL 18. Parte de la raíz del repositorio con la [guía de configuración](docs/guia-tecnica.es.md#-puesta-en-marcha). Protege las credenciales y usa solo un entorno de ensayo autorizado. La aplicación y PostgreSQL se ejecutan en local.
+
+- <a name="mongodb-atlas--entorno-operativo"></a>**Atlas** es el perfil predeterminado. [Prepara un M10 vacío](docs/guia-tecnica.es.md#atlas-m10-desde-cero), [carga Atlas desde el snapshot de Community](data-backup/ATLAS-MIGRATION-GUIDE.es.md) o [arranca una instalación existente](docs/guia-tecnica.es.md#mongodb-atlas--entorno-operativo) con los índices, el operador y el rol SQL de lectura ya configurados.
+- <a name="-puesta-en-marcha"></a>**Community** usa el perfil `local`. [Restaura los snapshots precargados](data-backup/README.es.md) (opción más rápida), [prepara un laboratorio nuevo desde cero](docs/guia-tecnica.es.md#-puesta-en-marcha) o [reanuda uno existente](docs/guia-tecnica.es.md#mongodb-community--laboratorio-local). La carga puede reemplazar datos. Confirma primero el destino.
+
+<a name="️-cómo-arrancar-la-aplicación"></a>[Ejecutar las pruebas](docs/guia-tecnica.es.md#-cómo-ejecutar-las-suites-de-pruebas) · [Evaluación](docs/guia-tecnica.es.md#-evaluación) · [Límites y precauciones](docs/guia-tecnica.es.md#-notas-y-limitaciones) · [Arrancar la aplicación](docs/guia-tecnica.es.md#-cómo-arrancar-la-aplicación)
+
+En una instalación **ya preparada**, ejecuta solo el bloque de tu perfil en PowerShell. Puedes correr la aplicación **dockerizada** (imagen delgada Java 25 con `jlink` en `docker-compose.yml`, orden de arranque `postgres` → `fechas` → `app`) o directamente en el equipo con Maven:
+
+**Atlas (Docker, perfil predeterminado)**
+
+```powershell
+docker compose up -d --wait app
+```
+
+**Atlas (lanzador en el equipo)** — lee el archivo privado de configuración de la raíz y solo solicita la contraseña cuando `MONGODB_ATLAS_PASSWORD` está vacía y la plantilla de URI contiene `${MONGODB_ATLAS_PASSWORD}`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar-atlas.ps1
+```
+
+**Community (Docker, stack local completo)** · [Revisa los controles del laboratorio](docs/guia-tecnica.es.md#-comprobar-el-entorno). Las pruebas de humo recrean la base desechable.
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE='local'; docker compose up -d --wait
+```
+
+**Community (arranque directo con Maven)**
+
+```powershell
+docker compose up -d --wait mongod mongot postgres fechas embeddings
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"
+```
+
+Abre `http://127.0.0.1:8081/login`. El inicio de sesión, los catálogos, las vistas de pedidos y la búsqueda vectorial local (`voyage-4-nano`) funcionan sin claves externas. Las respuestas generativas del copiloto requieren tu propia `ANTHROPIC_API_KEY` y autorización aparte. Mantén la dirección local explícita en el arranque directo. Detén con `Ctrl+C` y apaga solo los servicios que iniciaste.

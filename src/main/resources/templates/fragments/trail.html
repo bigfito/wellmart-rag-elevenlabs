@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Rastro de la respuesta (BRANDING.md 13.3). Plegado por omisión. Datos simulados hasta la ola 3. -->
+  <details class="trail" th:fragment="rastro(rastro)">
+    <summary>
+      <span data-icon="chevron-right"></span>
+      Cómo se obtuvo la respuesta
+    </summary>
+
+    <p th:if="${rastro == null}">El rastro no está disponible; las fuentes citadas siguen visibles.</p>
+
+    <div th:if="${rastro != null}">
+      <p class="muted" th:text="'Duración: ' + ${rastro.textoDuracion()}">Duración: 850 ms</p>
+
+      <ol class="trail-pasos">
+        <li class="trail-paso" th:each="paso : ${rastro.pasos()}">
+          <p th:class="${paso.estado().clase()}">
+            <span th:attr="data-icon=${paso.estado().icono()}"></span>
+            <span th:text="${paso.estado().etiqueta()}">Correcto</span>
+            <time th:datetime="${paso.hora()}"
+                  th:text="${paso.hora() != null and zonaHoraria != null ? T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(paso.hora(), zonaHoraria) : ''}">
+              10 dic 2026, 14:35:08 CST (UTC−06:00)
+            </time>
+          </p>
+          <p th:text="${paso.nombreVisible()}"
+             th:class="${paso.nombreConocido() ? 'trail-nombre' : 'trail-nombre trail-nombre-neutro'}">Búsqueda de conocimiento</p>
+          <p th:if="${paso.detalle() != null}" th:text="${paso.detalle()}">Detalle</p>
+        </li>
+      </ol>
+
+      <th:block th:if="${!rastro.fuentesConsultadas().isEmpty()}">
+        <h3>Fuentes consultadas</h3>
+        <ul class="trail-fuentes">
+          <li th:each="fuente : ${rastro.fuentesConsultadas()}">
+            <span data-icon="book-2"></span>
+            <span th:text="${fuente.etiqueta()}">POL-ENVI-004, sección 1</span>
+            <span class="muted" th:if="${!#strings.isEmpty(fuente.origen())}" th:text="${fuente.origen()}">Texto y semántica</span>
+          </li>
+        </ul>
+      </th:block>
+
+      <p th:if="${!rastro.memoriasUsadas().isEmpty()}"
+         th:text="${rastro.memoriasUsadas().size() == 1
+             ? '1 memoria aprobada del cliente'
+             : rastro.memoriasUsadas().size() + ' memorias aprobadas del cliente'}">
+        1 memoria aprobada del cliente
+      </p>
+
+      <th:block th:if="${!rastro.fuentesCitadas().isEmpty()}">
+        <h3>Fuentes citadas</h3>
+        <ul class="trail-fuentes">
+          <li th:each="fuente : ${rastro.fuentesCitadas()}">
+            <span data-icon="book-2"></span>
+            <span th:text="${fuente.etiqueta()}">POL-ENVI-004, sección 1</span>
+            <span class="muted" th:if="${!#strings.isEmpty(fuente.origen())}" th:text="${fuente.origen()}">Texto y semántica</span>
+          </li>
+        </ul>
+      </th:block>
+
+      <p th:if="${rastro.escalamiento() != null and rastro.escalamiento().requerido()}"
+         th:text="${!#strings.isEmpty(rastro.escalamiento().canal())
+             ? 'Escalamiento: ' + rastro.escalamiento().motivo() + '. Destino: ' + rastro.escalamiento().canal()
+             : 'Escalamiento: ' + rastro.escalamiento().motivo()}">
+        Escalamiento: posible fraude. Destino: Supervisión
+      </p>
+
+      <p class="trail-error" role="alert" th:if="${rastro.error() != null and !#strings.isEmpty(rastro.error())}"
+         th:text="${rastro.error()}">Error del turno</p>
+    </div>
+  </details>
+</body>
+</html>

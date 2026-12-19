@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de pantallas | Wellmart ROC</title>
+  <link rel="stylesheet" href="css/wellmart.css">
+  <link rel="stylesheet" href="css/mockups.css">
+  <style>
+    main { max-width: 76rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+    .portada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); margin-block: .5rem; }
+    .grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.25rem; margin-top: 2rem; }
+    section { background: white; border: 1px solid var(--wm-color-borde); border-radius: 1rem; padding: 1.25rem; }
+    h2 { display: flex; align-items: center; gap: .75rem; font-size: 1.35rem; margin-bottom: .75rem; }
+    h2 [data-icon] { display: grid; place-items: center; padding: .6rem; border-radius: 50%; background: #dfede2; }
+    section a { display: flex; align-items: center; justify-content: space-between; padding: .8rem .25rem; border-top: 1px solid #dfede2; text-decoration: none; }
+    section a:hover { background: #f1f6f2; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{fragments/header :: cabecera-home}"></header>
+  <main>
+    <div class="portada">
+      <div>
+        <p class="mono" th:text="|${cantidad} vistas · Datos sintéticos|"></p>
+        <h1>Catálogo de pantallas</h1>
+        <p>Explora la atención a Ana Solís y los distintos estados del copiloto.</p>
+      </div>
+      <a class="btn btn-primary" href="home.html" data-icon="message-circle">Abrir conversación</a>
+    </div>
+    <div class="grupos">
+      <section th:each="grupo, i : ${grupos}">
+        <h2><span aria-hidden="true" th:attr="data-icon=${ {'message-circle','clock','users','book-2','lock'}[i.index] }"></span><span th:text="${grupo.key}"></span></h2>
+        <a th:each="vista : ${grupo.value}" th:href="${vista.archivo()}">
+          <span th:text="${vista.titulo()}"></span><span data-icon="chevron-right"></span>
+        </a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,630 @@
+{
+    "requisito":  "RF-33",
+    "paquete":  "P07.4",
+    "motor":  "MongoDB Community Server",
+    "imagen_mongod":  "mongodb/mongodb-community-server:9.0.8-ubi9",
+    "imagen_mongot":  "mongodb/mongodb-community-search:1.79.1",
+    "inicio":  "2026-12-16T12:29:51.1804319-06:00",
+    "aislamiento":  {
+                        "inventario_previo":  {
+                                                  "contenedores":  8,
+                                                  "volumenes":  140,
+                                                  "redes":  6
+                                              },
+                        "red_interna":  true,
+                        "puertos_publicados":  0,
+                        "compose_por_omision":  "no usado",
+                        "credenciales_usuario":  "no leídas; claves aleatorias del laboratorio"
+                    },
+    "comprobaciones":  [
+                           {
+                               "nombre":  "prefijo exclusivo sin recursos previos",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "imagen local disponible sin descargar: mongodb/mongodb-community-server:9.0.8-ubi9",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "imagen local disponible sin descargar: mongodb/mongodb-community-search:1.79.1",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "mongod inicia el replica set y los usuarios del laboratorio",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "mongot responde en la red interna",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "ningún puerto publicado en el host",
+                               "resultado":  "PASS",
+                               "detalle":  0
+                           },
+                           {
+                               "nombre":  "la red del laboratorio es interna",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "mongod solo está en la red del laboratorio",
+                               "resultado":  "PASS",
+                               "detalle":  "rf33p07-<id>-red"
+                           },
+                           {
+                               "nombre":  "04 crea colecciones e índices locales en wellmart_rf33",
+                               "resultado":  "PASS",
+                               "detalle":  0
+                           },
+                           {
+                               "nombre":  "04 crea colecciones e índices locales en wellmart_rf33r",
+                               "resultado":  "PASS",
+                               "detalle":  0
+                           },
+                           {
+                               "nombre":  "antes de borrar, A y B se recuperan por texto, semántica y memoria",
+                               "resultado":  "PASS",
+                               "detalle":  {
+                                               "a":  {
+                                                         "texto":  1,
+                                                         "semantica":  3,
+                                                         "memorias":  2
+                                                     },
+                                               "b":  {
+                                                         "texto":  1,
+                                                         "semantica":  2,
+                                                         "memorias":  2
+                                                     },
+                                               "c":  {
+                                                         "texto":  1,
+                                                         "semantica":  1,
+                                                         "memorias":  2
+                                                     },
+                                               "d":  {
+                                                         "texto":  1,
+                                                         "semantica":  1,
+                                                         "memorias":  2
+                                                     },
+                                               "e":  {
+                                                         "texto":  1,
+                                                         "semantica":  1,
+                                                         "memorias":  2
+                                                     }
+                                           }
+                           },
+                           {
+                               "nombre":  "lanzador · cliente inválido sale con 1",
+                               "resultado":  "PASS",
+                               "detalle":  1
+                           },
+                           {
+                               "nombre":  "lanzador · confirmación de otro cliente sale con 1",
+                               "resultado":  "PASS",
+                               "detalle":  1
+                           },
+                           {
+                               "nombre":  "lanzador · destino sin confirmar sale con 1",
+                               "resultado":  "PASS",
+                               "detalle":  1
+                           },
+                           {
+                               "nombre":  "lanzador · destino confirmado con otra base sale con 1",
+                               "resultado":  "PASS",
+                               "detalle":  1
+                           },
+                           {
+                               "nombre":  "lanzador · otra base sin el modelo sale con 1",
+                               "resultado":  "PASS",
+                               "detalle":  1
+                           },
+                           {
+                               "nombre":  "lanzador · identidad con privilegios de administración (root) sale con 1",
+                               "resultado":  "PASS",
+                               "detalle":  1
+                           },
+                           {
+                               "nombre":  "lanzador · conteo de otro cliente (B) sale con 0",
+                               "resultado":  "PASS",
+                               "detalle":  0
+                           },
+                           {
+                               "nombre":  "lanzador · conteo en seco de A sale con 0",
+                               "resultado":  "PASS",
+                               "detalle":  0
+                           },
+                           {
+                               "nombre":  "los intentos inválidos y los conteos no escribieron nada",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "identidad sin remove: rechazada antes de borrar",
+                               "resultado":  "PASS",
+                               "detalle":  "Permisos insuficientes: falta find o remove sobre session."
+                           },
+                           {
+                               "nombre":  "identidad de solo lectura puede capturar",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "identidad con dropDatabase: permisos indebidos",
+                               "resultado":  "PASS",
+                               "detalle":  "Permisos indebidos para RF-33: escritura o administraci├│n de toda la base."
+                           },
+                           {
+                               "nombre":  "identidad distinta de la esperada: rechazada",
+                               "resultado":  "PASS",
+                               "detalle":  "La identidad autenticada no es la esperada."
+                           },
+                           {
+                               "nombre":  "identidad restringida justa: cuenta",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "las barreras con otras identidades no escribieron nada",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "fallo antes de confirmar: no_confirmado y huella idéntica",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "fallo intermedio: no_confirmado y huella idéntica",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "escritor concurrente: WriteConflict, segundo intento y nada reaparece",
+                               "resultado":  "PASS",
+                               "detalle":  {
+                                               "estado":  "confirmado",
+                                               "intentos":  2,
+                                               "memorias":  2,
+                                               "conversaciones":  1,
+                                               "eventos":  4,
+                                               "restantes":  {
+                                                                 "memorias":  0,
+                                                                 "conversaciones":  0,
+                                                                 "eventos":  0
+                                                             }
+                                           }
+                           },
+                           {
+                               "nombre":  "alta concurrente: concurrencia sin borrar lo previo",
+                               "resultado":  "PASS",
+                               "detalle":  {
+                                               "estado":  "concurrencia",
+                                               "causa":  null,
+                                               "previos_intactos":  true,
+                                               "conversaciones":  2,
+                                               "huella_tras_retirar_alta":  true
+                                           }
+                           },
+                           {
+                               "nombre":  "conflicto persistente: rechazo seguro tras 3 intentos",
+                               "resultado":  "PASS",
+                               "detalle":  {
+                                               "estado":  "concurrencia",
+                                               "causa":  "WriteConflict",
+                                               "memorias_intactas":  true,
+                                               "restantes":  {
+                                                                 "memorias":  2,
+                                                                 "conversaciones":  1,
+                                                                 "eventos":  6
+                                                             }
+                                           }
+                           },
+                           {
+                               "nombre":  "los casos no tocaron a A, B ni a los datos no vinculados",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "borrado de A: código 0 y estado verificado",
+                               "resultado":  "PASS",
+                               "detalle":  0
+                           },
+                           {
+                               "nombre":  "la verificación usó control positivo en los tres índices locales",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "A da cero en las tres colecciones",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "A da cero en texto, semántica y memoria",
+                               "resultado":  "PASS",
+                               "detalle":  {
+                                               "texto":  0,
+                                               "semantica":  0,
+                                               "memorias":  0
+                                           }
+                           },
+                           {
+                               "nombre":  "B conserva recuentos y huellas",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "B conserva sus búsquedas",
+                               "resultado":  "PASS",
+                               "detalle":  {
+                                               "texto":  1,
+                                               "semantica":  2,
+                                               "memorias":  2
+                                           }
+                           },
+                           {
+                               "nombre":  "datos no vinculados (anónima y huérfano) intactos",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "la salida y el comprobante no contienen títulos ni contenidos",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "repetir sobre A elimina cero y sale con 0",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "tras repetir, B sigue igual",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "solo verificar con el comprobante: código 0",
+                               "resultado":  "PASS",
+                               "detalle":  0
+                           },
+                           {
+                               "nombre":  "solo verificar no escribe",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "índice ausente: verificación pendiente con código 3",
+                               "resultado":  "PASS",
+                               "detalle":  3
+                           },
+                           {
+                               "nombre":  "índice ausente: no se repite el borrado",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           },
+                           {
+                               "nombre":  "retraso: la espera acotada termina verificada",
+                               "resultado":  "PASS",
+                               "detalle":  "verificado"
+                           },
+                           {
+                               "nombre":  "retraso: algún índice necesitó más de un sondeo",
+                               "resultado":  "PASS",
+                               "detalle":  "session_text_index=2, session_vector_index=1, memory_vector_index=1"
+                           },
+                           {
+                               "nombre":  "06-prueba-memoria.js pasa completa sobre 05 modificado",
+                               "resultado":  "PASS",
+                               "detalle":  {
+                                               "codigo":  0,
+                                               "comprobaciones":  66,
+                                               "fallas":  0,
+                                               "segundos":  67.4
+                                           }
+                           },
+                           {
+                               "nombre":  "retirada completa de los recursos del laboratorio",
+                               "resultado":  "PASS",
+                               "detalle":  0
+                           },
+                           {
+                               "nombre":  "ningún volumen anónimo huérfano nuevo",
+                               "resultado":  "PASS",
+                               "detalle":  0
+                           },
+                           {
+                               "nombre":  "mismo inventario de contenedores, volúmenes y redes que al empezar",
+                               "resultado":  "PASS",
+                               "detalle":  {
+                                               "contenedores":  8,
+                                               "volumenes":  140,
+                                               "redes":  6
+                                           }
+                           },
+                           {
+                               "nombre":  "los recursos ajenos siguen presentes",
+                               "resultado":  "PASS",
+                               "detalle":  null
+                           }
+                       ],
+    "pasos":  {
+                  "arranque_segundos":  7.4,
+                  "siembra":  {
+                                  "session":  10,
+                                  "session_event":  27,
+                                  "customer_memory":  11
+                              },
+                  "indexacion_segundos":  0.5,
+                  "busquedas_previas":  {
+                                            "a":  {
+                                                      "texto":  1,
+                                                      "semantica":  3,
+                                                      "memorias":  2
+                                                  },
+                                            "b":  {
+                                                      "texto":  1,
+                                                      "semantica":  2,
+                                                      "memorias":  2
+                                                  },
+                                            "c":  {
+                                                      "texto":  1,
+                                                      "semantica":  1,
+                                                      "memorias":  2
+                                                  },
+                                            "d":  {
+                                                      "texto":  1,
+                                                      "semantica":  1,
+                                                      "memorias":  2
+                                                  },
+                                            "e":  {
+                                                      "texto":  1,
+                                                      "semantica":  1,
+                                                      "memorias":  2
+                                                  }
+                                        },
+                  "conteo_a":  "Cliente A | modo: conteo | memorias: 3 | conversaciones: 4 | eventos: 10",
+                  "intentos_lanzador":  [
+                                            {
+                                                "caso":  "cliente inválido",
+                                                "codigo":  1,
+                                                "segundos":  0.7
+                                            },
+                                            {
+                                                "caso":  "confirmación de otro cliente",
+                                                "codigo":  1,
+                                                "segundos":  0.6
+                                            },
+                                            {
+                                                "caso":  "destino sin confirmar",
+                                                "codigo":  1,
+                                                "segundos":  0.7
+                                            },
+                                            {
+                                                "caso":  "destino confirmado con otra base",
+                                                "codigo":  1,
+                                                "segundos":  0.7
+                                            },
+                                            {
+                                                "caso":  "otra base sin el modelo",
+                                                "codigo":  1,
+                                                "segundos":  2.5
+                                            },
+                                            {
+                                                "caso":  "identidad con privilegios de administración (root)",
+                                                "codigo":  1,
+                                                "segundos":  2.6
+                                            },
+                                            {
+                                                "caso":  "conteo de otro cliente (B)",
+                                                "codigo":  0,
+                                                "segundos":  2.3
+                                            },
+                                            {
+                                                "caso":  "conteo en seco de A",
+                                                "codigo":  0,
+                                                "segundos":  2.4
+                                            }
+                                        ],
+                  "casos":  {
+                                "fallo_antes_de_confirmar":  {
+                                                                 "estado":  "no_confirmado",
+                                                                 "causa":  "Error",
+                                                                 "huella_identica":  true
+                                                             },
+                                "fallo_intermedio":  {
+                                                         "estado":  "no_confirmado",
+                                                         "causa":  "Error",
+                                                         "huella_identica":  true
+                                                     },
+                                "escritor_concurrente":  {
+                                                             "estado":  "confirmado",
+                                                             "intentos":  2,
+                                                             "memorias":  2,
+                                                             "conversaciones":  1,
+                                                             "eventos":  4,
+                                                             "restantes":  {
+                                                                               "memorias":  0,
+                                                                               "conversaciones":  0,
+                                                                               "eventos":  0
+                                                                           }
+                                                         },
+                                "alta_concurrente":  {
+                                                         "estado":  "concurrencia",
+                                                         "causa":  null,
+                                                         "previos_intactos":  true,
+                                                         "conversaciones":  2,
+                                                         "huella_tras_retirar_alta":  true
+                                                     },
+                                "conflicto_persistente":  {
+                                                              "estado":  "concurrencia",
+                                                              "causa":  "WriteConflict",
+                                                              "memorias_intactas":  true,
+                                                              "restantes":  {
+                                                                                "memorias":  2,
+                                                                                "conversaciones":  1,
+                                                                                "eventos":  6
+                                                                            }
+                                                          }
+                            },
+                  "borrado_a":  {
+                                    "codigo":  0,
+                                    "segundos":  4.1,
+                                    "estado":  "verificado",
+                                    "previo":  {
+                                                   "memorias":  3,
+                                                   "conversaciones":  4,
+                                                   "eventos":  10
+                                               },
+                                    "confirmado":  {
+                                                       "memorias":  3,
+                                                       "conversaciones":  4,
+                                                       "eventos":  10,
+                                                       "intentos":  1
+                                                   },
+                                    "duracion_ms":  208,
+                                    "indices":  [
+                                                    {
+                                                        "indice":  "session_text_index",
+                                                        "listado":  "listo",
+                                                        "control":  "encontrado",
+                                                        "objetivo":  0,
+                                                        "sondeos":  1,
+                                                        "segundos":  0.1,
+                                                        "estado":  "ok"
+                                                    },
+                                                    {
+                                                        "indice":  "session_vector_index",
+                                                        "listado":  "listo",
+                                                        "control":  "encontrado",
+                                                        "objetivo":  0,
+                                                        "sondeos":  1,
+                                                        "segundos":  0.1,
+                                                        "estado":  "ok"
+                                                    },
+                                                    {
+                                                        "indice":  "memory_vector_index",
+                                                        "listado":  "listo",
+                                                        "control":  "encontrado",
+                                                        "objetivo":  0,
+                                                        "sondeos":  1,
+                                                        "segundos":  0,
+                                                        "estado":  "ok"
+                                                    }
+                                                ],
+                                    "referencias":  4,
+                                    "sesiones_huerfanas_en_eventos":  1
+                                },
+                  "busquedas_tras_borrado":  {
+                                                 "a":  {
+                                                           "texto":  0,
+                                                           "semantica":  0,
+                                                           "memorias":  0
+                                                       },
+                                                 "b":  {
+                                                           "texto":  1,
+                                                           "semantica":  2,
+                                                           "memorias":  2
+                                                       },
+                                                 "c":  {
+                                                           "texto":  0,
+                                                           "semantica":  0,
+                                                           "memorias":  0
+                                                       },
+                                                 "d":  {
+                                                           "texto":  1,
+                                                           "semantica":  1,
+                                                           "memorias":  2
+                                                       },
+                                                 "e":  {
+                                                           "texto":  1,
+                                                           "semantica":  1,
+                                                           "memorias":  2
+                                                       }
+                                             },
+                  "repeticion_a":  {
+                                       "codigo":  0,
+                                       "segundos":  3.4,
+                                       "confirmado":  {
+                                                          "memorias":  0,
+                                                          "conversaciones":  0,
+                                                          "eventos":  0,
+                                                          "intentos":  1
+                                                      }
+                                   },
+                  "solo_verificar":  {
+                                         "codigo":  0,
+                                         "segundos":  2.1
+                                     },
+                  "indice_ausente":  {
+                                         "codigo":  3,
+                                         "segundos":  2.1,
+                                         "pendiente":  [
+                                                           "Pendiente: memory_vector_index: indisponible"
+                                                       ]
+                                     },
+                  "retraso":  {
+                                  "paso":  "retraso",
+                                  "lote":  1500,
+                                  "ms_entre_escritura_y_verificacion":  196,
+                                  "estado":  "verificado",
+                                  "motivo":  null,
+                                  "indices":  [
+                                                  {
+                                                      "indice":  "session_text_index",
+                                                      "listado":  "listo",
+                                                      "control":  "encontrado",
+                                                      "objetivo":  0,
+                                                      "sondeos":  2,
+                                                      "segundos":  2.1,
+                                                      "estado":  "ok"
+                                                  },
+                                                  {
+                                                      "indice":  "session_vector_index",
+                                                      "listado":  "listo",
+                                                      "control":  "encontrado",
+                                                      "objetivo":  0,
+                                                      "sondeos":  1,
+                                                      "segundos":  0.1,
+                                                      "estado":  "ok"
+                                                  },
+                                                  {
+                                                      "indice":  "memory_vector_index",
+                                                      "listado":  "listo",
+                                                      "control":  "encontrado",
+                                                      "objetivo":  0,
+                                                      "sondeos":  1,
+                                                      "segundos":  0.1,
+                                                      "estado":  "ok"
+                                                  }
+                                              ]
+                              },
+                  "regresion_06":  {
+                                       "codigo":  0,
+                                       "comprobaciones":  66,
+                                       "fallas":  0,
+                                       "segundos":  67.4
+                                   }
+              },
+    "limpieza":  {
+                     "creados":  6,
+                     "restos":  0,
+                     "inventario_posterior":  {
+                                                  "contenedores":  8,
+                                                  "volumenes":  140,
+                                                  "redes":  6
+                                              },
+                     "ajenos_intactos":  true,
+                     "volumenes_huerfanos_nuevos":  0
+                 },
+    "fin":  "2026-12-16T12:32:56.9413515-06:00",
+    "segundos":  185.8,
+    "resultado":  {
+                      "comprobaciones":  53,
+                      "fallos":  0
+                  }
+}

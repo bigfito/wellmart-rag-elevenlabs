@@ -1,0 +1,35 @@
+ID de política: POL-FIDE-005
+Nombre: Efecto de cancelaciones y devoluciones en los puntos
+Tipo: policy
+Categoría: loyalty
+Subcategoría: ajustes por devolución
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente: miembro Círculo Aura
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial y de Fidelidad de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-003, POL-FIDE-004, POL-PEDI-002, POL-DEVO-008
+Estado: active
+
+Sección 1. Pedidos cancelados antes de la entrega y restitución de bonos
+Cuando un pedido se cancela dentro de la ventana permitida antes de ser entregado, no alcanza nunca el estado de orden entregada y por lo tanto no acredita Puntos Aura en tu cuenta. Si en ese pedido cancelado habías canjeado uno o dos Bonos Aura vigentes, la plataforma de Círculo Aura restituye automáticamente dichos bonos a tu perfil en un plazo máximo de 48 horas tras registrarse la cancelación, conservando su fecha de vencimiento original de 90 días naturales contados desde que fueron emitidos.
+
+Sección 2. Descuento de Puntos Aura al reembolsarse una devolución
+Cuando devuelves parcial o totalmente un pedido entregado y la devolución pasa al estado de reembolsada, se deducen de tu cuenta de Círculo Aura los Puntos Aura ordinarios, adicionales de Nivel Esencia y promocionales que se habían acreditado por las unidades reembolsadas. Si antes de la devolución ya habías convertido esos puntos en un Bono Aura y lo habías canjeado, el descuento puede dejar tu saldo de puntos temporalmente en número negativo, el cual se compensa de forma automática con los puntos que acumules en tus siguientes compras.
+
+Sección 3. Tratamiento de Bonos Aura usados en compras devueltas
+Si utilizaste un Bono Aura para pagar parte de un pedido y posteriormente devuelves los artículos por cambio de opinión, recibes únicamente el reembolso del importe neto que pagaste con tus propios medios de pago y el Bono Aura consumido no se reemite ni se convierte en dinero. En cambio, si la devolución obedece a producto defectuoso, producto equivocado o daño en tránsito verificados dentro de los 30 días naturales desde la entrega, atención a clientes escala la reposición excepcional del Bono Aura a Soporte de Fidelidad en aura@wellmart.example.
+
+Sección 4. Recálculo del nivel anual tras devoluciones reembolsadas
+Los Puntos Aura base deducidos a raíz de una devolución reembolsada se restan también del contador anual que determina el ascenso o la permanencia en el Nivel Esencia de 500 puntos base por año calendario. Si como consecuencia de una o varias devoluciones reembolsadas tu acumulado neto anual cae por debajo del umbral de 500 Puntos Aura base que te había permitido subir recientemente a Nivel Esencia sin haberlo consolidado, tu cuenta se ajusta de nuevo al Nivel Brisa para las compras posteriores.

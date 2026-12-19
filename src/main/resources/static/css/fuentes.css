@@ -1,0 +1,95 @@
+/* Página de resultados y rastro. Los colores salen de wellmart.css. */
+
+.fuentes-main {
+  width: min(100%, var(--wm-ancho-maximo));
+  margin-inline: auto;
+  padding: var(--wm-espacio-6) var(--wm-espacio-4) var(--wm-espacio-12);
+  display: grid;
+  gap: var(--wm-espacio-4);
+}
+
+@media (min-width: 48rem) {
+  .fuentes-main {
+    padding: var(--wm-espacio-8) var(--wm-espacio-6) var(--wm-espacio-16);
+  }
+}
+
+.fuentes-busqueda {
+  display: grid;
+  gap: var(--wm-espacio-3);
+  padding: var(--wm-espacio-4);
+  background: var(--wm-color-fondo-superficie);
+  border: var(--wm-borde-1) solid var(--wm-color-borde);
+  border-radius: var(--wm-radio-lg);
+}
+
+.fuentes-listas {
+  display: grid;
+  gap: var(--wm-espacio-4);
+}
+
+.fuentes-lista {
+  display: grid;
+  align-content: start;
+  gap: var(--wm-espacio-3);
+  min-width: 0;
+}
+
+.fuentes-orden {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espacio-2);
+}
+
+.fuentes-orden a {
+  min-height: var(--wm-toque-min);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--wm-espacio-3);
+  border-radius: var(--wm-radio-md);
+  color: var(--wm-color-enlace);
+}
+
+.fuentes-orden a[aria-current="true"] {
+  background: var(--wm-color-primario-50);
+  color: var(--wm-color-primario-800);
+  font-weight: var(--wm-peso-seminegrita);
+}
+
+.fuentes-resultados {
+  display: grid;
+  gap: var(--wm-espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wm-color-enlace);
+  font: inherit;
+  font-weight: var(--wm-peso-seminegrita);
+  text-align: start;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+@media (min-width: 1280px) {
+  .fuentes-busqueda {
+    grid-template-columns: minmax(0, 1fr) 16rem auto;
+    align-items: end;
+  }
+
+  .fuentes-listas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 374px) {
+  .fuentes-orden a,
+  .result-title {
+    min-height: var(--wm-toque-min);
+  }
+}

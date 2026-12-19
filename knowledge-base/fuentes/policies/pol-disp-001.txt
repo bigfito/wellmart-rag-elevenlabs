@@ -1,0 +1,35 @@
+ID de política: POL-DISP-001
+Nombre: Disponibilidad en línea y en tienda
+Tipo: policy
+Categoría: product_availability
+Subcategoría: inventario por canal
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial y de Operaciones de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-DISP-002, POL-PEDI-003, POL-ENVI-005
+Estado: active
+
+Sección 1. Administración independiente del inventario en línea y en tienda
+El inventario destinado a envíos a domicilio desde tienda.wellmart.example se administra en almacenes nacionales separados del inventario propio de cada una de las cinco tiendas físicas de Wellmart: Wellmart Reforma en Ciudad de México, Wellmart Chapinero en Bogotá, Wellmart Miraflores en Lima, Wellmart Providencia en Santiago y Wellmart Salamanca en Madrid. Por ello, una fragancia o presentación puede encontrarse agotada para envío en línea y seguir disponible para compra presencial o recogida en tienda en la sucursal de ese país, o viceversa.
+
+Sección 2. Improcedencia de apartados informales y traspasos entre sucursales
+Wellmart no realiza apartados verbales de mercancía por teléfono, correo electrónico ni chat de soporte. La única forma de reservar unidades del inventario de una tienda física para retirarlas después es completar y pagar un pedido en tienda.wellmart.example bajo la modalidad de recogida en tienda, sujeto a las existencias actuales de esa sucursal. Asimismo, Wellmart no ejecuta transferencias de unidades individuales entre tiendas de distintos países ni envía productos desde una sucursal extranjera hacia otro mercado.
+
+Sección 3. Disponibilidad exclusivamente en línea en Argentina y Portugal
+En Argentina y Portugal Wellmart opera el cien por ciento de su catálogo comercial a través de tienda.wellmart.example con envío estándar a domicilio mediante la paquetería Rio Guía, debido a que no existen tiendas físicas propias en ninguno de esos dos países. En consecuencia, toda consulta sobre existencias en Argentina y Portugal se refiere únicamente al inventario activo del almacén nacional en línea de cada uno de esos mercados, sin opción de compra en mostrador ni recogida presencial.
+
+Sección 4. Carácter dinámico de la disponibilidad mostrada en el catálogo
+La información sobre existencias publicada en tienda.wellmart.example o informada durante una conversación con atención a clientes refleja una situación dinámica que puede cambiar en minutos conforme se confirman otros pedidos. Mantener un producto dentro del carrito digital no bloquea unidades del inventario; la asignación definitiva ocurre al validarse el pago de la orden dentro del límite minorista de 10 unidades por SKU y 30 unidades por pedido, sin que una consulta previa garantice disponibilidad futura.

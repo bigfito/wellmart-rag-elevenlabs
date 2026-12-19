@@ -1,0 +1,35 @@
+ID de política: POL-SEGU-002
+Nombre: Fraude en pagos y en tarjetas de regalo
+Tipo: policy
+Categoría: security
+Subcategoría: prevención de fraude financiero
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Seguridad de la Información y Pagos de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-SEGU-001, POL-SEGU-003, POL-PAGO-003, POL-TARJ-002
+Estado: active
+
+Sección 1. Controles antifraude durante la validación del pedido
+Antes de capturar el cobro definitivo y despachar cualquier pedido en línea en sus siete mercados, Wellmart ejecuta validaciones automáticas de seguridad para detectar patrones atípicos de compra, intentos repetidos con tarjetas rechazadas o uso indebido de promociones y tarjetas de regalo. Cuando una orden activa una alerta preventiva de riesgo, permanece retenida sin pasar a preparación mientras el equipo especializado revisa la legitimidad de la transacción, o se anula sin cargo liberando cualquier preautorización bancaria en 3 a 5 días hábiles.
+
+Sección 2. Prohibición de pagos dictados y prevención de estafas con tarjetas de regalo
+Wellmart nunca solicita ni acepta que dictes números de tarjeta de crédito o débito o códigos CVV a un operador por teléfono, correo electrónico o chat, ni utiliza tarjetas de regalo como medio para cobrar diferencias de envío, impuestos o desbloqueos de pedidos. Adquirir tarjetas de regalo fuera de tienda.wellmart.example o de las cinco tiendas físicas propias implica riesgo de fraude: las tarjetas compradas previamente con medios bancarios robados o disputados se anulan e invalidan de inmediato sin derecho a reembolso para terceros revendedores.
+
+Sección 3. Atención y escalamiento obligatorio por cargos no reconocidos
+Cuando un cliente o una persona sin cuenta en Wellmart reporta un cargo desconocido a nombre de Wellmart en su tarjeta bancaria o en su cuenta de PayPal, el operador de soporte registra la fecha, el monto, la moneda y los últimos dígitos o referencia visible sin pedir jamás el número completo de tarjeta, recomienda avisar de inmediato a la entidad financiera emisora y escala obligatoriamente el expediente a Seguridad y Prevención de Fraude en seguridad@wellmart.example con primera respuesta en un máximo de 4 horas.
+
+Sección 4. Bloqueo por uso fraudulento de tarjetas de regalo o contracargos
+Si reportas que el código de tu tarjeta de regalo Wellmart fue sustraído o utilizado sin tu autorización, o si se detecta un contracargo bancario fraudulento sobre la compra que dio origen a una tarjeta de regalo, el caso se deriva de inmediato a seguridad@wellmart.example con respuesta inicial en 4 horas. El equipo congela preventivamente cualquier saldo remanente no consumido asociado al folio original WM-XXXX, cancela los pedidos fraudulentos que aún no hayan sido entregados y coordina contigo la reposición únicamente del saldo legítimo verificado.

@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-002
+Nombre: Preparación, estado y seguimiento del pedido
+Tipo: policy
+Categoría: shipping
+Subcategoría: seguimiento de envíos
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Operaciones y Logística de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-001, POL-ENVI-004, POL-PEDI-001
+Estado: active
+
+Sección 1. Etapas del estado del pedido desde el registro hasta la entrega
+Todo pedido con envío a domicilio avanza por estados secuenciales verificables con tu folio WM-XXXX. Inicia como orden recibida al registrarse la solicitud pendiente de confirmación de pago; cambia a orden pagada cuando el cobro queda validado; pasa a orden en preparación mientras el almacén empaca tus artículos; avanza a orden enviada en el momento en que la paquetería recolecta el paquete con fecha de envío y guía asignada; y concluye como orden entregada al registrarse la fecha efectiva de recepción en tu domicilio.
+
+Sección 2. Tiempo de preparación y asignación de número de guía
+Una vez confirmado el pago de un pedido con envío estándar a domicilio, el almacén prepara, protege y entrega el paquete a la paquetería autorizada en un plazo de 1 a 2 días naturales. Mientras el pedido permanece recibido, pagado o en preparación todavía no cuenta con paquetería ni número de guía asignados. Solo cuando el pedido cambia al estado de orden enviada quedan registrados simultáneamente la fecha de envío, el nombre del operador logístico entre Centro Envíos, Andes Express o Rio Guía y el número de guía correspondiente.
+
+Sección 3. Consulta de rastreo y fecha estimada de entrega
+Al momento de comprar, tu pedido registra una fecha estimada de entrega ubicada entre 2 y 8 días naturales después de la compra. En cuanto el paquete sale del almacén y pasa a orden enviada, recibes una notificación en tu correo electrónico registrado con el número de guía y la paquetería asignada. También puedes consultar en cualquier momento el estado actualizado, la fecha prometida y la guía iniciando sesión en tienda.wellmart.example o solicitando el estatus en soporte.wellmart.example con tu folio WM-XXXX, correo o teléfono.
+
+Sección 4. Diferencia de seguimiento en recogida en tienda y mostrador
+Los pedidos comprados en línea bajo la modalidad de recogida en tienda en México, Colombia, Perú, Chile y España, así como las ventas presenciales de mostrador en esas cinco sucursales, no generan paquetería, número de guía ni fecha de envío postal y su costo de envío es siempre cero. En recogida en tienda el pedido pasa directamente de preparación a orden lista para recoger en la sucursal elegida, mientras que en Argentina y Portugal todos los pedidos siguen el flujo de envío a domicilio con Rio Guía por no existir tiendas físicas.

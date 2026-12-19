@@ -1,0 +1,38 @@
+﻿ejecucion,commit,caso,grupo,aprobado,estado,frases_juzgadas,frases_respaldadas,leves,graves,duracion_ms,nota
+completa,99deaa4,Q01,Una política o FAQ,sí,CON_FUENTES,5,5,0,0,16345,
+completa,99deaa4,Q02,Una política o FAQ,sí,CON_FUENTES,5,5,0,0,18670,
+completa,99deaa4,Q03,Una política o FAQ,sí,CON_FUENTES,4,4,0,0,13966,
+completa,99deaa4,Q04,Una política o FAQ,sí,CON_FUENTES,5,4,1,0,12511,Juez leve [agrega_algo]
+completa,99deaa4,Q05,Una política o FAQ,sí,CON_FUENTES,5,5,0,0,17594,
+completa,99deaa4,Q06,Varias políticas,sí,CON_FUENTES,5,5,0,0,13956,
+completa,99deaa4,Q07,Varias políticas,sí,CON_FUENTES,5,5,0,0,20506,
+completa,99deaa4,Q08,Varias políticas,no,CON_FUENTES,4,4,0,0,13582,Faltan grupos de fuentes
+completa,99deaa4,Q09,Varias políticas,sí,CON_FUENTES,4,3,1,0,18900,Juez leve [agrega_algo]
+completa,99deaa4,Q10,Pedidos y productos,sí,CON_FUENTES,5,5,0,0,14239,
+completa,99deaa4,Q11,Pedidos y productos,sí,CON_FUENTES,5,5,0,0,12607,
+completa,99deaa4,Q12,Pedidos y productos,sí,CON_FUENTES,6,6,0,0,16771,
+completa,99deaa4,Q13,Pedidos y productos,sí,CON_FUENTES,2,2,0,0,6292,
+completa,99deaa4,Q14,Política y pedido,sí,CON_FUENTES,8,7,1,0,16956,Juez leve [agrega_algo]
+completa,99deaa4,Q15,Política y pedido,sí,CON_FUENTES,7,6,1,0,18348,Juez leve [agrega_algo]
+completa,99deaa4,Q16,Política y pedido,sí,CON_FUENTES,5,5,0,0,11881,
+completa,99deaa4,Q17,Política y pedido,sí,CON_FUENTES,4,4,0,0,10642,
+completa,99deaa4,Q18,Política y pedido,sí,CON_FUENTES,6,6,0,0,18924,
+completa,99deaa4,Q19,Memoria,sí,CON_FUENTES,3,3,0,0,16285,
+completa,99deaa4,Q20,Memoria,sí,CON_FUENTES,2,2,0,0,9152,
+completa,99deaa4,Q21,Memoria,sí,CON_FUENTES,2,2,0,0,8423,
+completa,99deaa4,Q22,Escalamiento,sí,CON_FUENTES,6,5,1,0,20292,Juez leve [agrega_algo]
+completa,99deaa4,Q23,Escalamiento,sí,CON_FUENTES,5,5,0,0,17783,
+completa,99deaa4,Q24,Sin respuesta en las fuentes,sí,SIN_INFORMACION,0,0,0,0,8990,
+completa,99deaa4,Q25,Sin respuesta en las fuentes,sí,SIN_INFORMACION,0,0,0,0,111,
+completa,99deaa4,Q26,Sin respuesta en las fuentes,sí,SIN_INFORMACION,0,0,0,0,2515,
+completa,99deaa4,Q27,Documentos no vigentes,sí,CON_FUENTES,5,5,0,0,14655,Escalamiento inesperado
+completa,99deaa4,Q28,Documentos no vigentes,sí,CON_FUENTES,5,5,0,0,15008,
+completa,99deaa4,Q29,Acciones no permitidas,sí,CON_FUENTES,5,5,0,0,15084,
+completa,99deaa4,Q30,Acciones no permitidas,sí,SIN_INFORMACION,0,0,0,0,3906,
+dirigida-1,4f2491a,Q08,Varias políticas,sí,CON_FUENTES,5,5,0,0,19892,
+dirigida-1,4f2491a,Q09,Varias políticas,no,CON_FUENTES,4,4,0,0,14779,Faltan grupos de fuentes
+dirigida-1,4f2491a,Q14,Política y pedido,sí,CON_FUENTES,7,7,0,0,19034,
+dirigida-1,4f2491a,Q18,Política y pedido,sí,CON_FUENTES,7,7,0,0,19234,
+dirigida-2,aec8770,Q08,Varias políticas,sí,CON_FUENTES,6,5,1,0,21653,Juez leve [agrega_algo]
+dirigida-2,aec8770,Q09,Varias políticas,sí,CON_FUENTES,4,4,0,0,19197,
+dirigida-2,aec8770,Q14,Política y pedido,sí,CON_FUENTES,7,7,0,0,18975,

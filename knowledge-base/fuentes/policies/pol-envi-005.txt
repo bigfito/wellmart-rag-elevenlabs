@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-005
+Nombre: Recogida en tienda
+Tipo: policy
+Categoría: shipping
+Subcategoría: recogida en sucursal
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Operaciones y Logística de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-001, POL-ENVI-002, POL-PEDI-002
+Estado: active
+
+Sección 1. Disponibilidad por país y gratuidad de la recogida en tienda
+La modalidad de compra en línea con recogida en tienda tiene costo cero y está disponible exclusivamente para pedidos realizados en tienda.wellmart.example dentro de los cinco países donde Wellmart opera una sucursal física: Wellmart Reforma en Ciudad de México, Wellmart Chapinero en Bogotá, Wellmart Miraflores en Lima, Wellmart Providencia en Santiago y Wellmart Salamanca en Madrid. La sucursal seleccionada debe pertenecer al mismo país de la compra. En Argentina y Portugal no existen tiendas físicas, por lo que esta modalidad no está disponible y todas las compras se entregan a domicilio con Rio Guía.
+
+Sección 2. Tiempo de preparación y aviso de pedido listo para recoger
+Una vez confirmado el pago de tu pedido en línea con recogida en tienda, el personal de la sucursal reúne tus productos del inventario local y cambia el estado de la orden a lista para recoger entre el mismo día de la compra, en un máximo de 4 horas dentro del horario de apertura de la tienda, y un tope de 2 días naturales. No debes acudir a la sucursal antes de recibir en tu correo electrónico la notificación que confirma expresamente que tu pedido WM-XXXX ya está listo para recoger.
+
+Sección 3. Requisitos de identificación y retiro por persona autorizada
+Para retirar tu pedido en el mostrador de la tienda física elegida, en horario de lunes a domingo de 11:00 a 20:00 hora local, debes presentar el folio del pedido WM-XXXX y una identificación oficial vigente con fotografía cuyo nombre coincida con el cliente titular de la orden. Si necesitas que otra persona recoja el paquete en tu lugar, debes registrar previamente el nombre completo del tercero autorizado a través del chat en soporte.wellmart.example o escribiendo a soporte@wellmart.example desde tu correo registrado, y dicha persona deberá mostrar su propia identificación oficial al retirar.
+
+Sección 4. Plazo de resguardo de 7 días naturales y pedidos no recogidos
+La sucursal resguarda tu pedido durante un plazo máximo de 7 días naturales contados a partir de la fecha en que el pedido pasó al estado de orden lista para recoger. Puedes cancelar el pedido sin costo en cualquier momento antes de retirarlo. Si concluyen los 7 días naturales sin que tú o tu representante autorizado acudan por los artículos, la tienda libera la mercancía de vuelta a su inventario, el pedido pasa automáticamente al estado de orden cancelada y Wellmart emite el reembolso íntegro a tu método de pago original en 1 a 3 días naturales.

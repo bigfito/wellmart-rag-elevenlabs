@@ -1,0 +1,43 @@
+ID de política: POL-FIDE-004
+Nombre: Recompensas y canje
+Tipo: policy
+Categoría: loyalty
+Subcategoría: recompensas
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente: miembro Círculo Aura
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial y de Fidelidad de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-001, POL-FIDE-003, POL-FIDE-005, POL-PROM-004
+Estado: active
+
+Sección 1. Emisión automática y valor del Bono Aura por país
+Cada vez que tu saldo alcanza 100 Puntos Aura disponibles, el sistema descuenta automáticamente esos 100 puntos y emite en tu cuenta 1 Bono Aura canjeable en una compra futura de productos dentro del mismo país por el siguiente importe de descuento:
+México (MXN): 100.00
+Colombia (COP): 25000.00
+Perú (PEN): 20.00
+Chile (CLP): 5000.00
+Argentina (ARS): 7500.00
+España (EUR): 5.00
+Portugal (EUR): 5.00
+Si acumulas varios múltiplos de 100 puntos en un pedido, se emite un Bono Aura independiente por cada bloque completo de 100 puntos.
+
+Sección 2. Reglas y límites para canjear Bonos Aura en un pedido
+Puedes canjear tus Bonos Aura vigentes al comprar en tienda.wellmart.example en cualquiera de los siete países o en el mostrador de las cinco tiendas físicas propias; en Argentina y Portugal el canje se realiza exclusivamente en línea. Se permite aplicar un máximo de 2 Bonos Aura en un mismo pedido, siempre que el subtotal de productos antes de envío sea igual o superior a la suma de los bonos seleccionados. Un Bono Aura no cubre costos de envío, no sirve para comprar tarjetas de regalo y no entrega cambio ni saldo residual.
+
+Sección 3. Vigencia de 90 días naturales de cada Bono Aura emitido
+Todo Bono Aura tiene una vigencia improrrogable de 90 días naturales contados a partir de su fecha exacta de emisión. Puedes consultar la fecha de vencimiento de cada bono activo iniciando sesión en tu perfil de tienda.wellmart.example. Si un Bono Aura no es utilizado dentro de esos 90 días naturales, caduca de forma automática y definitiva sin que los 100 Puntos Aura que le dieron origen se reintegren al saldo de tu cuenta ni den derecho a compensación en dinero o en tarjeta de regalo.
+
+Sección 4. Beneficio anual de cumpleaños según el nivel del miembro
+Si registraste tu fecha de nacimiento al menos 30 días naturales antes de iniciar tu mes de cumpleaños y realizaste como mínimo 1 compra elegible entregada en los últimos 12 meses, el primer día de tu mes de cumpleaños recibes un beneficio personal con vigencia de 30 días naturales. Al efectuar tu primera compra entregada dentro de ese plazo se te acreditan 50 Puntos Aura adicionales si perteneces al Nivel Brisa, o 100 Puntos Aura adicionales si perteneces al Nivel Esencia, aplicables una sola vez por año calendario.

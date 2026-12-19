@@ -1,0 +1,303 @@
+Preguntas frecuentes: devoluciones
+Idioma: es
+
+ID: FAQ-DEVO-001
+Categoría: returns
+Subcategoría: elegibilidad
+Intención: return_timeframe
+Ámbito: general
+Producto:
+Pregunta: ¿Cuánto tiempo tengo para devolver un producto comprado en Wellmart?
+Preguntas alternativas: ¿Cuál es el plazo máximo de devolución? | ¿Cuántos días tengo para regresar un artículo después de recibirlo? | ¿De cuántos días dispongo para solicitar una devolución?
+Respuesta: Tienes 30 días naturales contados a partir de la fecha de entrega registrada de tu pedido para solicitar la devolución de un producto elegible comprado en la tienda en línea o en una tienda física de Wellmart.
+Condiciones: En compras de mostrador en tienda física los 30 días naturales cuentan desde el día en que retiraste el producto en caja, y en pedidos con envío o recogida cuentan desde la fecha efectiva de recepción; las solicitudes posteriores a ese plazo se rechazan por extemporáneas.
+Palabras clave: devolución, plazo, 30 días naturales, fecha de entrega, vigencia de devolución
+Fuente: POL-DEVO-001, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-002
+Categoría: returns
+Subcategoría: elegibilidad
+Intención: return_before_delivery
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo solicitar la devolución de un pedido antes de que me lo entreguen?
+Preguntas alternativas: ¿Es posible iniciar una devolución mientras mi paquete sigue en camino? | ¿Puedo devolver una compra que todavía está en preparación o lista para recoger?
+Respuesta: No puedes solicitar la devolución de un pedido que aún no ha sido entregado; es requisito obligatorio que el pedido tenga registrada su entrega efectiva antes de iniciar cualquier trámite de devolución.
+Condiciones: Los pedidos en estado recibido, pagado, en preparación, enviado en tránsito o listo para recoger en tienda no admiten devolución hasta que los hayas recibido.
+Palabras clave: devolución antes de entrega, pedido en tránsito, requisito de entrega, elegibilidad
+Fuente: POL-DEVO-001, sección 1; POL-DEVO-002, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-003
+Categoría: returns
+Subcategoría: elegibilidad
+Intención: return_product_condition
+Ámbito: general
+Producto:
+Pregunta: ¿En qué condiciones físicas debe estar un artículo para devolverlo por cambio de opinión?
+Preguntas alternativas: ¿Puedo devolver una fragancia o crema por cambio de opinión si ya la probé un poco? | ¿Qué porcentaje de contenido debe conservar un producto para devolverlo si cambié de idea? | ¿Qué estado físico exigen para aceptar una devolución voluntaria?
+Respuesta: Para devolver un artículo por cambio de opinión debes entregarlo en su envase original sin roturas ni alteraciones y con al menos el 80 % de su contenido original, permitiéndose únicamente una aplicación mínima de prueba.
+Excepciones: No admiten devolución por cambio de opinión las tarjetas de regalo físicas o digitales, los artículos con menos del 80 % de su contenido original ni los paquetes multipieza incompletos, como los sachets de cajón de tres piezas con unidades faltantes. El requisito del 80 % de contenido no aplica si devuelves por producto defectuoso, producto equivocado o daño en tránsito.
+Condiciones: La devolución debe solicitarse dentro de los 30 días naturales siguientes a la entrega en el mismo país de la compra.
+Palabras clave: condiciones físicas, 80 por ciento, cambio de opinión, envase original, exclusiones
+Fuente: POL-DEVO-001, sección 2; POL-DEVO-001, sección 4; POL-DEVO-001, sección 5
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-004
+Categoría: returns
+Subcategoría: compra en línea
+Intención: online_return_request_steps
+Ámbito: general
+Producto:
+Pregunta: ¿Cómo solicito por internet la devolución de un pedido comprado en la tienda en línea?
+Preguntas alternativas: ¿Qué pasos debo seguir para iniciar a distancia la devolución de una compra web? | ¿A través de qué canales tramito la devolución en línea de mi pedido?
+Respuesta: Debes solicitar la devolución ante atención a clientes por el chat en soporte.wellmart.example o por correo electrónico en soporte@wellmart.example dentro de los 30 días naturales posteriores a la entrega, indicando tu folio WM-XXXX y el motivo de devolución.
+Procedimiento: Comunícate al chat de soporte.wellmart.example de lunes a domingo entre las 08:00 y las 22:00 hora local, o escribe a soporte@wellmart.example detallando el folio del pedido, los artículos, la cantidad de unidades y el motivo entre cambio de opinión, producto defectuoso, producto equivocado o daño en tránsito, adjuntando fotografías del artículo y del empaque si reportas defecto, error o daño.
+Condiciones: El pedido debe figurar como entregado y el trámite debe realizarse dentro del mismo país de compra.
+Palabras clave: solicitud de devolución, compra en línea, chat de soporte, procedimiento, folio
+Fuente: POL-DEVO-002, sección 1; POL-DEVO-002, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-005
+Categoría: returns
+Subcategoría: método de devolución
+Intención: online_return_in_store
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo devolver en una tienda física un pedido que compré en la tienda en línea?
+Preguntas alternativas: ¿Reciben en las sucursales las devoluciones de compras hechas por internet? | ¿En qué tiendas físicas puedo entregar sin costo la devolución de un pedido en línea?
+Respuesta: Sí puedes devolver sin costo tu compra en línea en el mostrador de la tienda física Wellmart del mismo país si compraste en México, Colombia, Perú, Chile o España; en Argentina y Portugal no hay tiendas físicas y toda devolución se envía por paquetería con Rio Guía.
+Procedimiento: En los cinco países con tienda acude de lunes a domingo de 11:00 a 20:00 a Wellmart Reforma en Ciudad de México, Wellmart Chapinero en Bogotá, Wellmart Miraflores en Lima, Wellmart Providencia en Santiago o Wellmart Salamanca en Madrid con tu folio WM-XXXX o los datos de tu perfil. En Argentina y Portugal solicita la guía de retorno en soporte.wellmart.example o en soporte@wellmart.example.
+Condiciones: La devolución debe entregarse en el mismo país de la compra original dentro de los 30 días naturales desde la entrega.
+Palabras clave: devolución en tienda física, compra en línea, sucursales, Argentina, Portugal, Rio Guía
+Fuente: POL-DEVO-001, sección 5; POL-DEVO-002, sección 1; POL-DEVO-002, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-006
+Categoría: returns
+Subcategoría: método de devolución
+Intención: return_courier_shipping_cost
+Ámbito: general
+Producto:
+Pregunta: ¿Quién paga el envío de retorno cuando devuelvo un pedido por paquetería?
+Preguntas alternativas: ¿Tiene costo la guía de paquetería para regresar un artículo a Wellmart? | ¿Cuándo me dan una guía prepagada gratuita para enviar mi devolución?
+Respuesta: Si devuelves por producto defectuoso, producto equivocado o daño en tránsito, Wellmart te entrega una guía prepagada sin costo; en cambio, si devuelves por paquetería debido a cambio de opinión, tú cubres por tu cuenta el envío de retorno.
+Procedimiento: En casos de defecto, error o daño, soporte te envía por correo la guía sin cargo con Centro Envíos en México, Andes Express en Colombia, Perú y Chile, o Rio Guía en Argentina, España y Portugal. En devoluciones por cambio de opinión por paquetería, envías el paquete protegido al domicilio nacional que te indique soporte sin que Wellmart descuente cargos del reembolso del producto.
+Condiciones: En México, Colombia, Perú, Chile y España puedes evitar el gasto de paquetería por cambio de opinión entregando el artículo directamente en la tienda física de tu país.
+Palabras clave: guía prepagada, costo de retorno, paquetería, Centro Envíos, Andes Express, Rio Guía
+Fuente: POL-DEVO-002, sección 3; POL-DEVO-002, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-007
+Categoría: returns
+Subcategoría: devolución
+Intención: partial_order_return
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo devolver solo algunas unidades o artículos de mi pedido sin regresar el resto?
+Preguntas alternativas: ¿Aceptan devoluciones parciales de un pedido con varios productos? | ¿Estoy obligado a devolver toda mi compra si solo quiero regresar una unidad?
+Respuesta: Sí puedes devolver únicamente las unidades o referencias que necesites de un pedido compuesto por varios artículos o unidades, conservando el resto de tu compra sin inconveniente.
+Condiciones: Mientras la devolución parcial se encuentra solicitada o aprobada, tu pedido mantiene el estado de orden entregada, y pasa al estado de orden parcialmente devuelta únicamente cuando la devolución queda reembolsada.
+Palabras clave: devolución parcial, unidades sueltas, orden parcialmente devuelta, estado del pedido
+Fuente: POL-DEVO-002, sección 5
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-008
+Categoría: returns
+Subcategoría: reembolso
+Intención: return_refund_amount
+Ámbito: general
+Producto:
+Pregunta: ¿Qué importe me reembolsan por los productos que devuelvo?
+Preguntas alternativas: ¿Cuánto dinero me devuelven por cada unidad aceptada en una devolución? | ¿Cómo se calcula el monto a reembolsar cuando regreso un artículo?
+Respuesta: Wellmart te reembolsa exclusivamente el importe neto que pagaste de forma efectiva por las unidades devueltas y aprobadas en esa línea del pedido, descontando la parte proporcional de cualquier rebaja promocional aplicada al comprar.
+Condiciones: La suma de reembolsos de una línea nunca puede superar el importe neto cobrado originalmente por esos productos en tu orden.
+Palabras clave: monto de reembolso, importe neto, cálculo de reembolso, descuento proporcional
+Fuente: POL-DEVO-001, sección 6; POL-DEVO-010, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-009
+Categoría: returns
+Subcategoría: reembolso
+Intención: return_original_shipping_cost
+Ámbito: general
+Producto:
+Pregunta: ¿Me reembolsan el costo de envío original cuando devuelvo un pedido?
+Preguntas alternativas: ¿Se devuelve lo que pagué de envío a domicilio al regresar mi compra? | ¿Qué pasa con el cargo de envío inicial en una devolución por cambio de opinión?
+Respuesta: No, el costo de envío original pagado al comprar no se reembolsa en devoluciones por cambio de opinión ni en devoluciones parciales donde conservas otros artículos del pedido.
+Excepciones: Debido a que el flete inicial no se reintegra en esos casos, el pago original figura como parcialmente reembolsado incluso si devolviste todas las unidades por cambio de opinión. Si todas las unidades de un pedido con envío resultaron afectadas por defecto, producto equivocado o daño en tránsito y solicitas recuperar también el envío inicial, soporte escala el ajuste a Supervisión de Operaciones.
+Condiciones: El pedido debe cumplir la revisión correspondiente al motivo de devolución dentro del plazo de 30 días naturales desde la entrega.
+Palabras clave: costo de envío original, flete inicial, parcialmente reembolsado, cambio de opinión
+Fuente: POL-DEVO-001, sección 2; POL-DEVO-001, sección 6; POL-DEVO-002, sección 5; POL-DEVO-007, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-010
+Categoría: returns
+Subcategoría: reembolso
+Intención: return_refund_timeframe
+Ámbito: general
+Producto:
+Pregunta: ¿Cuánto tiempo tarda en emitirse y reflejarse mi reembolso tras una devolución?
+Preguntas alternativas: ¿En cuántos días recibo mi dinero después de que revisan mi devolución? | ¿Cuál es el plazo de resolución del reembolso y cuánto demora mi banco en mostrarlo?
+Respuesta: Una vez recibido y aprobado el artículo devuelto, Wellmart resuelve la solicitud y emite el reembolso en un plazo de 1 a 3 días naturales, tras lo cual tu banco o PayPal puede tardar de 3 a 10 días hábiles adicionales en reflejar el abono.
+Condiciones: En reembolsos emitidos a tarjeta de regalo Wellmart o entregados en efectivo presencial en sucursal, la acreditación es inmediata al resolverse la solicitud.
+Palabras clave: plazo de reembolso, 1 a 3 días naturales, 3 a 10 días hábiles, reflejo bancario
+Fuente: POL-DEVO-008, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-011
+Categoría: returns
+Subcategoría: reembolso
+Intención: refund_payment_method
+Ámbito: general
+Producto:
+Pregunta: ¿A qué método de pago se envía mi reembolso cuando pagué combinando tarjeta de regalo y tarjeta bancaria?
+Preguntas alternativas: ¿Cómo me devuelven el dinero si usé tarjeta de regalo y tarjeta de crédito en el mismo pedido? | ¿En qué medio recibo mi reembolso según la forma en que pagué?
+Respuesta: Todo reembolso vuelve al mismo método de pago original; si combinaste tarjeta de regalo con tarjeta de crédito o débito y el reembolso es parcial, se abona primero a tu tarjeta bancaria hasta cubrir lo cargado en ella y cualquier remanente regresa a la tarjeta de regalo.
+Excepciones: Si el reembolso del pedido combinado es total, se restituye a cada medio el monto exacto que aportó. Las compras pagadas en efectivo en tienda se reembolsan en efectivo en la sucursal del país, o en tarjeta de regalo si enviaste la devolución por paquetería.
+Condiciones: El reembolso siempre se procesa en la misma moneda oficial del país en que se registró el pedido.
+Palabras clave: método de reembolso, pago combinado, tarjeta de regalo, efectivo en tienda
+Fuente: POL-DEVO-008, sección 2; POL-DEVO-008, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-012
+Categoría: returns
+Subcategoría: compra en tienda
+Intención: store_purchase_return
+Ámbito: general
+Producto:
+Pregunta: ¿Cómo puedo devolver un producto que compré en una tienda física de Wellmart?
+Preguntas alternativas: ¿Dónde entrego la devolución de una compra hecha en mostrador de sucursal? | ¿Qué vías tengo para devolver una compra realizada en una tienda física de Wellmart?
+Respuesta: Puedes devolver tu compra de tienda física sin costo en el mostrador de la sucursal Wellmart del mismo país dentro de los 30 días naturales desde la entrega, o solicitar su retorno nacional por paquetería ante atención a clientes.
+Procedimiento: Acude de lunes a domingo de 11:00 a 20:00 a la tienda de tu país con tu folio WM-XXXX o indicando tu correo o teléfono registrados para localizar la orden. Si prefieres enviarla por paquetería y el motivo es cambio de opinión, cubres el envío de retorno; si es por defecto, error o daño, Wellmart emite guía prepagada.
+Condiciones: Esta modalidad aplica en México, Colombia, Perú, Chile y España, únicos países con tiendas físicas propias.
+Palabras clave: compra en tienda, devolución en mostrador, sucursal física, 30 días naturales
+Fuente: POL-DEVO-003, sección 1; POL-DEVO-003, sección 2; POL-DEVO-003, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-013
+Categoría: returns
+Subcategoría: excepciones
+Intención: authorized_seller_return
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo devolver en Wellmart un producto de la marca comprado en otra tienda o distribuidor autorizado?
+Preguntas alternativas: ¿Aceptan en sus tiendas o sitio web devoluciones de artículos Wellmart comprados a terceros? | ¿Dónde reclamo el cambio o reembolso si compré un producto Wellmart en un comercio externo?
+Respuesta: No, Wellmart no recibe devoluciones, no realiza cambios ni emite reembolsos sobre artículos adquiridos en tiendas departamentales o vendedores externos autorizados; debes tramitarlos directamente en el comercio donde realizaste la compra.
+Excepciones: Si tu reporte trata sobre un defecto crítico de seguridad en el envase o una reacción adversa de salud con un artículo original de marca Wellmart comprado a un tercero, puedes escribir a soporte@wellmart.example con fotos y número de lote para que se escale a Calidad y Seguridad de Producto.
+Condiciones: Cada comercio externo aplica sus propios plazos, requisitos de comprobante y condiciones de reembolso.
+Palabras clave: vendedor autorizado, comercio externo, tienda departamental, devolución improcedente
+Fuente: POL-DEVO-004, sección 1; POL-DEVO-004, sección 2; POL-DEVO-004, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-014
+Categoría: returns
+Subcategoría: devolución
+Intención: gift_receipt_return
+Ámbito: general
+Producto:
+Pregunta: ¿Cómo funciona la devolución de un obsequio cuando cuento con recibo de regalo?
+Preguntas alternativas: ¿Qué recibo a cambio si devuelvo un producto presentando recibo de regalo? | ¿Cuáles son las condiciones para devolver un regalo con recibo de regalo en Wellmart?
+Respuesta: Si presentas un recibo de regalo dentro de los 30 días naturales desde la entrega del pedido original, puedes cambiar el artículo en tienda física o recibir su importe neto pagado en una tarjeta de regalo Wellmart emitida en la moneda local del país.
+Excepciones: La devolución con recibo de regalo no otorga reembolso en efectivo, tarjeta de crédito o débito ni PayPal, y tampoco notifica ni abona fondos al comprador original.
+Condiciones: En Argentina y Portugal, donde no hay tiendas físicas, el trámite con recibo de regalo se solicita en línea ante soporte.wellmart.example o soporte@wellmart.example para recibir una tarjeta de regalo digital.
+Palabras clave: recibo de regalo, devolución de obsequio, tarjeta de regalo, 30 días naturales
+Fuente: POL-DEVO-005, sección 2; POL-DEVO-005, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-015
+Categoría: returns
+Subcategoría: cambio
+Intención: fragrance_exchange
+Ámbito: general
+Producto:
+Pregunta: ¿Cómo puedo cambiar un producto por otra fragancia?
+Preguntas alternativas: ¿Puedo cambiar el aroma de una crema o bruma sin pagar diferencia? | ¿Cómo se hace un cambio de producto si vivo en Argentina o Portugal o compré en línea?
+Respuesta: En las tiendas físicas de México, Colombia, Perú, Chile y España puedes hacer un cambio directo sin diferencia de pago por otra fragancia de la misma línea, mismo tamaño e igual precio de lista dentro de los 30 días naturales desde la entrega.
+Procedimiento: Si deseas un artículo de distinto precio o línea, o si gestionas tu compra por paquetería o vives en Argentina o Portugal donde no hay tiendas físicas, debes tramitar primero la devolución con reembolso en soporte.wellmart.example o soporte@wellmart.example y realizar un pedido nuevo en tienda.wellmart.example.
+Condiciones: Para un cambio por cambio de opinión el artículo entregado debe conservar su envase original en buen estado y al menos el 80 % de su contenido.
+Palabras clave: cambio de fragancia, cambio directo, misma línea, Argentina, Portugal
+Fuente: POL-DEVO-006, sección 1; POL-DEVO-006, sección 2; POL-DEVO-006, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-016
+Categoría: returns
+Subcategoría: devolución
+Intención: defective_or_wrong_item_return
+Ámbito: general
+Producto:
+Pregunta: ¿Qué hago si recibí un producto defectuoso, equivocado o dañado en el envío?
+Preguntas alternativas: ¿Cómo reclamo un artículo que llegó roto, derramado o distinto al que pedí? | ¿Qué opciones me ofrece Wellmart cuando un producto llega con falla de origen?
+Respuesta: Debes reportarlo dentro de los 30 días naturales desde la entrega en la tienda física de tu país o en soporte.wellmart.example o soporte@wellmart.example para elegir entre el reembolso neto de la unidad afectada o una reposición idéntica sin costo de envío.
+Procedimiento: Al reportar en línea indica tu folio WM-XXXX, la referencia afectada, las unidades y fotografías del artículo y del empaque; Wellmart emitirá una guía de retorno prepagada sin cargo en cualquiera de los siete países y no te exigirá el mínimo del 80 % de contenido.
+Condiciones: Si presentas una reacción de salud en piel o vías respiratorias al usar el artículo, suspende su uso, consulta a un profesional médico y repórtalo para su escalamiento obligatorio a Calidad y Seguridad de Producto.
+Palabras clave: producto defectuoso, producto equivocado, daño en tránsito, reposición, guía sin costo
+Fuente: POL-DEVO-007, sección 1; POL-DEVO-007, sección 2; POL-DEVO-007, sección 3; POL-DEVO-007, sección 4; POL-DEVO-007, sección 5
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-017
+Categoría: returns
+Subcategoría: reembolso
+Intención: price_adjustment_request
+Ámbito: general
+Producto:
+Pregunta: ¿Puedo pedir un ajuste de precio si el producto que compré baja de precio días después?
+Preguntas alternativas: ¿Me bonifican la diferencia si el precio de lista de mi artículo disminuye poco después de mi compra? | ¿Cuáles son los requisitos para solicitar un ajuste de precio en Wellmart?
+Respuesta: Sí, si el precio de lista oficial de un producto comprado sin descuento disminuye en el mismo país y canal dentro de los 7 días naturales siguientes a la fecha de tu orden, puedes solicitar por única vez la diferencia en una tarjeta de regalo digital Wellmart.
+Excepciones: No aplica cuando la rebaja posterior proviene de códigos promocionales como BIENVENIDA o NUBES15, promociones por cantidad como Trío Aromático 3x2, ofertas relámpago menores a 48 horas, campañas de Círculo Aura o liquidaciones, ni en líneas compradas originalmente con descuento.
+Condiciones: El mismo artículo debe seguir disponible en inventario activo al validar tu solicitud, y el abono en tarjeta de regalo digital se emite en un plazo de 1 a 3 días naturales.
+Palabras clave: ajuste de precio, 7 días naturales, diferencia de precio, tarjeta de regalo digital
+Fuente: POL-DEVO-009, sección 1; POL-DEVO-009, sección 2; POL-DEVO-009, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-018
+Categoría: returns
+Subcategoría: devolución
+Intención: return_without_receipt
+Ámbito: general
+Producto:
+Pregunta: ¿Qué opciones tengo para devolver o cambiar un producto si no tengo el comprobante de compra?
+Preguntas alternativas: ¿Puedo devolver un artículo en Wellmart si extravié mi ticket o recibo? | ¿Qué procede cuando quiero regresar un producto y no cuento con el folio del pedido?
+Respuesta: Si tú realizaste la compra, el personal localiza tu pedido usando tu correo electrónico o teléfono registrados para tramitar la devolución normal; si es un regalo y desconoces los datos del comprador, no hay reembolso y solo en tienda física se permite 1 cambio directo cada 90 días por otra fragancia de la misma línea y tamaño.
+Excepciones: En Argentina y Portugal no existen tiendas físicas ni cambios presenciales sin comprobante, por lo que es obligatorio proporcionar el folio WM-XXXX, un recibo de regalo o el correo electrónico del comprador registrado.
+Condiciones: Para el cambio presencial sin datos del comprador en los cinco países con tienda debes presentar identificación oficial y un artículo auténtico con al menos el 80 % de su contenido original.
+Palabras clave: sin recibo, comprobante extraviado, localización por correo, límite 90 días
+Fuente: POL-DEVO-005, sección 1; POL-DEVO-005, sección 3; POL-DEVO-005, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo

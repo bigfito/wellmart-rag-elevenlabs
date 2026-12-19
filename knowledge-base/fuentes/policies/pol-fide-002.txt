@@ -1,0 +1,35 @@
+ID de política: POL-FIDE-002
+Nombre: Inscripción, elegibilidad y gestión de la cuenta
+Tipo: policy
+Categoría: loyalty
+Subcategoría: cuenta de miembro
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente: miembro Círculo Aura
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial y de Fidelidad de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-001, POL-FIDE-003, POL-FIDE-006, POL-PRIV-001
+Estado: active
+
+Sección 1. Requisitos de elegibilidad y límite de una cuenta por persona
+Pueden inscribirse sin ningún costo en Círculo Aura todas las personas físicas mayores de 18 años que residan en México, Colombia, Perú, Chile, Argentina, España o Portugal y cuenten con un perfil de cliente identificado en Wellmart. No son elegibles personas morales, empresas revendedoras ni distribuidores comerciales. Cada persona puede mantener únicamente 1 cuenta activa en Círculo Aura vinculada a un único correo electrónico; la apertura de cuentas múltiples para duplicar bonos o beneficios de cumpleaños infringe las reglas del programa.
+
+Sección 2. Canales de inscripción en línea y en tiendas físicas
+Puedes dar de alta tu membresía de Círculo Aura en cualquier momento desde tu perfil en tienda.wellmart.example en los siete países, o solicitando tu inscripción gratuita en el mostrador de cualquiera de las cinco tiendas físicas propias al realizar una compra en Ciudad de México, Bogotá, Lima, Santiago o Madrid. En Argentina y Portugal la inscripción se realiza exclusivamente en tienda.wellmart.example. La afiliación surte efecto de inmediato para los pedidos que registres a partir de ese momento y no acredita puntos sobre compras anteriores a tu fecha de alta.
+
+Sección 3. Niveles de membresía Nivel Brisa y Nivel Esencia
+Al inscribirte ingresas automáticamente al Nivel Brisa, que comprende de 0 a 499 Puntos Aura base acumulados en un año calendario y te otorga acumulación ordinaria más el beneficio anual de cumpleaños. Cuando alcanzas 500 Puntos Aura base o más dentro de un mismo año calendario asciendes al Nivel Esencia, el cual te concede un bono permanente del 25 % adicional sobre los puntos base de cada compra, acceso anticipado de 24 horas a colecciones de temporada y un beneficio de cumpleaños superior durante el resto del año y todo el año calendario siguiente.
+
+Sección 4. Actualización de datos personales y fecha de cumpleaños
+Puedes actualizar tu nombre, teléfono, preferencias de comunicación y libreta de direcciones desde tu perfil en tienda.wellmart.example o solicitando apoyo en soporte.wellmart.example. Para recibir el incentivo anual de cumpleaños de Círculo Aura debes registrar tu fecha de nacimiento en tu cuenta con al menos 30 días naturales de anticipación al primer día de tu mes de cumpleaños; una vez guardada, la fecha de nacimiento no puede modificarse por autoservicio y cualquier corrección por error de captura requiere contactar a soporte@wellmart.example presentando identificación oficial.

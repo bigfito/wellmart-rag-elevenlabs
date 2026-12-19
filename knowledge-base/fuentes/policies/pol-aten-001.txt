@@ -1,0 +1,35 @@
+ID de política: POL-ATEN-001
+Nombre: Canales de atención y autoservicio
+Tipo: operational
+Categoría: customer_care
+Subcategoría: canales de contacto
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Atención a Clientes de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 4
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-ATEN-002, POL-SEGU-001, POL-ACCE-001
+Estado: active
+
+Sección 1. Gestiones directas mediante autoservicio en el portal
+Al iniciar sesión con tu cuenta en tienda.wellmart.example puedes realizar por autoservicio la consulta del historial y estado de tus pedidos WM-XXXX, la revisión del número de guía y paquetería asignada cuando tu orden ya fue enviada, la edición de tu libreta de direcciones para compras futuras, la consulta del saldo de tarjetas de regalo y la revisión de tus preferencias de comunicación y datos de Círculo Aura. Para cancelar pedidos elegibles, corregir un domicilio antes de preparación o iniciar devoluciones debes contactar a soporte.
+
+Sección 2. Función del copiloto interno y atención asistida por operadores
+El copiloto de operaciones de Wellmart asiste exclusivamente a los operadores humanos de atención a clientes consultando en modo de solo lectura el estado de tus pedidos y recuperando las políticas y preguntas frecuentes oficiales vigentes para darte respuestas fundamentadas. El cliente final siempre interactúa con canales oficiales de Wellmart y nunca directamente con herramientas internas. Ningún sistema automatizado modifica pedidos, autoriza excepciones fuera de política ni inventa plazos, tarifas o reglas que no consten en la normativa vigente.
+
+Sección 3. Canales digitales y telefónico oficiales con sus horarios
+Wellmart atiende consultas, cancelaciones elegibles, incidencias de envío y solicitudes de devolución en sus siete mercados exclusivamente a través de tres canales remotos oficiales bajo el dominio wellmart.example: el chat en línea en soporte.wellmart.example disponible de lunes a domingo de 08:00 a 22:00 en horario local de cada país; el correo electrónico soporte@wellmart.example con tiempo máximo de primera respuesta de 24 horas hábiles; y la línea telefónica gratuita +00-800-000-0100 extensión 100 disponible de lunes a sábado de 09:00 a 20:00 en horario local.
+
+Sección 4. Atención presencial en sucursales y operación en Argentina y Portugal
+Para compras de mostrador, retiro de pedidos listos para recoger, cambios directos de fragancia y devoluciones presenciales puedes acudir de lunes a domingo entre las 11:00 y las 20:00 en horario local a la tienda física de tu país: Wellmart Reforma en Ciudad de México, Wellmart Chapinero en Bogotá, Wellmart Miraflores en Lima, Wellmart Providencia en Santiago y Wellmart Salamanca en Madrid. En Argentina y Portugal no existen tiendas físicas, por lo que toda atención preventa y posventa se brinda íntegramente por los canales remotos oficiales.

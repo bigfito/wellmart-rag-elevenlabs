@@ -1,0 +1,12 @@
+# Fin de línea LF: los scripts y configs se montan en contenedores Linux.
+* text=auto eol=lf
+
+*.pdf  binary
+*.docx binary
+*.png  binary
+*.jpg  binary
+*.woff2 binary
+*.ttf  binary
+
+# Los scripts de Windows necesitan fin de línea CRLF.
+*.cmd text eol=crlf

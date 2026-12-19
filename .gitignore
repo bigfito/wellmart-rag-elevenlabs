@@ -1,0 +1,42 @@
+# Secretos: copia .env.example a .env
+.env
+atlas-credentials.env
+
+# Material de terceros: se usa en local, no se publica
+docs/demo_candidate_prep_mex_Dec26.pdf
+
+# Maven
+target/
+
+# Configuración local de editores y de asistentes: guarda rutas del equipo
+.vscode/
+.idea/
+.kimi-code/
+.claude/settings.local.json
+
+# Salida de graphify: caché local que se regenera
+graphify-out/
+
+# Datos locales de MongoDB, mongot, PostgreSQL y embeddings (bind mounts). Se versiona solo cada carpeta vacía.
+data/*/*
+!data/*/.gitkeep
+
+# Archivos temporales de Office
+~$*
+~WRL*.tmp
+
+# Presentaciones locales del proyecto
+/presentation/
+
+# Artículos locales para LinkedIn y Medium
+/article/
+
+# Archify guarda los archivos de trabajo en local. Las fuentes editables están en docs/diagramas/.
+.archify/
+# Los recibos y resúmenes de generación pueden contener rutas locales.
+*.delivery.json
+*.finalize-summary.json
+
+# Coordinación y auditoría internas del proyecto original: se conservan en local, no se publican.
+/closing-plan/
+/auditoria/

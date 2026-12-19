@@ -1,0 +1,35 @@
+ID de política: POL-SEGU-001
+Nombre: Protección de cuentas y credenciales
+Tipo: policy
+Categoría: security
+Subcategoría: seguridad de cuenta
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección de Seguridad de la Información de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-SEGU-002, POL-SEGU-003, POL-ATEN-001, POL-ATEN-002
+Estado: active
+
+Sección 1. Confidencialidad de contraseñas y códigos de verificación
+Tu cuenta personal en tienda.wellmart.example es de uso individual y está protegida mediante tu correo electrónico único y una contraseña secreta que solo tú debes conocer. Ni los operadores humanos, ni el copiloto interno, ni ningún área de Wellmart te solicitarán jamás por teléfono, chat o correo electrónico tu contraseña de acceso, códigos temporales de verificación de un solo uso, números completos de tarjeta bancaria, CVV ni el código PIN completo de tus tarjetas de regalo.
+
+Sección 2. Bloqueo preventivo tras 5 intentos fallidos de acceso
+Para resguardar tu perfil, tu libreta de direcciones y tus Bonos Aura frente a intentos automatizados de intrusión, el portal tienda.wellmart.example bloquea temporalmente el inicio de sesión durante 30 minutos cuando detecta 5 intentos fallidos consecutivos de contraseña sobre un mismo correo electrónico. Si olvidaste tu clave, puedes restablecerla tú mismo solicitando un enlace temporal enviado exclusivamente a tu correo registrado; atención a clientes nunca asigna contraseñas por chat ni desbloquea cuentas sin validación del titular.
+
+Sección 3. Verificación de canales auténticos bajo wellmart.example
+Toda comunicación digital legítima de Wellmart proviene únicamente de direcciones pertenecientes al dominio oficial wellmart.example, tales como tienda.wellmart.example, soporte.wellmart.example y buzones terminados en @wellmart.example. Debes desconfiar de mensajes recibidos desde dominios externos, redes sociales no verificadas o enlaces acortados que ofrezcan premios falsos, pidan actualizar datos de pago urgentes o soliciten transferencias para liberar paquetes detenidos en paquetería, ya que Centro Envíos, Andes Express y Rio Guía no cobran cargos adicionales por enlaces externos.
+
+Sección 4. Escalamiento inmediato por acceso no autorizado a la cuenta
+Si detectas pedidos WM-XXXX que no realizaste dentro de tu perfil, cambios inesperados en tu libreta de direcciones, canjes no reconocidos de Bonos Aura o avisos de cambio de contraseña que no solicitaste, repórtalo de inmediato en soporte.wellmart.example o directamente en seguridad@wellmart.example. El operador no tramita el caso como una cancelación común, sino que escala obligatoriamente el incidente a Seguridad y Prevención de Fraude, equipo que bloquea de forma preventiva el acceso comprometido y emite primera respuesta en un máximo de 4 horas.

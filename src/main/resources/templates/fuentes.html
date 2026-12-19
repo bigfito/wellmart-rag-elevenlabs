@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Resultados de políticas y preguntas frecuentes vigentes en Wellmart ROC.">
+  <title>Fuentes | Wellmart ROC</title>
+  <link rel="stylesheet" th:href="@{/css/wellmart.css}">
+  <link rel="stylesheet" th:href="@{/css/mockups.css}">
+  <link rel="stylesheet" th:href="@{/css/fuentes.css}">
+  <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/interfaz.js}" defer></script>
+  <script th:src="@{/js/fuentes.js}" defer></script>
+</head>
+<body data-page="fuentes">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <th:block th:replace="~{fragments/header :: cabecera-operador}"></th:block>
+  <th:block th:replace="~{fragments/navigation :: navegacion-principal('fuentes')}"></th:block>
+
+  <main class="phase1-main fuentes-main" id="contenido">
+    <div class="page-actions-top">
+      <a class="btn btn-secondary" th:href="@{/home}" data-icon="arrow-left">Volver a la consulta</a>
+    </div>
+
+    <header class="page-header">
+      <h1>Fuentes</h1>
+      <p>Preguntas frecuentes y políticas se muestran por separado. Los puntajes de cada tipo no se mezclan.</p>
+    </header>
+
+    <form class="fuentes-busqueda" method="get" th:attr="action=@{/fuentes}">
+      <div class="field">
+        <label for="consulta">Consulta</label>
+        <input id="consulta" name="consulta" type="search" th:value="${consulta}"
+               placeholder="Ejemplo: ¿Cuántos días tengo para devolver un producto?">
+      </div>
+      <div class="field">
+        <label for="tipo">Tipo de búsqueda</label>
+        <div class="select-wrap">
+          <select id="tipo" name="tipo">
+            <option th:each="m : ${modalidades}"
+                    th:value="${m.codigo()}"
+                    th:text="${m.etiqueta()}"
+                    th:selected="${tipo != null and m == tipo}">Híbrida</option>
+          </select>
+          <span data-icon="chevron-down"></span>
+        </div>
+      </div>
+      <input type="hidden" name="ordenFaqs" th:if="${ordenFaqs != null}" th:value="${ordenFaqs.codigo()}">
+      <input type="hidden" name="ordenPoliticas" th:if="${ordenPoliticas != null}" th:value="${ordenPoliticas.codigo()}">
+      <button class="btn btn-primary" type="submit" data-icon="search">Buscar de nuevo</button>
+    </form>
+
+    <div class="alert alert-error" role="alert" th:if="${errorTipo != null}">
+      <span data-icon="alert-circle"></span>
+      <p th:text="${errorTipo}">Ese tipo de búsqueda no existe.</p>
+    </div>
+    <div class="alert alert-error" role="alert" th:if="${errorOrden != null}">
+      <span data-icon="alert-circle"></span>
+      <p th:text="${errorOrden}">Ese orden no existe.</p>
+    </div>
+    <div class="alert alert-error" role="alert" th:if="${errorBusqueda != null}">
+      <span data-icon="alert-circle"></span>
+      <p th:text="${errorBusqueda}">No pudimos consultar las fuentes.</p>
+    </div>
+    <div class="alert alert-warning" role="status" th:if="${avisoVectores != null}">
+      <span data-icon="alert-triangle"></span>
+      <div>
+        <p th:text="${avisoVectores}">No pude usar la búsqueda de vectores.</p>
+        <a class="btn btn-secondary"
+           th:href="@{/fuentes(consulta=${consulta}, tipo='texto', ordenFaqs=${ordenFaqs.codigo()}, ordenPoliticas=${ordenPoliticas.codigo()})}">
+          Buscar en texto
+        </a>
+      </div>
+    </div>
+
+    <div class="empty-state" th:if="${consulta == null or #strings.isEmpty(consulta)}">
+      <span class="empty-icon" data-icon="search"></span>
+      <h2>Escribe una consulta</h2>
+      <p>Las preguntas frecuentes y las políticas aparecen cuando buscas.</p>
+    </div>
+
+    <div class="fuentes-listas" th:if="${faqs != null and politicas != null}">
+      <section class="fuentes-lista" aria-labelledby="faqs-title">
+        <div class="between">
+          <h2 id="faqs-title">Preguntas frecuentes</h2>
+          <p class="muted" th:text="${faqs.total} + ' resultados · ' + ${tipo.etiqueta()}">0 resultados</p>
+        </div>
+        <nav class="fuentes-orden" aria-label="Orden de preguntas frecuentes">
+          <a th:each="opcion : ${T(cloud.bigfito.rag.model.fuentes.CriterioOrden).values()}"
+             th:href="@{/fuentes(consulta=${consulta}, tipo=${tipo.codigo()}, paginaFaqs=1, paginaPoliticas=${politicas.pagina}, ordenFaqs=${opcion.codigo()}, ordenPoliticas=${ordenPoliticas.codigo()})}"
+             th:text="${opcion == T(cloud.bigfito.rag.model.fuentes.CriterioOrden).RELEVANCIA ? 'Relevancia' : (opcion == T(cloud.bigfito.rag.model.fuentes.CriterioOrden).IDENTIFICADOR_ASC ? 'Identificador ascendente' : 'Identificador descendente')}"
+             th:attr="aria-current=${opcion == ordenFaqs ? 'true' : null}">Relevancia</a>
+        </nav>
+        <p class="muted" th:if="${faqs.total == 0}">No hay preguntas frecuentes vigentes para esta consulta.</p>
+        <ol class="fuentes-resultados" th:if="${faqs.total > 0}">
+          <li th:each="f : ${faqs.elementos}">
+            <article class="result-card" th:id="'fuente-' + ${f.claveDom}"
+                     th:data-titulo="${f.titulo}"
+                     th:data-identificador="${f.etiqueta}"
+                     th:data-fragmento="${f.fragmento}"
+                     th:data-condiciones="${f.condiciones}"
+                     th:data-tipo="${f.tipoDocumento}"
+                     th:data-version="${f.version}"
+                     th:data-mercado="${f.mercado}"
+                     th:data-idioma="${f.idioma}"
+                     th:data-verificacion="${f.ultimaVerificacion}"
+                     th:data-vigencia="${f.vigencia}">
+              <p class="mono" th:text="${f.etiqueta}">FAQ-DEVO-009</p>
+              <h3>
+                <button type="button" class="result-title" th:attr="data-cite=${f.claveDom}" th:text="${f.titulo}">Título</button>
+              </h3>
+              <p th:text="${f.fragmento}">Fragmento</p>
+              <p class="badge badge-success" th:text="${f.vigencia}">Vigente</p>
+              <p class="muted" th:if="${tipo.name() == 'HIBRIDA' and !#strings.isEmpty(f.origen)}" th:text="${f.origen}">Texto y semántica</p>
+            </article>
+          </li>
+        </ol>
+        <nav class="pagination" aria-label="Paginación de preguntas frecuentes" th:if="${faqs.totalPaginas > 1}">
+          <p class="pagination-summary" th:text="${faqs.desde} + ' a ' + ${faqs.hasta} + ' de ' + ${faqs.total}">1 a 10 de 20</p>
+          <div class="pagination-buttons">
+            <a class="btn btn-tertiary" th:if="${faqs.tieneAnterior()}"
+               th:href="@{/fuentes(consulta=${consulta}, tipo=${tipo.codigo()}, paginaFaqs=${faqs.anterior()}, paginaPoliticas=${politicas.pagina}, ordenFaqs=${ordenFaqs.codigo()}, ordenPoliticas=${ordenPoliticas.codigo()})}">Anterior</a>
+            <a class="btn btn-tertiary" th:each="n : ${faqs.numeros()}"
+               th:href="@{/fuentes(consulta=${consulta}, tipo=${tipo.codigo()}, paginaFaqs=${n}, paginaPoliticas=${politicas.pagina}, ordenFaqs=${ordenFaqs.codigo()}, ordenPoliticas=${ordenPoliticas.codigo()})}"
+               th:text="${n}"
+               th:attr="aria-current=${n == faqs.pagina ? 'page' : null}">1</a>
+            <a class="btn btn-tertiary" th:if="${faqs.tieneSiguiente()}"
+               th:href="@{/fuentes(consulta=${consulta}, tipo=${tipo.codigo()}, paginaFaqs=${faqs.siguiente()}, paginaPoliticas=${politicas.pagina}, ordenFaqs=${ordenFaqs.codigo()}, ordenPoliticas=${ordenPoliticas.codigo()})}">Siguiente</a>
+          </div>
+        </nav>
+      </section>
+
+      <section class="fuentes-lista" aria-labelledby="policies-title">
+        <div class="between">
+          <h2 id="policies-title">Políticas</h2>
+          <p class="muted" th:text="${politicas.total} + ' resultados · ' + ${tipo.etiqueta()}">0 resultados</p>
+        </div>
+        <nav class="fuentes-orden" aria-label="Orden de políticas">
+          <a th:each="opcion : ${T(cloud.bigfito.rag.model.fuentes.CriterioOrden).values()}"
+             th:href="@{/fuentes(consulta=${consulta}, tipo=${tipo.codigo()}, paginaFaqs=${faqs.pagina}, paginaPoliticas=1, ordenFaqs=${ordenFaqs.codigo()}, ordenPoliticas=${opcion.codigo()})}"
+             th:text="${opcion == T(cloud.bigfito.rag.model.fuentes.CriterioOrden).RELEVANCIA ? 'Relevancia' : (opcion == T(cloud.bigfito.rag.model.fuentes.CriterioOrden).IDENTIFICADOR_ASC ? 'Identificador ascendente' : 'Identificador descendente')}"
+             th:attr="aria-current=${opcion == ordenPoliticas ? 'true' : null}">Relevancia</a>
+        </nav>
+        <p class="muted" th:if="${politicas.total == 0}">No hay secciones de política vigentes para esta consulta.</p>
+        <ol class="fuentes-resultados" th:if="${politicas.total > 0}">
+          <li th:each="f : ${politicas.elementos}">
+            <article class="result-card" th:id="'fuente-' + ${f.claveDom}"
+                     th:data-titulo="${f.titulo}"
+                     th:data-identificador="${f.etiqueta}"
+                     th:data-fragmento="${f.fragmento}"
+                     th:data-condiciones="${f.condiciones}"
+                     th:data-tipo="${f.tipoDocumento}"
+                     th:data-version="${f.version}"
+                     th:data-mercado="${f.mercado}"
+                     th:data-idioma="${f.idioma}"
+                     th:data-verificacion="${f.ultimaVerificacion}"
+                     th:data-vigencia="${f.vigencia}">
+              <p class="mono" th:text="${f.etiqueta}">POL-DEVO-002, sección 5</p>
+              <h3>
+                <button type="button" class="result-title" th:attr="data-cite=${f.claveDom}" th:text="${f.titulo}">Título</button>
+              </h3>
+              <p th:text="${f.fragmento}">Fragmento</p>
+              <p class="badge badge-success" th:text="${f.vigencia}">Vigente</p>
+              <p class="muted" th:if="${tipo.name() == 'HIBRIDA' and !#strings.isEmpty(f.origen)}" th:text="${f.origen}">Solo texto</p>
+            </article>
+          </li>
+        </ol>
+        <nav class="pagination" aria-label="Paginación de políticas" th:if="${politicas.totalPaginas > 1}">
+          <p class="pagination-summary" th:text="${politicas.desde} + ' a ' + ${politicas.hasta} + ' de ' + ${politicas.total}">1 a 10 de 20</p>
+          <div class="pagination-buttons">
+            <a class="btn btn-tertiary" th:if="${politicas.tieneAnterior()}"
+               th:href="@{/fuentes(consulta=${consulta}, tipo=${tipo.codigo()}, paginaFaqs=${faqs.pagina}, paginaPoliticas=${politicas.anterior()}, ordenFaqs=${ordenFaqs.codigo()}, ordenPoliticas=${ordenPoliticas.codigo()})}">Anterior</a>
+            <a class="btn btn-tertiary" th:each="n : ${politicas.numeros()}"
+               th:href="@{/fuentes(consulta=${consulta}, tipo=${tipo.codigo()}, paginaFaqs=${faqs.pagina}, paginaPoliticas=${n}, ordenFaqs=${ordenFaqs.codigo()}, ordenPoliticas=${ordenPoliticas.codigo()})}"
+               th:text="${n}"
+               th:attr="aria-current=${n == politicas.pagina ? 'page' : null}">1</a>
+            <a class="btn btn-tertiary" th:if="${politicas.tieneSiguiente()}"
+               th:href="@{/fuentes(consulta=${consulta}, tipo=${tipo.codigo()}, paginaFaqs=${faqs.pagina}, paginaPoliticas=${politicas.siguiente()}, ordenFaqs=${ordenFaqs.codigo()}, ordenPoliticas=${ordenPoliticas.codigo()})}">Siguiente</a>
+          </div>
+        </nav>
+      </section>
+    </div>
+  </main>
+
+  <th:block th:replace="~{fragments/source-detail :: detalle-fuente('Volver a los resultados')}"></th:block>
+</body>
+</html>

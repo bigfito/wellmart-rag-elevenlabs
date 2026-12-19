@@ -1,0 +1,1 @@
+Wellmart ROC · Academic portfolio project by Adolfo Orozco · [GitHub Repository](https://github.com/bigfito/wellmart-roc) · [Release v1.3.0](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0) · [English](Home.md) · [Español (México)](Inicio.md)

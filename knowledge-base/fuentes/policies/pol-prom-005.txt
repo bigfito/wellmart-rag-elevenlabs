@@ -1,0 +1,35 @@
+ID de política: POL-PROM-005
+Nombre: Promociones exclusivas para miembros
+Tipo: promotion
+Categoría: discounts
+Subcategoría: campañas para miembros
+Mercado: global
+Idioma: es
+Canal: all
+Tipo de cliente: miembro Círculo Aura
+Origen de la compra:
+Categoría de producto: Hogar
+Vigente desde: 2026-11-01
+Vigente hasta: 2027-04-30
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Comercial y de Fidelidad de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 3
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PROM-001, POL-FIDE-001, POL-FIDE-003
+Estado: active
+
+Sección 1. Distinción entre campañas temporales y beneficios fijos de membresía
+Las promociones exclusivas para miembros del programa de fidelidad Círculo Aura son campañas comerciales de duración limitada que otorgan incentivos adicionales únicamente entre sus fechas oficiales de inicio y finalización. Estos incentivos promocionales se mantienen estrictamente separados de las reglas permanentes de acumulación y niveles del programa Círculo Aura, por lo que al concluir la vigencia de una campaña exclusiva para miembros vuelve a regir de forma automática la tasa ordinaria de acumulación documentada en las políticas permanentes del programa.
+
+Sección 2. Campaña activa Doble Puntaje de Temporada en categoría Hogar
+Desde el 2026-11-01 hasta el 2027-04-30 se encuentra activa la promoción exclusiva Doble Puntaje de Temporada para todos los miembros inscritos en Círculo Aura, tanto de Nivel Brisa como de Nivel Esencia. Durante este periodo, toda compra de productos pertenecientes a la categoría Hogar, que comprende las líneas Vela de Hogar, Difusor de Ambiente y Sachet de Cajón, genera el doble de Puntos Aura base, equivalente a un factor 2x sobre el importe neto pagado en esos artículos en los siete países.
+
+Sección 3. Canales participantes y requisitos de identificación del miembro
+La campaña Doble Puntaje de Temporada en Hogar aplica tanto en compras realizadas en tienda.wellmart.example en México, Colombia, Perú, Chile, Argentina, España y Portugal como en compras presenciales en las cinco tiendas físicas propias de Ciudad de México, Bogotá, Lima, Santiago y Madrid; en Argentina y Portugal aplica íntegramente en el canal en línea. Para recibir el puntaje doble es indispensable que tu membresía de Círculo Aura esté activa antes de comprar y que el pedido se registre con el mismo correo electrónico de tu cuenta.
+
+Sección 4. Acreditación del puntaje promocional y exclusiones
+Los Puntos Aura adicionales generados por la campaña Doble Puntaje de Temporada en Hogar se calculan sobre el importe neto pagado de las líneas de Hogar después de cualquier descuento y sin incluir costos de envío ni compra de tarjetas de regalo, acreditándose 24 horas después de que el pedido pasa al estado de orden entregada. Si perteneces al Nivel Esencia, tu bono permanente del 25 % se suma sobre los puntos base ordinarios sin duplicarse. Si devuelves un artículo de Hogar, se descuentan también los puntos promocionales acreditados.

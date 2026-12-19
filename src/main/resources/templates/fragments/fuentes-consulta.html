@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <section th:fragment="fuentes(turno)" class="sources-section" id="retrieved-sources"
+           aria-labelledby="retrieved-sources-title" th:with="total=${turno.cantidadCitadas()}">
+    <div class="fuentes-cabecera">
+      <h2 id="retrieved-sources-title">Fuentes de la consulta</h2>
+      <label class="fuentes-filtro" th:if="${total > 0}">
+        <input type="checkbox" role="switch"><span th:text="|Solo las citadas (${total})|">Solo las citadas</span>
+      </label>
+    </div>
+    <div class="fuentes-contexto">
+      <img th:src="@{/assets/icons/fuentes-consulta.svg}" alt="" width="184" height="142">
+      <div>
+        <p class="fuentes-rotulo">Consulta del operador</p>
+        <p class="fuentes-pregunta" th:text="${turno.consulta}"></p>
+        <p th:switch="${turno.modalidadEtiqueta}">
+          <span th:case="'Híbrida'">La búsqueda híbrida comparó las palabras y el sentido de tu consulta con políticas y preguntas frecuentes vigentes.</span>
+          <span th:case="'Semántica'">La búsqueda semántica encontró políticas y preguntas frecuentes vigentes con un significado similar al de tu consulta.</span>
+          <span th:case="*">La búsqueda por texto encontró políticas y preguntas frecuentes vigentes que coinciden con las palabras de tu consulta.</span>
+          Revisa los fragmentos para comprobar qué información se aplica a tu caso.
+        </p>
+        <p class="fuentes-guia" th:if="${total > 0}">Las fuentes <strong>citadas</strong> respaldan la respuesta. Las demás aportan contexto.</p>
+        <p class="fuentes-guia" th:if="${total == 0}">Estas coincidencias aportan contexto. El agente no citó ninguna en este turno.</p>
+      </div>
+    </div>
+    <div class="fuentes-columnas">
+      <section th:replace="~{fragments/fuentes-consulta :: lista(${turno}, ${turno.politicasRecuperadas}, true)}"></section>
+      <section th:replace="~{fragments/fuentes-consulta :: lista(${turno}, ${turno.faqsRecuperadas}, false)}"></section>
+    </div>
+    <details class="fuentes-metodo">
+      <summary>¿Cómo se ordenan los resultados?</summary>
+      <p>Fuentes vigentes recuperadas por relevancia en dos listas independientes. Cada modalidad usa su propia escala. El puntaje indica relevancia y la marca «Citada» indica respaldo.</p>
+      <p th:if="${turno.modalidadEtiqueta == 'Híbrida'}">La búsqueda híbrida combina las posiciones por texto y por significado mediante la fusión de rangos recíprocos (RRF).</p>
+    </details>
+  </section>
+
+  <section th:fragment="lista(turno, lista, politica)" class="fuentes-panel"
+           th:with="titulo=${politica ? 'Políticas' : 'Preguntas frecuentes'}, idTitulo=${politica ? 'policies-title' : 'faqs-title'}"
+           th:attr="aria-labelledby=${idTitulo}">
+    <div class="fuentes-panel-titulo">
+      <span aria-hidden="true" th:attr="data-icon=${politica ? 'book-2' : 'message-circle'}"></span>
+      <h3 th:id="${idTitulo}" th:text="${titulo}"></h3>
+      <span class="fuentes-cuenta" th:text="${#lists.size(lista) + (politica ? (#lists.size(lista) == 1 ? ' sección' : ' secciones') : (#lists.size(lista) == 1 ? ' pregunta' : ' preguntas'))}"></span>
+    </div>
+    <p class="fuentes-vacio" th:if="${#lists.isEmpty(lista)}">Sin coincidencias vigentes para esta consulta.</p>
+    <p class="fuentes-no-citadas" th:unless="${#lists.isEmpty(lista)}">La respuesta no cita fuentes de este tipo.</p>
+    <ol class="fuentes-lista" tabindex="0" th:unless="${#lists.isEmpty(lista)}" th:attr="aria-label=${titulo + ' por relevancia'}">
+      <li th:each="f : ${lista}" th:with="citada=${turno.citaFuente(f)}" th:attr="data-citada=${citada}">
+        <article class="result-card" th:id="'fuente-' + ${f.claveDom}"
+                 th:attr="data-titulo=${f.titulo},data-identificador=${f.etiquetaCita},
+                          data-fragmento=${f.fragmento},data-condiciones=${f.condiciones},
+                          data-tipo=${f.tipoLegible},data-version=${f.version},data-mercado=${f.mercado},
+                          data-idioma=${f.idioma},data-verificacion=${f.ultimaVerificacion},
+                          data-vigencia=${f.vigenciaTexto},data-seccion=${f.subtituloSeccion},
+                          data-categoria=${f.categoria},data-puntaje=${f.resumenPuntaje},data-origen=${f.detalleOrigenHibrido}">
+          <span class="fuentes-indice" th:text="${f.posicion}"></span>
+          <div class="fuentes-codigo">
+            <span th:text="${f.etiquetaCita}"></span>
+            <span th:if="${citada}" class="fuentes-citada">Citada</span>
+          </div>
+          <h4><a class="result-title" th:href="'#fuente-' + ${f.claveDom}" th:attr="data-cite=${f.claveDom}"
+                 th:text="${f.subtituloSeccion != null ? f.subtituloSeccion : f.titulo}"></a></h4>
+          <p class="fuentes-extracto" th:text="${f.fragmento}"></p>
+          <span class="fuentes-abrir" data-icon="chevron-right" aria-hidden="true"></span>
+          <div class="fuentes-detalle">
+            <p th:if="${f.subtituloSeccion != null}" th:text="${f.titulo}"></p>
+            <p th:if="${f.condiciones != null}" th:text="|Condiciones: ${f.condiciones}|"></p>
+            <strong th:text="${f.resumenPuntaje}"></strong>
+            <p th:if="${f.detalleOrigenHibrido != null}" th:text="${f.detalleOrigenHibrido}"></p>
+            <p th:text="|${f.vigenciaTexto} · Categoría: ${f.categoria} · Versión: ${f.version} · Verificación: ${f.ultimaVerificacion}|"></p>
+          </div>
+        </article>
+      </li>
+    </ol>
+  </section>
+</body>
+</html>

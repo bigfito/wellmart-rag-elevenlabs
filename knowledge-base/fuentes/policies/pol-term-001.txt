@@ -1,0 +1,35 @@
+ID de política: POL-TERM-001
+Nombre: Términos de uso del sitio y de las aplicaciones
+Tipo: terms
+Categoría: terms
+Subcategoría: uso de servicios digitales
+Mercado: global
+Idioma: es
+Canal: online
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Dirección Jurídica y de Cumplimiento de Wellmart
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-TERM-002, POL-PRIV-001, POL-PEDI-001, POL-SEGU-001
+Estado: active
+
+Sección 1. Aceptación de los términos y edad mínima de 18 años
+El acceso, la navegación y la realización de compras en los portales y servicios digitales operados bajo el dominio oficial wellmart.example, incluidos tienda.wellmart.example y soporte.wellmart.example en México, Colombia, Perú, Chile, Argentina, España y Portugal, están destinados exclusivamente a personas físicas mayores de 18 años para fines personales y de consumo minorista. Al crear un perfil de cliente identificado o confirmar un pedido aceptas sujetarte a estos términos de uso y a las políticas comerciales vigentes de Wellmart.
+
+Sección 2. Conductas prohibidas y protección técnica de la plataforma
+Queda estrictamente prohibido utilizar bots, programas de extracción masiva de precios o catálogo, herramientas automatizadas de compra, pruebas de intrusión no autorizadas o mecanismos que sobrecarguen o interfieran con la operación de wellmart.example. Tampoco se permite adquirir productos o aprovechar promociones y recompensas de Círculo Aura con fines de distribución mayorista o reventa comercial no autorizada. Ante cualquier infracción comprobada, Wellmart puede bloquear el acceso técnico, cancelar pedidos aún no entregados y suspender la cuenta infractora.
+
+Sección 3. Precisión de la información del catálogo y alcance informativo
+Wellmart procura mantener actualizadas las descripciones, notas aromáticas, tamaños, ingredientes destacados, precios con impuestos incluidos y estados de disponibilidad mostrados en tienda.wellmart.example para cada país. Las imágenes de envases son ilustrativas y el listado definitivo de ingredientes corresponde siempre al impreso en la etiqueta física del artículo entregado. La información proporcionada en el sitio y a través de atención a clientes tiene carácter comercial y orientativo, sin constituir asesoría médica, dermatológica ni jurídica personalizada.
+
+Sección 4. Continuidad del servicio digital, atención de conflictos y actualizaciones
+Los servicios digitales de Wellmart pueden experimentar ventanas breves de mantenimiento técnico sin afectar los pedidos WM-XXXX ya confirmados y pagados. Si surge cualquier inconformidad relacionada con el uso del sitio o con una operación comercial, puedes presentarla en primera instancia ante soporte@wellmart.example con respuesta inicial en 24 horas hábiles o solicitar revisión de Supervisión de Operaciones en supervision@wellmart.example en 2 días hábiles. Wellmart publica en tienda.wellmart.example toda actualización a estos términos indicando su fecha de entrada en vigor.
