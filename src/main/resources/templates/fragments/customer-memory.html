@@ -1,12 +1,10 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-  <!-- CMP-03: memorias vigentes del cliente, solo lectura (RF-04).
-       Funciona por sí solo: trae su hoja de estilos y solo necesita ${memoriasCliente} en el modelo. -->
-  <section class="memorias-cliente surface" id="memorias-cliente" aria-labelledby="memorias-cliente-titulo"
+  <!-- CMP-03: memorias vigentes de la pestaña Memoria, solo lectura (RF-04). -->
+  <section class="memorias-cliente" id="memorias-cliente" aria-labelledby="memorias-cliente-titulo"
            th:fragment="memorias-cliente"
            th:if="${memoriasCliente != null and memoriasCliente.conCliente()}">
-    <link rel="stylesheet" th:href="@{/css/memoria-cliente.css}">
     <div class="memorias-cliente-cabecera">
       <h2 id="memorias-cliente-titulo"><span data-icon="brain"></span><span>Memoria del cliente</span></h2>
       <p class="retention">Vigencia de 12 meses desde su último uso. Solo se guardan con aprobación del operador; sin datos de pago ni de salud.</p>
@@ -52,10 +50,10 @@
       <p class="small muted" th:text="${propuesta.claveEtiqueta}">Cómo prefiere devolver.</p>
       <form class="cluster memory-proposal-form" method="post" th:action="@{/memoria-cliente/decision}">
         <input type="hidden" name="turnId" th:value="${propuesta.turnId}">
-        <button class="btn btn-primary" type="submit" name="decision" value="approved" data-open-memory-dialog data-icon="circle-check">
+        <button class="btn btn-secondary" type="submit" name="decision" value="approved" data-open-memory-dialog data-icon="circle-check">
           <span>Revisar y aprobar</span>
         </button>
-        <button class="btn btn-secondary" type="submit" name="decision" value="discarded" data-icon="x">
+        <button class="btn btn-tertiary" type="submit" name="decision" value="discarded" data-icon="x">
           <span>Descartar</span>
         </button>
       </form>

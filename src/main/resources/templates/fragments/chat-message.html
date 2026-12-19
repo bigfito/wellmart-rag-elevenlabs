@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-  <!-- Operador a la derecha, con avatar, autor y hora; compatible con un argumento. -->
+  <!-- Pregunta del operador, con autor y hora. -->
   <li class="thread-item thread-item-operator chat-mensaje chat-mensaje-operador"
       th:fragment="mensaje-operador(texto, instanteIso, instanteFormateado)">
     <article class="msg-operator chat-burbuja">
@@ -11,7 +11,7 @@
       </div>
       <p th:text="${texto}">Consulta del operador</p>
     </article>
-    <span class="chat-avatar chat-avatar-operador" aria-hidden="true">ML</span>
+    <span class="chat-avatar chat-avatar-operador" aria-hidden="true" th:text="${operadorIniciales}">OP</span>
   </li>
 
   <!-- Operador dentro de la lista ordenada de turnos (RF-01 y RF-03). -->
@@ -26,7 +26,7 @@
       </div>
       <p th:text="${texto}">Consulta del operador</p>
     </article>
-    <span class="chat-avatar chat-avatar-operador" aria-hidden="true">ML</span>
+    <span class="chat-avatar chat-avatar-operador" aria-hidden="true" th:text="${operadorIniciales}">OP</span>
   </li>
 </body>
 </html>

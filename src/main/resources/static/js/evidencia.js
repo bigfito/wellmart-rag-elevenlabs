@@ -177,7 +177,7 @@
     if (!pendiente) { pendiente = window.requestAnimationFrame(dibujar); }
   }
 
-  function prepararUltima() {
+  function prepararUltima(confirmada) {
     var respuestas = Array.from(hiloChat.querySelectorAll(".thread-item-copilot, .thread-item-status")).filter(function (respuesta) {
       return !respuesta.closest("[hidden]");
     });
@@ -186,9 +186,12 @@
       var frase = fraseDe(cita);
       if (frase) { frase.classList.add("tiene-prueba"); }
     });
-    if (ultima === ultimaRespuesta && (!activa || activa.isConnected)) { return; }
+    if (!confirmada && ultima === ultimaRespuesta && (!activa || activa.isConnected)) { return; }
     ultimaRespuesta = ultima;
-    var primera = ultima && ultima.querySelector(".cite-inline[data-cite]");
+    // El observador recuerda el final del DOM para no sustituir la ejecución confirmada
+    // por una respuesta más reciente de otra pestaña al procesar la misma mutación.
+    var objetivo = confirmada || ultima;
+    var primera = objetivo && objetivo.querySelector(".cite-inline[data-cite]");
     if (primera) { seleccionar(primera, false); }
     else { vacio(ultima ? "El copiloto no citó fuentes en este turno." : "Cuando el copiloto responda, aquí verás el pasaje que respalda cada afirmación."); }
   }
@@ -222,7 +225,7 @@
     });
   }
 
-  new MutationObserver(prepararUltima).observe(hiloChat, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(function () { prepararUltima(); }).observe(hiloChat, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(programar).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(programar).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
   new ResizeObserver(programar).observe(hiloChat);
@@ -235,6 +238,9 @@
   });
   if (document.fonts) { document.fonts.ready.then(programar); }
 
-  window.WellmartEvidencia = { seleccionar: function (cita) { seleccionar(cita, true); } };
+  window.WellmartEvidencia = {
+    seleccionar: function (cita) { seleccionar(cita, true); },
+    sincronizar: prepararUltima
+  };
   prepararUltima();
 })();

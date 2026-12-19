@@ -95,7 +95,8 @@ function entorno() {
   const panel = new Elemento("section", "chat-panel");
   panel.dataset.conversacionId = "conv-A";
   panel.dataset.clienteId = "7";
-  const estado = panel.appendChild(new Elemento("p", "thread-status"));
+  const cabecera = panel.appendChild(new Elemento("div", "cabecera-chat"));
+  const estado = cabecera.appendChild(new Elemento("p", "thread-status"));
   estado.textContent = "Listo para consultar";
   const historial = panel.appendChild(new Elemento("div", "chat-historial"));
   historial.scrollHeight = 2000;

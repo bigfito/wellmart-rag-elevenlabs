@@ -17,11 +17,8 @@
       <header class="copilot-head">
         <strong class="chat-autor">Copiloto ROC</strong>
         <h2>Respuesta del copiloto</h2>
-        <span class="copilot-mark"><span data-icon="sparkles"></span><span>ROC</span></span>
+        <span th:if="${!#lists.isEmpty(vista.citas)}">Respuesta generada con fuentes</span>
         <time th:attr="datetime=${vista.instanteIso}" th:text="${vista.instanteFormateado}">11 dic 2026, 12:00:05 CST (UTC−06:00)</time>
-        <span class="badge badge-secondary" th:if="${!#lists.isEmpty(vista.citas)}">
-          <span data-icon="sparkles"></span><span>Respuesta generada con fuentes</span>
-        </span>
       </header>
       <div class="copilot-direct">
         <p><th:block th:each="fr : ${vista.respuestaDirecta}"><th:block th:replace="~{fragments/copilot-response :: frase(${fr})}"></th:block> </th:block></p>
@@ -51,9 +48,8 @@
                       data-idioma=${f.idioma},
                       data-verificacion=${f.ultimaVerificacion},
                       data-vigencia=${f.vigenciaTexto}">
-            <span data-icon="book-2"></span>
+            <span data-icon="book-2" aria-hidden="true"></span>
             <span th:text="${f.etiquetaCita}">POL-DEVO-002, sección 5</span>
-            <span data-icon="chevron-right"></span>
           </a>
         </div>
       </section>
@@ -79,7 +75,7 @@
     </article>
   </li>
 
-  <!-- Una frase de la respuesta. La de fuente termina con su cita, que abre el detalle con la frase copiada.
+  <!-- Una frase de la respuesta. El enlace sigue al span que evidencia.js asocia con el pasaje.
        La de memoria del cliente se distingue con el texto «Memoria del cliente» (RF-04). -->
   <th:block th:fragment="frase(fr)"><span th:text="${fr.texto}">Frase de la respuesta.</span><span
       th:if="${fr.esMemoria}"

@@ -77,6 +77,8 @@
     var burbuja = crear("article", "msg-operator chat-burbuja");
     var cabecera = crear("div", "msg-operator-head");
     cabecera.appendChild(crear("strong", "chat-autor", "Tú"));
+    var numero = lista.querySelectorAll(".thread-item-operator").length + 1;
+    cabecera.appendChild(crear("span", "turn-badge", "Turno " + numero));
     var ahora = new Date();
     var hora = crear("time", "", ahora.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }));
     hora.dateTime = ahora.toISOString();
@@ -211,7 +213,7 @@
     var avisoContexto = document.getElementById("conexion-error");
     if (avisoContexto && avisoNuevoContexto) { avisoContexto.replaceWith(avisoNuevoContexto); }
     else if (avisoContexto) { avisoContexto.remove(); }
-    else if (avisoNuevoContexto) { panel.insertBefore(avisoNuevoContexto, historial); }
+    else if (avisoNuevoContexto) { document.getElementById("cabecera-chat").appendChild(avisoNuevoContexto); }
   }
   function quitarAvisoRed() {
     var anterior = document.getElementById("chat-error-red");
@@ -262,6 +264,10 @@
     panel.dataset.conversacionId = nuevoPanel.dataset.conversacionId || "";
     panel.dataset.clienteId = nuevoPanel.dataset.clienteId || "";
     actualizarFuentes(documento, ejecucionFinal && ejecucionFinal.turno);
+    // Otra pestaña pudo añadir un turno mientras se recuperaba el HTML de esta ejecución.
+    if (ejecucionFinal && window.WellmartEvidencia && window.WellmartEvidencia.sincronizar) {
+      window.WellmartEvidencia.sincronizar(ejecucionFinal.respuesta);
+    }
 
     var nuevaConexion = documento.getElementById("conexion-agente");
     var conexion = document.getElementById("conexion-agente");
@@ -464,7 +470,7 @@
     aviso.setAttribute("role", "alert");
     aviso.appendChild(crear("p", "", mensaje));
     if (anterior) { anterior.replaceWith(aviso); }
-    else { panel.insertBefore(aviso, historial); }
+    else { document.getElementById("cabecera-chat").appendChild(aviso); }
   }
   function cerrarConflicto(e, datos) {
     quitarPendientes();
@@ -510,9 +516,9 @@
     return (turno.estado === "FALLO_MODELO" || turno.estado === "SIN_INFORMACION")
       && mensaje && esperado && textoNormalizado(mensaje.textContent) === textoNormalizado(esperado);
   }
-  function turnoExacto(documento, e) {
+  function respuestaDelTurno(documento, e) {
     var hilo = documento.getElementById("thread-list");
-    if (!hilo || textoNormalizado(e.turno.consulta) !== e.consulta) { return false; }
+    if (!hilo || textoNormalizado(e.turno.consulta) !== e.consulta) { return null; }
     var coincidencias = Array.prototype.filter.call(hilo.querySelectorAll("[data-turno-numero]"), function (turno) {
       var consulta = turno.querySelector("p");
       var instante = turno.querySelector("time");
@@ -520,7 +526,7 @@
         && mismoInstante(instante.getAttribute("datetime"), e.turno.instanteIso)
         && coincideResultado(turno, e.turno);
     });
-    return coincidencias.length === 1;
+    return coincidencias.length === 1 ? coincidencias[0].nextElementSibling : null;
   }
   function borradorEditado(e) {
     return e.editado || texto.value !== e.borrador;
@@ -566,7 +572,8 @@
     }).then(function (html) {
       if (descartarSiObsoleta(e)) { return; }
       var documento = new DOMParser().parseFromString(html, "text/html");
-      if (!turnoExacto(documento, e)) { throw new Error("El HTML no contiene el turno ejecutado"); }
+      e.respuesta = respuestaDelTurno(documento, e);
+      if (!e.respuesta) { throw new Error("El HTML no contiene el turno ejecutado"); }
       estadoHttp = 200;
       aplicarRespuesta(documento, e.firmaInicial, e);
       terminarEjecucion(e);
@@ -579,14 +586,20 @@
   function finalizarCancelacion(e, datos) {
     if (descartarSiObsoleta(e)) { return; }
     if (e.pregunta && e.pregunta.parentNode) {
-      var burbuja = e.pregunta.querySelector(".chat-burbuja");
-      if (burbuja && !burbuja.querySelector(".actividad-cancelada")) {
-        var textoMarca = datos.marca === "pregunta_cancelada" ? "Pregunta cancelada" : (datos.marca || "Turno cancelado");
-        var marca = crear("span", "actividad-cancelada", textoMarca);
-        marca.dataset.icon = "circle-x";
-        burbuja.appendChild(marca);
-      }
       delete e.pregunta.dataset.envioPendiente;
+      var estado = crear("li", "thread-item thread-item-status");
+      var alerta = crear("div", "alert alert-warning");
+      alerta.setAttribute("role", "status");
+      var icono = crear("span");
+      icono.dataset.icon = "circle-x";
+      icono.setAttribute("aria-hidden", "true");
+      var detalle = crear("div");
+      var textoMarca = datos.marca === "pregunta_cancelada" ? "Pregunta cancelada" : (datos.marca || "Turno cancelado");
+      detalle.append(crear("strong", "alert-title actividad-cancelada", textoMarca),
+        crear("p", "", "Tu pregunta se conservó. Puedes escribir una nueva."));
+      alerta.append(icono, detalle);
+      estado.appendChild(alerta);
+      e.pregunta.after(estado);
     }
     if (!borradorEditado(e)) { texto.value = ""; dimensionar(); }
     // Una cancelación confirmada no tiene búsqueda propia. Conservar solo las citas del historial.
@@ -943,6 +956,13 @@
     if (evento.target.closest("#actividad-recuperar")) { recuperarEjecucion(); }
   });
 
+  // En móvil el panel cubre el botón de apertura. Reutiliza su gestión del foco.
+  var cerrarLateral = document.getElementById("cerrar-lateral");
+  if (cerrarLateral) {
+    cerrarLateral.addEventListener("click", function () {
+      document.getElementById("abrir-lateral").click();
+    });
+  }
   texto.addEventListener("input", function () {
     if (ejecucion) { ejecucion.editado = true; }
     dimensionar();

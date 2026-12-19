@@ -10,11 +10,10 @@
       </label>
     </div>
     <div class="fuentes-contexto">
-      <img th:src="@{/assets/icons/fuentes-consulta.svg}" alt="" width="184" height="142">
       <div>
         <p class="fuentes-rotulo">Consulta del operador</p>
         <p class="fuentes-pregunta" th:text="${turno.consulta}"></p>
-        <p th:switch="${turno.modalidadEtiqueta}">
+        <p class="sr-only" th:switch="${turno.modalidadEtiqueta}">
           <span th:case="'Híbrida'">La búsqueda híbrida comparó las palabras y el sentido de tu consulta con políticas y preguntas frecuentes vigentes.</span>
           <span th:case="'Semántica'">La búsqueda semántica encontró políticas y preguntas frecuentes vigentes con un significado similar al de tu consulta.</span>
           <span th:case="*">La búsqueda por texto encontró políticas y preguntas frecuentes vigentes que coinciden con las palabras de tu consulta.</span>
