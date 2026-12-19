@@ -6,27 +6,34 @@
   <meta name="description" content="Consulta transaccional de solo lectura de los pedidos del cliente identificado en Wellmart ROC.">
   <title th:text="${pedidoDetalle != null ? 'Pedido ' + pedidoDetalle.resumen.numeroOrden + ' | Wellmart ROC' : 'Pedidos del cliente | Wellmart ROC'}">Pedidos del cliente | Wellmart ROC</title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
-  <link rel="stylesheet" th:href="@{/css/mockups.css}">
-  <link rel="stylesheet" th:href="@{/css/clientes-pedidos.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/paginas.css}">
+  <link rel="stylesheet" th:href="@{/css/pedido.css}">
   <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/acceso.js}" defer></script>
   <script th:src="@{/js/interfaz.js}" defer></script>
   <script th:src="@{/js/clientes-pedidos.js}" defer></script>
 </head>
-<body data-page="pedidos">
+<body class="app" data-page="pedidos">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-  <th:block th:replace="~{fragments/header :: cabecera-operador}"></th:block>
   <th:block th:replace="~{fragments/navigation :: navegacion-principal('pedidos')}"></th:block>
 
-  <main class="phase1-main clientes-pedidos-main" id="contenido">
+  <main class="clientes-pedidos-main" id="contenido">
     <div class="page-actions-top">
-      <a class="btn btn-secondary" th:href="@{/home}" data-icon="arrow-left">Volver a la consulta</a>
+      <a class="btn btn-secondary" th:if="${pedidoDetalle == null}" th:href="@{/home}" data-icon="arrow-left">Volver a la consulta</a>
+      <a class="btn btn-secondary" th:if="${pedidoDetalle != null}" th:href="@{/pedidos}" data-icon="arrow-left">Volver a pedidos</a>
     </div>
 
     <header class="page-header">
-      <h1 th:text="${pedidoDetalle != null ? 'Pedido ' + pedidoDetalle.resumen.numeroOrden : 'Pedidos del cliente'}">Pedidos del cliente</h1>
-      <p th:if="${clienteSeleccionado != null}"
-         th:text="${clienteSeleccionado.nombreCompleto()} + ' · Cliente ' + ${clienteSeleccionado.clienteId}">Ana Solís · Cliente 1</p>
+      <div>
+        <h1 th:text="${pedidoDetalle != null ? 'Pedido ' + pedidoDetalle.resumen.numeroOrden : 'Pedidos del cliente'}">Pedidos del cliente</h1>
+        <p th:if="${clienteSeleccionado != null}"
+           th:text="${clienteSeleccionado.nombreCompleto()} + ' · Cliente ' + ${clienteSeleccionado.clienteId}">Ana Solís · Cliente 1</p>
+      </div>
+      <th:block th:if="${pedidoDetalle != null}">
+        <th:block th:replace="~{fragments/status-badge :: estado(${presentador.pedido(pedidoDetalle.resumen.estado)})}"></th:block>
+      </th:block>
     </header>
 
     <div class="alert alert-info" role="status" th:if="${avisoSinCliente != null}">
@@ -57,11 +64,11 @@
         <span class="muted" th:text="${#lists.size(pedidos)} + ' pedidos'">0 pedidos</span>
       </div>
       <p class="order-empty muted" th:if="${#lists.isEmpty(pedidos)}">Este cliente no tiene pedidos registrados.</p>
-      <div class="table-scroll" th:if="${!#lists.isEmpty(pedidos)}">
+      <div class="table-scroll" th:if="${!#lists.isEmpty(pedidos)}" tabindex="0" role="region" aria-labelledby="orders-list-title">
         <table class="data-table">
           <caption>Pedidos ordenados del más reciente al más antiguo</caption>
           <thead>
-            <tr><th scope="col">Folio</th><th scope="col">Estado</th><th scope="col">Fecha</th><th scope="col">Entrega</th><th scope="col">Total</th></tr>
+            <tr><th scope="col">Folio</th><th scope="col">Estado</th><th scope="col">Fecha</th><th scope="col">Entrega</th><th scope="col" class="der">Total</th></tr>
           </thead>
           <tbody>
             <tr th:each="pedido : ${pedidos}">

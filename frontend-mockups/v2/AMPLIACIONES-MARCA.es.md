@@ -1,6 +1,6 @@
 # Ampliaciones de marca propuestas en v2
 
-**Estado:** aplicadas en las 23 vistas. La dirección visual de v2 se aprobó el 19 de diciembre de 2026. [BRANDING.es.md](../../branding/BRANDING.es.md) sigue en la versión 1.2, sin cambios: falta decidir si estas ampliaciones se incorporan a la guía.
+**Estado:** incorporadas en [BRANDING.es.md](../../branding/BRANDING.es.md) y [BRANDING.md](../../branding/BRANDING.md) versión 1.3. La dirección visual de v2 se aprobó el 19 de diciembre de 2026. Las 23 vistas operativas ya están integradas en `src/main/resources/`.
 
 Se conservan el logotipo, la paleta, las tres familias tipográficas, la voz, los estados de negocio y las reglas de accesibilidad. No se añade ningún color.
 
@@ -15,6 +15,6 @@ Se conservan el logotipo, la paleta, las tres familias tipográficas, la voz, lo
 | 7 | Panel lateral de hasta 432 px con Evidencia, Historial y Memoria | Sección 8: panel de 360 px | El pasaje completo se lee con líneas más cómodas |
 | 8 | Buscador principal de 56 px de alto y radio de 16 px en FAQs, Políticas y Fuentes | Sección 12.4: campos de 44 px y radio de 8 px | Hace de la búsqueda la acción principal de cada catálogo |
 
-El concepto de voz usa además el icono `microphone` de Tabler, que no está en el conjunto actual.
+El concepto de voz usa además el icono `microphone` de Tabler, que no está en el conjunto actual. Ese icono queda fuera de BRANDING 1.3 y permanece como propuesta futura de la fase de voz.
 
-Cada propuesta puede retirarse por separado. Las medidas nuevas están al inicio de [base.css](css/base.css).
+Las medidas nuevas están al inicio de [base.css](css/base.css) y, en producción, en `src/main/resources/static/css/base.css`.

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-  <!-- Ficha de una FAQ. El destino de políticas lo resolverá RF-62; aquí solo se enlaza la sección. -->
+  <!-- Ficha de una FAQ con su respuesta, condiciones y respaldo documental. -->
   <div th:fragment="detalle" id="detalle">
     <h1 th:unless="${vista.encontrado()}" th:text="${vista.titulo()}">Detalle del documento</h1>
     <header th:if="${vista.encontrado()}" class="detalle-encabezado">
@@ -19,25 +19,13 @@
 
     <div th:if="${vista.encontrado()}" class="detalle-cuerpo">
       <article class="detalle-principal">
-        <section th:if="${vista.respuesta() != null}" class="detalle-bloque">
+        <section th:if="${vista.respuesta() != null}" class="detalle-bloque detalle-respuesta">
           <h2>Respuesta</h2>
           <p class="detalle-texto" th:text="${vista.respuesta()}">Respuesta</p>
         </section>
         <section th:if="${vista.condiciones() != null}" class="detalle-bloque">
           <h2>Condiciones</h2>
           <p class="detalle-texto" th:text="${vista.condiciones()}">Condiciones</p>
-        </section>
-        <section th:if="${!vista.alternativas().isEmpty()}" class="detalle-bloque">
-          <h2>Otras formas de preguntarlo</h2>
-          <ul class="detalle-lista">
-            <li th:each="alternativa : ${vista.alternativas()}" th:text="${alternativa}">Otra pregunta</li>
-          </ul>
-        </section>
-        <section th:if="${!vista.palabrasClave().isEmpty()}" class="detalle-bloque">
-          <h2>Palabras clave</h2>
-          <ul class="detalle-claves">
-            <li th:each="clave : ${vista.palabrasClave()}" th:text="${clave}">clave</li>
-          </ul>
         </section>
         <section th:if="${!vista.fuentes().isEmpty()}" class="detalle-bloque">
           <h2>Fuentes que la respaldan</h2>
@@ -50,6 +38,18 @@
               <span th:unless="${fuente.enlazada()}" class="mono" th:text="${fuente.principal()}">WM-CC-2401</span>
               <span th:if="${fuente.secundario() != null}" th:text="${fuente.secundario()}">Ficha del producto</span>
             </li>
+          </ul>
+        </section>
+        <section th:if="${!vista.alternativas().isEmpty()}" class="detalle-bloque">
+          <h2>Otras formas de preguntarlo</h2>
+          <ul class="detalle-lista">
+            <li th:each="alternativa : ${vista.alternativas()}" th:text="${alternativa}">Otra pregunta</li>
+          </ul>
+        </section>
+        <section th:if="${!vista.palabrasClave().isEmpty()}" class="detalle-bloque">
+          <h2>Palabras clave</h2>
+          <ul class="detalle-claves">
+            <li th:each="clave : ${vista.palabrasClave()}" th:text="${clave}">clave</li>
           </ul>
         </section>
       </article>

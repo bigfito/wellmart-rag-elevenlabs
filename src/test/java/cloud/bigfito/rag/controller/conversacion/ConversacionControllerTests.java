@@ -23,6 +23,7 @@ import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.service.copiloto.CopilotoService;
 import cloud.bigfito.rag.service.pedido.PresentadorEstados;
 import org.springframework.context.annotation.Import;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -266,13 +267,13 @@ class ConversacionControllerTests {
     void hojasDeEstiloYRecursosEstaticosCumplenLaGuiaDeMarcaEIncluyenLicencias() throws Exception {
         Path baseStatic = Path.of("src/main/resources/static");
         assertThat(baseStatic.resolve("css/wellmart.css")).isRegularFile();
-        assertThat(baseStatic.resolve("css/mockups.css")).isRegularFile();
-
-        // Verifica que mockups.css solo usa variables --wm-* y ningún color literal fuera de wellmart.css
-        String cssMockups = Files.readString(baseStatic.resolve("css/mockups.css"), StandardCharsets.UTF_8);
-        assertThat(COLOR_LITERAL_EN_VALOR_CSS.matcher(cssMockups).find())
-                .as("mockups.css no debe definir colores hex ni rgb() fuera de las variables de BRANDING.md")
-                .isFalse();
+        for (String hoja : new String[]{"base.css", "conversacion.css"}) {
+            Path archivo = baseStatic.resolve("css").resolve(hoja);
+            assertThat(archivo).isRegularFile();
+            assertThat(COLOR_LITERAL_EN_VALOR_CSS.matcher(Files.readString(archivo)).find())
+                    .as("Colores de marca sin literales en %s", hoja).isFalse();
+        }
+        assertThat(baseStatic.resolve("js/evidencia.js")).isRegularFile();
 
         // Verifica tipografías locales y sus tres licencias OFL
         assertThat(baseStatic.resolve("assets/fonts/SourceSans3-Regular.woff2")).isRegularFile();
@@ -292,6 +293,13 @@ class ConversacionControllerTests {
                 .andReturn()
                 .getResponse()
                 .getContentAsString(StandardCharsets.UTF_8);
+        var doc = Jsoup.parse(htmlRenderizado);
+        assertThat(doc.select("link[rel=stylesheet]").eachAttr("href"))
+                .containsExactly("/css/wellmart.css", "/css/base.css", "/css/conversacion.css");
+        assertThat(doc.select("head script[defer]").eachAttr("src"))
+                .containsSubsequence("/js/acceso.js", "/js/evidencia.js", "/js/chat.js");
+        assertThat(doc.select("body.app.app-chat > .carril #app-nav")).hasSize(1);
+        assertThat(doc.select("#panel-lateral.lateral #panel-evidencia[role=tabpanel]")).hasSize(1);
         assertThat(htmlRenderizado).doesNotContain("http://").doesNotContain("https://");
     }
 }

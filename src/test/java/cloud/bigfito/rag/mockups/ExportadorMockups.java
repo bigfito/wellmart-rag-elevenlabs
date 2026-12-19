@@ -19,6 +19,7 @@ import cloud.bigfito.rag.service.copiloto.CopilotoService;
 import cloud.bigfito.rag.service.pedido.PresentadorEstados;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jsoup.Jsoup;
 import org.springframework.mock.web.MockServletContext;
 import org.springframework.stereotype.Controller;
 import org.springframework.test.web.servlet.MockMvc;
@@ -92,8 +93,31 @@ public final class ExportadorMockups {
     private static String renderizar(MockMvc mvc, String ruta, String pagina, boolean identificada) throws Exception {
         var solicitud = get(ruta).locale(Locale.forLanguageTag("es-MX")).requestAttr("paginaDemo", pagina);
         if (identificada) solicitud.sessionAttr(ClienteController.CLIENTE_SESION, 1L);
-        return mvc.perform(solicitud).andExpect(status().isOk()).andReturn().getResponse()
+        String html = mvc.perform(solicitud).andExpect(status().isOk()).andReturn().getResponse()
                 .getContentAsString(StandardCharsets.UTF_8);
+        if (!ruta.equals("/historial/panel")) {
+            validarEstilos(pagina, html);
+        }
+        return html;
+    }
+
+    /** El índice usa rutas relativas y las vistas MVC usan rutas desde la raíz. */
+    private static void validarEstilos(String pagina, String html) {
+        var hojas = Jsoup.parse(html).select("link[rel=stylesheet]").eachAttr("href").stream()
+                .map(href -> href.replaceFirst("^/", "")).toList();
+        var esperadas = new java.util.ArrayList<>(List.of("css/wellmart.css", "css/base.css"));
+        if (pagina.startsWith("home")) {
+            esperadas.add("css/conversacion.css");
+        } else if (pagina.startsWith("login")) {
+            esperadas.add("css/acceso.css");
+        } else if (!pagina.equals("index")) {
+            if (pagina.startsWith("historial")) esperadas.add("css/conversacion.css");
+            esperadas.add("css/paginas.css");
+            if (pagina.startsWith("pedido")) esperadas.add("css/pedido.css");
+        }
+        if (!hojas.equals(esperadas)) {
+            throw new IllegalStateException("Hojas de estilo inesperadas en " + pagina + ": " + hojas);
+        }
     }
 
     private static MockMvc configurar(StaticWebApplicationContext contexto, DatosDemo datos) {

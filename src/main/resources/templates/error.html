@@ -3,19 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Error controlado de Wellmart ROC.">
   <title>No pudimos completar la acción | Wellmart ROC</title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
-  <link rel="stylesheet" th:href="@{/css/mockups.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/paginas.css}">
+  <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/acceso.js}" defer></script>
 </head>
-<body>
-  <main class="phase1-main" id="contenido">
-    <section class="thread-panel">
-      <h1>No pudimos completar la acción</h1>
-      <div class="alert alert-error" role="alert">
-        <p>Ocurrió un problema inesperado. Vuelve a la conversación e inténtalo de nuevo.</p>
-      </div>
-      <a class="btn btn-primary" th:href="@{/home}">Volver a la conversación</a>
-    </section>
+<body th:classappend="${operadorNombre != null} ? 'app'">
+  <!-- Con operador autenticado, el carril compartido v2 sin adaptador transitorio.
+       th:if va en un bloque exterior: th:replace se ejecutaría antes que th:if en la misma etiqueta. -->
+  <th:block th:if="${operadorNombre != null}">
+    <th:block th:replace="~{fragments/navigation :: navegacion-principal(null)}"></th:block>
+  </th:block>
+
+  <main class="pagina-error" id="contenido">
+    <!-- Sin sesión, la marca encabeza la página tal como en la maqueta v2. -->
+    <p class="brand" th:if="${operadorNombre == null}"><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span></p>
+    <h1>No pudimos completar la acción</h1>
+    <p role="alert">Ocurrió un problema inesperado. Vuelve a la conversación e inténtalo de nuevo.</p>
+    <a class="btn btn-primary" th:href="@{/home}" data-icon="arrow-left">Volver a la conversación</a>
   </main>
 </body>
 </html>

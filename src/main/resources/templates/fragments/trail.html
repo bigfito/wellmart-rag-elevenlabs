@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-  <!-- Rastro de la respuesta (BRANDING.md 13.3). Plegado por omisión. Datos simulados hasta la ola 3. -->
+  <!-- Rastro de la respuesta (BRANDING.md 13.3). Plegado por omisión. -->
   <details class="trail" th:fragment="rastro(rastro)">
     <summary>
-      <span data-icon="chevron-right"></span>
+      <span aria-hidden="true" data-icon="chevron-right"></span>
       Cómo se obtuvo la respuesta
     </summary>
 
@@ -16,7 +16,7 @@
       <ol class="trail-pasos">
         <li class="trail-paso" th:each="paso : ${rastro.pasos()}">
           <p th:class="${paso.estado().clase()}">
-            <span th:attr="data-icon=${paso.estado().icono()}"></span>
+            <span aria-hidden="true" th:attr="data-icon=${paso.estado().icono()}"></span>
             <span th:text="${paso.estado().etiqueta()}">Correcto</span>
             <time th:datetime="${paso.hora()}"
                   th:text="${paso.hora() != null and zonaHoraria != null ? T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(paso.hora(), zonaHoraria) : ''}">
@@ -33,7 +33,7 @@
         <h3>Fuentes consultadas</h3>
         <ul class="trail-fuentes">
           <li th:each="fuente : ${rastro.fuentesConsultadas()}">
-            <span data-icon="book-2"></span>
+            <span aria-hidden="true" data-icon="book-2"></span>
             <span th:text="${fuente.etiqueta()}">POL-ENVI-004, sección 1</span>
             <span class="muted" th:if="${!#strings.isEmpty(fuente.origen())}" th:text="${fuente.origen()}">Texto y semántica</span>
           </li>
@@ -51,7 +51,7 @@
         <h3>Fuentes citadas</h3>
         <ul class="trail-fuentes">
           <li th:each="fuente : ${rastro.fuentesCitadas()}">
-            <span data-icon="book-2"></span>
+            <span aria-hidden="true" data-icon="book-2"></span>
             <span th:text="${fuente.etiqueta()}">POL-ENVI-004, sección 1</span>
             <span class="muted" th:if="${!#strings.isEmpty(fuente.origen())}" th:text="${fuente.origen()}">Texto y semántica</span>
           </li>

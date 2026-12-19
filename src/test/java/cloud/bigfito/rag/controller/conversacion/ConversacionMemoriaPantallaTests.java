@@ -370,16 +370,18 @@ class ConversacionMemoriaPantallaTests {
 
     @Test
     void memoriaCssUsaExclusivamenteVariablesDeMarcaYReglasResponsivasSinEnlacesExternos() throws Exception {
-        Path cssMemoria = Path.of("src/main/resources/static/css/memoria.css");
+        Path cssMemoria = Path.of("src/main/resources/static/css/conversacion.css");
         assertThat(cssMemoria).isRegularFile();
 
         String contenidoCss = Files.readString(cssMemoria, StandardCharsets.UTF_8);
         assertThat(COLOR_LITERAL_EN_VALOR_CSS.matcher(contenidoCss).find())
-                .as("memoria.css no debe usar colores hex ni rgb() fuera de las variables --wm-* de BRANDING.md")
+                .as("conversacion.css no debe usar colores hex ni rgb() fuera de las variables --wm-* de BRANDING.md")
                 .isFalse();
         assertThat(contenidoCss)
                 .contains("var(--wm-")
-                .contains("@media (max-width: 40rem)");
+                .contains(".memory-proposal { display: grid;", ".memory-item { display: grid;")
+                .containsSubsequence("@media (max-width: 47.99rem)", ".cite-inline { grid-column: 1;",
+                        "@media (min-width: 64rem)", "clamp(21rem, 31vw, var(--wm-ancho-evidencia))");
 
         String html = mockMvc.perform(get("/home"))
                 .andExpect(status().isOk())
@@ -387,7 +389,7 @@ class ConversacionMemoriaPantallaTests {
                 .getResponse()
                 .getContentAsString(StandardCharsets.UTF_8);
         assertThat(html)
-                .contains("/css/memoria.css")
+                .contains("/css/conversacion.css", "id=\"panel-memoria\"", "aria-controls=\"panel-memoria\"")
                 .doesNotContain("http://")
                 .doesNotContain("https://");
     }

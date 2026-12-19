@@ -2,7 +2,7 @@
 
 **English** · [Español (México)](BRANDING.es.md)
 
-**Version** 1.2 · **Interface language** Spanish · **Mode** Light only
+**Version** 1.3 · **Interface language** Spanish · **Mode** Light only
 
 These guidelines are mandatory. Pixel values assume `1 rem = 16 px`. Never round them or substitute approximate values. Section 17 lists all CSS variables.
 
@@ -64,8 +64,8 @@ The logo is **entirely typographic**. Do not create a new symbol or image file.
 
 | Version | Exact specifications | Use |
 |---|---|---|
-| **Full** | Set `Wellmart` in Fraunces 600, `--wm-tamano-logotipo` (24 px), `--wm-interlineado-logotipo` (28 px), `--wm-color-primario-800`. Leave a gap of `--wm-espacio-2` (8 px). Set `ROC` in Source Sans 3 700, 16 px/24 px, `--wm-tracking-mayusculas`, `--wm-color-acento-700`. Use a total height of 32 px and automatic width. | Top bar on `--wm-color-fondo-superficie`. |
-| **Compact** | Set `W` in Fraunces 600, 24 px/28 px, centered in a 32 × 32 px square with background `--wm-color-primario-900`, letter color `--wm-color-texto-invertido`, and radius `--wm-radio-md`. | Compact navigation, typographic favicon, or spaces too small for the full logo. |
+| **Full** | Set `Wellmart` in Fraunces 600, `--wm-tamano-logotipo` (24 px), `--wm-interlineado-logotipo` (28 px), `--wm-color-primario-800`. Leave a gap of `--wm-espacio-2` (8 px). Set `ROC` in Source Sans 3 700, 16 px/24 px, `--wm-tracking-mayusculas`, `--wm-color-acento-700`. Use a total height of 32 px and automatic width. | Sign-in and screens below 1024 px, on `--wm-color-fondo-superficie`. |
+| **Compact** | Set `W` in Fraunces 600, 24 px/28 px, centered in a 32 × 32 px square with background `--wm-color-primario-900`, letter color `--wm-color-texto-invertido`, and radius `--wm-radio-md`. | Desktop rail (`≥ 1024 px`), typographic favicon, or spaces too small for the full logo. |
 
 - **Proportions** must match the type metrics. Never stretch the logo or force a different aspect ratio. In the full version, `ROC` is 2/3 the size of `Wellmart` and shares its baseline.
 - **Clear space** on all four sides must be at least `--wm-espacio-2` (8 px), preferably `--wm-espacio-4` (16 px). Keep borders, icons, and text out of this area.
@@ -83,16 +83,16 @@ Use shades 50–400 for backgrounds, illustrations, or supporting graphics. Neve
 
 | Shade | HEX | Variable | Use |
 |---|---|---|---|
-| 50 | `#F1F6F2` | `--wm-color-primario-50` | Background for selected navigation items and secondary buttons on hover. |
+| 50 | `#F1F6F2` | `--wm-color-primario-50` | Secondary buttons on hover and supporting surfaces. |
 | 100 | `#DFEDE2` | `--wm-color-primario-100` | Shipping badge and subtly highlighted surfaces. |
 | 200 | `#C0DCC6` | `--wm-color-primario-200` | Supporting botanical illustrations. |
-| 300 | `#96BEA1` | `--wm-color-primario-300` | Noncritical charts only. Never use for text. |
+| 300 | `#96BEA1` | `--wm-color-primario-300` | Active rail indicator and noncritical charts. Never use for text. |
 | 400 | `#6A9B79` | `--wm-color-primario-400` | Large decorative icons. |
 | 500 | `#4B7D5C` | `--wm-color-primario-500` | Large icons on white. Avoid small text. |
 | 600 | `#39654A` | `--wm-color-primario-600` | Default primary button and selected controls. |
-| 700 | `#2D523D` | `--wm-color-primario-700` | Button on hover, links, and operator messages. |
-| 800 | `#254232` | `--wm-color-primario-800` | Pressed button, logo, and text on primary 100. |
-| 900 | `#1F362A` | `--wm-color-primario-900` | Compact logo and occasional dark brand surfaces. |
+| 700 | `#2D523D` | `--wm-color-primario-700` | Button on hover, links, and the active rail item. |
+| 800 | `#254232` | `--wm-color-primario-800` | Pressed button, logo, operator question, and text on primary 100. |
+| 900 | `#1F362A` | `--wm-color-primario-900` | Desktop rail, compact logo, and dark brand surfaces. |
 | 950 | `#102018` | `--wm-color-primario-950` | High-contrast illustrations only. Never use as a screen background. |
 
 ### 5.2 Secondary — Sage
@@ -190,7 +190,7 @@ Measure the visible area of a representative work screen, excluding text.
 | Group | Target | Allowed range | Rule |
 |---|---:|---:|---|
 | Warm neutrals | 80 % | 75–90 % | Page background, surfaces, and space between data elements should dominate. |
-| Primary + secondary | 16 % | 8–20 % | Navigation, actions, and badges. Avoid large green panels. |
+| Primary + secondary | 16 % | 8–20 % | The 80 px rail, actions, and badges. The rail is the only continuous green navigation surface. |
 | Terracotta accent | 2 % | 0–4 % | Focus, logo, and brief emphasis. Never use as the page background. |
 | Semantic colors | 2 % | 0–5 % | Use only for actual states. Avoid decorative use. |
 
@@ -282,7 +282,7 @@ Host fonts locally under `src/main/resources/static/assets/fonts/`. Never reques
 | Family | Purpose and rationale | Weights | Verified availability and license |
 |---|---|---|---|
 | **Source Sans 3** | Interface copy, forms, and tables. Open letterforms make sustained reading easier. | 400, 500, 600, 700 | [Official repository](https://github.com/adobe-fonts/source-sans) and [distribution](https://github.com/google/fonts/tree/main/ofl/sourcesans3). **SIL OFL 1.1** with reserved name `Source`. |
-| **Fraunces** | Logo and h1–h3. This gently curved serif evokes the botanical identity. Use only for large text. | 600 | [Project](https://github.com/undercasetype/Fraunces) and [distribution](https://github.com/google/fonts/tree/main/ofl/fraunces). **SIL OFL 1.1**. |
+| **Fraunces** | Logo, cover title, operator question, and h1–h3. This gently curved serif evokes the botanical identity. Use only for large text. | 600 | [Project](https://github.com/undercasetype/Fraunces) and [distribution](https://github.com/google/fonts/tree/main/ofl/fraunces). **SIL OFL 1.1**. |
 | **IBM Plex Mono** | Order numbers, SKUs, tracking numbers, references, and code. Helps distinguish similar characters. | 400, 500 | [Project](https://github.com/IBM/plex) and [distribution](https://github.com/google/fonts/tree/main/ofl/ibmplexmono). **SIL OFL 1.1** with reserved name `Plex`. |
 
 The license allows hosting and redistributing the fonts with the software as long as the copyright notice and license remain intact. Never sell the files separately or reuse reserved names in modified versions.
@@ -301,12 +301,14 @@ Apply `font-display: swap` and keep text visible while fonts load. The available
 
 | Level | Family | Size | Weight | Line height | Tracking |
 |---|---|---|---|---|---|
+| Cover | `--wm-fuente-titulo` | `--wm-tamano-portada` = 40 to 64 px | 600 | `--wm-interlineado-portada` = 1.08 | `--wm-tracking-titulo` = −0.02 em |
 | h1 | `--wm-fuente-titulo` | `--wm-tamano-h1` = 32 px | 600 | `--wm-interlineado-h1` = 40 px | `--wm-tracking-titulo` = −0.02 em |
 | h2 | `--wm-fuente-titulo` | `--wm-tamano-h2` = 26 px | 600 | `--wm-interlineado-h2` = 34 px | `--wm-tracking-ajustado` = −0.01 em |
 | h3 | `--wm-fuente-titulo` | `--wm-tamano-h3` = 22 px | 600 | `--wm-interlineado-h3` = 30 px | `--wm-tracking-ajustado` = −0.01 em |
 | h4 | `--wm-fuente-texto` | `--wm-tamano-h4` = 18 px | 600 | `--wm-interlineado-h4` = 26 px | `--wm-tracking-normal` = 0 |
 | h5 | `--wm-fuente-texto` | `--wm-tamano-h5` = 16 px | 600 | `--wm-interlineado-h5` = 24 px | `--wm-tracking-normal` = 0 |
 | h6 | `--wm-fuente-texto` | `--wm-tamano-h6` = 14 px | 700 | `--wm-interlineado-h6` = 20 px | `--wm-tracking-etiqueta` = 0.01 em |
+| Conclusion | `--wm-fuente-texto` | `--wm-tamano-conclusion` = 20 px | 400 | `--wm-interlineado-conclusion` = 30 px | `--wm-tracking-normal` = 0 |
 | Body | `--wm-fuente-texto` | `--wm-tamano-cuerpo` = 16 px | 400 | `--wm-interlineado-cuerpo` = 24 px | `--wm-tracking-normal` = 0 |
 | Small body | `--wm-fuente-texto` | `--wm-tamano-cuerpo-sm` = 14 px | 400 | `--wm-interlineado-cuerpo-sm` = 20 px | `--wm-tracking-normal` = 0 |
 | Supporting text | `--wm-fuente-texto` | `--wm-tamano-auxiliar` = 12 px | 500 | `--wm-interlineado-auxiliar` = 16 px | `--wm-tracking-etiqueta` = 0.01 em |
@@ -314,6 +316,12 @@ Apply `font-display: swap` and keep text visible while fonts load. The available
 | Numeric data | `--wm-fuente-mono` | `--wm-tamano-dato` = 14 px | 500 | `--wm-interlineado-dato` = 20 px | `--wm-tracking-normal` = 0 |
 | Code | `--wm-fuente-mono` | `--wm-tamano-codigo` = 13 px | 400 | `--wm-interlineado-codigo` = 20 px | `--wm-tracking-normal` = 0 |
 | Logo | `--wm-fuente-titulo` | `--wm-tamano-logotipo` = 24 px | 600 | `--wm-interlineado-logotipo` = 28 px | `--wm-tracking-normal` = 0 |
+
+**Cover** — Use the 40 to 64 px title only on sign-in and the welcome screen. Work screens keep the 32 px h1.
+
+**Operator question** — Set it in Fraunces at 26 px/34 px in `--wm-color-primario-800`. Below 768 px, use 22 px/30 px.
+
+**Conclusion** — The copilot’s direct answer uses 20 px/30 px. Remaining body text stays at 16 px/24 px.
 
 **Short all-caps text** is limited to supporting category labels of up to 20 characters and `ROC`. Use 12 px/16 px, weight 700, and `--wm-tracking-mayusculas` = 0.08 em. Avoid all caps in buttons, headings, and messages.
 
@@ -354,14 +362,17 @@ Use a 4 px base. Stay within this scale except for borders, icons, and explicitl
 |---|---:|---|
 | `--wm-ancho-maximo` | 90 rem / 1440 px | Maximum width of the centered workspace. |
 | `--wm-ancho-lectura` | 46.25 rem / 740 px | Reading container. Text retains its line length limit in `ch`. |
-| `--wm-ancho-nav` | 15 rem / 240 px | Expanded navigation. |
-| `--wm-ancho-nav-compacta` | 4.5 rem / 72 px | Icon navigation with accessible labels. |
-| `--wm-ancho-panel` | 22.5 rem / 360 px | Order or sources side panel. |
+| `--wm-ancho-carril` | 5 rem / 80 px | Vertical desktop rail. |
+| `--wm-ancho-nav` | 15 rem / 240 px | Historical reserve for expanded navigation. |
+| `--wm-ancho-nav-compacta` | 4.5 rem / 72 px | Historical reserve. Current navigation uses the 80 px rail. |
+| `--wm-ancho-evidencia` | 27 rem / 432 px | Maximum width of the `.lateral` side panel. |
+| `--wm-ancho-panel` | 22.5 rem / 360 px | Historical reserve for the order or sources panel. |
 | `--wm-ancho-campo` | 32 rem / 512 px | Maximum form field width. |
 | `--wm-ancho-tabla-min` | 48 rem / 768 px | Minimum width before horizontal scrolling starts. |
 | `--wm-ancho-modal` | 36 rem / 576 px | Standard modal, also limited to `calc(100vw - 32px)`. |
 | `--wm-ancho-toast` | 24 rem / 384 px | Toast, limited to `calc(100vw - 32px)`. |
-| `--wm-alto-topbar` | 4 rem / 64 px | Top bar. |
+| `--wm-alto-topbar` | 4 rem / 64 px | Historical reserve. Below 1024 px the bar is 56 px high. |
+| Catalog search | 3.5 rem / 56 px | Primary search field on FAQs, Policies, and Sources. Radius `--wm-radio-xl`. |
 | `--wm-alto-control` | 2.75 rem / 44 px | Standard buttons and fields. |
 | `--wm-toque-min` | 2.75 rem / 44 px | Minimum target size along both axes. |
 | `--wm-logo-completo-min` | 7.5 rem / 120 px | Minimum horizontal space to reserve while preserving the logo’s natural width. |
@@ -373,19 +384,19 @@ Breakpoint variables document the values. CSS does not support variables in `@me
 
 | Name | Variable and value | Margin | Columns / gap | Layout |
 |---|---|---|---|---|
-| Mobile | `--wm-bp-sm`: 640 px | 16 px | 4 / 16 px | For `< 768 px`, use one column, a navigation drawer, and a panel below the content. |
-| Tablet | `--wm-bp-md`: 768 px | 24 px | 8 / 20 px | For `768–1023 px`, use a navigation drawer. Place the contextual panel in a drawer or below the content. |
-| Desktop | `--wm-bp-lg`: 1024 px | 24 px | 12 / 24 px | For `1024–1279 px`, use compact 72 px navigation and an optional overlay panel. |
-| Wide | `--wm-bp-xl`: 1280 px | 32 px | 12 / 24 px | For `≥ 1280 px`, use 240 px navigation and a 360 px side panel when active. |
+| Mobile | `--wm-bp-sm`: 640 px | 16 px | 4 / 16 px | For `< 768 px`, use one column, a green navigation drawer, and evidence below the sentence. |
+| Tablet | `--wm-bp-md`: 768 px | 24 px | 8 / 20 px | For `768–1023 px`, use a 56 px bar and a green drawer. The `.lateral` panel opens over the content. |
+| Desktop | `--wm-bp-lg`: 1024 px | 24 px | 12 / 24 px | For `≥ 1024 px`, use the 80 px rail and a `.lateral` panel up to 432 px. |
+| Wide | `--wm-bp-xl`: 1280 px | 32 px | 12 / 24 px | For `≥ 1280 px`, keep the same rail and place the evidence panel beside the thread. |
 | Maximum | `--wm-bp-2xl`: 1536 px | 32 px | 12 / 24 px | Limit content to 1440 px. Keep text lines within their reading limits. |
 
 ### Screen layout
 
-1. **Top bar** — Use a 64 px white surface with a 1 px bottom border. Place the logo on the left, global search in the center when available, and user and help controls on the right. Keep promotions out of the bar.
-2. **Navigation** — Start below the bar. Use 44 px items with a 20 px icon and text. Order the items as `Conversación`, `Pedidos`, `FAQs`, `Políticas`, `Historial`. The active section uses a primary 50 background, primary 800 text, and a 3 px side indicator.
+1. **Desktop rail** — From 1024 px, use a fixed 80 px column in `--wm-color-primario-900`. Place the compact `W` at the top, each area’s icon and label below it, and the operator account at the bottom. Keep promotions out of the rail.
+2. **Navigation** — Use items with a 20 px icon and a label. Order the items as `Conversación`, `Pedidos`, `FAQs`, `Políticas`, `Historial`. On the rail, inactive text uses `--wm-color-neutro-200`. The active section uses background `--wm-color-primario-700`, white text, and a 3 px indicator in `--wm-color-primario-300`. Below 1024 px, a 56 px white bar shows the full logo and opens a 16 rem green drawer.
 3. **Workspace** — Use the page background. Include an h1, description, and actions in the header. Use a 24 px gap between content elements. Cap the width at 1440 px and exempt tables from the 65ch limit.
-4. **Side panel** — On wide screens, use a 360 px white surface with a 1 px left border and 24 px padding. Avoid displaying the order and sources in two simultaneous panels if that would leave less than 480 px for the main area.
-5. **Responsive layout order** — Show the task and conversation first, followed by the order, sources, and metadata. Limit horizontal scrolling to tables. At 320 px wide, the page must fit without horizontal scrolling.
+4. **Side panel** — On wide screens, use `.lateral` up to 432 px (`--wm-ancho-evidencia`) with background `--wm-color-fondo-suave`, a 1 px left border, and 24 px padding. On `/home` it holds Evidence, History, and Memory. Below 1024 px it opens over the content or, in conversation, the evidence appears under the sentence.
+5. **Responsive layout order** — Show the task and conversation first, followed by evidence, the order, and metadata. Limit horizontal scrolling to tables. At 320 px wide, the page must fit without horizontal scrolling.
 
 ### Stacking order
 
@@ -432,7 +443,8 @@ Use subtle curves to give controls and cards a friendly look. Avoid organic or i
 - Leave 8 px between an icon and its text, or 4 px in dense badges. Align the icon with the optical center of the first line.
 - Give icons next to text the attribute `aria-hidden="true"`. Icon-only buttons require an accessible name and visible help on hover or focus.
 - Never rotate, distort, fill, or change the stroke of an icon. Never use an icon alone to indicate error, success, channel, source validity, or escalation.
-- Reserve the following names for functional icons — `search`, `x`, `chevron-down`, `chevron-left`, `chevron-right`, `copy`, `external-link`, `alert-triangle`, `alert-circle`, `info-circle`, `loader-2`, `send`, `paperclip`, `bookmark`, `brain`, `tool`, `book-2`, `arrow-up-right`, `user`, `sparkles`, and those defined in Section 6. The `sparkles` icon identifies the copilot. On its own, it never means “correct answer.”
+- Reserve the following names for functional icons — `search`, `x`, `chevron-down`, `chevron-left`, `chevron-right`, `copy`, `external-link`, `alert-triangle`, `alert-circle`, `info-circle`, `loader-2`, `send`, `paperclip`, `bookmark`, `brain`, `tool`, `book-2`, `arrow-up-right`, `user`, `sparkles`, `message-circle`, `package`, `help-circle`, `clock`, and those defined in Section 6. The `sparkles` icon identifies the copilot. On its own, it never means “correct answer.”
+- The `microphone` icon stays outside version 1.3. It belongs to the future voice concept and remains a pending proposal for that phase.
 
 ## 11. Images and illustration
 
@@ -455,24 +467,24 @@ Use subtle curves to give controls and cards a friendly look. Avoid organic or i
 - `Error` — Show an icon and a specific message in `role="alert"`. Preserve valid data and offer a retry. A red border alone is insufficient.
 - Static components mark inapplicable states as **N/A**. If they become interactive, they must follow the full contract.
 
-### 12.2 Top bar and navigation
+### 12.2 Rail, bar, and navigation
 
 **Purpose** — Help operators stay oriented and reach all five areas while preserving space for the query.
 
-**Anatomy** — The 64 px bar contains the logo, optional global search, help, and user controls. Navigation includes a 20 px icon, a label, an active indicator, and a drawer on small screens. Use `--wm-alto-topbar`, `--wm-ancho-nav`, `--wm-ancho-nav-compacta`, `--wm-color-fondo-superficie`, `--wm-color-borde-suave`, `--wm-espacio-4`, `--wm-radio-md`, `--wm-z-fija`, and `--wm-z-nav`.
+**Anatomy** — From 1024 px, use the `.carril` rail at `--wm-ancho-carril` (80 px) in `--wm-color-primario-900`, with the compact `W`, a 20 px icon, and a 12 px/16 px label. Below 1024 px, use a 56 px white bar with the full logo, the menu trigger, and the account control. The green drawer is 16 rem wide. Use `--wm-ancho-carril`, `--wm-color-primario-900`, `--wm-color-neutro-200`, `--wm-color-primario-700`, `--wm-color-primario-300`, `--wm-espacio-4`, `--wm-radio-md`, `--wm-z-fija`, and `--wm-z-nav`.
 
 | State | Specification |
 |---|---|
-| Default | White bar. Navigation items use text color `--wm-color-texto-secundario`, a height of 44 px, and 8 px between icon and text. |
-| Hover | Item with background `--wm-color-primario-50` and text `--wm-color-primario-800`. |
+| Default | Green rail with text and icons in `--wm-color-neutro-200`. On narrow screens, use a white bar and the same green drawer. |
+| Hover | Item with background `--wm-color-primario-800` and text `--wm-color-texto-invertido`. |
 | Focus | Double ring `--wm-sombra-foco`. Restrict clipping to the inside of the item. Never let `overflow` hide the ring. |
-| Pressed | Background `--wm-color-primario-100`. The drawer stays in place. |
-| Active | Primary 50 background, primary 800 text, 3 px side indicator, and `aria-current="page"`. |
+| Pressed | Background `--wm-color-primario-800`. The drawer stays in place. |
+| Active | Background `--wm-color-primario-700`, white text, a 3 px indicator in `--wm-color-primario-300`, and `aria-current="page"`. |
 | Disabled | Use only for unavailable features. Apply neutral 100 and explain why. Keep the current page enabled. |
-| Loading | Search shows `loader-2` and `Buscando…`. Existing navigation stays usable. |
-| Error | Show an error alert below the bar. Preserve navigation and the query. |
+| Loading | Existing navigation stays usable. |
+| Error | Show an error alert in the workspace. Preserve navigation and the query. |
 
-**Variants** — Use 240 px expanded navigation, 72 px compact navigation with accessible names, or a modal drawer below 1024 px. Pressing `Escape` closes the drawer, returns focus to the trigger, and preserves the active section.
+**Variants** — Use the 80 px rail from 1024 px, or a modal drawer below 1024 px. Pressing `Escape` closes the drawer, returns focus to the trigger, and preserves the active section. Keep the full logo on sign-in and below 1024 px.
 
 ### 12.3 Buttons
 
@@ -495,7 +507,7 @@ Use subtle curves to give controls and cards a friendly look. Avoid organic or i
 | Type | Anatomy and variants |
 |---|---|
 | Text | White background, 10 px 12 px padding, 16 px/24 px text. Use the secondary text color for placeholders and always provide a separate label. Variants include standard, required with explicit `obligatorio` text, and optional with `opcional`. |
-| Search | Place the `search` icon 12 px from the left edge, indent text by 40 px, and give the `x` clear button an accessible name. Accept an order number, email address, or phone number. Wait at least 300 ms after a keystroke before searching. |
+| Search | Place the `search` icon 12 px from the left edge, indent text by 40 px, and give the `x` clear button an accessible name. Accept an order number, email address, or phone number. Wait at least 300 ms after a keystroke before searching. On FAQs, Policies, and Sources, the primary search field is 56 px high, uses radius `--wm-radio-xl` (16 px), and 18 px text. Other fields keep 44 px and an 8 px radius. |
 | Select | Prefer a native `select` element with the `chevron-down` icon and a height of 44 px. A placeholder is never a valid option. Support simple lists and grouped options. |
 | Checkbox | Use a 20 × 20 px box inside a 44 px target. When checked, show a primary 600 background, a white `check` icon, and charcoal 900 label text. Support checked, unchecked, and indeterminate states. Use a white line and a textual explanation for the indeterminate state. |
 | Radio button | Use a 20 × 20 px circle inside a 44 px target. When selected, use a primary 600 ring and a primary 600 center dot. Always group radio buttons with `fieldset` and `legend`. |
@@ -546,7 +558,7 @@ Use subtle curves to give controls and cards a friendly look. Avoid organic or i
 
 **Purpose** — Group an order, an answer, or a set of related actions. Avoid creating a separate card for every data point.
 
-**Anatomy** — Use a white background, 1 px `--wm-color-borde` border, and radius `--wm-radio-lg`. Use 20 px padding for dense cards and 24 px for panels. Include an h2/h3, metadata, and actions in the header. Use a 16 px gap in the body. The variables are `--wm-espacio-5`, `--wm-espacio-6`, `--wm-ancho-panel`, and `--wm-sombra-sm`.
+**Anatomy** — Use a white background, 1 px `--wm-color-borde` border, and radius `--wm-radio-lg`. Use 20 px padding for dense cards and 24 px for panels. Include an h2/h3, metadata, and actions in the header. Use a 16 px gap in the body. The variables are `--wm-espacio-5`, `--wm-espacio-6`, `--wm-ancho-evidencia`, and `--wm-sombra-sm`.
 
 **Variants** — Static card, fully interactive card with one link covering the entire card, side panel, and metadata panel with a subtle background. **States** — Show a border by default. On hover, apply `--wm-sombra-sm` only to interactive cards. On focus, place a double ring around the full link. Use a primary 50 background when pressed, and neutral 100 with an explanation when disabled. While loading, show an internal skeleton and keep the title in place. On error, show an alert inside the panel and preserve valid content. Hover, focus, and pressed states are **N/A** for static panels.
 
@@ -612,12 +624,12 @@ The escalation notice lists the **reason**, **verified facts**, **destination** 
 
 **Purpose** — Resolve a query while keeping the question, answer, evidence, and actions in one thread. Make the conversation the main region. Avoid floating chat windows.
 
-**Structure** — The header includes the title `Nueva consulta` or the subject, a text description of the connection status, and actions. Use a single-column history and a message field pinned to the bottom. Use a vertical gap of 16 px, padding of 24 px, and a maximum reading width of 72ch. When new messages arrive while the operator is reading earlier messages, preserve the scroll position and show `Hay una respuesta nueva` with the `Ir a la respuesta` button.
+**Structure** — Include the customer line, a header with the title and a text description of the connection status, a single-column history, and a message field at the end. Use a vertical gap of 16 px, padding of 24 px, and a maximum reading width of 72ch. When new messages arrive while the operator is reading earlier messages, preserve the scroll position and show `Hay una respuesta nueva` with the `Ir a la respuesta` button.
 
 | Element | Anatomy and variables | Variants and states |
 |---|---|---|
-| Operator message | Right-align the message and limit it to 72ch. Use background `--wm-color-primario-700`, text `--wm-color-texto-invertido`, radius `--wm-radio-lg`, and 12 px 16 px padding. Set body text at 16 px/24 px and metadata at 12 px/16 px in white on the same green. | Default state. Show a double focus ring on `Copiar` and a pressed state on the action. Disabled is **N/A**. While loading, show `Enviando consulta…`. On error, preserve the message and show `No se envió. Reintentar`. |
-| Copilot answer | Left-align the answer on a white background with border `--wm-color-borde`, radius `--wm-radio-lg`, and 20 px padding. Include `ROC`, `sparkles`, the time, and the `Respuesta generada con fuentes` badge in the header. Use `--wm-color-texto` for body text. | Keep `Copiar respuesta` and `Guardar` visible at all times. Actions have default, focus, and pressed states. Disable an action only if it does not apply. Follow the loading pattern below. On error, preserve the question and valid sources. |
+| Operator question | Set it as a Fraunces heading at 26 px/34 px, weight 600, `--wm-tracking-ajustado`, and `--wm-color-primario-800`, limited to 34em. Below 768 px, use 22 px/30 px. Keep metadata at 12 px/16 px in `--wm-color-texto-secundario`. | Default state. Show a double focus ring on actions. Disabled is **N/A**. While loading, show `Enviando consulta…`. On error, preserve the message and show `No se envió. Reintentar`. |
+| Copilot answer | Left-align the answer without a bubble. The direct conclusion uses `--wm-tamano-conclusion` (20 px/30 px). Remaining body text stays at 16 px/24 px in `--wm-color-texto`. A sentence with evidence may be highlighted next to its citation. | Keep `Copiar respuesta` and `Guardar` visible at all times. Actions have default, focus, and pressed states. Disable an action only if it does not apply. Follow the loading pattern below. On error, preserve the question and valid sources. |
 | Answer in progress | Use the same surface with the `loader-2` icon, the message `Consultando pedidos y fuentes…`, a text description of the current stage, and `aria-live="polite"`. | Never animate individual characters or invent a percentage. After 10 s, show `La consulta está tardando más de lo habitual`. Offer `Cancelar consulta` only if the operation supports cancellation. |
 | Message field | Use a `textarea` with the visible label `Consulta del cliente`, a minimum height of 96 px, and a maximum height of 40vh. Show help text `No incluyas contraseñas, CVV ni números completos de tarjeta.` and a primary `Enviar consulta` button with `send`. | Follow the form rules for default, focus, and error states. `Enter` sends the message and `Shift+Enter` inserts a line break, except during IME composition. When empty, disable sending and use the accessible name `Escribe una consulta para enviar`. Preserve text while loading and restore it in full on error. |
 | Conversation error | Place an error alert after the question. Never present it as a copilot answer. | Show `No pudimos generar una respuesta. Tu consulta se conservó.` and `Reintentar`. If sources are incomplete, flag them as partial and avoid drawing a definitive conclusion. |
@@ -628,9 +640,11 @@ The escalation notice lists the **reason**, **verified facts**, **destination** 
 
 **Purpose** — Verify which policy, FAQ, or product sheet supports each claim.
 
-**Anatomy** — Place citations immediately after the paragraph or condition they support. Each citation is a link at least 44 px high with the `book-2` icon, the text `POL-DEVO-002, sección 3` or `FAQ-DEVO-001`, and `chevron-right`. Use `--wm-fuente-mono` for the identifier. Underline the link and use `--wm-color-enlace` for its color.
+**Anatomy** — Place citations immediately after the paragraph or condition they support. Each citation is a link at least 44 px high with the identifier `POL-DEVO-002, sección 3` or `FAQ-DEVO-001`. Use `--wm-fuente-mono` for the identifier. Underline the link and use `--wm-color-enlace` for its color.
 
-Activating a citation opens a panel with the following details in order.
+**Evidence thread** — Selecting a sentence with evidence highlights it with background `--wm-color-primario-100`. On desktop, a 2 px line in `--wm-color-primario-600` connects the sentence to the passage in the `.lateral` panel. The passage marks the quote with `mark` on `--wm-color-primario-100`. Below 1024 px, the passage opens under the sentence with a 3 px left border in `--wm-color-primario-600`. The full record keeps the current dialog.
+
+Opening the full record shows the following details in order.
 
 1. **Official title** of the source.
 2. **Exact identifier and section**. Preserve the original section numbering.
@@ -638,7 +652,7 @@ Activating a citation opens a panel with the following details in order.
 4. **Available metadata** including type, version, market, language, last verification, and validity badge. For missing fields, use `No registrado`. Never infer a date.
 5. **Return link** labeled `Volver a la respuesta` that restores focus and scroll position.
 
-**Variants** — Policy, FAQ, and product sheet by SKU. **States** — Use a secondary 50 background by default, an underline on hover, a double ring on focus, and a secondary 100 background when pressed. When disabled, show the `archive` icon with `Fuente no disponible`. While loading, show `Abriendo fuente…`. On error, show `No pudimos abrir la fuente. El identificador citado es…`. For sources marked `En revisión` or `Obsoleta`, display the badge and a warning. Never cite them as current evidence.
+**Variants** — Policy, FAQ, and product sheet by SKU. **States** — Default, an underline on hover, a double ring on focus, and a primary 100 background on the active sentence. When disabled, show the `archive` icon with `Fuente no disponible`. While loading, show `Abriendo fuente…`. On error, show `No pudimos abrir la fuente. El identificador citado es…`. For sources marked `En revisión` or `Obsoleta`, display the badge and a warning. Never cite them as current evidence. If `evidencia.js` is missing, the citation opens the full-record dialog.
 
 ### 13.3 Answer trace
 
@@ -659,7 +673,7 @@ Activating a citation opens a panel with the following details in order.
 
 **Purpose** — Check the answer against transaction data without leaving the conversation.
 
-**Anatomy** — On wide screens, use a panel with width `--wm-ancho-panel`. On small screens, place a section after the thread. Use a white background, border `--wm-color-borde`, radius `--wm-radio-lg`, and 16 px between sections.
+**Anatomy** — On the order detail page, the summary uses the available page width. `--wm-ancho-panel` remains a historical reserve. On small screens, place the summary after the main content. Use a white background, border `--wm-color-borde`, radius `--wm-radio-lg`, and 16 px between sections.
 
 1. **Header** — Include an h2 with `Pedido` and the order number in mono 500, the `Copiar folio` button, a status badge, and the order date.
 2. **Context** — Show channel, delivery type, country, and currency with Spanish labels. Include the store only when applicable.
@@ -736,7 +750,7 @@ Motion confirms changes and helps operators stay oriented. Keep text readable im
 
 ### 16.1 Text contrast
 
-All 35 text combinations exceed 4.5:1. The minimum is **5.82:1**, including the disabled state even though WCAG exempts it.
+All 37 text combinations exceed 4.5:1. The minimum is **5.82:1**, including the disabled state even though WCAG exempts it.
 
 | # | Text / background | Text HEX | Background HEX | Ratio |
 |---:|---|---|---|---:|
@@ -768,17 +782,19 @@ All 35 text combinations exceed 4.5:1. The minimum is **5.82:1**, including the 
 | 26 | White / destructive action error color | `#FFFFFF` | `#832A23` | 9.05:1 |
 | 27 | White / error on hover | `#FFFFFF` | `#6E211C` | 11.07:1 |
 | 28 | White / error when pressed | `#FFFFFF` | `#521914` | 13.93:1 |
-| 29 | Active navigation / primary 50 | `#254232` | `#F1F6F2` | 10.09:1 |
+| 29 | Primary 800 / primary 50 | `#254232` | `#F1F6F2` | 10.09:1 |
 | 30 | Row text / primary 50 | `#25211D` | `#F1F6F2` | 14.62:1 |
 | 31 | Row text / primary 100 | `#25211D` | `#DFEDE2` | 13.20:1 |
 | 32 | Citation / secondary 50 | `#434F34` | `#F7F8F1` | 8.17:1 |
 | 33 | Citation link / secondary 50 | `#2D523D` | `#F7F8F1` | 8.24:1 |
 | 34 | Secondary 700 heading / white | `#52633D` | `#FFFFFF` | 6.54:1 |
 | 35 | Welcome text / accent 50 | `#25211D` | `#FDF5EE` | 14.82:1 |
+| 57 | Neutral 200 / primary 900 | `#DCD4C7` | `#1F362A` | 8.82:1 |
+| 58 | Primary 800 / surface | `#254232` | `#FFFFFF` | 11.03:1 |
 
 ### 16.2 Non-text contrast
 
-All 21 essential interface combinations exceed 3:1. The minimum is **3.10:1**.
+All 22 essential interface combinations exceed 3:1. The minimum is **3.10:1**.
 
 | # | Element / background | Element HEX | Background HEX | Ratio |
 |---:|---|---|---|---:|
@@ -803,8 +819,9 @@ All 21 essential interface combinations exceed 3:1. The minimum is **3.10:1**.
 | 54 | Primary 500 icon / white | `#4B7D5C` | `#FFFFFF` | 4.79:1 |
 | 55 | Secondary 600 icon / white | `#697E4E` | `#FFFFFF` | 4.47:1 |
 | 56 | Accent 600 icon / white | `#A74E2D` | `#FFFFFF` | 5.57:1 |
+| 59 | Active indicator / primary 900 | `#96BEA1` | `#1F362A` | 6.28:1 |
 
-**Verification covered 56 combinations with an overall minimum ratio of 3.10:1.** The `--wm-color-borde-suave` dividers and skeletons are decorative or redundant. They never serve as the sole boundary of a control or convey status on their own.
+**Verification covered 59 combinations with an overall minimum ratio of 3.10:1.** The `--wm-color-borde-suave` dividers and skeletons are decorative or redundant. They never serve as the sole boundary of a control or convey status on their own.
 
 ### 16.3 Interaction and reading requirements
 
@@ -823,7 +840,7 @@ All 21 essential interface combinations exceed 3:1. The minimum is **3.10:1**.
 
 ## 17. CSS variables
 
-This is the guide’s **only `:root` block**. Copy it in full into the main stylesheet. Never create variables with other prefixes or redefine them per screen. Dimensions in `rem` match the documented pixel values at a root font size of 16 px.
+This is the frozen `:root` block from `wellmart.css`. Copy it in full into that stylesheet. Never create variables with other prefixes or redefine colors per screen. Dimensions in `rem` match the documented pixel values at a root font size of 16 px. Version 1.3 extensions are declared in `base.css` and listed after this block.
 
 ```css
 :root {
@@ -1028,13 +1045,26 @@ This is the guide’s **only `:root` block**. Copy it in full into the main styl
 }
 ```
 
+**Version 1.3 extensions in `base.css`.** These six variables are not part of the frozen `wellmart.css` block. They add no colors.
+
+```css
+:root {
+  --wm-tamano-portada: clamp(2.5rem, 1.5rem + 2.6vw, 4rem);
+  --wm-interlineado-portada: 1.08;
+  --wm-tamano-conclusion: 1.25rem;
+  --wm-interlineado-conclusion: 1.875rem;
+  --wm-ancho-evidencia: 27rem;
+  --wm-ancho-carril: 5rem;
+}
+```
+
 ## 18. Correct and incorrect usage
 
 | Topic | Correct | Incorrect |
 |---|---|---|
-| Color | Ivory background, white surface, and one green primary button per context. | An entirely green page or several competing primary buttons. |
+| Color | Ivory background, white surface, the 80 px rail, and one green primary button per context. | An entirely green page or several competing primary buttons. |
 | Accent | Small areas of terracotta for focus and `ROC`. | Terracotta as an error background or on every heading. |
-| Typography | Fraunces for h1–h3 and Source Sans 3 for everyday tasks. | Fraunces in tables or 12 px text, or more than two interface font families. |
+| Typography | Fraunces for the cover, the operator question, and h1–h3; Source Sans 3 for everyday tasks; the conclusion at 20/30 px. | Fraunces in tables or 12 px text, or more than two interface font families. |
 | Data | `1,234.56 MXN`, right-aligned with tabular figures. | `$1.234,56`, left-aligned or missing a currency code. |
 | Headings | One h1 and consecutive heading levels even when visual styles change. | Choosing h4 solely for its size or using bold text as a heading. |
 | Spacing | Use the scale to leave 32 px between sections and 16 px between groups within sections. | Arbitrary values of 7 px, 19 px, or 31 px. |
@@ -1044,7 +1074,7 @@ This is the guide’s **only `:root` block**. Copy it in full into the main styl
 | Tables | Visible header, monospaced order number, right-aligned numbers, and compact rows. | Turning rows into stacked cards on desktop or hiding headers. |
 | Forms | Persistent label, specific help text, and an error next to the field. | A placeholder as a label or `Campo inválido` without explanation. |
 | Answer | Conclusion, conditions, sources, actions, and explicit limitations. | A long sales pitch or a condition without a citation. |
-| Citations | `POL-DEVO-002, sección 3` linked to the exact excerpt. | `Fuente: documento interno` or a list of citations unrelated to the text. |
+| Citations | `POL-DEVO-002, sección 3` linked to the exact excerpt, with an evidence thread from the sentence to the passage. | `Fuente: documento interno` or a list of citations unrelated to the text. |
 | Trace | Tool, memory scope, and sources consulted. | Displaying prompts, full SQL statements, or a chain of thought. |
 | Escalation | Reason, verified facts, next step, and documented destination. | Inventing an email address, promising an exception, or hiding the notice. |
 | Empty state | Explain the criteria and offer to review the order number or filters. | Reporting a connection failure as `0 pedidos`. |
@@ -1061,3 +1091,11 @@ All visual decisions are final. The remaining decisions depend on information or
 |---|---|---|
 | **Official QA matrix for browsers and assistive technologies.** Target versions and screen readers are unspecified. | Product + QA + Accessibility. | Use semantic HTML and meet WCAG 2.2 AA. Wait until the team has run the test matrix before claiming certified compatibility. |
 | **Production and ownership of product photos.** No in-house image library or SKU coverage information was provided. | Brand + Catalog + Legal. | Omit thumbnails and avoid third-party images. Always show the full name, SKU, and size. |
+| **`microphone` icon and voice concept.** The current backend has no voice. | Product + Brand. | Keep `microphone` out of the version 1.3 icon reserve. `concepto-voz.html` remains a future proposal without a backend. |
+
+## 20. Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.2 | Before v2 | Guide in force before the v2 frontend: top bar, 72 or 240 px navigation, and a 360 px panel. |
+| 1.3 | 19 Dec 2026 | Adds the eight approved extensions: 80 px rail, compact desktop logo, 40 to 64 px cover title, operator question, 20/30 px conclusion, evidence thread, `.lateral` panel up to 432 px, and 56 px catalog search. `microphone` stays out. |

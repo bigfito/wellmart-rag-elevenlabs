@@ -15,6 +15,7 @@ import cloud.bigfito.rag.service.memoria.ConversacionMemoriaService;
 import cloud.bigfito.rag.service.copiloto.CopilotoService;
 import cloud.bigfito.rag.service.pedido.PresentadorEstados;
 import org.springframework.context.annotation.Import;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -97,6 +98,8 @@ class ClienteControllerTests {
                         .flashAttr("campoCliente", "nombre")
                         .flashAttr("criterioCliente", "Camila"))
                 .andExpect(status().isOk())
+                .andExpect(result -> assertThat(Jsoup.parse(result.getResponse().getContentAsString())
+                        .select("#cliente details[open] form[action=/clientes/seleccionar]")).hasSize(2))
                 .andExpect(content().string(containsString("Camila Hernández")))
                 .andExpect(content().string(containsString("Camila Torres")))
                 .andExpect(content().string(containsString("Seleccionar a Camila Torres, cliente 7")))
@@ -186,8 +189,11 @@ class ClienteControllerTests {
                 .andExpect(content().string(containsString("action=\"/clientes/identificar\"")))
                 .andExpect(content().string(containsString("Buscar por")))
                 .andExpect(content().string(containsString("name=\"campo\"")))
-                .andExpect(content().string(containsString("/css/identificar-cliente.css")))
-                .andExpect(content().string(containsString("/js/identificar-cliente.js")));
+                .andExpect(content().string(containsString("/css/conversacion.css")))
+                .andExpect(content().string(containsString("/js/identificar-cliente.js")))
+                .andExpect(result -> assertThat(Jsoup.parse(result.getResponse().getContentAsString())
+                        .select("details.cliente-identificar:not([open]) #client-form #client-submit.btn-primary"))
+                        .hasSize(1));
     }
 
     @Test
@@ -233,6 +239,8 @@ class ClienteControllerTests {
                             .flashAttr("campoCliente", campo[0])
                             .flashAttr("criterioCliente", "Ana"))
                     .andExpect(status().isOk())
+                    .andExpect(result -> assertThat(Jsoup.parse(result.getResponse().getContentAsString())
+                            .select("details.cliente-identificar[open] #client-query")).hasSize(1))
                     .andExpect(content().string(containsString(
                             "value=\"" + campo[0] + "\" checked=\"checked\"")))
                     .andExpect(content().string(containsString(

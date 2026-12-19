@@ -5,7 +5,9 @@
 (function () {
   "use strict";
 
-  var panel = document.getElementById("panel-historial");
+  // /home usa el contenedor de la pestaña; /historial ya incluye el fragmento SSR.
+  var panel = document.getElementById("panel-historial")
+    || document.querySelector('.historial-main [data-fragment="panel-historial"]');
   var estado = document.getElementById("historial-estado");
   if (!panel) {
     return;
@@ -67,8 +69,9 @@
     }
   }
 
-  function pintar(html) {
-    panel.innerHTML = html;
+  function pintar(fragmento) {
+    // En /historial conservamos la raíz SSR; en /home montamos el fragmento completo.
+    panel.innerHTML = panel.hasAttribute("data-fragment") ? fragmento.innerHTML : fragmento.outerHTML;
     dibujarIconos(panel);
   }
 
@@ -164,7 +167,7 @@
           throw new Error("historial");
         }
         var mover = accion && focoSigueEnElPanelOEnBody();
-        pintar(fragmento.outerHTML);
+        pintar(fragmento);
         marcarOcupado(false);
         if (mover) {
           enfocar(accion);
@@ -264,5 +267,10 @@
     });
   }
 
-  cargar("/historial/panel");
+  if (panel.hasAttribute("data-fragment")) {
+    // La página completa ya trae los resultados: solo hidratamos sus iconos.
+    dibujarIconos(panel);
+  } else {
+    cargar("/historial/panel");
+  }
 })();

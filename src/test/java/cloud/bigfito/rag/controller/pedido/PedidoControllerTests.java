@@ -140,6 +140,8 @@ class PedidoControllerTests {
 
         mockMvc.perform(get("/pedidos/WM-0010").session(sesion(1)))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/css/paginas.css")))
+                .andExpect(content().string(containsString("/css/pedido.css")))
                 .andExpect(content().string(containsString("Pedido WM-0010")))
                 .andExpect(content().string(containsString("Enviada")))
                 .andExpect(content().string(containsString("Envío a domicilio")))
@@ -183,12 +185,24 @@ class PedidoControllerTests {
 
     @Test
     void recursosPropiosIncluyenMargenesYLogicaDeCopiado() throws Exception {
-        String css = Files.readString(Path.of("src/main/resources/static/css/clientes-pedidos.css"));
+        Path css = Path.of("src/main/resources/static/css");
+        String paginas = Files.readString(css.resolve("paginas.css"));
+        String pedido = Files.readString(css.resolve("pedido.css"));
+        String base = Files.readString(css.resolve("base.css"));
         String js = Files.readString(Path.of("src/main/resources/static/js/clientes-pedidos.js"));
 
-        assertThat(css).contains("margin-inline: auto")
-                .contains("padding: var(--wm-espacio-6) var(--wm-espacio-4)")
-                .contains("@media (min-width: 64rem)");
+        assertThat(paginas).containsSubsequence(".clientes-pedidos-main,", "margin-inline: auto;",
+                "padding: var(--wm-espacio-4) var(--wm-espacio-4)", "@media (min-width: 64rem)",
+                ".clientes-pedidos-main,", "padding: var(--wm-espacio-5) var(--wm-espacio-10)");
+        assertThat(pedido).contains(".address-details summary {", "min-height: var(--wm-toque-min);",
+                        ".address-details[open] summary .icon { transform: rotate(90deg);",
+                        ".address-lines { display: grid;", "overflow-wrap: anywhere;")
+                .containsSubsequence("@media (min-width: 64rem)", ".recorrido { grid-template-columns: repeat(4,",
+                        ".order-panel { grid-template-columns: minmax(0, 1fr) var(--wm-ancho-panel);");
+        for (String estado : List.of("primary", "success", "info", "warning", "error", "neutral", "secondary", "accent")) {
+            assertThat(base).containsPattern("\\.state-" + estado
+                    + "(?:, \\.badge-[a-z]+)? \\{ background: var\\(--wm-color-[\\w-]+\\); color: var\\(--wm-color-");
+        }
         assertThat(js).contains("navigator.clipboard.writeText")
                 .contains("copy-feedback")
                 .contains("addEventListener(\"click\"");

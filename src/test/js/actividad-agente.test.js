@@ -126,7 +126,8 @@ function entorno() {
   const panel = new Elemento("section", "chat-panel");
   panel.dataset.conversacionId = "conv-A";
   panel.dataset.clienteId = "7";
-  const estado = panel.appendChild(new Elemento("p", "thread-status"));
+  const cabecera = panel.appendChild(new Elemento("div", "cabecera-chat"));
+  const estado = cabecera.appendChild(new Elemento("p", "thread-status"));
   estado.textContent = "Listo para consultar";
   const historial = panel.appendChild(new Elemento("div", "chat-historial"));
   historial.scrollHeight = 2000;
@@ -161,8 +162,10 @@ function entorno() {
   aviso.hidden = true;
   aviso.appendChild(new Elemento("button", "ir-respuesta"));
   const principal = new Elemento("main");
-  principal.append(panel, new Elemento("aside", "context-panel"));
-  const fuentes = principal.appendChild(new Elemento("section", "retrieved-sources"));
+  const lateral = new Elemento("div", "panel-lateral");
+  principal.append(panel, lateral);
+  lateral.appendChild(new Elemento("aside", "context-panel"));
+  const fuentes = lateral.appendChild(new Elemento("section", "retrieved-sources"));
   fuentes.appendChild(new Elemento("article", "fuente-antigua"));
   const formulario = new Elemento("form", "query-form");
   formulario.action = "/home";
@@ -495,7 +498,11 @@ test("cancelación confirmada marca la pregunta y permite escribir de nuevo", as
   await asentar();
   const pregunta = env.lista.querySelector("[data-envio-pendiente]");
   assert.equal(pregunta, null);
-  assert.equal(env.lista.querySelector(".actividad-cancelada").textContent, "Pregunta cancelada");
+  const estado = env.lista.querySelector(".thread-item-operator").nextElementSibling;
+  assert.equal(estado.className, "thread-item thread-item-status");
+  assert.equal(estado.querySelector(".alert-warning").getAttribute("role"), "status");
+  assert.equal(estado.querySelector(".actividad-cancelada").textContent, "Pregunta cancelada");
+  assert.equal(estado.querySelector("p").textContent, "Tu pregunta se conservó. Puedes escribir una nueva.");
   assert.equal(env.actividad.hidden, true);
   assert.equal(env.texto.disabled, false);
   assert.equal(env.texto.value, "");
@@ -673,6 +680,12 @@ test("contexto_desactualizado en el canal no entra en ciclo de reconexión", asy
 
 test("A y B juntas conservan turnos separados y muestran solo las fuentes de A", async () => {
   const env = entorno();
+  let evidencia;
+  env.contexto.window.WellmartEvidencia = {
+    sincronizar(respuesta) {
+      evidencia = { respuesta, ficha: env.contexto.document.getElementById("fuente-" + politica.claveDom) };
+    }
+  };
   await iniciarRepetido(env, "COMPLETADA", { turno: turnoEjecutado() });
   await entregarHome(env, { turnos: 2, respuestas: 2,
     consultas: ["consulta", "Pregunta B"] });
@@ -681,6 +694,8 @@ test("A y B juntas conservan turnos separados y muestran solo las fuentes de A",
   assert.equal(operadores.length, 2);
   assert.equal(operadores[0].querySelector("p").textContent, "consulta");
   assert.equal(operadores[1].querySelector("p").textContent, "Pregunta B");
+  assert.equal(evidencia.respuesta, operadores[0].nextElementSibling);
+  assert.equal(evidencia.ficha.closest("#panel-lateral").id, "panel-lateral");
   assert.ok(env.contexto.document.getElementById("fuente-" + politica.claveDom));
   assert.equal(env.contexto.document.getElementById("fuente-antigua"), null);
   assert.equal(env.contexto.document.getElementById("thread-list").querySelectorAll(".rastro").length, 2);

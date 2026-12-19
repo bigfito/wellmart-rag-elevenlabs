@@ -4,11 +4,11 @@
 
 **Cerrado · Aprobado el 13 de diciembre de 2026 · Ola 7**
 
-[Documento base, secciones 6.2 y 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.es.md) · [Maqueta aprobada](../frontend-mockups/v1/home.html)
+[Documento base, secciones 6.2 y 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.es.md) · [Maqueta v2](../frontend-mockups/v2/home.html)
 
 ## Objetivo
 
-El operador puede comprobar por qué aparece una fuente en la parte inferior de `/home`, qué relación tiene con su pregunta y si respalda la respuesta del agente. Puede recorrer una colección sin perder la posición en la otra.
+El operador puede comprobar por qué aparece una fuente en la pestaña Evidencia del panel lateral de `/home`, qué relación tiene con su pregunta y si respalda la respuesta del agente. Desde 1024 px el panel queda a la derecha del hilo; por debajo, las fuentes siguen en ese panel. Puede recorrer una colección sin perder la posición en la otra.
 
 ## Criterios de aceptación
 

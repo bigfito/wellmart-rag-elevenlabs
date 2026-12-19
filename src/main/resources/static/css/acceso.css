@@ -1,193 +1,33 @@
-/* Estilos de autenticación, barra superior autenticada y navegación principal (Fase 2A - Acceso).
- * Utiliza exclusivamente variables CSS oficiales de branding/BRANDING.md sección 17.
- */
+/* Wellmart ROC v2. Inicio de sesión: la idea del producto, antes de entrar. */
+.acceso { display: grid; min-height: 100dvh; }
+.acceso-idea { display: grid; align-content: center; gap: var(--wm-espacio-10); padding: var(--wm-espacio-8) var(--wm-espacio-4) var(--wm-espacio-10); background: var(--wm-color-fondo-suave); }
+.acceso-idea h1 { max-width: 11em; font: var(--wm-peso-seminegrita) var(--wm-tamano-portada)/var(--wm-interlineado-portada) var(--wm-fuente-titulo); letter-spacing: var(--wm-tracking-titulo); color: var(--wm-color-primario-800); text-wrap: balance; }
+.home-lead { max-width: 34em; margin-top: var(--wm-espacio-5); font-size: var(--wm-tamano-h4); line-height: var(--wm-interlineado-h4); color: var(--wm-color-texto-secundario); }
 
-.app-topbar {
-  min-width: 0;
-  max-width: 100%;
-  padding: var(--wm-espacio-2) var(--wm-espacio-4);
-}
+.muestra { display: grid; gap: var(--wm-espacio-4); max-width: 46rem; }
+.muestra-afirmacion { position: relative; padding: var(--wm-espacio-3) var(--wm-espacio-4); background: var(--wm-color-primario-100); border-radius: var(--wm-radio-md); font-size: var(--wm-tamano-conclusion); line-height: var(--wm-interlineado-conclusion); }
+.muestra-pasaje { position: relative; margin-left: var(--wm-espacio-8); padding: var(--wm-espacio-4) var(--wm-espacio-5); background: var(--wm-color-fondo-superficie); border: 1px solid var(--wm-color-borde-suave); border-radius: var(--wm-radio-xs); color: var(--wm-color-texto-secundario); }
+.muestra-pasaje::before { content: ""; position: absolute; left: calc(-1 * var(--wm-espacio-5)); top: calc(-1 * var(--wm-espacio-4)); width: var(--wm-espacio-5); height: calc(50% + var(--wm-espacio-4)); border: solid var(--wm-color-primario-600); border-width: 0 0 2px 2px; border-bottom-left-radius: var(--wm-radio-lg); }
+.muestra-pasaje mark { background: var(--wm-color-primario-100); color: var(--wm-color-texto); }
+.muestra figcaption { margin-top: var(--wm-espacio-2); font-size: var(--wm-tamano-cuerpo-sm); line-height: var(--wm-interlineado-cuerpo-sm); }
 
-.app-topbar .topbar-start,
-.app-topbar .topbar-actions,
-.app-topbar .operator,
-.app-topbar .operator-text,
-.app-topbar .session-status {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--wm-espacio-2);
-  min-width: 0;
-}
+.acceso-entrada { display: grid; align-content: space-between; gap: var(--wm-espacio-8); padding: var(--wm-espacio-5) var(--wm-espacio-4) var(--wm-espacio-6); background: var(--wm-color-fondo-superficie); }
+.login-card { width: min(100%, 24rem); margin-inline: auto; }
+.login-card h2 { font: var(--wm-peso-seminegrita) var(--wm-tamano-h2)/var(--wm-interlineado-h2) var(--wm-fuente-titulo); letter-spacing: var(--wm-tracking-ajustado); }
+.login-form { display: grid; gap: var(--wm-espacio-5); margin-top: var(--wm-espacio-8); }
+.login-alerts .alert { margin-top: var(--wm-espacio-6); }
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: var(--wm-espacio-12) !important; }
+.password-toggle { position: absolute; right: 0; top: 0; }
+.full { width: 100%; }
+.home-security-note { margin-top: var(--wm-espacio-5); font-size: var(--wm-tamano-cuerpo-sm); line-height: var(--wm-interlineado-cuerpo-sm); color: var(--wm-color-texto-secundario); }
+.home-footer { font-size: var(--wm-tamano-auxiliar); line-height: var(--wm-interlineado-auxiliar); color: var(--wm-color-texto-secundario); }
 
-.app-topbar .topbar-actions {
-  gap: var(--wm-espacio-2) var(--wm-espacio-3);
-}
-
-.app-topbar .session-status {
-  margin: var(--wm-espacio-0);
-  color: var(--wm-color-exito-texto);
-  font-size: var(--wm-tamano-cuerpo-sm);
-  line-height: var(--wm-interlineado-cuerpo-sm);
-  font-weight: var(--wm-peso-seminegrita);
-}
-
-.app-topbar .operator-text {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--wm-espacio-0);
-}
-
-.app-topbar .operator-name {
-  color: var(--wm-color-texto);
-  font-size: var(--wm-tamano-cuerpo-sm);
-  line-height: var(--wm-interlineado-cuerpo-sm);
-  font-weight: var(--wm-peso-seminegrita);
-}
-
-.app-topbar .operator-user {
-  color: var(--wm-color-texto-secundario);
-  font-size: var(--wm-tamano-auxiliar);
-  line-height: var(--wm-interlineado-auxiliar);
-}
-
-.app-topbar .initials {
-  display: grid;
-  place-items: center;
-  width: var(--wm-toque-min);
-  height: var(--wm-toque-min);
-  border-radius: var(--wm-radio-pill);
-  background: var(--wm-color-primario-50);
-  color: var(--wm-color-primario-800);
-  font-size: var(--wm-tamano-etiqueta);
-  font-weight: var(--wm-peso-negrita);
-}
-
-.app-topbar .logout-form {
-  margin: var(--wm-espacio-0);
-  display: inline-flex;
-}
-
-/* Navegación de las cuatro áreas (BRANDING.md, sección 12.2) */
-.app-nav {
-  background: var(--wm-color-fondo-superficie);
-  border-bottom: var(--wm-borde-1) solid var(--wm-color-borde-suave);
-}
-
-.app-nav-inner {
-  width: min(100%, var(--wm-ancho-maximo));
-  margin-inline: auto;
-  padding: var(--wm-espacio-2) var(--wm-espacio-4);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wm-espacio-2) var(--wm-espacio-4);
-}
-
-.app-nav-items {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--wm-espacio-2);
-  min-width: 0;
-}
-
-.app-nav-item {
-  min-height: var(--wm-toque-min);
-  min-width: var(--wm-toque-min);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wm-espacio-2);
-  padding: var(--wm-espacio-2) var(--wm-espacio-3);
-  border: var(--wm-borde-1) solid transparent;
-  border-inline-start-width: calc(var(--wm-borde-1) * 3);
-  border-radius: var(--wm-radio-md);
-  background: transparent;
-  color: var(--wm-color-texto-secundario);
-  font-family: var(--wm-fuente-texto);
-  font-size: var(--wm-tamano-etiqueta);
-  line-height: var(--wm-interlineado-etiqueta);
-  font-weight: var(--wm-peso-seminegrita);
-  text-decoration: none;
-  transition:
-    background-color var(--wm-duracion-rapida) var(--wm-curva-estandar),
-    color var(--wm-duracion-rapida) var(--wm-curva-estandar),
-    border-color var(--wm-duracion-rapida) var(--wm-curva-estandar);
-}
-
-.app-nav-item:not(:disabled):hover {
-  background: var(--wm-color-primario-50);
-  color: var(--wm-color-primario-800);
-}
-
-.app-nav-item:not(:disabled):active {
-  background: var(--wm-color-primario-100);
-  color: var(--wm-color-primario-800);
-}
-
-.app-nav-item[aria-current="page"] {
-  background: var(--wm-color-primario-50);
-  color: var(--wm-color-primario-800);
-  border-inline-start-color: var(--wm-color-primario-800);
-}
-
-.app-nav-disabled,
-.app-nav-item:disabled {
-  background: var(--wm-color-neutro-100);
-  color: var(--wm-color-texto-deshabilitado);
-  border-color: var(--wm-color-neutro-100);
-  border-inline-start-color: var(--wm-color-neutro-100);
-  cursor: not-allowed;
-}
-
-.app-nav-soon {
-  padding: calc(var(--wm-espacio-1) * 0.5) var(--wm-espacio-2);
-  border-radius: var(--wm-radio-xs);
-  background: var(--wm-color-fondo-suave);
-  color: var(--wm-color-texto-deshabilitado);
-  font-size: var(--wm-tamano-auxiliar);
-  line-height: var(--wm-interlineado-auxiliar);
-  font-weight: var(--wm-peso-medio);
-}
-
-.app-nav-note {
-  margin: var(--wm-espacio-0);
-  color: var(--wm-color-texto-secundario);
-  font-size: var(--wm-tamano-auxiliar);
-  line-height: var(--wm-interlineado-auxiliar);
-}
-
-@media (min-width: 1024px) {
-  .app-topbar .nav-toggle {
-    display: none;
-  }
-}
-
-@media (max-width: 1023px) {
-  .app-topbar {
-    flex-wrap: wrap;
-    height: auto;
-  }
-
-  .app-topbar .session-status,
-  .app-topbar .operator-user {
-    display: none;
-  }
-
-  body.js-acceso .app-nav:not(.is-open) {
-    display: none;
-  }
-
-  .app-nav-inner,
-  .app-nav-items {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-  }
-
-  .app-nav-item {
-    width: 100%;
-    justify-content: flex-start;
-  }
+/* En pantallas pequeñas el operador viene a entrar: el formulario va primero. */
+@media (max-width: 63.99rem) { .acceso-entrada { order: -1; } .home-footer { display: none; } }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .acceso-idea, .acceso-entrada { padding-inline: var(--wm-espacio-8); } }
+@media (min-width: 64rem) {
+  .acceso { grid-template-columns: minmax(0, 1.45fr) minmax(24rem, 1fr); }
+  .acceso-idea { padding: var(--wm-espacio-12) clamp(3rem, 5vw, 6rem); border-left: var(--wm-ancho-carril) solid var(--wm-color-primario-900); }
+  .acceso-entrada { padding: var(--wm-espacio-8) var(--wm-espacio-10); }
 }

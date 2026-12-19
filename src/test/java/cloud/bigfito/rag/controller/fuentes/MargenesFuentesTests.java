@@ -4,27 +4,33 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * El contenido de /fuentes usa el mismo margen que /home y /pedidos.
- */
 class MargenesFuentesTests {
 
     @Test
-    @DisplayName("la página de fuentes usa el mismo relleno que inicio y pedidos")
-    void laPaginaDeFuentesUsaElMismoRellenoQueInicioYPedidos() throws Exception {
-        String css = Files.readString(Path.of("src/main/resources/static/css/fuentes.css"), StandardCharsets.UTF_8);
-        String pedidos = Files.readString(Path.of("src/main/resources/static/css/clientes-pedidos.css"), StandardCharsets.UTF_8);
+    @DisplayName("fuentes y pedidos comparten el contenedor v2 y sus márgenes en móvil y escritorio")
+    void fuentesYPedidosCompartenElContenedorResponsivo() throws Exception {
+        Path recursos = Path.of("src/main/resources");
+        for (String pagina : new String[]{"fuentes", "pedidos"}) {
+            var doc = Jsoup.parse(Files.readString(recursos.resolve("templates/" + pagina + ".html")));
+            String clase = pagina.equals("fuentes") ? "fuentes-main" : "clientes-pedidos-main";
+            assertThat(doc.select("main#contenido." + clase)).hasSize(1);
+            assertThat(doc.select("head link[rel=stylesheet]").eachAttr("th:href"))
+                    .containsSubsequence("@{/css/wellmart.css}", "@{/css/base.css}", "@{/css/paginas.css}");
+        }
 
-        assertThat(css).contains("width: min(100%, var(--wm-ancho-maximo))");
-        assertThat(css).contains("margin-inline: auto");
-        assertThat(css).contains("padding: var(--wm-espacio-6) var(--wm-espacio-4) var(--wm-espacio-12)");
-        assertThat(css).contains("padding: var(--wm-espacio-8) var(--wm-espacio-6) var(--wm-espacio-16)");
-        assertThat(pedidos).contains("padding: var(--wm-espacio-6) var(--wm-espacio-4) var(--wm-espacio-12)");
-        assertThat(pedidos).contains("padding: var(--wm-espacio-8) var(--wm-espacio-6) var(--wm-espacio-16)");
+        String css = Files.readString(recursos.resolve("static/css/paginas.css"), StandardCharsets.UTF_8);
+        String contenedor = ".clientes-pedidos-main, .page, .historial-main, .fuentes-main";
+        assertThat(css).containsSubsequence(
+                contenedor + " { width: min(100%, 78rem); margin-inline: auto; "
+                        + "padding: var(--wm-espacio-4) var(--wm-espacio-4) var(--wm-espacio-12);",
+                "@media (min-width: 64rem)",
+                contenedor + " { padding: var(--wm-espacio-5) var(--wm-espacio-10) var(--wm-espacio-16);",
+                ".fuentes-listas { grid-template-columns: repeat(2, minmax(0, 1fr));");
     }
 }
