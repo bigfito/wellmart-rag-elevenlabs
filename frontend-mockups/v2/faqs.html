@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Preguntas frecuentes de la base de conocimiento. Solo consulta.">
+  <title>FAQs | Wellmart ROC</title>
+  <link rel="stylesheet" href="css/wellmart.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/paginas.css">
+  <script src="js/iconos.js" defer></script>
+  <script src="js/acceso.js" defer></script>
+  <script src="js/interfaz.js" defer></script>
+  <script src="js/catalogo.js" defer></script>
+  <script src="js/estatico.js" defer></script>
+</head>
+<body class="app" data-page="faqs">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="carril">
+    <header class="topbar app-topbar">
+      <div class="topbar-start">
+        <button class="btn btn-secondary nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="app-nav" data-icon="menu-2"><span>Menú</span></button>
+        <a class="brand" href="home.html" aria-label="Wellmart ROC, espacio de atención">
+          <span class="brand-reducida" aria-hidden="true">W</span><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
+        </a>
+      </div>
+      <details class="cuenta">
+        <summary aria-label="Cuenta de Operador Demo"><span class="initials" id="agent-initials" aria-hidden="true">OD</span></summary>
+        <div class="cuenta-panel">
+          <div class="operator" id="operator">
+            <span class="operator-text">
+              <span class="operator-name" id="agent-name">Operador Demo</span>
+              <span class="operator-user mono" id="agent-username">operador.demo</span>
+            </span>
+          </div>
+          <p class="session-status" id="session-status"><span data-icon="circle-check" aria-hidden="true"></span><span>Sesión activa</span></p>
+          <form class="logout-form" method="post" action="/logout">
+            <button class="btn btn-tertiary" id="logout-submit" type="submit" data-icon="logout"><span>Cerrar sesión</span></button>
+          </form>
+        </div>
+      </details>
+    </header>
+    <nav class="app-nav" id="app-nav" aria-label="Navegación principal">
+      <div class="app-nav-inner">
+        <div class="app-nav-items">
+          <a class="app-nav-item" href="home.html" id="nav-home" data-icon="message-circle"><span class="nav-label">Conversación</span></a>
+          <a class="app-nav-item" href="pedidos.html" id="nav-orders" data-icon="package"><span class="nav-label">Pedidos</span></a>
+          <a class="app-nav-item" href="faqs.html" id="nav-faqs" data-icon="help-circle" aria-current="page"><span class="nav-label">FAQs</span></a>
+          <a class="app-nav-item" href="politicas.html" id="nav-policies" data-icon="book-2"><span class="nav-label">Políticas</span></a>
+          <a class="app-nav-item" href="historial.html" id="nav-history" data-icon="clock"><span class="nav-label">Historial</span></a>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <main class="page" id="contenido">
+    <header class="page-header"><div><h1>FAQs</h1><p>Preguntas frecuentes de la base de conocimiento. Solo consulta.</p></div></header>
+    <form class="catalogo-busqueda" id="busqueda" role="search" method="get" action="/faqs" aria-label="Buscar en FAQs" novalidate>
+      <div class="field">
+        <label for="consulta">Consulta</label>
+        <input id="consulta" name="consulta" type="search" autocomplete="off" placeholder="Ejemplo: ¿Cuánto tiempo tengo para devolver un producto?" aria-describedby="consulta-ayuda consulta-error">
+        <p class="field-error" id="consulta-error" role="alert" hidden>Escribe una consulta para buscar.</p>
+      </div>
+      <div class="catalogo-busqueda-pie">
+        <fieldset class="opciones">
+          <legend>Tipo de búsqueda</legend>
+          <div class="opciones-lista"><label class="opcion"><input type="radio" name="tipo" value="texto" data-ayuda="Busca las palabras que escribes. Es la mejor para códigos e identificadores, como BIENVENIDA."><span>Texto completo</span></label><label class="opcion"><input type="radio" name="tipo" value="semantica" data-ayuda="Busca por significado, aunque el documento use otras palabras."><span>Semántica</span></label><label class="opcion"><input type="radio" name="tipo" value="hibrida" data-ayuda="Combina las dos: palabras y significado." checked><span>Híbrida</span></label></div>
+          <p class="help" id="consulta-ayuda">Combina las dos: palabras y significado.</p>
+        </fieldset>
+        <div class="catalogo-acciones">
+          <a class="btn btn-tertiary" id="limpiar" href="faqs.html" data-icon="x" hidden>Limpiar</a>
+          <button class="btn btn-primary" id="buscar" type="submit" data-icon="search">Buscar</button>
+        </div>
+      </div>
+    </form>
+    <section class="catalogo-resultados" aria-labelledby="resumen">
+      <div class="catalogo-controles">
+        <h2 id="resumen" aria-live="polite">87 FAQs</h2>
+        <form class="catalogo-selectores" id="criterios" method="get" action="/faqs">
+          <input type="hidden" name="tipo" value="hibrida">
+          <div class="field"><label for="orden">Ordenar por</label><div class="select-wrap"><select id="orden" name="orden"><option value="id" selected>Identificador</option><option value="titulo">Pregunta</option><option value="categoria">Categoría</option><option value="verificacion">Fecha de verificación</option><option value="tamano">Tamaño</option><option value="estado">Estado</option></select><span data-icon="chevron-down" aria-hidden="true"></span></div></div><div class="field"><label for="direccion">Dirección</label><div class="select-wrap"><select id="direccion" name="direccion"><option value="asc" selected>Ascendente</option><option value="desc">Descendente</option></select><span data-icon="chevron-down" aria-hidden="true"></span></div></div><div class="field"><label for="tamano">Por página</label><div class="select-wrap"><select id="tamano" name="tamano"><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select><span data-icon="chevron-down" aria-hidden="true"></span></div></div>
+          <div class="field"><button class="btn btn-secondary" id="aplicar" type="submit">Aplicar</button></div>
+        </form>
+      </div>
+      <div id="avisos"></div>
+      <div class="table-scroll" id="tabla-contenedor" tabindex="0" role="region" aria-label="Lista de FAQs">
+        <table class="data-table catalogo-tabla">
+          <caption class="sr-only">FAQs</caption>
+          <thead><tr><th scope="col" aria-sort="ascending"><a class="orden-columna" href="faqs.html" data-sin-vista data-icon="chevron-up" aria-label="Identificador. Ordenar de forma descendente">Identificador</a></th><th scope="col"><a class="orden-columna" href="faqs.html" data-sin-vista aria-label="Pregunta. Ordenar de forma ascendente">Pregunta</a></th><th scope="col"><a class="orden-columna" href="faqs.html" data-sin-vista aria-label="Categoría. Ordenar de forma ascendente">Categoría</a></th><th scope="col"><span>Alcance</span></th><th scope="col"><a class="orden-columna" href="faqs.html" data-sin-vista aria-label="Verificada. Ordenar de forma ascendente">Verificada</a></th><th scope="col" class="der"><a class="orden-columna" href="faqs.html" data-sin-vista aria-label="Tamaño. Ordenar de forma ascendente">Tamaño</a></th><th scope="col"><a class="orden-columna" href="faqs.html" data-sin-vista aria-label="Estado. Ordenar de forma ascendente">Estado</a></th></tr></thead>
+          <tbody id="filas">
+            <tr><td><span class="mono">FAQ-DESC-009</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Por qué mi código promocional no funciona o deja en cero el descuento de un artículo?</a><span class="celda-secundaria">Información que cambia con el tiempo</span></td><td><span>Descuentos y promociones</span><span class="celda-secundaria">código promocional</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>228</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DESC-010</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Puedo usar los códigos BIENVENIDA o NUBES15 en una tienda física de Wellmart?</a><span class="celda-secundaria">Información que cambia con el tiempo</span></td><td><span>Descuentos y promociones</span><span class="celda-secundaria">restricciones</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>176</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DESC-011</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿En qué consiste la promoción exclusiva para miembros Doble Puntaje de Temporada en Hogar?</a><span class="celda-secundaria">Información que cambia con el tiempo</span></td><td><span>Descuentos y promociones</span><span class="celda-secundaria">promoción</span></td><td><span>Categoría</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>226</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DESC-012</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Me respetan el precio promocional después si un producto se agota durante una oferta?</a><span class="celda-secundaria">Información que cambia con el tiempo</span></td><td><span>Descuentos y promociones</span><span class="celda-secundaria">restricciones</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>191</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DESC-013</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Las promociones o descuentos de temporada son permanentes en los productos o en mi membresía?</a><span class="celda-secundaria">Información que cambia con el tiempo</span></td><td><span>Descuentos y promociones</span><span class="celda-secundaria">descuento</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>237</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DESC-014</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Puedo crear otra cuenta para volver a usar un cupón único o comprar con descuento para revender?</a></td><td><span>Descuentos y promociones</span><span class="celda-secundaria">restricciones</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>178</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DESC-015</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Qué pasa con el descuento de la promoción 3x2 si devuelvo solo una parte de las unidades del pedido?</a><span class="celda-secundaria">Información que cambia con el tiempo</span></td><td><span>Descuentos y promociones</span><span class="celda-secundaria">oferta por cantidad</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>355</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DESC-016</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Atención a clientes puede aplicar un código de descuento a mi orden si olvidé escribirlo al pagar?</a></td><td><span>Descuentos y promociones</span><span class="celda-secundaria">código promocional</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>181</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-neutral"><span data-icon="archive" aria-hidden="true"></span><span>Obsoleta</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-001</span></td><td class="celda-titulo"><a href="faq-detalle.html">¿Cuánto tiempo tengo para devolver un producto comprado en Wellmart?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">elegibilidad</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>209</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-002</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Puedo solicitar la devolución de un pedido antes de que me lo entreguen?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">elegibilidad</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>202</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-003</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿En qué condiciones físicas debe estar un artículo para devolverlo por cambio de opinión?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">elegibilidad</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>221</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-004</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Cómo solicito por internet la devolución de un pedido comprado en la tienda en línea?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">compra en línea</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>259</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-005</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Puedo devolver en una tienda física un pedido que compré en la tienda en línea?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">método de devolución</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>266</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-006</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Quién paga el envío de retorno cuando devuelvo un pedido por paquetería?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">método de devolución</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>239</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-007</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Puedo devolver solo algunas unidades o artículos de mi pedido sin regresar el resto?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">devolución</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>179</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-008</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Qué importe me reembolsan por los productos que devuelvo?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">reembolso</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>233</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-009</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Me reembolsan el costo de envío original cuando devuelvo un pedido?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">reembolso</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>175</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-010</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Cuánto tiempo tarda en emitirse y reflejarse mi reembolso tras una devolución?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">reembolso</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>239</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-011</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿A qué método de pago se envía mi reembolso cuando pagué combinando tarjeta de regalo y tarjeta bancaria?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">reembolso</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>271</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-012</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Cómo puedo devolver un producto que compré en una tienda física de Wellmart?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">compra en tienda</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>230</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-013</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Puedo devolver en Wellmart un producto de la marca comprado en otra tienda o distribuidor autorizado?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">excepciones</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>238</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-014</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Cómo funciona la devolución de un obsequio cuando cuento con recibo de regalo?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">devolución</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>250</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-015</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Cómo puedo cambiar un producto por otra fragancia?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">cambio</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>243</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-016</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Qué hago si recibí un producto defectuoso, equivocado o dañado en el envío?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">devolución</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>257</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+            <tr><td><span class="mono">FAQ-DEVO-017</span></td><td class="celda-titulo"><a href="faq-detalle.html" data-sin-vista="La maqueta solo incluye el detalle de FAQ-DEVO-001.">¿Puedo pedir un ajuste de precio si el producto que compré baja de precio días después?</a></td><td><span>Devoluciones</span><span class="celda-secundaria">reembolso</span></td><td><span>General</span></td><td class="celda-fecha">10 dic 2026</td><td class="num"><span>260</span><span class="celda-secundaria">caracteres</span></td><td><span class="badge badge-success"><span data-icon="circle-check" aria-hidden="true"></span><span>Vigente</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <nav class="pagination" id="paginacion" aria-label="Páginas de FAQs">
+        <p class="pagination-summary">26–50 de 87</p>
+        <div class="pagination-buttons"><a class="btn btn-tertiary" href="faqs.html" data-sin-vista data-icon="chevron-left">Anterior</a><a class="btn btn-tertiary page-number" href="faqs.html" aria-label="Página 1" data-sin-vista>1</a><a class="btn btn-tertiary page-number" href="faqs.html" aria-label="Página 2" aria-current="page">2</a><a class="btn btn-tertiary page-number" href="faqs.html" aria-label="Página 3" data-sin-vista>3</a><a class="btn btn-tertiary page-number" href="faqs.html" aria-label="Página 4" data-sin-vista>4</a><a class="btn btn-tertiary" href="faqs.html" data-sin-vista data-icon="chevron-right">Siguiente</a></div>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

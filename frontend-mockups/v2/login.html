@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inicio de sesión de operadores en Wellmart ROC (Retail Operations Copilot).">
+  <title>Iniciar sesión | Wellmart ROC</title>
+  <link rel="stylesheet" href="css/wellmart.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/acceso.css">
+  <script src="js/iconos.js" defer></script>
+  <script src="js/acceso.js" defer></script>
+  <script src="js/estatico.js" defer></script>
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#login-form">Saltar al formulario</a>
+  <main class="acceso" id="contenido">
+    <section class="acceso-idea" aria-labelledby="home-title">
+      <div>
+        <h1 id="home-title">Tu copiloto de operaciones de atención</h1>
+        <p class="home-lead">Consulta políticas y preguntas frecuentes vigentes, verifica pedidos en modo de solo lectura y conserva el contexto de cada cliente. Cada respuesta llega con el pasaje que la respalda.</p>
+      </div>
+      <figure class="muestra">
+        <p class="muestra-afirmacion">Sí, aún estás dentro del plazo: son 30 días naturales desde la entrega y han pasado 21.</p>
+        <div class="muestra-pasaje">
+          <blockquote><mark>Dispones de un plazo único de 30 días naturales contados a partir de la fecha de entrega registrada del pedido</mark> para solicitar la devolución de uno o varios artículos elegibles.</blockquote>
+          <figcaption><span class="mono">POL-DEVO-001, sección 2</span></figcaption>
+        </div>
+      </figure>
+    </section>
+
+    <div class="acceso-entrada">
+      <header class="home-topbar">
+        <a class="brand home-brand" href="login.html" aria-label="Wellmart ROC, inicio de sesión"><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span></a>
+      </header>
+      <section class="login-card" aria-labelledby="login-title">
+        <h2 id="login-title">Acceso de operadores</h2>
+        <p class="muted">Ingresa con tus credenciales asignadas de Wellmart ROC.</p>
+        <div class="login-alerts" id="login-alerts"></div>
+        <form class="stack login-form" id="login-form" method="post" action="/login" novalidate>
+          <div class="field">
+            <label for="login-user">Usuario</label>
+            <input id="login-user" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" aria-describedby="login-user-error" required>
+            <p class="field-error" id="login-user-error" hidden><span></span></p>
+          </div>
+          <div class="field">
+            <label for="login-password">Contraseña</label>
+            <div class="password-wrap">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="72" aria-describedby="login-password-error" required>
+              <button class="btn btn-tertiary btn-icon password-toggle" id="toggle-password" type="button" aria-label="Mostrar contraseña" aria-pressed="false" data-icon="eye"></button>
+            </div>
+            <p class="field-error" id="login-password-error" hidden><span></span></p>
+          </div>
+          <button class="btn btn-primary full" id="login-submit" type="submit" data-icon="login"><span id="login-submit-label">Entrar</span></button>
+        </form>
+        <p class="home-security-note">Uso exclusivo para operadores autorizados. Por seguridad, la sesión caduca tras 8 horas de inactividad.</p>
+      </section>
+      <footer class="home-footer"><p>Wellmart Care Stores. Sistema interno de atención, 2026.</p></footer>
+    </div>
+  </main>
+</body>
+</html>

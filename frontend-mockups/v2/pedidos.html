@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pedidos del cliente identificado, en modo de solo lectura.">
+  <title>Pedidos del cliente | Wellmart ROC</title>
+  <link rel="stylesheet" href="css/wellmart.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/paginas.css">
+  <script src="js/iconos.js" defer></script>
+  <script src="js/acceso.js" defer></script>
+  <script src="js/interfaz.js" defer></script>
+  <script src="js/estatico.js" defer></script>
+</head>
+<body class="app" data-page="pedidos">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="carril">
+    <header class="topbar app-topbar">
+      <div class="topbar-start">
+        <button class="btn btn-secondary nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="app-nav" data-icon="menu-2"><span>Menú</span></button>
+        <a class="brand" href="home.html" aria-label="Wellmart ROC, espacio de atención">
+          <span class="brand-reducida" aria-hidden="true">W</span><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
+        </a>
+      </div>
+      <details class="cuenta">
+        <summary aria-label="Cuenta de Operador Demo"><span class="initials" id="agent-initials" aria-hidden="true">OD</span></summary>
+        <div class="cuenta-panel">
+          <div class="operator" id="operator">
+            <span class="operator-text">
+              <span class="operator-name" id="agent-name">Operador Demo</span>
+              <span class="operator-user mono" id="agent-username">operador.demo</span>
+            </span>
+          </div>
+          <p class="session-status" id="session-status"><span data-icon="circle-check" aria-hidden="true"></span><span>Sesión activa</span></p>
+          <form class="logout-form" method="post" action="/logout">
+            <button class="btn btn-tertiary" id="logout-submit" type="submit" data-icon="logout"><span>Cerrar sesión</span></button>
+          </form>
+        </div>
+      </details>
+    </header>
+    <nav class="app-nav" id="app-nav" aria-label="Navegación principal">
+      <div class="app-nav-inner">
+        <div class="app-nav-items">
+          <a class="app-nav-item" href="home.html" id="nav-home" data-icon="message-circle"><span class="nav-label">Conversación</span></a>
+          <a class="app-nav-item" href="pedidos.html" id="nav-orders" data-icon="package" aria-current="page"><span class="nav-label">Pedidos</span></a>
+          <a class="app-nav-item" href="faqs.html" id="nav-faqs" data-icon="help-circle"><span class="nav-label">FAQs</span></a>
+          <a class="app-nav-item" href="politicas.html" id="nav-policies" data-icon="book-2"><span class="nav-label">Políticas</span></a>
+          <a class="app-nav-item" href="historial.html" id="nav-history" data-icon="clock"><span class="nav-label">Historial</span></a>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <main class="clientes-pedidos-main" id="contenido">
+    <div class="page-actions-top"><a class="btn btn-secondary" href="home.html" data-icon="arrow-left">Volver a la consulta</a></div>
+    <header class="page-header"><div><h1>Pedidos del cliente</h1><p>Ana Solís · Cliente 1</p></div></header>
+    <section class="order-section" aria-labelledby="orders-list-title">
+      <div class="order-list-caption"><h2 id="orders-list-title">Historial de pedidos</h2><span class="muted">1 pedido</span></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="orders-list-title">
+        <table class="data-table">
+          <caption>Pedidos ordenados del más reciente al más antiguo</caption>
+          <thead><tr><th scope="col">Folio</th><th scope="col">Estado</th><th scope="col">Fecha</th><th scope="col">Entrega</th><th scope="col" class="der">Total</th></tr></thead>
+          <tbody><tr><td><a class="folio-link" href="pedido-detalle.html">WM-0016</a></td><td><span class="state-badge state-primary"><span data-icon="truck-delivery" aria-hidden="true"></span><span>Enviada</span></span></td><td><time datetime="2026-12-08T12:00-06:00">8 dic 2026, 12:00:00 CST (UTC−06:00)</time></td><td><span class="state-badge state-primary"><span data-icon="truck-delivery" aria-hidden="true"></span><span>Envío a domicilio</span></span></td><td class="money">395.10 MXN</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
