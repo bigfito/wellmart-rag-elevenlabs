@@ -1,0 +1,268 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  java:
+    name: Java 25.0.5
+    runs-on: ubuntu-24.04
+    outputs:
+      clases: ${{ steps.surefire.outputs.clases }}
+      pruebas: ${{ steps.surefire.outputs.pruebas }}
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 25.0.5
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25.0.5"
+          cache: maven
+
+      - name: Configurar Node 24.23.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.23.0"
+
+      - name: Ejecutar pruebas Java y validar Surefire
+        id: surefire
+        shell: bash
+        run: |
+          chmod +x mvnw
+          set +e
+          salida="$(node scripts/ci/exigir-surefire.mjs -- ./mvnw -B verify -Dlogging.level.org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration=OFF 2>/dev/null)"
+          codigo=$?
+          set -e
+          printf '%s\n' "$salida"
+          if [ "$codigo" -ne 0 ]; then
+            exit "$codigo"
+          fi
+          clases="$(printf '%s\n' "$salida" | sed -n 's/^Surefire: clases=\([0-9][0-9]*\) pruebas=\([0-9][0-9]*\)$/\1/p')"
+          pruebas="$(printf '%s\n' "$salida" | sed -n 's/^Surefire: clases=\([0-9][0-9]*\) pruebas=\([0-9][0-9]*\)$/\2/p')"
+          echo "clases=${clases}" >> "$GITHUB_OUTPUT"
+          echo "pruebas=${pruebas}" >> "$GITHUB_OUTPUT"
+
+      - name: Comprobar informes Surefire antes de publicar
+        shell: bash
+        run: |
+          shopt -s nullglob
+          archivos=(target/surefire-reports/*.txt)
+          if [ "${#archivos[@]}" -eq 0 ]; then
+            echo "No se encontraron informes target/surefire-reports/*.txt" >&2
+            exit 1
+          fi
+          for archivo in "${archivos[@]}"; do
+            if [ ! -r "$archivo" ]; then
+              echo "Archivo ilegible: $archivo" >&2
+              exit 1
+            fi
+            if grep -qiE 'Using generated security password' "$archivo"; then
+              echo "Aviso de contraseña efímera detectado en: $archivo" >&2
+              exit 1
+            fi
+          done
+
+      - name: Publicar informes Surefire
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/*.txt
+          retention-days: 14
+          if-no-files-found: error
+
+  node:
+    name: Node 24.23.0
+    runs-on: ubuntu-24.04
+    outputs:
+      archivos: ${{ steps.node.outputs.archivos }}
+      casos: ${{ steps.node.outputs.casos }}
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 24.23.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.23.0"
+
+      - name: Ejecutar pruebas Node (Linux)
+        id: node
+        shell: bash
+        run: |
+          salida="$(node scripts/ci/ejecutar-node.mjs --plataforma linux)"
+          printf '%s\n' "$salida"
+          archivos="$(printf '%s\n' "$salida" | sed -n 's/^Pruebas Node: archivos=\([0-9][0-9]*\) casos=\([0-9][0-9]*\)$/\1/p')"
+          casos="$(printf '%s\n' "$salida" | sed -n 's/^Pruebas Node: archivos=\([0-9][0-9]*\) casos=\([0-9][0-9]*\)$/\2/p')"
+          echo "archivos=${archivos}" >> "$GITHUB_OUTPUT"
+          echo "casos=${casos}" >> "$GITHUB_OUTPUT"
+
+  python:
+    name: Python 3.13.14 y uv 0.13.13
+    runs-on: ubuntu-24.04
+    outputs:
+      corpus: ${{ steps.python.outputs.corpus }}
+      migracion: ${{ steps.python.outputs.migracion }}
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 24.23.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.23.0"
+
+      - name: Configurar Python 3.13.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13.14"
+
+      - name: Configurar uv 0.13.13
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.13"
+
+      - name: Ejecutar pruebas Python (corpus y migración)
+        id: python
+        shell: bash
+        run: |
+          salida_corpus="$(node scripts/ci/ejecutar-python.mjs corpus)"
+          printf '%s\n' "$salida_corpus"
+          uv venv --python 3.13.14 target/venv-ci
+          uv pip install --python target/venv-ci/bin/python -r migration/requirements.txt
+          salida_migracion="$(node scripts/ci/ejecutar-python.mjs migracion target/venv-ci/bin/python)"
+          printf '%s\n' "$salida_migracion"
+          corpus="$(printf '%s\n' "$salida_corpus" | sed -n 's/^corpus: pruebas=\([0-9][0-9]*\)$/\1/p')"
+          migracion="$(printf '%s\n' "$salida_migracion" | sed -n 's/^migracion: pruebas=\([0-9][0-9]*\)$/\1/p')"
+          echo "corpus=${corpus}" >> "$GITHUB_OUTPUT"
+          echo "migracion=${migracion}" >> "$GITHUB_OUTPUT"
+
+  documentos:
+    name: Documentación pública
+    runs-on: ubuntu-24.04
+    outputs:
+      documentos: ${{ steps.enlaces.outputs.documentos }}
+    steps:
+      - name: Descargar repositorio con historial completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node 24.23.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.23.0"
+
+      - name: Verificar enlaces y anclas
+        id: enlaces
+        shell: bash
+        run: |
+          salida="$(node scripts/ci/verificar-enlaces.mjs)"
+          printf '%s\n' "$salida"
+          documentos="$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.documentos ?? "");' "$salida")"
+          echo "documentos=${documentos}" >> "$GITHUB_OUTPUT"
+
+  contratos:
+    name: Contratos PowerShell y Node de Windows
+    runs-on: windows-2022
+    outputs:
+      archivos: ${{ steps.node.outputs.archivos }}
+      casos: ${{ steps.node.outputs.casos }}
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 24.23.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.23.0"
+
+      - name: Ejecutar pruebas Node (Windows)
+        id: node
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $salida = (& node scripts/ci/ejecutar-node.mjs --plataforma windows | Out-String).Trim()
+          Write-Output $salida
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($salida -match 'Pruebas Node: archivos=(\d+) casos=(\d+)') {
+            "archivos=$($Matches[1])" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            "casos=$($Matches[2])" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          }
+
+      - name: Ejecutar contratos PowerShell
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci/contratos.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  resumen:
+    name: Resumen
+    runs-on: ubuntu-24.04
+    needs:
+      - java
+      - node
+      - python
+      - documentos
+      - contratos
+    if: always()
+    steps:
+      - name: Validar resultados y totales
+        shell: bash
+        env:
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          RESULTADO_JAVA: ${{ needs.java.result }}
+          RESULTADO_NODE: ${{ needs.node.result }}
+          RESULTADO_PYTHON: ${{ needs.python.result }}
+          RESULTADO_DOCUMENTOS: ${{ needs.documentos.result }}
+          RESULTADO_CONTRATOS: ${{ needs.contratos.result }}
+          JAVA_CLASES: ${{ needs.java.outputs.clases }}
+          JAVA_PRUEBAS: ${{ needs.java.outputs.pruebas }}
+          NODE_LINUX_ARCHIVOS: ${{ needs.node.outputs.archivos }}
+          NODE_LINUX_CASOS: ${{ needs.node.outputs.casos }}
+          NODE_WINDOWS_ARCHIVOS: ${{ needs.contratos.outputs.archivos }}
+          NODE_WINDOWS_CASOS: ${{ needs.contratos.outputs.casos }}
+          PYTHON_CORPUS: ${{ needs.python.outputs.corpus }}
+          PYTHON_MIGRACION: ${{ needs.python.outputs.migracion }}
+          DOCUMENTOS: ${{ needs.documentos.outputs.documentos }}
+        run: |
+          echo "url=${URL:-}"
+          echo "sha=${SHA:-}"
+          echo "java=${RESULTADO_JAVA:-} java_clases=${JAVA_CLASES:-} java_pruebas=${JAVA_PRUEBAS:-}"
+          echo "node=${RESULTADO_NODE:-} node_linux_archivos=${NODE_LINUX_ARCHIVOS:-} node_linux_casos=${NODE_LINUX_CASOS:-}"
+          echo "python=${RESULTADO_PYTHON:-} python_corpus=${PYTHON_CORPUS:-} python_migracion=${PYTHON_MIGRACION:-}"
+          echo "documentos=${RESULTADO_DOCUMENTOS:-} documentos_revisados=${DOCUMENTOS:-}"
+          echo "contratos=${RESULTADO_CONTRATOS:-} node_windows_archivos=${NODE_WINDOWS_ARCHIVOS:-} node_windows_casos=${NODE_WINDOWS_CASOS:-}"
+
+          fallo=0
+          for clave in JAVA NODE PYTHON DOCUMENTOS CONTRATOS; do
+            var="RESULTADO_${clave}"
+            valor="${!var:-}"
+            if [ "$valor" != "success" ]; then
+              echo "Fallo en ${clave,,}: ${valor:-"(vacío)"}" >&2
+              fallo=1
+            fi
+          done
+          for total in JAVA_CLASES JAVA_PRUEBAS NODE_LINUX_ARCHIVOS NODE_LINUX_CASOS NODE_WINDOWS_ARCHIVOS NODE_WINDOWS_CASOS PYTHON_CORPUS PYTHON_MIGRACION DOCUMENTOS; do
+            valor="${!total:-}"
+            if [[ ! "$valor" =~ ^[1-9][0-9]*$ ]]; then
+              echo "Total inválido ${total}=${valor:-"(vacío)"}" >&2
+              fallo=1
+            fi
+          done
+          exit "$fallo"
