@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -36,6 +37,7 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.ClassPathResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -936,5 +938,92 @@ class CopilotoServiceTests {
                 "policy", "returns", 1, "global", "es", "2026-12-10", "2026-01-01", null,
                 "active", 1, false, new OrigenHibrido(1, 1, puntajeSemantico)
         );
+    }
+
+    @Test
+    void conexionEnInglesSinDatosYRespaldoEnElIdiomaDeLaPeticion() {
+        var modelo = new AtomicReference<>("Hello, I’m Copiloto ROC. How can I help?");
+        var servicio = crearServicio(prompt -> modeloOk(modelo.get()).call(prompt), true);
+        assertThat(servicio.generarSaludo(910001L, Locale.US)).contains("Hello");
+        assertThat(ultimoPromptEnviado.get().getContents())
+                .contains("When connecting", "A customer has been identified", "plain text")
+                .doesNotContain("910001", "respuestaDirecta", "RULES FOR INQUIRIES");
+        servicio.generarSaludo(null, Locale.UK);
+        assertThat(ultimoPromptEnviado.get().getContents()).contains("No customer has been identified");
+        modelo.set("Thanks for your time. Goodbye.");
+        assertThat(servicio.generarDespedida(Locale.US)).isEqualTo(modelo.get());
+        assertThat(ultimoPromptEnviado.get().getContents()).contains("When disconnecting", "The conversation is ending now.");
+        modelo.set("Another question?");
+        assertThat(servicio.generarDespedida(Locale.ENGLISH)).contains("Thank you");
+        assertThat(MensajeConexion.SALUDO.respaldo(Locale.US)).startsWith("Hello");
+        assertThat(MensajeConexion.SALUDO.respaldo(Locale.forLanguageTag("es-MX"))).startsWith("Hola");
+        assertThat(MensajeConexion.DESPEDIDA.validar("{}", Locale.ENGLISH)).startsWith("Thank you");
+        assertThat(MensajeConexion.SALUDO.leer("Hello, operator.")).isEqualTo("Hello, operator.");
+        assertThatThrownBy(() -> MensajeConexion.SALUDO.validar("My password is private.", Locale.US))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"What is the status of order WM-0016?", "Tracking number?", "My order",
+            "Check my order status", "Where’s my package?", "WM-0016", "Show the customer's orders"})
+    void sinClienteEnInglesNoRevelaFoliosNiLlamaAMongoOAlModelo(String consulta) {
+        var servicio = crearServicio(modeloQueFallaSiSeLlama(), true);
+        var r = servicio.responder(consulta, TipoBusqueda.HIBRIDA, null, null, Locale.US);
+        assertThat(r.mensaje()).startsWith("Identify the customer").doesNotContain("WM-", "0016", "cliente");
+        assertThat(r.fuentesEnviadas()).isEmpty();
+        assertThat(r.citasVerificadas()).isEmpty();
+        assertThat(r.textoParaCopiar()).isEmpty();
+        verifyNoInteractions(busquedaService);
+    }
+
+    @Test
+    void intencionEnAmbosIdiomasDistingueSaludoMixtoFolioRecuerdoYDeporte() {
+        assertThat(IntencionConversacion.clasificar("Hi, how can you help me?")).isEqualTo(IntencionConversacion.CAPACIDADES);
+        assertThat(IntencionConversacion.clasificar("Hello, how long do returns take?")).isEqualTo(IntencionConversacion.CONSULTA);
+        assertThat(IntencionConversacion.clasificar("What was my first question?")).isEqualTo(IntencionConversacion.RECUERDO);
+        assertThat(IntencionConversacion.clasificar("What did I ask in the last conversation?")).isEqualTo(IntencionConversacion.CONSULTA);
+        assertThat(IntencionConversacion.pedidoConFolio("order WM-0002")).contains("WM-0002");
+        assertThat(IntencionConversacion.pedidoConFolio("order WM-0002 and WM-0003")).isEmpty();
+        assertThat(IntencionConversacion.pedidoConFolio("order WM-0002-other")).isEmpty();
+        assertThat(IntencionConversacion.pideGuiaDelPedidoAnterior("And the tracking number?")).isTrue();
+        assertThat(IntencionConversacion.pideOrientacionDevoluciones("What is your return policy?")).isTrue();
+        assertThat(IntencionConversacion.skuParaPrecio("How much is WM-CC-2402?")).contains("WM-CC-2402");
+        assertThat(IntencionConversacion.requiereCliente("How much is WM-CC-2402?")).isFalse();
+        var servicio = crearServicio(modeloQueFallaSiSeLlama(), true);
+        var pedido = servicio.responder("Order status", TipoBusqueda.HIBRIDA, 1L, null, Locale.US);
+        assertThat(pedido.respuestaDirecta().getFirst().texto()).contains("order number");
+        var ajeno = servicio.responder("Who won the soccer World Cup?", TipoBusqueda.HIBRIDA, null, null, Locale.US);
+        assertThat(ajeno.mensaje()).startsWith("I can only help").doesNotContainPattern("\\d");
+    }
+
+    @Test
+    void alternaIdiomaSinReescribirElTurnoAnteriorNiContaminarElHilo() {
+        var servicio = crearServicio(modeloQueFallaSiSeLlama(), true);
+        var anterior = LocaleContextHolder.getLocaleContext();
+        var en = servicio.responder("Hello", TipoBusqueda.HIBRIDA, 1L, "misma", Locale.US);
+        var es = servicio.responder("Hola", TipoBusqueda.HIBRIDA, 1L, "misma", Locale.forLanguageTag("es-MX"));
+        assertThat(en.respuestaDirecta().getFirst().texto()).startsWith("Hello");
+        assertThat(es.respuestaDirecta().getFirst().texto()).startsWith("¡Hola!");
+        assertThat(LocaleContextHolder.getLocaleContext()).isSameAs(anterior);
+    }
+
+    @Test
+    void verificaFuentesInglesasYConservaContratoJsonDelTurno() {
+        String pasaje = "You don’t need to open the package.";
+        var faq = new ResultadoFuente(1, 0.99, "FAQ-DEVO-001", ColeccionConocimiento.FAQ,
+                "FAQ-DEVO-001", null, "Returns", null, pasaje, null, pasaje, "faq", "returns",
+                null, null, "en", "2026-12-10", null, null, "activo", 5, false, null);
+        buscarDevuelve(List.of(crearFaq("FAQ-DEVO-001", "Texto de otro idioma"), faq), List.of());
+        String json = """
+                {"informacionSuficiente":true,"respuestaDirecta":[{"texto":"You don't need to open the package.",
+                "tipo":"FUENTE","fuenteId":"FAQ-DEVO-001","citaTextual":"You don’t need to open the package."}],
+                "detalles":[],"condiciones":[],"explicacion":"","propuestaMemoria":null,"motivoEscalamiento":null}
+                """;
+        var respuesta = crearServicio(modeloOk(json), true)
+                .responder("Should I open the package?", TipoBusqueda.HIBRIDA, null, null, Locale.US);
+        assertThat(ultimoPromptEnviado.get().getContents()).contains("RULES FOR INQUIRIES", "CURRENT SOURCES",
+                "OPERATOR INQUIRY", "citaTextual", "propuestaMemoria", "motivoEscalamiento", pasaje)
+                .doesNotContain("Texto de otro idioma", "CONSULTA DEL OPERADOR", "FUENTES VIGENTES", "REGLAS PARA CONSULTAS");
+        assertThat(respuesta.citasVerificadas()).hasSize(1);
     }
 }

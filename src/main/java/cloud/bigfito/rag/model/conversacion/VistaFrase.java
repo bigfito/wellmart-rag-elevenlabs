@@ -62,11 +62,11 @@ public record VistaFrase(
 
     /** Los turnos antiguos conservan la referencia aunque no tengan ficha en citaTextual. */
     public boolean esProducto() {
-        return esDato && etiquetaCita != null && etiquetaCita.startsWith("producto:");
+        return esDato && etiquetaCita != null && (etiquetaCita.startsWith("producto:") || etiquetaCita.startsWith("product:"));
     }
 
     public boolean esConversacion() {
-        return !esFuente && !esDato && !esMemoria && ETIQUETA_CONVERSACION.equals(etiquetaCita);
+        return !esFuente && !esDato && !esMemoria && Mensajes.esEtiqueta(etiquetaCita, "chat.recuerdo");
     }
 
     public String etiquetaVisible() {
@@ -80,6 +80,8 @@ public record VistaFrase(
             int separador = etiquetaCita.indexOf(':');
             if (separador > 0) {
                 String tipo = etiquetaCita.substring(0, separador);
+                if ("product".equals(tipo)) tipo = "producto";
+                if ("order".equals(tipo)) tipo = "pedido";
                 if ("pedido".equals(tipo) || "producto".equals(tipo)) {
                     return Mensajes.texto("dato." + tipo) + etiquetaCita.substring(separador);
                 }
@@ -89,9 +91,10 @@ public record VistaFrase(
     }
 
     public String evidenciaVisible() {
-        return esProducto() && citaTextual != null
-                ? citaTextual.replace(" · " + Mensajes.es("dato.precio") + " ", " · " + Mensajes.texto("dato.precio") + " ")
-                : citaTextual;
+        if (!esProducto() || citaTextual == null) return citaTextual;
+        String anterior = Mensajes.fuente().getMessage("dato.precio", null,
+                java.util.Locale.ENGLISH.equals(Mensajes.idioma()) ? java.util.Locale.forLanguageTag("es") : java.util.Locale.ENGLISH);
+        return citaTextual.replace(" · " + anterior + " ", " · " + Mensajes.texto("dato.precio") + " ");
     }
 
     private static String enlace(String referencia) {

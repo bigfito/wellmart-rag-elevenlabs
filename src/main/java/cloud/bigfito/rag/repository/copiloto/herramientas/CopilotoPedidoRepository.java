@@ -101,7 +101,7 @@ public class CopilotoPedidoRepository {
 
     private static String catalogoSql() {
         return """
-                SELECT sku, %s, %s, %s, peso_gramos, %s, moneda, precio_lista
+                SELECT sku, %s, %s, %s, peso_gramos, %s, %s, moneda, precio_lista
                   FROM retail.v_precio_producto
                  WHERE pais = :pais
                  ORDER BY categoria, linea, nombre
@@ -109,7 +109,8 @@ public class CopilotoPedidoRepository {
                         ColumnasIdioma.nombre(),
                         ColumnasIdioma.linea(),
                         ColumnasIdioma.tamano(),
-                        ColumnasIdioma.categoria()
+                        ColumnasIdioma.categoria(),
+                        ColumnasIdioma.pais()
                 );
     }
 

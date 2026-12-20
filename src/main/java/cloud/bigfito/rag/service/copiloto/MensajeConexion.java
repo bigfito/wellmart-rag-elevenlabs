@@ -2,9 +2,12 @@ package cloud.bigfito.rag.service.copiloto;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.service.memoriacliente.FiltroPrivacidadMemoria;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -46,13 +49,24 @@ public enum MensajeConexion {
 
     /** Mensaje local sin datos de la conversación ni suposiciones sobre el cliente. */
     public String respaldo() {
-        return respaldo;
+        return respaldo(Mensajes.idioma());
+    }
+
+    public String respaldo(Locale locale) {
+        if (!"en".equals(locale.getLanguage())) return respaldo;
+        return this == SALUDO
+                ? "Hello, I’m Copiloto ROC, Wellmart’s AI agent. How can I help you?"
+                : "Thank you for the conversation. This session is now ending.";
     }
 
     /** Un saludo inválido permite reintentar la conexión. La despedida nunca impide cerrar. */
     public String validar(@Nullable String salida) {
+        return validar(salida, Mensajes.idioma());
+    }
+
+    public String validar(@Nullable String salida, Locale locale) {
         if (this == DESPEDIDA) {
-            return leer(salida);
+            return normalizar(salida).orElseGet(() -> respaldo(locale));
         }
         return normalizar(salida).orElseThrow(
                 () -> new IllegalStateException("El modelo no devolvió un saludo utilizable."));
@@ -60,7 +74,7 @@ public enum MensajeConexion {
 
     /** Una conversación existente conserva su estado aunque el mensaje antiguo sea irrecuperable. */
     public String leer(@Nullable String salida) {
-        return normalizar(salida).orElse(respaldo);
+        return normalizar(salida).orElseGet(this::respaldo);
     }
 
     private Optional<String> normalizar(@Nullable String salida) {

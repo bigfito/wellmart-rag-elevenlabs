@@ -3,7 +3,6 @@ package cloud.bigfito.rag.model.conversacion;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.Locale;
 
 import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
@@ -118,19 +117,24 @@ public record VistaTurno(
 
     /** Conserva el título genérico para avisos anteriores y consultas sin respaldo documental. */
     public String tituloSinInformacion() {
-        return switch (mensaje) {
-            case RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE -> Mensajes.texto("chat.identificacion");
-            case RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS -> Mensajes.texto("chat.acceso");
-            case RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO -> Mensajes.texto("chat.pedido");
-            case null, default -> Mensajes.texto("chat.insuficiente");
-        };
+        String clave = claveAvisoPedido();
+        return Mensajes.texto(switch (clave) {
+            case "aviso.identificar" -> "chat.identificacion";
+            case "aviso.privacidad" -> "chat.acceso";
+            case "aviso.falloPedido" -> "chat.pedido";
+            default -> "chat.insuficiente";
+        });
     }
 
-    /** Los avisos de pedido ya incluyen el siguiente paso para el operador. */
+    private String claveAvisoPedido() {
+        for (String clave : List.of("aviso.identificar", "aviso.privacidad", "aviso.falloPedido")) {
+            if (Mensajes.esEtiqueta(mensaje, clave)) return clave;
+        }
+        return "";
+    }
+
     public boolean esAvisoPedido() {
-        return esSinInformacion() && (RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE.equals(mensaje)
-                || RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS.equals(mensaje)
-                || RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO.equals(mensaje));
+        return esSinInformacion() && !claveAvisoPedido().isEmpty();
     }
 
     /** Los turnos históricos conservan las etiquetas originales en el JSON de memoria. */
@@ -153,31 +157,24 @@ public record VistaTurno(
 
     public boolean cancelada() {
         return esSinInformacion()
-                && (Mensajes.es("chat.cancelada").equals(mensaje) || "pregunta_cancelada".equals(mensaje));
+                && (Mensajes.esEtiqueta(mensaje, "chat.cancelada") || "pregunta_cancelada".equals(mensaje));
     }
 
     public String mensajeVisible() {
         if (cancelada()) {
             return Mensajes.texto("chat.cancelada");
         }
-        if (Mensajes.es("aviso.sinInformacion").equals(mensaje)) {
-            return Mensajes.texto("aviso.sinInformacion");
-        }
-        return switch (mensaje) {
-            case RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE -> Mensajes.texto("aviso.identificar");
-            case RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS -> Mensajes.texto("aviso.privacidad");
-            case RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO -> Mensajes.texto("aviso.falloPedido");
-            case null, default -> mensaje;
-        };
+        String clave = claveAvisoPedido();
+        return clave.isEmpty() ? Mensajes.etiqueta(mensaje, "aviso.sinInformacion") : Mensajes.texto(clave);
     }
 
     public String falloVisible() {
-        return Mensajes.es("aviso.modelo").equals(avisoFalloModelo) ? Mensajes.texto("aviso.modelo") : avisoFalloModelo;
+        return Mensajes.etiqueta(avisoFalloModelo, "aviso.modelo");
     }
 
     /** En un turno antiguo sin estructura se conserva íntegramente la copia original. */
     public String copiaVisible() {
-        if (!Locale.ENGLISH.equals(Mensajes.idioma()) || textoParaCopiar == null || textoParaCopiar.isBlank()
+        if (textoParaCopiar == null || textoParaCopiar.isBlank()
                 || respuestaDirecta == null || respuestaDirecta.isEmpty()) {
             return textoParaCopiar;
         }

@@ -39,18 +39,16 @@ public record VistaAvisoEscalamiento(String motivo, @Nullable String canal, Stri
     /** Las etiquetas de escalamiento son fijas. Se preservan el correo y los motivos libres. */
     public static String etiqueta(String valor) {
         if (valor != null) {
-            for (String clave : ETIQUETAS) {
-                String es = Mensajes.es(clave);
-                if (valor.equals(es) || valor.startsWith(es + " (")) {
-                    return Mensajes.texto(clave) + valor.substring(es.length());
-                }
-            }
+            int separador = valor.indexOf(" (");
+            String etiqueta = separador < 0 ? valor : valor.substring(0, separador);
+            return Mensajes.etiqueta(etiqueta, ETIQUETAS.toArray(String[]::new))
+                    + valor.substring(etiqueta.length());
         }
         return valor;
     }
 
     private static final List<String> ETIQUETAS = List.of(
-            "motivo.fraude", "motivo.seguridad", "motivo.cargo", "motivo.cuenta", "motivo.salud",
+            "motivo.revision", "motivo.fraude", "motivo.seguridad", "motivo.cargo", "motivo.cuenta", "motivo.salud",
             "motivo.calidad", "motivo.producto", "motivo.puntos", "motivo.fidelidad", "motivo.pedido",
             "motivo.operaciones", "motivo.reembolso", "motivo.excepcion", "motivo.conflicto");
 

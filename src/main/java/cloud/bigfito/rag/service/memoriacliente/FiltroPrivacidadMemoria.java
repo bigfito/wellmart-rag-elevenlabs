@@ -181,6 +181,13 @@ public final class FiltroPrivacidadMemoria {
      * @param texto              el texto propuesto
      * @param nombresDelCliente  nombre y apellidos del cliente identificado; no se guardan ni se registran
      */
+    private static final Pattern DATOS_SENSIBLES_EN = Pattern.compile(
+            "\\b(?:passwords?|passcodes?|security code|social security number|credit card number|debit card number"
+            + "|card details|bank account|routing number|phone number|email address|home address|street address"
+            + "|my name is|customer(?:'s| s)? name is|diagnosed with|allergic to|medical history|medication"
+            + "|rash|swelling|shortness of breath|allergic reaction)\\b"
+            + "|\\b\\d{1,6} (?:[a-z]+ ){1,4}(?:street|avenue|road|boulevard|lane|drive)\\b");
+
     public static Optional<String> motivoDeRechazo(String texto, Collection<String> nombresDelCliente) {
         if (texto == null || texto.isBlank()) {
             return Optional.of("está vacío");
@@ -189,6 +196,9 @@ public final class FiltroPrivacidadMemoria {
             return Optional.of("lleva un correo");
         }
         String normalizado = normalizar(texto);
+        if (DATOS_SENSIBLES_EN.matcher(normalizado).find()) {
+            return Optional.of("lleva información personal o sensible");
+        }
         String sinFolios = FOLIO_O_GUIA.matcher(normalizado).replaceAll(" ; ");
         String sinDatosDeNegocio = ocultarDatosDeNegocio(normalizado);
         if (IDENTIFICACION_FORMATO.matcher(normalizado).find()) {

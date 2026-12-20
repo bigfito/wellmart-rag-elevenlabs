@@ -349,3 +349,23 @@ for (const idioma of ["es", "en"]) {
     assert.equal(panel.querySelector("a").textContent, idioma === "en" ? "View full details" : "Ver ficha completa");
   });
 }
+
+test("EN abre Customer memory sin ID y mantiene el SKU y el precio al recuperar un turno SSE", () => {
+  const inicial = referencia({ memoriaCliente: "true" });
+  const { panel, chat, body, api, eventos } = entorno({ inicial, idioma: "en", conPestanas: true });
+  activar(eventos, inicial.boton, 0);
+  assert.equal(body.querySelector("#panel-memoria").hidden, false);
+  assert.equal(body.querySelector(".sr-only").textContent, "Customer memory opened.");
+  const precio = referencia({
+    producto: "true", cite: "product:WM-CC-2402", citaTextual: "Night Cedar · Mexico · List price 349.00 MXN"
+  });
+  chat.append(precio.fila);
+  api.sincronizar(precio.fila);
+  activar(eventos, precio.boton, 0);
+  assert.equal(panel.hidden, false);
+  assert.match(panel.textContent, /product:WM-CC-2402/);
+  assert.match(panel.textContent, /List price 349\.00 MXN/);
+  assert.doesNotMatch(panel.textContent, /Precio de lista|memoria:M1/);
+  activar(eventos, inicial.boton, 1);
+  assert.equal(body.querySelector("#panel-memoria").hidden, false);
+});

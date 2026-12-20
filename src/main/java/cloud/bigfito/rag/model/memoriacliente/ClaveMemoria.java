@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -77,7 +78,7 @@ public enum ClaveMemoria {
     }
 
     public String descripcion() {
-        return descripcion;
+        return Mensajes.etiqueta(descripcion, "memoria.devolucion", "memoria.entrega");
     }
 
     /** Mapa cerrado e inmutable {@code opcion -> frase fija} de esta clave. */
@@ -91,12 +92,22 @@ public enum ClaveMemoria {
             return Optional.empty();
         }
         String limpia = opcion.trim().toLowerCase(Locale.ROOT);
-        return Optional.ofNullable(opciones.get(limpia));
+        return Optional.ofNullable(opciones.get(limpia)).map(frase -> fraseVisible(frase));
     }
 
     /** Comprueba si el texto coincide exactamente con alguna de las frases fijas de esta clave. */
     public boolean admiteFrase(@Nullable String contenido) {
-        return contenido != null && opciones.containsValue(contenido);
+        return contenido != null && opciones.keySet().stream()
+                .anyMatch(opcion -> Mensajes.esEtiqueta(contenido, "agente.preferencia." + opcion));
+    }
+
+    /** Solo traduce opciones cerradas ya validadas. Los resúmenes libres se conservan íntegros. */
+    public String fraseVisible(String contenido) {
+        for (String opcion : opciones.keySet()) {
+            String clave = "agente.preferencia." + opcion;
+            if (Mensajes.esEtiqueta(contenido, clave)) return Mensajes.texto(clave);
+        }
+        return contenido;
     }
 
     /** Busca una clave por su código, sin distinguir mayúsculas ni espacios en los extremos. */

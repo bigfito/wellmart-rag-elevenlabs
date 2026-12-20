@@ -34,6 +34,21 @@ public final class Mensajes {
         return locale != null && "en".equals(locale.getLanguage()) ? Locale.ENGLISH : ES;
     }
 
+    /** Acota el idioma al trabajo actual, incluso si el ejecutor reutiliza el hilo o falla. */
+    public static <T> T conIdioma(Locale locale, java.util.function.Supplier<T> tarea) {
+        var anterior = LocaleContextHolder.getLocaleContext();
+        try {
+            LocaleContextHolder.setLocale(Locale.ENGLISH.getLanguage().equals(locale.getLanguage()) ? Locale.ENGLISH : ES);
+            return tarea.get();
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
+    }
+
+    public static boolean esEtiqueta(String valor, String clave) {
+        return valor != null && (es(clave).equals(valor) || FUENTE.getMessage(clave, null, Locale.ENGLISH).equals(valor));
+    }
+
     public static String texto(String clave, Object... argumentos) {
         return FUENTE.getMessage(clave, argumentos, idioma());
     }

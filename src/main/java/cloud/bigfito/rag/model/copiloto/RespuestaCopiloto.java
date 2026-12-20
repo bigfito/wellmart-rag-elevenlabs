@@ -155,11 +155,12 @@ public record RespuestaCopiloto(
     public String textoParaCopiar() {
         StringBuilder sb = new StringBuilder();
         agregarSeccion(sb, null, unir(respuestaDirecta));
-        agregarSeccion(sb, Mensajes.es("chat.detalles") + ": ", unir(detalles));
-        agregarSeccion(sb, Mensajes.es("fuente.condiciones") + ": ", unir(condiciones));
+        agregarSeccion(sb, Mensajes.texto("chat.detalles") + ": ", unir(detalles));
+        agregarSeccion(sb, Mensajes.texto("fuente.condiciones") + ": ", unir(condiciones));
         if (!citasVerificadas.isEmpty()) {
-            agregarSeccion(sb, Mensajes.es("nav.fuentes") + ": ",
-                    String.join("; ", citasVerificadas.stream().map(ResultadoFuente::etiquetaCita).toList()));
+            agregarSeccion(sb, Mensajes.texto("nav.fuentes") + ": ",
+                    String.join("; ", citasVerificadas.stream().map(ResultadoFuente::etiquetaCita)
+                            .map(cloud.bigfito.rag.model.conversacion.VistaFuente::citaVisible).toList()));
         }
         return sb.toString();
     }

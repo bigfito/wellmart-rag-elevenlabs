@@ -1,8 +1,10 @@
 package cloud.bigfito.rag.service.copiloto;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
@@ -165,5 +167,23 @@ class DecisorEscalamientoTests {
                 "policy", "returns", 1, "global", "es", "2026-12-10", "2026-01-01", null,
                 "active", 1, requiereEscalamiento, new OrigenHibrido(1, 1, 0.92d)
         );
+    }
+
+    @Test
+    void soloExponeElCanalDocumentadoEnLaPoliticaInglesa() {
+        Mensajes.conIdioma(Locale.US, () -> {
+            String id = "POL-ATEN-002#3";
+            var destino = new ResultadoFuente(1, 0.92d, id, ColeccionConocimiento.POLICY, "POL-ATEN-002", 3,
+                    "Support", "Escalation", "Support", null,
+                    "Operations and Refund Supervisors at supervision@wellmart.example",
+                    "policy", "customer_care", 1, "global", "en", "2026-12-10", null, null,
+                    "active", 1, false, null);
+            when(busquedaService.politicaVigente(id)).thenReturn(Optional.of(destino), Optional.empty());
+            var aviso = decisor.decidir("reembolso", List.of()).orElseThrow();
+            assertThat(aviso.motivo()).isEqualTo("a refund discrepancy");
+            assertThat(aviso.canal()).contains("Operations and Refund Supervisors", "supervision@wellmart.example");
+            assertThat(decisor.decidir("reembolso", List.of()).orElseThrow().canal()).isNull();
+            return null;
+        });
     }
 }

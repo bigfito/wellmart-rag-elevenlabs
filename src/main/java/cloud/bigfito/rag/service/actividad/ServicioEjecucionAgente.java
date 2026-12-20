@@ -746,6 +746,8 @@ public class ServicioEjecucionAgente {
         });
 
         private final SseEmitter emisor;
+        // Cada reconexión puede tener un idioma de interfaz distinto al del turno original.
+        private final java.util.Locale idioma = Mensajes.idioma();
         private final java.util.ArrayDeque<EventoAgente> cola = new java.util.ArrayDeque<>();
         private final Object envio = new Object();
         private long ultimoEncolado;
@@ -784,7 +786,10 @@ public class ServicioEjecucionAgente {
                 }
                 if (!drenando) {
                     drenando = true;
-                    ENVIOS.execute(this::drenar);
+                    ENVIOS.execute(() -> Mensajes.conIdioma(idioma, () -> {
+                        drenar();
+                        return null;
+                    }));
                 }
             }
         }

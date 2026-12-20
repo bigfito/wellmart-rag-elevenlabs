@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.service.actividad.ActividadTurno;
 import cloud.bigfito.rag.service.actividad.NotificadorActividad;
 import org.slf4j.Logger;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
 public class EjecutorHerramientas {
 
     private static final Logger log = LoggerFactory.getLogger(EjecutorHerramientas.class);
+    private static final String IDIOMA = "wellmart.idioma";
     private static final String CLIENTE_ID = "wellmart.clienteId";
     private static final String CONTADOR = "wellmart.contadorHerramientas";
     private static final String REGISTRO = "wellmart.registroHerramientas";
@@ -38,6 +40,7 @@ public class EjecutorHerramientas {
         if (clienteId != null) {
             valores.put(CLIENTE_ID, clienteId);
         }
+        valores.put(IDIOMA, Mensajes.idioma());
         valores.put(CONTADOR, new ContadorHerramientas(maximo));
         valores.put(REGISTRO, registro);
         return new ToolContext(valores);
@@ -49,7 +52,7 @@ public class EjecutorHerramientas {
 
     ResultadoHerramienta pedidoSinCliente(ToolContext contexto) {
         registro(contexto).marcarSinCliente();
-        return ResultadoHerramienta.sinCliente();
+        return Mensajes.conIdioma(idioma(contexto), ResultadoHerramienta::sinCliente);
     }
 
     public ResultadoHerramienta ejecutar(
@@ -57,6 +60,15 @@ public class EjecutorHerramientas {
             String nombre,
             Supplier<ResultadoHerramienta> consulta
     ) {
+        return Mensajes.conIdioma(idioma(contexto), () -> ejecutarEnIdioma(contexto, nombre, consulta));
+    }
+
+    private static java.util.Locale idioma(ToolContext contexto) {
+        return contexto.getContext().get(IDIOMA) instanceof java.util.Locale locale ? locale : Mensajes.idioma();
+    }
+
+    private ResultadoHerramienta ejecutarEnIdioma(ToolContext contexto, String nombre,
+            Supplier<ResultadoHerramienta> consulta) {
         if (ActividadTurno.actual().cancelado()) {
             return ResultadoHerramienta.error();
         }

@@ -14,8 +14,8 @@ const contexto = identidad + "\n\n" + reglas.trimEnd();
 
 // Reconstruye las concatenaciones de literales de sistemaConexion y de sus dos llamadas.
 const literales = codigo => [...codigo.matchAll(/"[^"]*"/g)].map(m => JSON.parse(m[0])).join("");
-const [marca, cierre] = java.match(/return contextoInicial \+ ([^;]+);/)[1].split("+ tarea").map(literales);
-const [saludo, despedida] = [...java.matchAll(/String sistema = sistemaConexion\(([^;]+)\);/g)]
+const [marca, cierre] = java.match(/return espanol\.conexion\(\) \+ ([^;]+);/)[1].split("+ tarea").map(literales);
+const [saludo, despedida] = [...java.matchAll(/: sistemaConexion\(([^;]+)\);/g)]
   .map(m => marca + literales(m[1]) + cierre);
 const conCliente = "Hay un cliente identificado en la sesión.";
 const sinCliente = "No hay cliente identificado: aclara que hace falta identificarlo para consultar sus pedidos.";
@@ -84,4 +84,31 @@ test("Solo POST /v1/messages está disponible", async t => {
   const { enviar, url } = await iniciar(t);
   assert.equal((await fetch(url)).status, 404);
   assert.equal((await enviar({}, url + "/otra")).status, 404);
+});
+
+test("EN acepta solo las tareas y estados de conexión exactos de Java", async t => {
+  const { enviar } = await iniciar(t);
+  const base = leer("resources/prompts/identidad-agente_en.md") + "\n\n"
+    + leer("resources/prompts/instrucciones-sistema_en.txt").split("=== RULES FOR INQUIRIES ===")[0].trimEnd();
+  const [prefijo, final] = java.match(/return ingles\.conexion\(\) \+ ([^;]+);/)[1].split("+ tarea").map(literales);
+  const [inicio, salida] = [...java.matchAll(/\? conexionIngles\(([^;]+?)\)\s*: sistemaConexion/g)]
+    .map(m => prefijo + literales(m[1]) + final);
+  for (const [tarea, mensaje, esperado] of [
+    [inicio, "A customer has been identified in this session.", "Hello, I’m Copiloto ROC, Wellmart’s AI agent. How can I help you?"],
+    [inicio, "No customer has been identified. Explain that identification is required to look up orders.",
+      "Hello, I’m Copiloto ROC, Wellmart’s AI agent. How can I help you?"],
+    [salida, "The conversation is ending now.", "Thank you for the conversation. This session is now ending."],
+  ]) {
+    assert.ok(java.includes(JSON.stringify(mensaje)));
+    assert.ok(respuestas.includes(JSON.stringify(esperado)));
+    const solicitud = { system: base + tarea, messages: [usuario([bloque(mensaje)])] };
+    const respuesta = await enviar(solicitud);
+    assert.equal(respuesta.status, 200);
+    assert.deepEqual((await respuesta.json()).content, [bloque(esperado)]);
+    for (const cambio of [{ stream: true }, { system: base + tarea + saludo }, { system: base + saludo },
+      { messages: [usuario(conCliente)] }, { messages: [usuario(mensaje + " Where is my order?")] },
+      { messages: [usuario("What is the status of order WM-0016?")] }]) {
+      assert.equal((await enviar({ ...solicitud, ...cambio })).status, 422);
+    }
+  }
 });

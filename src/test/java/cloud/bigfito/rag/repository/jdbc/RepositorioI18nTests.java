@@ -96,7 +96,8 @@ class RepositorioI18nTests {
                 .contains("nombre_en", "linea_en", "tamano_en", "categoria_en", "pais_en", "COALESCE");
         assertThat(sql.get(4))
                 .contains("nombre_en", "linea_en", "tamano_en", "categoria_en", "COALESCE")
-                .doesNotContain("pais_en");
+                .contains("COALESCE(NULLIF(pais_en, ''), pais) AS pais", "WHERE pais = :pais")
+                .doesNotContain("WHERE pais_en");
     }
 
     private List<String> sqlCapturado(int llamadas) {

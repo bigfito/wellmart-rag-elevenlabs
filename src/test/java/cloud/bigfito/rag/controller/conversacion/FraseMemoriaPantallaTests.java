@@ -3,7 +3,9 @@ package cloud.bigfito.rag.controller.conversacion;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ResultadosBusqueda;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.copiloto.EstadoRespuestaCopiloto;
@@ -114,5 +116,38 @@ class FraseMemoriaPantallaTests {
         var html = mockMvc.perform(post("/home").with(csrf()).param("consulta", "Pedido").param("modo", "hibrida"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(html).contains("Identificación del cliente", "identifica al cliente").doesNotContain("reformula la consulta");
+    }
+
+    @Test
+    void alCambiarIdiomaSeConservanLasFrasesYSeTraducenLosControlesEnHtmlYEnLaRecuperacion() throws Exception {
+        var memoria = FraseRespuesta.memoria("Prefiere devolver sus compras por paquetería.", "id-privado");
+        var producto = FraseRespuesta.dato("Cuesta 349.00 MXN.", "producto:WM-CC-2402")
+                .conProducto(new ProductoPrecio("WM-CC-2402", "Crema <suave>", "L", "50 ml", 50,
+                        "demo", "MX", "MXN", new java.math.BigDecimal("349.00")));
+        var respuesta = new RespuestaCopiloto(EstadoRespuestaCopiloto.CON_FUENTES, "Precio", TipoBusqueda.HIBRIDA,
+                Instant.now(), List.of(memoria, producto), List.of(), List.of(), null, null, List.of(), List.of(),
+                new ResultadosBusqueda("Precio", TipoBusqueda.HIBRIDA, List.of(), List.of()));
+        when(copilotoService.responder(anyString(), any())).thenReturn(respuesta);
+        String html = mockMvc.perform(post("/home").with(csrf()).header("Accept-Language", "en-US")
+                        .param("consulta", "Price").param("modo", "hibrida"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(html).contains(memoria.texto(), producto.texto()).doesNotContain("id-privado");
+        var doc = Jsoup.parse(html);
+        var accion = doc.selectFirst("button[data-memoria-cliente=true]");
+        assertThat(accion.text()).isEqualTo("Customer memory");
+        assertThat(accion.attr("aria-label")).isEqualTo("View customer memory");
+        assertThat(accion.attr("aria-controls")).isEqualTo("panel-memoria");
+        var boton = doc.selectFirst("button[data-producto=true]");
+        assertThat(boton.attr("data-cite")).isEqualTo("product:WM-CC-2402");
+        assertThat(boton.attr("data-cita-textual")).contains("List price 349.00 MXN");
+        assertThat(doc.select("suave")).isEmpty();
+
+        var zona = ZoneId.of("America/Mexico_City");
+        var original = cloud.bigfito.rag.model.conversacion.VistaTurno.desde(respuesta, zona);
+        var recuperada = Mensajes.conIdioma(Locale.US, () -> original.paraInterfaz(zona));
+        assertThat(recuperada.respuestaDirecta().getFirst().etiquetaCita()).isEqualTo("Customer memory");
+        assertThat(recuperada.respuestaDirecta().getLast().esProducto()).isTrue();
+        assertThat(recuperada.respuestaDirecta().getLast().citaTextual()).contains("List price");
+        assertThat(original.respuestaDirecta().getLast().etiquetaCita()).isEqualTo("producto:WM-CC-2402");
     }
 }

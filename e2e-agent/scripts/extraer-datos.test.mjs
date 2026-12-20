@@ -59,6 +59,14 @@ test("Los tres INSERT de órdenes se asocian por correo al titular único", () =
   }
 });
 
+test("M7-Q13 conserva las dos descripciones del SKU y la moneda de la semilla bilingüe", () => {
+  const producto = d.productos.find(p => p.sku === "WM-CC-2402");
+  assert.deepEqual([producto.nombre, producto.linea, producto.tamano], ["Cedro Nocturno", "Crema Corporal Seda", "226 g"]);
+  assert.deepEqual([producto.nombreEn, producto.lineaEn, producto.tamanoEn], ["Night Cedar", "Silk Body Cream", "226 g"]);
+  assert.deepEqual(d.paises.find(p => p.codigo === "MX"),
+    { codigo: "MX", nombre: "México", nombreEn: "Mexico", moneda: "MXN" });
+});
+
 test("Los 15 SKU tienen siete precios explícitos con su moneda", () => {
   const sql = leer(d.fuentes.sql);
   for (const p of d.productos) {

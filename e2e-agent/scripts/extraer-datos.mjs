@@ -70,9 +70,20 @@ export function extraerSql(contenido) {
     .matchAll(/\(\s*'([^']+)'([^()]*)\)/g)].map(m =>
       [m[1], ...m[2].split(",").slice(1).map(valor =>
         valor.trim().replace(/::\w+$/, "").replace(/^'(.*)'$/, "$1").replace(/^NULL$/, ""))]);
-  const paises = tuplas(bloques("pais")[0]).map(([codigo, nombre, moneda]) => ({ codigo, nombre, moneda }));
-  const productos = [...bloques("producto")[0].matchAll(/\),\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*'([^']+)'/g)]
-    .map(([, sku, nombre, linea, tamano]) => ({ sku, nombre, linea, tamano, precios: {} }));
+  // E6 intercaló las columnas traducidas. La moneda y los atributos del SKU se leen por nombre.
+  function catalogo(tabla) {
+    const bloque = bloques(tabla)[0];
+    const columnas = bloque.match(/^\s*\(([^)]+)\)/)[1].split(/,\s*/);
+    const valores = bloque.replace(/\(SELECT categoria_id FROM retail\.categoria WHERE nombre = '[^']+'\)/g, "'categoria'");
+    return tuplas(valores).map(fila => {
+      comprobar(fila.length === columnas.length, "Fila incompleta en " + tabla);
+      return Object.fromEntries(columnas.map((campo, i) => [campo.trim(), fila[i]]));
+    });
+  }
+  const paises = catalogo("pais").map(({ codigo, nombre, nombre_en, moneda }) =>
+    ({ codigo, nombre, nombreEn: nombre_en, moneda }));
+  const productos = catalogo("producto").map(({ sku, nombre, nombre_en, linea, linea_en, tamano, tamano_en }) =>
+    ({ sku, nombre, nombreEn: nombre_en, linea, lineaEn: linea_en, tamano, tamanoEn: tamano_en, precios: {} }));
   for (const [sku, pais, precio] of tuplas(bloques("precio_producto")[0])) {
     const producto = productos.find(p => p.sku === sku);
     const moneda = paises.find(p => p.codigo === pais)?.moneda;

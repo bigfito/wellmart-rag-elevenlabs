@@ -16,6 +16,7 @@ import cloud.bigfito.rag.controller.cliente.ClienteController;
 import cloud.bigfito.rag.controller.fuentes.FuentesController;
 import cloud.bigfito.rag.controller.memoriacliente.PropuestaMemoriaController;
 import cloud.bigfito.rag.model.Mensajes;
+import cloud.bigfito.rag.service.copiloto.MensajeConexion;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
@@ -279,7 +280,7 @@ public class ConversacionController {
             // falló el cierre, cerrar sin redactar ni pedir otra decisión. Versión previa al cierre.
             long versionPrevia = memoriaService.versionDeEventos(conversacionId);
             if (resumenYaGuardado(session, conversacionId, versionPrevia)) {
-                if (cerrarDefinitivamente(session, conversacionId, CopilotoService.DESPEDIDA_FIJA)) {
+                if (cerrarDefinitivamente(session, conversacionId, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
                     limpiarResumenGuardado(session, conversacionId);
                     redireccion.addFlashAttribute(PropuestaMemoriaController.AVISO_MEMORIA,
                             Mensajes.texto("cierre.guardado"));
@@ -336,7 +337,7 @@ public class ConversacionController {
                 marcarResumenGuardado(session, idCerrar, version);
             }
             retirarPropuestaProcesada(session, idCerrar);
-            if (!cerrarDefinitivamente(session, idCerrar, CopilotoService.DESPEDIDA_FIJA)) {
+            if (!cerrarDefinitivamente(session, idCerrar, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
                 redireccion.addFlashAttribute(ERROR_CONEXION,
                         Mensajes.texto("cierre.errorTrasGuardar"));
                 return "redirect:/home";
@@ -377,7 +378,7 @@ public class ConversacionController {
             return responderTurnoEnCurso(conversacionId, model, session, response);
         }
         try {
-            if (!cerrarDefinitivamente(session, conversacionId, CopilotoService.DESPEDIDA_FIJA)) {
+            if (!cerrarDefinitivamente(session, conversacionId, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
                 redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 return "redirect:/home";
             }
@@ -424,7 +425,7 @@ public class ConversacionController {
         prepararCliente(model, session);
         String saludo;
         try {
-            saludo = copilotoService.generarSaludo(clienteId);
+            saludo = copilotoService.generarSaludo(clienteId, Mensajes.idioma());
         } catch (RuntimeException ex) {
             log.warn("Fallo el saludo del agente al conectar ({}). Se sigue desconectado.", ex.getClass().getSimpleName());
             liberarReserva(session, mutex, reservada);
@@ -578,7 +579,7 @@ public class ConversacionController {
             boolean yaCerrada = memoriaService != null && memoriaService.estaCerrada(conversacionId);
             // Leer la versión antes del evento de cierre para la regla de reintento por conversación y versión.
             long versionAntes = memoriaService != null ? memoriaService.versionDeEventos(conversacionId) : 0L;
-            String despedida = yaCerrada ? CopilotoService.DESPEDIDA_FIJA : copilotoService.generarDespedida();
+            String despedida = yaCerrada ? MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()) : copilotoService.generarDespedida(Mensajes.idioma());
             if (!cerrarDefinitivamente(session, conversacionId, despedida)) {
                 redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 return "redirect:/home";
@@ -659,7 +660,7 @@ public class ConversacionController {
                 marcarResumenGuardado(session, conversacionId, version);
             }
             retirarPropuestaProcesada(session, conversacionId);
-            if (!cerrarDefinitivamente(session, conversacionId, CopilotoService.DESPEDIDA_FIJA)) {
+            if (!cerrarDefinitivamente(session, conversacionId, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
                 redireccion.addFlashAttribute(ERROR_CONEXION,
                         Mensajes.texto("cierre.errorTrasGuardar"));
                 return "redirect:/home";
@@ -702,7 +703,7 @@ public class ConversacionController {
                 return "redirect:/home";
             }
             // Consumir la propuesta válida aunque la conversación ya esté cerrada; el evento es idempotente.
-            if (!cerrarDefinitivamente(session, conversacionIdParam, CopilotoService.DESPEDIDA_FIJA)) {
+            if (!cerrarDefinitivamente(session, conversacionIdParam, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
                 redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 return "redirect:/home";
             }

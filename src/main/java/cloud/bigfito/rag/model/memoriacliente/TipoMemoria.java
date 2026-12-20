@@ -1,5 +1,7 @@
 package cloud.bigfito.rag.model.memoriacliente;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /**
  * Tipo de una memoria del cliente, con el valor exacto que exige el validador de
  * {@code customer_memory} (RF-04).
@@ -24,6 +26,9 @@ public enum TipoMemoria {
     }
 
     public String etiqueta() {
+        if (java.util.Locale.ENGLISH.equals(Mensajes.idioma())) {
+            return Mensajes.texto(this == DATO ? "memoria.tipoPreferencia" : "memoria.tipoResumen");
+        }
         return etiqueta;
     }
 

@@ -9,6 +9,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
 
 import cloud.bigfito.rag.config.copiloto.CopilotoProperties;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ResultadosBusqueda;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.service.busqueda.BusquedaConocimientoService;
@@ -85,5 +86,35 @@ class ActividadBusquedaTests {
         var eventos = servicio.buscar(id).desde(0);
         assertThat(eventos).extracting(EventoAgente::eventType).endsWith("AGENT_COMPLETED");
         return eventos;
+    }
+
+    @Test
+    void elPoolReutilizadoAislaDosPeticionesYLosEventosSeLocalizanAlReconectar() {
+        var idiomas = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        when(busqueda.buscar(anyString(), any(), anyInt())).thenAnswer(inv -> {
+            idiomas.add(Mensajes.idioma().getLanguage());
+            return new ResultadosBusqueda("consulta", TipoBusqueda.HIBRIDA, List.of(), List.of());
+        });
+        var anterior = LocaleContextHolder.getLocaleContext();
+        try (var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            Executor esperar = tarea -> java.util.concurrent.CompletableFuture.runAsync(tarea, pool)
+                    .orTimeout(10, java.util.concurrent.TimeUnit.SECONDS).join();
+            esperar.execute(() -> LocaleContextHolder.setLocale(Locale.FRANCE));
+            LocaleContextHolder.setLocale(Locale.US);
+            var eventos = ejecutar("Which products can be returned?", esperar);
+            var paso = eventos.stream().filter(e -> "knowledge_search".equals(e.activityType())
+                    && "RUNNING".equals(e.status())).findFirst().orElseThrow();
+            assertThat(paso.json()).contains("Searching policies and FAQs");
+            LocaleContextHolder.setLocale(Locale.forLanguageTag("es-MX"));
+            assertThat(paso.json()).contains("Consultando políticas y preguntas frecuentes");
+            ejecutar("¿Cuáles son las condiciones de devolución?", esperar);
+            assertThat(idiomas).containsExactly("en", "es");
+            esperar.execute(() -> {
+                assertThat(LocaleContextHolder.getLocale()).isEqualTo(Locale.FRANCE);
+                LocaleContextHolder.resetLocaleContext();
+            });
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
     }
 }

@@ -1,5 +1,6 @@
 package cloud.bigfito.rag.controller.conversacion;
 
+import java.util.Locale;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -85,7 +86,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(ConversacionController.class)
 @WithMockUser(username = "prueba.it.conexion")
-@Import({PresentadorEstados.class, OperadorAutenticadoService.class, ControlConcurrenciaConversacion.class,
+@Import({cloud.bigfito.rag.config.i18n.IdiomaConfig.class, PresentadorEstados.class, OperadorAutenticadoService.class, ControlConcurrenciaConversacion.class,
         ConexionAgenteControllerTests.Configuracion.class})
 class ConexionAgenteControllerTests {
 
@@ -185,8 +186,8 @@ class ConexionAgenteControllerTests {
     void preparar() {
         when(clienteService.revalidar(anyLong())).thenReturn(Optional.of(
                 new ClientePerfil(CLIENTE, "Bruno", "Keller", "no-se-usa@example.test", "0000000", 1L)));
-        when(copilotoService.generarSaludo(any())).thenReturn("Hola, soy Copiloto ROC, el agente de IA de Wellmart. ¿En qué te ayudo?");
-        when(copilotoService.generarDespedida()).thenReturn("Gracias, la conversación termina.");
+        when(copilotoService.generarSaludo(any(), any())).thenReturn("Hola, soy Copiloto ROC, el agente de IA de Wellmart. ¿En qué te ayudo?");
+        when(copilotoService.generarDespedida(any())).thenReturn("Gracias, la conversación termina.");
     }
 
     private MockHttpSession sesionConConversacion() {
@@ -267,8 +268,8 @@ class ConexionAgenteControllerTests {
         assertThat(cierre).containsOnlyOnce("id=\"despedida-agente\"").containsOnlyOnce(despedida);
         assertThat(eventosDeConexion(id)).extracting(ev -> ev.getPayload().get("texto"))
                 .containsExactly(saludo, despedida);
-        verify(copilotoService).generarSaludo(conCliente ? CLIENTE : null);
-        verify(copilotoService).generarDespedida();
+        verify(copilotoService).generarSaludo(conCliente ? CLIENTE : null, Locale.forLanguageTag("es"));
+        verify(copilotoService).generarDespedida(any());
     }
 
     private void simularModelo(String... salidas) {
@@ -281,8 +282,8 @@ class ConexionAgenteControllerTests {
                 CopilotoProperties.basicas(5, Duration.ofSeconds(30)), Clock.system(ZONA),
                 () -> true, new ClassPathResource("prompts/instrucciones-sistema.txt"),
                 null, null, null, conversaciones, ZONA);
-        when(copilotoService.generarSaludo(any())).thenAnswer(inv -> real.generarSaludo(inv.getArgument(0)));
-        when(copilotoService.generarDespedida()).thenAnswer(inv -> real.generarDespedida());
+        when(copilotoService.generarSaludo(any(), any())).thenAnswer(inv -> real.generarSaludo(inv.getArgument(0), inv.getArgument(1)));
+        when(copilotoService.generarDespedida(any())).thenAnswer(inv -> real.generarDespedida(inv.getArgument(0)));
         when(copilotoService.responder(anyString(), any(), any(), anyString())).thenAnswer(inv ->
                 real.responder(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2), inv.getArgument(3)));
     }
@@ -308,8 +309,8 @@ class ConexionAgenteControllerTests {
         assertThat(html).containsOnlyOnce("Hola, soy Copiloto ROC.").containsOnlyOnce("Gracias, terminamos aquí.")
                 .doesNotContain("respuestaDirecta", "```", "ENLACE");
         assertThat(conversaciones.versionDeEventos(id)).isEqualTo(version);
-        verify(copilotoService, never()).generarSaludo(any());
-        verify(copilotoService, never()).generarDespedida();
+        verify(copilotoService, never()).generarSaludo(any(), any());
+        verify(copilotoService, never()).generarDespedida(any());
     }
 
     @Test
@@ -321,7 +322,7 @@ class ConexionAgenteControllerTests {
 
         String id = (String) http.getAttribute(ConversacionController.CONVERSACION_SESION);
         assertThat(id).isNotNull();
-        verify(copilotoService, times(1)).generarSaludo(any());
+        verify(copilotoService, times(1)).generarSaludo(any(), any());
         assertThat(eventosDeConexion(id)).singleElement()
                 .satisfies(ev -> assertThat(ev.getType()).isEqualTo(ConversacionMemoriaService.EVENTO_AGENT_CONNECTED));
     }
@@ -337,12 +338,12 @@ class ConexionAgenteControllerTests {
                 .andExpect(redirectedUrl("/home"));
 
         assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isEqualTo(primera);
-        verify(copilotoService, times(1)).generarSaludo(any());
+        verify(copilotoService, times(1)).generarSaludo(any(), any());
     }
 
     @Test
     void saludoFallidoSigueDesconectadoSinConversacionEnSesion() throws Exception {
-        when(copilotoService.generarSaludo(any())).thenThrow(new IllegalStateException("modelo caído"));
+        when(copilotoService.generarSaludo(any(), any())).thenThrow(new IllegalStateException("modelo caído"));
         MockHttpSession http = new MockHttpSession();
 
         mockMvc.perform(post("/home/conectar").session(http).with(csrf()).with(conversacionVisible()))
@@ -358,7 +359,7 @@ class ConexionAgenteControllerTests {
                 .andExpect(redirectedUrl("/home"))
                 .andExpect(flash().attributeExists(ConversacionController.ERROR_CONEXION));
 
-        verify(copilotoService, never()).generarDespedida();
+        verify(copilotoService, never()).generarDespedida(any());
     }
 
     @Test
@@ -375,7 +376,7 @@ class ConexionAgenteControllerTests {
         assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isEqualTo(b.id());
         assertThat(conversaciones.estaCerrada(a.id())).isFalse();
         assertThat(conversaciones.estaCerrada(b.id())).isFalse();
-        verify(copilotoService, never()).generarDespedida();
+        verify(copilotoService, never()).generarDespedida(any());
     }
 
     @Test
@@ -474,7 +475,7 @@ class ConexionAgenteControllerTests {
     void dosConexionesConcurrentesGeneranUnSoloSaludoYUnaSolaConversacion() throws Exception {
         CountDownLatch dentro = new CountDownLatch(1);
         CountDownLatch liberar = new CountDownLatch(1);
-        when(copilotoService.generarSaludo(any())).thenAnswer(inv -> {
+        when(copilotoService.generarSaludo(any(), any())).thenAnswer(inv -> {
             dentro.countDown();
             assertThat(liberar.await(5, TimeUnit.SECONDS)).isTrue();
             return "Hola, soy Copiloto ROC, el agente de IA de Wellmart.";
@@ -509,7 +510,7 @@ class ConexionAgenteControllerTests {
         String id = (String) http.getAttribute(ConversacionController.CONVERSACION_SESION);
         assertThat(id).isNotNull();
         assertThat(http.getAttribute(ConversacionController.RESERVA_CONEXION_SESION)).isNull();
-        verify(copilotoService, times(1)).generarSaludo(any());
+        verify(copilotoService, times(1)).generarSaludo(any(), any());
         assertThat(eventosDeConexion(id)).singleElement()
                 .satisfies(ev -> assertThat(ev.getType()).isEqualTo(ConversacionMemoriaService.EVENTO_AGENT_CONNECTED));
         String recarga = mockMvc.perform(get("/home").session(http))
@@ -537,7 +538,7 @@ class ConexionAgenteControllerTests {
     void enviarDuranteLaReservaDeConexionSeBloqueaSinCrearConversacion() throws Exception {
         CountDownLatch dentro = new CountDownLatch(1);
         CountDownLatch liberar = new CountDownLatch(1);
-        when(copilotoService.generarSaludo(any())).thenAnswer(inv -> {
+        when(copilotoService.generarSaludo(any(), any())).thenAnswer(inv -> {
             dentro.countDown();
             assertThat(liberar.await(5, TimeUnit.SECONDS)).isTrue();
             return "Hola, soy Copiloto ROC.";
@@ -649,7 +650,7 @@ class ConexionAgenteControllerTests {
     void quitarClienteDuranteElSaludoLiberaLaReservaYPermiteReconectar() throws Exception {
         CountDownLatch dentro = new CountDownLatch(1);
         CountDownLatch liberar = new CountDownLatch(1);
-        when(copilotoService.generarSaludo(any())).thenAnswer(inv -> {
+        when(copilotoService.generarSaludo(any(), any())).thenAnswer(inv -> {
             dentro.countDown();
             assertThat(liberar.await(5, TimeUnit.SECONDS)).isTrue();
             return "Hola, soy Copiloto ROC.";
@@ -682,7 +683,7 @@ class ConexionAgenteControllerTests {
         assertThat(http.getAttribute(ConversacionController.RESERVA_CONEXION_SESION)).isNull();
         assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isNull();
 
-        when(copilotoService.generarSaludo(any())).thenReturn("Hola, soy Copiloto ROC, el agente de IA de Wellmart.");
+        when(copilotoService.generarSaludo(any(), any())).thenReturn("Hola, soy Copiloto ROC, el agente de IA de Wellmart.");
         mockMvc.perform(post("/home/conectar").session(http).with(csrf()).with(conversacionVisible())).andExpect(status().isOk());
         assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isNotNull();
     }
@@ -700,7 +701,7 @@ class ConexionAgenteControllerTests {
         mockMvc.perform(post("/home/desconectar").session(a).with(csrf()).with(conversacionVisible())).andExpect(redirectedUrl("/home"));
         mockMvc.perform(post("/home/desconectar").session(b).with(csrf()).with(conversacionVisible())).andExpect(redirectedUrl("/home"));
 
-        verify(copilotoService, times(1)).generarDespedida();
+        verify(copilotoService, times(1)).generarDespedida(any());
         assertThat(eventosDeConexion(sesion.id()))
                 .filteredOn(ev -> ConversacionMemoriaService.EVENTO_AGENT_DISCONNECTED.equals(ev.getType())).hasSize(1);
     }
@@ -843,9 +844,32 @@ class ConexionAgenteControllerTests {
         try {
             mockMvc.perform(post("/home/desconectar").session(http).with(csrf()).with(conversacionVisible()))
                     .andExpect(status().isConflict());
-            verify(copilotoService, never()).generarDespedida();
+            verify(copilotoService, never()).generarDespedida(any());
         } finally {
             controlConcurrencia.liberar(id);
+        }
+    }
+
+    @Test
+    void laCookieCambiaLosTurnosNuevosSinSustituirClienteHistorialNiSaludo() throws Exception {
+        MockHttpSession http = new MockHttpSession();
+        http.setAttribute(ClienteController.CLIENTE_SESION, CLIENTE);
+        simularModelo("Hello, I am Copiloto ROC. How can I help?");
+        var ingles = new jakarta.servlet.http.Cookie("wellmart_lang", "en");
+        mockMvc.perform(post("/home/conectar").cookie(ingles).session(http).with(csrf())).andExpect(status().isOk());
+        verify(copilotoService).generarSaludo(CLIENTE, Locale.ENGLISH);
+        String id = (String) http.getAttribute(ConversacionController.CONVERSACION_SESION);
+        for (String lang : List.of("es", "en")) {
+            boolean en = "en".equals(lang);
+            String html = mockMvc.perform(post("/home").session(http).with(csrf())
+                            .cookie(new jakarta.servlet.http.Cookie("wellmart_lang", lang))
+                            .param("consulta", en ? "Thanks" : "Gracias").param("modo", "hibrida")
+                            .param("conversacionId", id))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertThat(html).contains("Hello, I am Copiloto ROC.", "Con gusto.");
+            if (en) assertThat(html).contains("Is there anything else");
+            assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isEqualTo(id);
+            assertThat(http.getAttribute(ClienteController.CLIENTE_SESION)).isEqualTo(CLIENTE);
         }
     }
 }

@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import cloud.bigfito.rag.config.memoria.MemoriaProperties;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
@@ -110,10 +111,6 @@ public class ConversacionMemoriaService {
     public static final EventType EVENTO_AGENT_DISCONNECTED = EventType.of("AGENT_DISCONNECTED");
     public static final String METADATA_CONEXION_AGENTE = "agent_connection";
 
-    private static final String AVISO_FALLO_POR_OMISION =
-            "No pudimos generar la respuesta del copiloto en este momento. "
-            + "Tu consulta se conservó y puedes revisar las fuentes vigentes encontradas o intentarlo de nuevo.";
-
     private static final Pattern FECHA_ISO = Pattern.compile("^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
     private static final Pattern REFERENCIA_PEDIDO = Pattern.compile("pedido:WM-[0-9]{4,}");
     private static final Pattern CODIGO_DOCUMENTAL =
@@ -122,13 +119,13 @@ public class ConversacionMemoriaService {
     private static final Pattern APERTURA_CONSULTA =
             Pattern.compile("^[\\s¿¡\"'«»(\\-\u2013\u2014]+");
     private static final Pattern CONECTOR_INICIAL_SEGUIMIENTO = Pattern.compile(
-            "^(?:y|e|pero|entonces|además|ademas|también|tambien|tampoco|o|ni|si|aunque|sino|"
+            "^(?:and|but|then|also|what if|what about|how about|in that case|y|e|pero|entonces|además|ademas|también|tambien|tampoco|o|ni|si|aunque|sino|"
             + "qué\\s+pasa\\s+si|que\\s+pasa\\s+si|qué\\s+tal\\s+si|que\\s+tal\\s+si|"
             + "en\\s+caso\\s+de|en\\s+ese\\s+caso)\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS
     );
     private static final Pattern REFERENCIA_DEMOSTRATIVA_SEGUIMIENTO = Pattern.compile(
-            "\\b(?:eso|ese|esa|esos|esas|esto|este|esta|estos|estas|"
+            "\\b(?:that one|the same|those|it|them|eso|ese|esa|esos|esas|esto|este|esta|estos|estas|"
             + "lo\\s+mismo|el\\s+mismo|la\\s+misma|los\\s+mismos|las\\s+mismas|"
             + "igual|también|tambien|tampoco|ahí|ahi|allí|alli)\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS
@@ -1100,14 +1097,14 @@ public class ConversacionMemoriaService {
             case CON_FUENTES -> {
                 StringBuilder sb = new StringBuilder();
                 anexarParrafo(sb, null, unirFrases(respuesta.respuestaDirecta()));
-                anexarParrafo(sb, "Detalles: ", unirFrases(respuesta.detalles()));
-                anexarParrafo(sb, "Condiciones: ", unirFrases(respuesta.condiciones()));
+                anexarParrafo(sb, Mensajes.texto("chat.detalles") + ": ", unirFrases(respuesta.detalles()));
+                anexarParrafo(sb, Mensajes.texto("fuente.condiciones") + ": ", unirFrases(respuesta.condiciones()));
                 yield sb.toString();
             }
             case SIN_INFORMACION -> respuesta.mensaje() != null ? respuesta.mensaje() : "";
             case FALLO_MODELO -> respuesta.avisoFalloModelo() != null
                     ? respuesta.avisoFalloModelo()
-                    : AVISO_FALLO_POR_OMISION;
+                    : Mensajes.texto("aviso.modelo");
         };
     }
 
@@ -1636,7 +1633,7 @@ public class ConversacionMemoriaService {
                     List.of(),
                     List.of(),
                     null,
-                    AVISO_FALLO_POR_OMISION,
+                    Mensajes.texto("aviso.modelo"),
                     "",
                     List.of(),
                     List.of(),

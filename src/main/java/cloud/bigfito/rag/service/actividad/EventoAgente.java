@@ -2,6 +2,8 @@ package cloud.bigfito.rag.service.actividad;
 
 import java.time.Instant;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /** Evento en vivo. Sin consulta, folio, texto de respuesta ni datos de herramientas. */
 public record EventoAgente(
         String eventId,
@@ -27,7 +29,11 @@ public record EventoAgente(
             campo(json, "status", status, true);
         }
         if (message != null) {
-            campo(json, "message", message, true);
+            String fase = "PENDING".equals(status) ? "RUNNING" : status;
+            String clave = "AGENT_FAILED".equals(eventType) ? "evento.errorTurno"
+                    : "CANCELLED".equals(fase) ? "evento.CANCELLED" : "evento." + activityType + "." + fase;
+            String visible = Mensajes.fuente().getMessage(clave, null, message, Mensajes.idioma());
+            campo(json, "message", visible, true);
         }
         campo(json, "timestamp", timestamp.toString(), false);
         json.append('}');

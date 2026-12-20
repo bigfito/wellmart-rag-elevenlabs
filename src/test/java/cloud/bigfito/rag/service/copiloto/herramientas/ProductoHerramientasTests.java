@@ -91,7 +91,7 @@ class ProductoHerramientasTests {
         try {
             ProductoCatalogo producto = new ProductoCatalogo(
                     "WM-CC-2401", "Orange Blossom Moon", "Silk Body Cream", "226 g", 226,
-                    "Body Care", "MXN", new BigDecimal("349.00")
+                    "Body Care", "Mexico", "MXN", new BigDecimal("349.00")
             );
             when(repository.catalogoPorPais("MX")).thenReturn(List.of(producto));
             ToolContext contexto = ejecutor.nuevoContexto(null, registro);
@@ -105,9 +105,10 @@ class ProductoHerramientasTests {
             assertThat(datos)
                     .containsEntry("nombre", "Orange Blossom Moon")
                     .containsEntry("linea", "Silk Body Cream")
-                    .containsEntry("categoria", "Body Care");
+                    .containsEntry("categoria", "Body Care")
+                    .containsEntry("pais", "Mexico");
             assertThat(registro.resultados().get("producto:WM-CC-2401"))
-                    .contains("Orange Blossom Moon", "Silk Body Cream", "Body Care", "349.00");
+                    .contains("Orange Blossom Moon", "Silk Body Cream", "Body Care", "Mexico", "349.00");
         } finally {
             LocaleContextHolder.setLocale(Locale.forLanguageTag("es"));
         }
