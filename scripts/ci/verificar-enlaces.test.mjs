@@ -165,3 +165,13 @@ test("sin la historia local, un commit fijo es falta de evidencia y no un aproba
   const raiz = repositorio({ "docs/Nota.md": `[x](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/${sha}/pom.xml#L1)\n` });
   assert.match(verificar(raiz).problemas.join("\n"), /sin evidencia local/);
 });
+
+test("un archivo mayor a 1 MB en blob/main se valida sin desbordar maxBuffer", () => {
+  const raiz = repositorio({
+    "docs/grande.html": `${"a".repeat(1200 * 1024)}\n`,
+    "wiki/Demo.md": "[diagrama](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/grande.html)\n",
+  });
+  execFileSync("git", ["-c", "user.name=CI", "-c", "user.email=ci@example.com", "commit", "-q", "-m", "grande"], { cwd: raiz });
+  const resultado = verificar(raiz);
+  assert.equal(resultado.ok, true, resultado.problemas.join("\n"));
+});

@@ -140,6 +140,7 @@ function contenidoEnRevision(raiz, ref, ruta) {
     const bytes = execFileSync("git", ["show", `${ref}:${ruta}`], {
       cwd: raiz,
       encoding: "buffer",
+      maxBuffer: 32 * 1024 * 1024,
       stdio: ["ignore", "pipe", "ignore"],
     });
     return { evidencia: true, texto: bytes.toString("utf8") };
