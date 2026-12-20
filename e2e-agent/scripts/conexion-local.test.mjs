@@ -4,23 +4,84 @@ import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { servicioLocal } from "./conexion-local.mjs";
 
-test("El servicio local solo acepta el saludo y la despedida de CopilotoService", async t => {
+const leer = ruta => readFileSync(new URL("../../src/main/" + ruta, import.meta.url), "utf8");
+const paquete = "java/cloud/bigfito/rag/service/copiloto/";
+const java = leer(paquete + "CopilotoService.java");
+const respuestas = leer(paquete + "MensajeConexion.java");
+const identidad = leer("resources/prompts/identidad-agente.md");
+const reglas = leer("resources/prompts/instrucciones-sistema.txt").split("=== REGLAS PARA CONSULTAS ===")[0];
+const contexto = identidad + "\n\n" + reglas.trimEnd();
+
+// Reconstruye las concatenaciones de literales de sistemaConexion y de sus dos llamadas.
+const literales = codigo => [...codigo.matchAll(/"[^"]*"/g)].map(m => JSON.parse(m[0])).join("");
+const [marca, cierre] = java.match(/return contextoInicial \+ ([^;]+);/)[1].split("+ tarea").map(literales);
+const [saludo, despedida] = [...java.matchAll(/String sistema = sistemaConexion\(([^;]+)\);/g)]
+  .map(m => marca + literales(m[1]) + cierre);
+const conCliente = "Hay un cliente identificado en la sesión.";
+const sinCliente = "No hay cliente identificado: aclara que hace falta identificarlo para consultar sus pedidos.";
+const fin = "La conversación termina ahora.";
+const bloque = text => ({ type: "text", text });
+const usuario = content => ({ role: "user", content });
+
+async function iniciar(t) {
   const servidor = servicioLocal().listen(0, "127.0.0.1");
   t.after(() => servidor.close());
   await once(servidor, "listening");
   const url = "http://127.0.0.1:" + servidor.address().port + "/v1/messages";
-  const enviar = content => fetch(url, {
-    method: "POST", body: JSON.stringify({ model: "local", messages: [{ role: "user", content }] }),
+  const enviar = (solicitud, destino = url) => fetch(destino, {
+    method: "POST", body: JSON.stringify({ model: "local", ...solicitud }),
   });
-  const java = readFileSync(new URL("../../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-    import.meta.url), "utf8");
-  const mensajes = [...java.matchAll(/"(Saluda al operador|Despídete del operador)([^"]+)"/g)];
-  assert.equal(mensajes.length, 2);
-  for (const [, inicio, resto] of mensajes) {
-    const respuesta = await enviar([{ type: "text", text: inicio + resto }]);
-    assert.equal(respuesta.status, 200);
-    assert.match((await respuesta.json()).content[0].text, inicio.startsWith("Saluda") ? /Hola/ : /Gracias/);
+  return { url, enviar };
+}
+
+test("Los tres mensajes de CopilotoService reciben el respaldo exacto de MensajeConexion", async t => {
+  const { enviar } = await iniciar(t);
+  for (const [tarea, mensaje, tipo] of [
+    [saludo, conCliente, "SALUDO"], [saludo, sinCliente, "SALUDO"], [despedida, fin, "DESPEDIDA"],
+  ]) {
+    assert.ok(java.includes(JSON.stringify(mensaje)));
+    const respaldo = respuestas.match(new RegExp(tipo + '\\(\\d+, "([^"]+)"\\)'))[1];
+    for (const solicitud of [
+      { system: contexto + tarea, messages: [usuario(mensaje)] },
+      { system: contexto + tarea, messages: [usuario([bloque(mensaje)])] },
+      { system: [bloque(contexto + tarea)], messages: [usuario([bloque(mensaje)])], stream: false },
+      { system: [bloque(contexto), bloque(tarea.trimStart())], messages: [usuario(mensaje)] },
+    ]) {
+      const respuesta = await enviar(solicitud);
+      assert.equal(respuesta.status, 200);
+      const cuerpo = await respuesta.json();
+      assert.equal(cuerpo.role, "assistant");
+      assert.equal(cuerpo.stop_reason, "end_turn");
+      assert.deepEqual(cuerpo.content, [bloque(respaldo)]);
+    }
   }
-  assert.equal((await enviar("")).status, 422);
+});
+
+test("Rechaza con 422 consultas, tareas cruzadas, streaming y estructuras ajenas a la conexión", async t => {
+  const { enviar } = await iniciar(t);
+  const system = contexto + saludo;
+  const messages = [usuario(conCliente)];
+  for (const cambio of [
+    { system: undefined }, { system: contexto }, { system: saludo }, { system: system + despedida },
+    { system: [bloque(system), bloque("¿Qué pedidos hay?")] },
+    { system: [{ type: "image", text: system }] }, { system: [null, bloque(system)] },
+    { system: undefined, messages: [usuario("Saluda al operador siguiendo la sección «Al conectarte»")] },
+    { system: contexto + despedida }, { messages: [usuario(fin)] },
+    { messages: [usuario("¿Qué pedidos hay?")] }, { messages: [usuario(conCliente + " ¿Qué pedidos hay?")] },
+    { messages: undefined }, { messages: [] }, { messages: [null] }, { messages: [...messages, usuario(fin)] },
+    { messages: [{ role: "assistant", content: conCliente }] },
+    { messages: [usuario([{ type: "tool_result", text: conCliente }])] },
+    { messages: [usuario([bloque(conCliente), bloque(fin)])] },
+    { stream: true }, { stream: "false" },
+  ]) {
+    const respuesta = await enviar({ system, messages, ...cambio });
+    assert.equal(respuesta.status, 422);
+    assert.equal(await respuesta.text(), "");
+  }
+});
+
+test("Solo POST /v1/messages está disponible", async t => {
+  const { enviar, url } = await iniciar(t);
   assert.equal((await fetch(url)).status, 404);
+  assert.equal((await enviar({}, url + "/otra")).status, 404);
 });

@@ -144,6 +144,9 @@ legend { padding: 0; }
   .carril { position: sticky; z-index: var(--wm-z-fija); top: 0; display: grid; height: 100dvh; background: var(--wm-color-primario-900); }
   .carril > * { grid-area: 1 / 1; }
   .topbar { flex-direction: column; height: 100%; padding: var(--wm-espacio-3) 0 var(--wm-espacio-4); background: none; border: 0; }
+  /* La cabecera comparte celda con los enlaces. Solo sus controles capturan el puntero. */
+  .carril .app-topbar { pointer-events: none; }
+  .carril .brand, .carril .cuenta { pointer-events: auto; }
   .nav-toggle, .carril .brand-word, .carril .brand-roc { display: none; }
   .brand-reducida { display: grid; }
   .carril .brand { width: var(--wm-toque-min); justify-content: center; }
