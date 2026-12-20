@@ -1,0 +1,274 @@
+Preguntas frecuentes: discounts and promotions
+Idioma: en
+
+ID: FAQ-DESC-001
+Categoría: discounts
+Subcategoría: promo code
+Intención: promo_code_how_to_apply
+Ámbito: general
+Producto:
+Pregunta: How do I apply a promotional code to my online purchase?
+Preguntas alternativas: Where do I enter my discount coupon when buying at tienda.wellmart.example? | At which checkout step do I enter a promotional code?
+Respuesta: You must enter and validate the promotional code in the cart's promotion field at tienda.wellmart.example before confirming payment for your order.
+Elegibilidad: It applies to online purchases in the seven countries on product lines that meet the category or line indicated by the active code.
+Condiciones: Only one promotional code per order is allowed and it must be applied before completing the purchase.
+Palabras clave: promotional code, apply coupon, online cart, checkout
+Fuente: POL-PROM-001, sección 3; POL-PROM-002, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-002
+Categoría: discounts
+Subcategoría: promo code
+Intención: promo_code_bienvenida_rules
+Ámbito: general
+Producto:
+Pregunta: What discount does the BIENVENIDA code give and who can use it?
+Preguntas alternativas: What are the conditions and discount of the BIENVENIDA promotional code? | What is the BIENVENIDA coupon about and who is eligible to apply it?
+Respuesta: The BIENVENIDA code gives 10% off the list price of products in the Cuidado corporal category at tienda.wellmart.example and can be used once per registered customer, without requiring it to be your first purchase.
+Elegibilidad: Registered customers who buy online in any of the seven countries and have not used the BIENVENIDA code on a previous order.
+Exclusiones: It does not apply to products in the Fragancia or Hogar categories, to gift cards, or to the standard shipping cost.
+Vigencia: From 2026-01-01 through 2027-12-31.
+Condiciones: It cannot be combined with other codes or with the automatic TRIO3X2 promotion, and if you return the order for change of mind the single use is not reactivated.
+Palabras clave: BIENVENIDA, 10 percent, Cuidado corporal, single use, online code
+Fuente: POL-PROM-002, sección 2; POL-PROM-004, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-003
+Categoría: discounts
+Subcategoría: promo code
+Intención: promo_code_nubes15_rules
+Ámbito: general
+Producto:
+Pregunta: What discount percentage does the NUBES15 code give and which products does it apply to?
+Preguntas alternativas: What is the official discount of the NUBES15 coupon and on which product line does it work? | What reduction does the NUBES15 promotional code apply and which items does it include?
+Respuesta: The NUBES15 code officially gives 10% off the list price of products in the Bruma Perfumada line within the Fragancia category on purchases made at tienda.wellmart.example.
+Elegibilidad: Online orders in the seven countries that include active items from the Bruma Perfumada line, even though the code's commercial name ends in the number fifteen.
+Exclusiones: All products in the Cuidado corporal and Hogar categories, gift cards, and the shipping cost are excluded.
+Vigencia: From 2026-09-01 through 2027-06-30.
+Condiciones: It cannot be combined with other promotional codes or with the automatic TRIO3X2 promotion on the same order.
+Palabras clave: NUBES15, 10 percent, Bruma Perfumada, Fragancia, seasonal coupon
+Fuente: POL-PROM-002, sección 3; POL-PROM-004, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-004
+Categoría: discounts
+Subcategoría: quantity offer
+Intención: trio_3x2_mechanics
+Ámbito: general
+Producto:
+Pregunta: How does the Trío Aromático 3x2 quantity promotion work?
+Preguntas alternativas: What is Wellmart's Trío Aromático 3x2 quantity offer about? | What are the mechanics and benefit of the 3x2 promotion in Cuidado corporal and Fragancia?
+Respuesta: The Trío Aromático 3x2 promotion counts units, not distinct products: with 3 or more eligible units at list price from Cuidado corporal or Fragancia in the order and no other promotional code, a single unit per order is automatically discounted, the lowest-priced one, recording the TRIO3X2 key.
+Elegibilidad: It applies both in e-commerce at tienda.wellmart.example in the seven countries and at the five company-owned physical stores, whether buying units of the same item or combining different eligible products.
+Exclusiones: It excludes all items in the Hogar category, such as home candles, room diffusers, and drawer sachets, as well as gift cards and the shipping cost.
+Vigencia: From 2026-10-01 through 2027-05-31.
+Condiciones: Even if you include more than 3 eligible units in the order only 1 unit per order is discounted, and because it occupies the promotion code field with TRIO3X2 it does not allow adding another code.
+Palabras clave: Trío Aromático 3x2, TRIO3X2, counts units, one unit per order, Cuidado corporal, Fragancia
+Fuente: POL-PROM-003, sección 1; POL-PROM-003, sección 2; POL-PROM-003, sección 3
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-005
+Categoría: discounts
+Subcategoría: combining promotions
+Intención: combine_two_promo_codes
+Ámbito: general
+Producto:
+Pregunta: Can I combine two promotional codes or a coupon with the 3x2 offer on the same order?
+Preguntas alternativas: Is it possible to use BIENVENIDA and NUBES15 together or add them to Trío Aromático 3x2? | Why can't I add a discount code if my cart has the 3x2 promotion?
+Respuesta: No, each order allows registering only one discount promotion in the promotion code field, so you cannot stack two codes with each other or combine a manual code with the automatic TRIO3X2 promotion.
+Condiciones: If you enter a promotional code in a cart that qualified for TRIO3X2, you must choose before paying which of the two promotions you prefer to keep on the order.
+Palabras clave: combine promotions, one code per order, TRIO3X2, coupon incompatibility
+Fuente: POL-PROM-003, sección 2; POL-PROM-004, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-006
+Categoría: discounts
+Subcategoría: combining promotions
+Intención: combine_promo_with_bono_aura
+Ámbito: general
+Producto:
+Pregunta: Can I use a loyalty Bono Aura on an order that already has a promotion or code?
+Preguntas alternativas: Are Círculo Aura Bonos Aura compatible with a discount coupon or with 3x2? | Can I redeem my points rewards when buying items on promotion?
+Respuesta: Yes, Bonos Aura issued by the Círculo Aura program work as accumulated reward vouchers and can be applied to orders with an active promotion up to a maximum of 2 Bonos Aura per order.
+Condiciones: The order's net product subtotal before shipping must be equal to or greater than the value of the redeemed Bonos Aura, and the vouchers do not cover shipping costs or gift cards.
+Palabras clave: Bono Aura, Círculo Aura, compatibility with promotions, redemption on offer
+Fuente: POL-PROM-004, sección 2
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-007
+Categoría: discounts
+Subcategoría: free shipping
+Intención: promo_effect_on_free_shipping
+Ámbito: general
+Producto:
+Pregunta: How does a promotional discount affect the free shipping threshold calculation?
+Preguntas alternativas: Is the minimum purchase for free shipping calculated before or after subtracting my coupon? | Do I lose free shipping if applying a discount drops my order below the threshold?
+Respuesta: Your country's free standard shipping threshold is always evaluated on the net product subtotal after subtracting the promotional discount applied to the order lines.
+Condiciones: If after applying a code such as BIENVENIDA or the TRIO3X2 promotion your net subtotal falls below your country's free shipping threshold, the corresponding standard shipping rate is charged.
+Palabras clave: free shipping with discount, net subtotal, threshold after coupon
+Fuente: POL-PROM-003, sección 4; POL-PROM-004, sección 2
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-008
+Categoría: discounts
+Subcategoría: restrictions
+Intención: promo_exclusions_gift_cards_and_shipping
+Ámbito: general
+Producto:
+Pregunta: Do promotional codes discount gift cards or the shipping cost?
+Preguntas alternativas: Can I use a discount coupon to buy a gift card or reduce shipping? | Which items never receive a reduction with a promotional code?
+Respuesta: No, no promotional code or quantity offer applies discounts to the purchase or reload of Wellmart gift cards or reduces standard home delivery rates.
+Exclusiones: Discounts are calculated only on the unit list price of eligible physical product lines in each campaign.
+Condiciones: Shipping is only free when the net subtotal of eligible products reaches the free shipping threshold set for your country.
+Palabras clave: promotion exclusions, gift cards, shipping cost, eligible products
+Fuente: POL-PROM-001, sección 2; POL-PROM-004, sección 3
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-009
+Categoría: discounts
+Subcategoría: promo code
+Intención: promo_code_not_working
+Ámbito: general
+Producto:
+Pregunta: Why doesn't my promotional code work or why does it leave an item's discount at zero?
+Preguntas alternativas: What should I check if the cart rejects my coupon or does not discount my whole purchase? | Why did a valid code only reduce one of the products in my order?
+Respuesta: A code may not discount a line or may be rejected because the item belongs to an excluded category, the campaign expired, you already used a single-use code before, or the order has another promotion active such as TRIO3X2.
+Condiciones: For example, BIENVENIDA only discounts Cuidado corporal and leaves Hogar or Fragancia lines at zero, while NUBES15 only discounts the Bruma Perfumada line.
+Palabras clave: code not working, zero discount, excluded category, single use, coupon validation
+Fuente: POL-PROM-002, sección 1; POL-PROM-002, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-010
+Categoría: discounts
+Subcategoría: restrictions
+Intención: online_promo_codes_in_physical_stores
+Ámbito: general
+Producto:
+Pregunta: Can I use the BIENVENIDA or NUBES15 codes at a Wellmart physical store?
+Preguntas alternativas: Do branch counters accept coupons exclusive to the online store? | On which channels are the BIENVENIDA and NUBES15 codes valid compared to the 3x2 offer?
+Respuesta: No, the BIENVENIDA and NUBES15 promotional codes are exclusive to online purchases at tienda.wellmart.example and cannot be applied at physical store counters.
+Elegibilidad: At the five physical stores, promotions enabled for all channels participate, such as Trío Aromático 3x2 and Doble Puntaje de Temporada en Hogar for Círculo Aura members.
+Condiciones: In Argentina and Portugal all current promotions operate through tienda.wellmart.example because there are no physical stores.
+Palabras clave: codes in physical store, online channel, BIENVENIDA, NUBES15, channel exclusivity
+Fuente: POL-PROM-002, sección 2; POL-PROM-002, sección 3; POL-PROM-003, sección 1; POL-PROM-004, sección 3
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-011
+Categoría: discounts
+Subcategoría: promotion
+Intención: member_exclusive_double_points_promo
+Ámbito: categoría
+Producto:
+Pregunta: What is the members-exclusive Doble Puntaje de Temporada en Hogar promotion about?
+Preguntas alternativas: How do I earn double Puntos Aura when buying Hogar candles, diffusers, or sachets? | Until when is the double points campaign in the Hogar category valid?
+Respuesta: It is a temporary promotion for Círculo Aura members that grants double base Puntos Aura, a 2x factor, on the net amount paid for products in the Hogar category: Vela de Hogar, Difusor de Ambiente, and Sachet de Cajón.
+Elegibilidad: All active Círculo Aura members at Nivel Brisa or Nivel Esencia who buy at tienda.wellmart.example or at the five physical stores identifying their account with their registered email.
+Exclusiones: It does not apply to Cuidado corporal, Fragancia, shipping costs, or gift cards; for Nivel Esencia members their permanent 25% bonus is calculated on the ordinary base without being doubled.
+Vigencia: From 2026-11-01 through 2027-04-30.
+Condiciones: It is a temporary campaign and not a permanent program benefit; points are credited 24 hours after the order is delivered.
+Palabras clave: Doble Puntaje de Temporada, Hogar category, 2x Puntos Aura, members promotion
+Fuente: POL-PROM-005, sección 1; POL-PROM-005, sección 2; POL-PROM-005, sección 3; POL-PROM-005, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-012
+Categoría: discounts
+Subcategoría: restrictions
+Intención: out_of_stock_during_promotion
+Ámbito: general
+Producto:
+Pregunta: Will the promotional price be honored later if a product sells out during an offer?
+Preguntas alternativas: Do you issue vouchers to keep a discount when the item is no longer in stock? | Can I reserve or pre-buy a sold-out product with the discount of an active promotion?
+Respuesta: No, all Wellmart promotions are subject to actual inventory availability at the time of payment and no price-reservation vouchers or presales on sold-out items are issued.
+Condiciones: Adding products on offer to the tienda.wellmart.example cart does not set aside stock or freeze temporary benefits if the campaign expires before payment is confirmed.
+Palabras clave: sold-out product on promotion, inventory in offers, no presale, availability
+Fuente: POL-PROM-001, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-013
+Categoría: discounts
+Subcategoría: discount
+Intención: promo_temporary_nature
+Ámbito: general
+Producto:
+Pregunta: Are seasonal promotions or discounts permanent on products or on my membership?
+Preguntas alternativas: Does a current discount or double points stay indefinitely at Wellmart? | What happens when the end date of a promotional campaign passes?
+Respuesta: No, every promotion, discount code, or members campaign at Wellmart is strictly temporary and only applies between its official start and end dates, without becoming a permanent rule of the product or of Círculo Aura.
+Condiciones: When the validity period of any promotional campaign ends, regular list prices and the loyalty program's ordinary rates immediately apply again.
+Palabras clave: temporary validity, dynamic promotions, end date, non-permanent rules
+Fuente: POL-PROM-001, sección 1; POL-PROM-005, sección 1
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-014
+Categoría: discounts
+Subcategoría: restrictions
+Intención: multi_account_and_resale_promo_ban
+Ámbito: general
+Producto:
+Pregunta: Can I create another account to reuse a single-use coupon or buy with a discount to resell?
+Preguntas alternativas: What happens if I open several profiles to repeat a single-use code such as BIENVENIDA? | Is it allowed to use Wellmart promotions on purchases intended for commercial resale?
+Respuesta: No, opening multiple accounts to reuse single-use-per-customer codes or acquiring promotional merchandise for commercial resale beyond personal consumption is prohibited.
+Exclusiones: All campaigns are limited to the retail cap of 10 units per SKU and 30 total units per order.
+Condiciones: In case of proven coupon abuse or duplicate accounts, Wellmart may cancel orders not yet delivered and suspend the promotional benefits of the accounts involved.
+Palabras clave: duplicate accounts, coupon abuse, resale ban, retail limit
+Fuente: POL-PROM-004, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-015
+Categoría: discounts
+Subcategoría: quantity offer
+Intención: trio_3x2_partial_return_effect
+Ámbito: general
+Producto:
+Pregunta: What happens to the 3x2 promotion discount if I return only part of the order's units?
+Preguntas alternativas: How is my refund calculated if I send back some units of a purchase with TRIO3X2? | What happens to the free unit if I make a partial return on the 3x2 offer?
+Respuesta: If you return only some units of an order with the TRIO3X2 promotion, each paid unit is refunded at its price and the free unit generates no refund. If the return is for change of mind and you keep fewer than 3 eligible units, the price of the free unit is deducted from the refund, because the order no longer qualifies for the promotion.
+Condiciones: If you return all units of the order within 30 calendar days from delivery, you receive the total net amount you paid on the order.
+Palabras clave: partial return 3x2, benefit adjustment, TRIO3X2, refund on promotion
+Fuente: POL-PROM-003, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DESC-016
+Categoría: discounts
+Subcategoría: promo code
+Intención: retroactive_promo_application
+Ámbito: general
+Producto:
+Pregunta: Can customer support apply a discount code to my order if I forgot to enter it at payment?
+Preguntas alternativas: Can I ask via chat to add my coupon to a just-confirmed order? | Do you apply retroactive promotional discounts to orders already created?
+Respuesta: No, neither the system nor customer support can add forgotten promotional codes or recalculate discounts retroactively once the order has generated its WM-XXXX order number.
+Condiciones: Only if your order is still cancelable before entering preparation can you request its cancellation at no cost and place a new order entering the current code.
+Palabras clave: forgotten coupon, retroactive discount, confirmed order, cancel and rebuy
+Fuente: POL-PROM-001, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: obsoleto

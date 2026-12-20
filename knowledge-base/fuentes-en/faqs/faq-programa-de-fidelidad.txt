@@ -1,0 +1,276 @@
+Preguntas frecuentes: loyalty program
+Idioma: en
+
+ID: FAQ-FIDE-001
+Categoría: loyalty
+Subcategoría: enrollment
+Intención: loyalty_program_overview
+Ámbito: general
+Producto:
+Pregunta: What is Wellmart's Círculo Aura loyalty program?
+Preguntas alternativas: What is the free Círculo Aura membership about? | What is the name and purpose of Wellmart's loyalty program?
+Respuesta: Círculo Aura is Wellmart's official, free loyalty program that lets you accumulate Puntos Aura and obtain discount Bonos Aura for your personal purchases at tienda.wellmart.example and at the five company-owned physical stores.
+Requisitos: Being registered with an identified customer profile in any of the seven countries where Wellmart operates.
+Restricciones: Puntos Aura and Bonos Aura are personal and nontransferable, are not equivalent to electronic money or bank balance, and only operate in the country and currency of your membership registration.
+Condiciones: In Argentina and Portugal all Círculo Aura benefits are used exclusively at tienda.wellmart.example because there are no physical stores.
+Palabras clave: Círculo Aura, loyalty program, Puntos Aura, Bonos Aura, free membership
+Fuente: POL-FIDE-001, sección 1; POL-FIDE-001, sección 2; POL-FIDE-001, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-002
+Categoría: loyalty
+Subcategoría: enrollment
+Intención: loyalty_enrollment_requirements
+Ámbito: general
+Producto:
+Pregunta: What are the requirements to join Círculo Aura and how do I sign up?
+Preguntas alternativas: Who can join the Círculo Aura program and where do I request my enrollment? | How do I register for free in Círculo Aura online or at a branch?
+Respuesta: You can enroll at no cost if you are an individual aged 18 or older residing in Mexico, Colombia, Peru, Chile, Argentina, Spain, or Portugal, signing up at tienda.wellmart.example or at the counter of the five physical stores.
+Requisitos: Having an identified customer profile with a unique email address; in Argentina and Portugal enrollment is done only at tienda.wellmart.example.
+Restricciones: Only 1 active account per individual is allowed, companies and resellers are not eligible, and enrollment does not credit points for purchases made before your sign-up date.
+Condiciones: The membership becomes active immediately at Nivel Brisa for orders you place from registration onward.
+Palabras clave: Círculo Aura enrollment, sign-up requirements, 18 or older, one account per person
+Fuente: POL-FIDE-002, sección 1; POL-FIDE-002, sección 2; POL-FIDE-002, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-003
+Categoría: loyalty
+Subcategoría: earning
+Intención: earn_points_rates_by_country
+Ámbito: general
+Producto:
+Pregunta: How many Puntos Aura do I earn on my purchases depending on my country?
+Preguntas alternativas: What is the Puntos Aura earning equivalence in each currency? | How many points do I earn per monetary unit paid in Círculo Aura?
+Respuesta: You earn 1 Punto Aura per 10.00 MXN in Mexico, 2500.00 COP in Colombia, 2.00 PEN in Peru, 500.00 CLP in Chile, 750.00 ARS in Argentina, and 0.50 EUR in Spain and Portugal on the net amount paid for eligible products.
+Funcionamiento: The calculation is made after subtracting promotional discounts and rounding down to the nearest whole number per order.
+Condiciones: Earning is processed only in the official currency of the country associated with your Círculo Aura account.
+Palabras clave: earning rate, Puntos Aura by country, equivalence by currency, points calculation
+Fuente: POL-FIDE-001, sección 3; POL-FIDE-003, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-004
+Categoría: loyalty
+Subcategoría: eligibility
+Intención: purchases_excluded_from_points
+Ámbito: general
+Producto:
+Pregunta: Which items or purchases do not generate Puntos Aura?
+Preguntas alternativas: Do the shipping cost or gift card purchases earn Puntos Aura? | Which purchases are excluded from earning in Círculo Aura?
+Respuesta: Charges paid for standard home delivery, the purchase or initial reload of gift cards, the portion of the order covered with a Bono Aura, and purchases at authorized external sellers do not generate Puntos Aura.
+Funcionamiento: You do earn Puntos Aura when you use a Wellmart gift card as a payment means to buy eligible products from Cuidado corporal, Fragancia, or Hogar while identifying your account.
+Condiciones: You must associate your order with the same email address as your Círculo Aura membership at the time of purchase.
+Palabras clave: excluded purchases, no points, shipping cost, gift cards, external sellers
+Fuente: POL-FIDE-003, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-005
+Categoría: loyalty
+Subcategoría: earning
+Intención: points_crediting_timeframe
+Ámbito: general
+Producto:
+Pregunta: When are the Puntos Aura from my order credited?
+Preguntas alternativas: How long do my Puntos Aura take to appear after buying? | When are the points generated by an order added to my balance?
+Respuesta: The Puntos Aura from an eligible purchase are credited to your account 24 hours after the order reaches the delivered order status.
+Funcionamiento: No points are added when the order is created or paid, or while the package remains in preparation, shipped in transit, or ready for in-store pickup.
+Condiciones: This rule applies equally to home deliveries, collected store-pickup orders, and delivered counter purchases.
+Palabras clave: points crediting, 24 hours, delivered order, crediting time
+Fuente: POL-FIDE-003, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-006
+Categoría: loyalty
+Subcategoría: account
+Intención: loyalty_tiers_brisa_and_esencia
+Ámbito: general
+Producto:
+Pregunta: What are the Círculo Aura tiers and what benefits does Nivel Esencia have?
+Preguntas alternativas: How many points do I need to move from Nivel Brisa to Nivel Esencia and what advantages do I get? | How do the annual tiers of the Círculo Aura program work?
+Respuesta: Círculo Aura has two tiers: Nivel Brisa from 0 to 499 base Puntos Aura in the calendar year, and Nivel Esencia from 500 base Puntos Aura per year, which grants a permanent additional 25% on base points, 24 hours of early access to seasonal collections, and 100 birthday Puntos Aura.
+Funcionamiento: Once you reach 500 base Puntos Aura in a calendar year, you keep Nivel Esencia for the rest of the current year and the entire following calendar year.
+Condiciones: Nivel Esencia's additional 25% bonus is rounded down to the nearest whole number per order.
+Palabras clave: Nivel Brisa, Nivel Esencia, 500 Puntos Aura, additional 25 percent, membership tiers
+Fuente: POL-FIDE-002, sección 3; POL-FIDE-003, sección 3; POL-FIDE-004, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-007
+Categoría: loyalty
+Subcategoría: rewards
+Intención: bono_aura_issuance_and_values
+Ámbito: general
+Producto:
+Pregunta: How many points do I need to get a Bono Aura and how much is it worth in each country?
+Preguntas alternativas: What discount value does a Bono Aura equal when I reach 100 Puntos Aura? | How are my Puntos Aura converted into reward Bonos Aura?
+Respuesta: Each time you reach 100 Puntos Aura, those 100 points are automatically deducted and 1 Bono Aura is issued with a value of 100.00 MXN in Mexico, 25000.00 COP in Colombia, 20.00 PEN in Peru, 5000.00 CLP in Chile, 7500.00 ARS in Argentina, and 5.00 EUR in Spain and Portugal.
+Funcionamiento: If you accumulate several multiples of 100 points in one order, you receive an independent Bono Aura for each complete block of 100 points.
+Condiciones: Each Bono Aura is issued exclusively in the currency of the country registered on your Círculo Aura account.
+Palabras clave: Bono Aura, 100 Puntos Aura, value by country, automatic conversion, reward
+Fuente: POL-FIDE-004, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-008
+Categoría: loyalty
+Subcategoría: redemption
+Intención: redeem_bono_aura_rules
+Ámbito: general
+Producto:
+Pregunta: How do I redeem my Bonos Aura and how many can I use on the same order?
+Preguntas alternativas: What is the maximum number of Bonos Aura allowed per purchase and what requirements apply? | Where and under what conditions can I apply a Bono Aura?
+Respuesta: You can redeem up to a maximum of 2 valid Bonos Aura per order at tienda.wellmart.example in the seven countries or at the counter of the five physical stores, as long as the product subtotal before shipping is equal to or greater than the value of the applied vouchers.
+Restricciones: Bonos Aura do not cover standard shipping costs, cannot be used to buy gift cards, and give no change or residual balance in cash.
+Condiciones: In Argentina and Portugal redemption is done only at tienda.wellmart.example because there are no physical stores.
+Palabras clave: redeem Bono Aura, maximum 2 vouchers, redemption restrictions, minimum subtotal
+Fuente: POL-FIDE-004, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-009
+Categoría: loyalty
+Subcategoría: rewards
+Intención: points_and_bono_expiration
+Ámbito: general
+Producto:
+Pregunta: When do my Puntos Aura and my issued Bonos Aura expire?
+Preguntas alternativas: What is the validity period of Puntos Aura and of each Bono Aura? | Do I lose my Círculo Aura points or vouchers if I stop using them for a while?
+Respuesta: Each issued Bono Aura expires without extension 90 calendar days from its issue date, while your Puntos Aura balance expires entirely if you go 12 consecutive months without recording at least one eligible delivered purchase.
+Restricciones: When a Bono Aura expires at 90 calendar days without being used, the 100 points that generated it are not returned to your account and do not entitle you to compensation.
+Condiciones: You can check the expiration date of each active Bono Aura by signing in to your profile at tienda.wellmart.example.
+Palabras clave: points expiration, Bono Aura validity, 90 calendar days, 12 months of inactivity
+Fuente: POL-FIDE-004, sección 3; POL-FIDE-006, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-010
+Categoría: loyalty
+Subcategoría: rewards
+Intención: birthday_benefit_rules
+Ámbito: general
+Producto:
+Pregunta: What is the Círculo Aura birthday benefit about and what requirements does it ask for?
+Preguntas alternativas: How do I get the gift Puntos Aura in my birthday month? | How many additional points do I get for my birthday at Nivel Brisa and Nivel Esencia?
+Respuesta: On the first day of your birthday month you receive a benefit valid for 30 calendar days that credits you 50 additional Puntos Aura at Nivel Brisa or 100 additional Puntos Aura at Nivel Esencia when you complete your first delivered purchase within that window.
+Requisitos: Having registered your date of birth on your account at least 30 calendar days before the start of your birthday month and having at least 1 eligible delivered purchase in the past 12 months.
+Restricciones: The benefit applies once per calendar year and the saved date of birth cannot be edited through self-service.
+Condiciones: Any correction for a data-entry error in your date of birth must be requested at soporte@wellmart.example with a government-issued ID.
+Palabras clave: birthday benefit, 50 Puntos Aura, 100 Puntos Aura, 30 calendar days, requirements
+Fuente: POL-FIDE-002, sección 4; POL-FIDE-004, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-011
+Categoría: loyalty
+Subcategoría: points or rewards issues
+Intención: missing_points_claim
+Ámbito: general
+Producto:
+Pregunta: What do I do if my Puntos Aura do not appear credited after receiving my order?
+Preguntas alternativas: How do I claim missing points or a balance discrepancy in Círculo Aura? | Who do I turn to when a delivered purchase did not add my Puntos Aura?
+Respuesta: If more than 24 hours have passed since your order appears as delivered, you must report it within 45 calendar days after delivery at soporte.wellmart.example or soporte@wellmart.example so it is escalated to Loyalty Support.
+Funcionamiento: Because loyalty balances do not live in the order database that frontline support queries, the operator must escalate your WM-XXXX order number and your email to aura@wellmart.example, where they respond within a maximum of 3 business days.
+Condiciones: Points claims are not accepted for purchases before your enrollment or after 45 calendar days from delivery.
+Palabras clave: missing points, points claim, 45 calendar days, escalation, aura@wellmart.example
+Fuente: POL-FIDE-001, sección 4; POL-FIDE-002, sección 2; POL-FIDE-003, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-012
+Categoría: loyalty
+Subcategoría: account
+Intención: cancelled_order_points_and_bono
+Ámbito: general
+Producto:
+Pregunta: What happens to my points and to a used Bono Aura if my order is canceled before delivery?
+Preguntas alternativas: Do I get my Bono Aura back if I cancel a purchase before it is dispatched? | How does canceling an order affect my Círculo Aura benefits?
+Respuesta: An order canceled before delivery does not credit Puntos Aura, but if you had applied one or two valid Bonos Aura to that order, the vouchers are automatically restored to your account within a maximum of 48 hours.
+Condiciones: The restored Bono Aura keeps exactly its original expiration date of 90 calendar days from when it was issued.
+Palabras clave: canceled order, Bono Aura restoration, 48 hours, original validity
+Fuente: POL-FIDE-005, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-013
+Categoría: loyalty
+Subcategoría: account
+Intención: returned_order_points_deduction
+Ámbito: general
+Producto:
+Pregunta: What happens to my Puntos Aura and my tier if I return an already delivered order?
+Preguntas alternativas: Are my Puntos Aura deducted when a return is refunded? | Can my points balance go negative or my tier drop after returning a purchase?
+Respuesta: When a return is refunded, all ordinary, tier, and promotional Puntos Aura generated by the returned units are deducted from your account, which may leave your balance temporarily negative and also subtracts from the annual accumulation for Nivel Esencia.
+Funcionamiento: If the balance goes negative because you had already converted and redeemed those points, it is automatically offset with points from your future purchases; if your annual accumulation falls below 500 base points without having consolidated Nivel Esencia, you return to Nivel Brisa.
+Condiciones: If you paid with a Bono Aura and return for change of mind, the voucher is not reissued; if you return for defect, wrong product, or damage in transit, support escalates its replacement to aura@wellmart.example.
+Palabras clave: points deduction, negative balance, tier adjustment, Bono Aura on return
+Fuente: POL-FIDE-005, sección 2; POL-FIDE-005, sección 3; POL-FIDE-005, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-014
+Categoría: loyalty
+Subcategoría: account
+Intención: transfer_or_merge_loyalty_accounts
+Ámbito: general
+Producto:
+Pregunta: Can I transfer my Puntos Aura to another person or merge two different accounts?
+Preguntas alternativas: Is it possible to pass my Bonos Aura to a family member or merge profiles from two countries? | Is it allowed to combine Puntos Aura balances registered with different emails?
+Respuesta: No, transferring, selling, or assigning Puntos Aura, Bonos Aura, or tier benefits to third parties is prohibited, as is combining balances from two email addresses or accounts registered in different countries.
+Restricciones: If the same person opens duplicate accounts or commercializes rewards, Wellmart may suspend or cancel the membership, voiding their active points and vouchers without compensation.
+Condiciones: Any clarification about account suspension is escalated to Loyalty Support at aura@wellmart.example with a response within a maximum of 3 business days.
+Palabras clave: transfer points, merge accounts, nontransferable, account suspension
+Fuente: POL-FIDE-001, sección 2; POL-FIDE-006, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-015
+Categoría: loyalty
+Subcategoría: members promotions
+Intención: member_promotions_vs_permanent_rules
+Ámbito: general
+Producto:
+Pregunta: Are extra-points promotions for members permanent Círculo Aura benefits?
+Preguntas alternativas: Do temporary Círculo Aura campaigns permanently change my points per purchase? | How does Wellmart notify me if the program's permanent rules ever change?
+Respuesta: No, members-exclusive promotions last only between their official start and end dates; in contrast, any future reduction in the value of permanent points or closure of the program is notified at least 30 calendar days in advance.
+Funcionamiento: When a members promotional campaign ends, your country's base earning rate automatically applies again; for substantial permanent changes you receive notice by email and at tienda.wellmart.example.
+Condiciones: During that 30-calendar-day notice period you can redeem your valid Bonos Aura according to the published conditions.
+Palabras clave: temporary members promotions, program changes, 30-calendar-day notice, permanent rules
+Fuente: POL-FIDE-006, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-FIDE-016
+Categoría: loyalty
+Subcategoría: account
+Intención: voluntary_loyalty_cancellation
+Ámbito: general
+Producto:
+Pregunta: How can I voluntarily leave the Círculo Aura program?
+Preguntas alternativas: What steps do I follow to cancel my Círculo Aura membership and what happens to my points? | How do I request the voluntary closure of my Wellmart loyalty account?
+Respuesta: You can request your voluntary withdrawal without penalty by sending an email from your registered address to soporte@wellmart.example or aura@wellmart.example, a process handled within a maximum of 3 business days.
+Restricciones: When the voluntary withdrawal is completed, all your accumulated Puntos Aura, your current tier, and your Bonos Aura pending redemption are permanently and irreversibly canceled.
+Condiciones: Leaving Círculo Aura does not affect the warranties or ongoing returns of orders you have already purchased at Wellmart.
+Palabras clave: voluntary withdrawal, cancel membership, loss of points, 3 business days
+Fuente: POL-FIDE-006, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: revisión
