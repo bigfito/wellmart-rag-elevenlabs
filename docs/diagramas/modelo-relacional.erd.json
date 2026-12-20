@@ -31,6 +31,10 @@
           "type": "text"
         },
         {
+          "name": "nombre_en",
+          "type": "text"
+        },
+        {
           "name": "moneda",
           "type": "text"
         }
@@ -82,15 +86,21 @@
           "name": "nombre",
           "type": "text",
           "key": "uk"
+        },
+        {
+          "name": "nombre_en",
+          "type": "text",
+          "key": "uk"
         }
-      ]
+      ],
+      "width": 248
     },
     {
       "id": "producto",
       "label": "producto",
       "row": 0,
       "col": 2,
-      "width": 260,
+      "width": 270,
       "attributes": [
         {
           "name": "producto_id",
@@ -113,11 +123,23 @@
           "type": "text"
         },
         {
+          "name": "nombre_en",
+          "type": "text"
+        },
+        {
           "name": "linea",
           "type": "text"
         },
         {
+          "name": "linea_en",
+          "type": "text"
+        },
+        {
           "name": "tamano",
+          "type": "text"
+        },
+        {
+          "name": "tamano_en",
           "type": "text"
         },
         {
@@ -654,8 +676,11 @@
         "Un tipo con ? acepta NULL",
         "Claves compuestas: orden (pais, moneda), (tienda_id, pais) y (direccion_id, cliente_id)",
         "El copiloto lee 6 vistas v_*, nunca las tablas",
+        "v_detalle_orden, v_devolucion, v_orden_resumen y v_precio_producto exponen 11 columnas *_en",
         "peso_gramos decide el tramo de envío en España y Portugal",
-        "orden.envio_pais también referencia a pais: es el país al que se envía, y puede faltar", "control_fechas: una fila con el día de referencia de las fechas; el copiloto no la lee"
+        "orden.envio_pais también referencia a pais: es el país al que se envía, y puede faltar",
+        "control_fechas: una fila con el día de referencia de las fechas; el copiloto no la lee",
+        "05-verificar-datos.sql comprueba 56 reglas, incluidas las columnas _en"
       ]
     }
   ]

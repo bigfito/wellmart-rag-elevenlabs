@@ -27,7 +27,7 @@
     },
     "repository": {
       "url": "https://github.com/bigfito/rag-mongodb-atlas-11labs.git",
-      "revision": "4a4d6ca157994d7bab40191c776d4e636796dbd6"
+      "revision": "cb72a71e1555456612754f584df8e3b63e42d67b"
     }
   },
   "layout": {
@@ -50,7 +50,7 @@
       "icon": "person",
       "sources": [
         {
-          "path": "docs/guion-demo.md",
+          "path": "guided-demo/guion-demo.md",
           "line": 1,
           "end_line": 4
         }
@@ -72,14 +72,14 @@
       "icon": "person",
       "sources": [
         {
-          "path": "docs/guion-demo.md",
+          "path": "guided-demo/guion-demo.md",
           "line": 13,
           "end_line": 17
         },
         {
           "path": "src/main/resources/templates/home.html",
-          "line": 258,
-          "end_line": 290
+          "line": 254,
+          "end_line": 278
         }
       ]
     },
@@ -87,7 +87,7 @@
       "id": "pantallas",
       "type": "frontend",
       "label": "Pantallas del operador",
-      "sublabel": "Thymeleaf · acceso y chat",
+      "sublabel": "Thymeleaf v2 · ES/EN · cookie wellmart_lang",
       "pos": [
         262,
         200
@@ -98,19 +98,19 @@
       ],
       "sources": [
         {
-          "path": "src/main/resources/templates/home.html",
-          "line": 258,
-          "end_line": 290
+          "path": "src/main/resources/templates/fragments/header.html",
+          "line": 5,
+          "end_line": 24
         },
         {
-          "path": "src/main/resources/templates/login.html",
-          "line": 29,
-          "end_line": 67
+          "path": "src/main/java/cloud/bigfito/rag/controller/idioma/IdiomaController.java",
+          "line": 34,
+          "end_line": 47
         },
         {
-          "path": "src/main/resources/application.yml",
-          "line": 130,
-          "end_line": 134
+          "path": "src/main/java/cloud/bigfito/rag/config/i18n/IdiomaLocaleResolver.java",
+          "line": 21,
+          "end_line": 38
         }
       ]
     },
@@ -130,13 +130,13 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 381,
-          "end_line": 404
+          "line": 418,
+          "end_line": 444
         },
         {
           "path": "src/main/resources/templates/home.html",
-          "line": 119,
-          "end_line": 145
+          "line": 139,
+          "end_line": 148
         }
       ]
     },
@@ -156,12 +156,12 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 798,
-          "end_line": 804
+          "line": 850,
+          "end_line": 854
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java",
-          "line": 95,
+          "line": 96,
           "end_line": 116
         }
       ]
@@ -170,7 +170,7 @@
       "id": "buscar",
       "type": "backend",
       "label": "3 · Buscar conocimiento",
-      "sublabel": "texto · semántica · híbrida",
+      "sublabel": "locale ES/EN · 3 modos",
       "pos": [
         850,
         200
@@ -182,18 +182,18 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/busqueda/BusquedaConocimientoService.java",
-          "line": 204,
-          "end_line": 233
+          "line": 211,
+          "end_line": 236
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java",
-          "line": 446,
-          "end_line": 463
+          "line": 333,
+          "end_line": 370
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java",
-          "line": 193,
-          "end_line": 207
+          "line": 385,
+          "end_line": 390
         }
       ]
     },
@@ -201,7 +201,7 @@
       "id": "modelo",
       "type": "backend",
       "label": "4 · Llamar al modelo",
-      "sublabel": "con memoria y pasajes",
+      "sublabel": "prompts ES/EN · pasajes",
       "pos": [
         1086,
         200
@@ -214,18 +214,18 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 493,
-          "end_line": 528
+          "line": 266,
+          "end_line": 268
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 552,
-          "end_line": 599
+          "line": 307,
+          "end_line": 312
         },
         {
-          "path": "src/main/resources/application.yml",
-          "line": 24,
-          "end_line": 30
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 598,
+          "end_line": 646
         }
       ]
     },
@@ -233,7 +233,7 @@
       "id": "comprobar",
       "type": "backend",
       "label": "6 · Comprobar respuesta",
-      "sublabel": "vigencia · escalamiento",
+      "sublabel": "citas ES/EN · RF-08",
       "pos": [
         1282,
         200
@@ -245,13 +245,13 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 720,
-          "end_line": 751
+          "line": 770,
+          "end_line": 782
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 756,
-          "end_line": 784
+          "line": 807,
+          "end_line": 833
         }
       ]
     },
@@ -272,12 +272,12 @@
       "sources": [
         {
           "path": "src/main/resources/application.yml",
-          "line": 46,
-          "end_line": 55
+          "line": 49,
+          "end_line": 54
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/historial/HistorialService.java",
-          "line": 106,
+          "line": 107,
           "end_line": 125
         },
         {
@@ -303,13 +303,13 @@
       "sources": [
         {
           "path": "src/main/resources/application.yml",
-          "line": 22,
-          "end_line": 30
+          "line": 26,
+          "end_line": 32
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 557,
-          "end_line": 599
+          "line": 598,
+          "end_line": 646
         }
       ]
     },
@@ -330,18 +330,18 @@
       "sources": [
         {
           "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
-          "line": 48,
-          "end_line": 79
+          "line": 50,
+          "end_line": 81
         },
         {
           "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
-          "line": 215,
-          "end_line": 223
+          "line": 218,
+          "end_line": 226
         },
         {
           "path": "src/main/resources/application.yml",
-          "line": 106,
-          "end_line": 112
+          "line": 111,
+          "end_line": 115
         }
       ]
     },
@@ -362,18 +362,18 @@
       "sources": [
         {
           "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
-          "line": 161,
-          "end_line": 198
+          "line": 163,
+          "end_line": 200
         },
         {
           "path": "src/main/resources/application.yml",
-          "line": 114,
-          "end_line": 124
+          "line": 117,
+          "end_line": 127
         },
         {
           "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
-          "line": 296,
-          "end_line": 303
+          "line": 299,
+          "end_line": 306
         }
       ]
     },
@@ -381,7 +381,7 @@
       "id": "col-conocimiento",
       "type": "database",
       "label": "faq · policy",
-      "sublabel": "Search y Vector Search",
+      "sublabel": "locale · Search y Vector",
       "pos": [
         850,
         390
@@ -390,22 +390,22 @@
         160,
         70
       ],
-      "tag": "solo vigentes",
+      "tag": "ES/EN vigentes",
       "sources": [
         {
           "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
-          "line": 158,
-          "end_line": 186
+          "line": 196,
+          "end_line": 200
         },
         {
-          "path": "migration/8H-VERIFICACION.md",
-          "line": 14,
-          "end_line": 28
+          "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
+          "line": 257,
+          "end_line": 279
         },
         {
-          "path": "src/main/resources/application.yml",
-          "line": 4,
-          "end_line": 5
+          "path": "knowledge-base/carga/preparar_documentos.py",
+          "line": 208,
+          "end_line": 218
         }
       ]
     },
@@ -413,7 +413,7 @@
       "id": "herramienta",
       "type": "backend",
       "label": "5 · Herramienta",
-      "sublabel": "pedidos · productos",
+      "sublabel": "SQL · columnas *_en",
       "pos": [
         1086,
         390
@@ -426,18 +426,18 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java",
-          "line": 29,
+          "line": 37,
           "end_line": 54
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java",
-          "line": 27,
-          "end_line": 37
+          "line": 34,
+          "end_line": 50
         },
         {
-          "path": "src/main/resources/application.yml",
-          "line": 92,
-          "end_line": 93
+          "path": "src/main/java/cloud/bigfito/rag/repository/jdbc/ColumnasIdioma.java",
+          "line": 13,
+          "end_line": 45
         }
       ]
     },
@@ -457,18 +457,18 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 756,
-          "end_line": 784
+          "line": 807,
+          "end_line": 833
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java",
-          "line": 200,
+          "line": 201,
           "end_line": 214
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 562,
-          "end_line": 576
+          "line": 624,
+          "end_line": 627
         }
       ]
     },
@@ -476,7 +476,7 @@
       "id": "carga",
       "type": "external",
       "label": "Carga del corpus",
-      "sublabel": "60 PDF · por lotes",
+      "sublabel": "174 FAQ · 454 secciones",
       "pos": [
         850,
         580
@@ -489,18 +489,18 @@
       "sources": [
         {
           "path": "knowledge-base/carga/preparar_documentos.py",
-          "line": 3,
-          "end_line": 17
+          "line": 1,
+          "end_line": 16
         },
         {
           "path": "knowledge-base/carga/preparar_documentos.py",
-          "line": 197,
-          "end_line": 221
+          "line": 202,
+          "end_line": 218
         },
         {
-          "path": "migration/OLA-8-AVANCE.md",
-          "line": 13,
-          "end_line": 17
+          "path": "knowledge-base/carga/preparar_documentos.py",
+          "line": 250,
+          "end_line": 253
         }
       ]
     },
@@ -508,7 +508,7 @@
       "id": "postgres",
       "type": "database",
       "label": "PostgreSQL 18.7",
-      "sublabel": "local · pedidos y clientes",
+      "sublabel": "vistas v_* · *_en",
       "pos": [
         1086,
         580
@@ -521,13 +521,18 @@
       "sources": [
         {
           "path": "src/main/resources/application.yml",
-          "line": 9,
-          "end_line": 17
+          "line": 12,
+          "end_line": 18
         },
         {
           "path": "data-models/postgresql-model/03-rol-solo-lectura.sql",
-          "line": 33,
-          "end_line": 42
+          "line": 36,
+          "end_line": 43
+        },
+        {
+          "path": "data-models/postgresql-model/01-esquema.sql",
+          "line": 670,
+          "end_line": 686
         }
       ]
     },
@@ -548,8 +553,8 @@
       "sources": [
         {
           "path": "src/main/resources/application-atlas.yml",
-          "line": 2,
-          "end_line": 20
+          "line": 1,
+          "end_line": 24
         },
         {
           "path": "src/main/resources/application-local.yml",
@@ -559,7 +564,7 @@
         {
           "path": "src/main/java/cloud/bigfito/rag/service/busqueda/BusquedaConocimientoService.java",
           "line": 211,
-          "end_line": 230
+          "end_line": 232
         }
       ]
     }
@@ -567,7 +572,7 @@
   "boundaries": [
     {
       "kind": "region",
-      "label": "Aplicación local · Java 25 · Spring Boot 4.2.0 · Spring AI 2.1.0",
+      "label": "Aplicación local · Java 25 · Spring Boot 4.2.1 · Spring AI 2.1.1",
       "wraps": [
         "cargar",
         "memoria",
@@ -799,9 +804,9 @@
       "dot": "emerald",
       "title": "Atlas · perfil predeterminado",
       "items": [
-        "El M10 aloja las seis colecciones de wellmart. USUARIO autentica al operador antes de la consulta.",
-        "En faq y policy, autoEmbed usa voyage-4 al indexar content y al consultar con texto.",
-        "Los títulos y las memorias también usan autoEmbed con voyage-4 (Subfase B). La aplicación envía texto y Atlas lo vectoriza."
+        "El M10 aloja las colecciones de wellmart. USUARIO autentica al operador antes de la consulta.",
+        "En faq y policy, autoEmbed usa voyage-4. $search y $vectorSearch filtran metadata.locale del idioma activo.",
+        "DiagnosticoEsperasAtlas resume las esperas del monitor sin registrar la excepción ni el servidor."
       ]
     },
     {
@@ -809,7 +814,7 @@
       "title": "Community · perfil local",
       "items": [
         "Selecciona local para usar Community Server y mongot en el laboratorio.",
-        "La carga añade los vectores de voyage-4-nano a cada FAQ y sección de política. El mismo modelo vectoriza las consultas.",
+        "La carga añade los vectores de voyage-4-nano a cada FAQ y sección. El corpus vigente es 174 FAQs y 454 secciones.",
         "Si faltan credenciales de Atlas, el arranque se detiene. Los perfiles son excluyentes."
       ]
     },
@@ -817,9 +822,9 @@
       "dot": "amber",
       "title": "Qué controla la aplicación",
       "items": [
-        "El flujo muestra una consulta con búsqueda y llamada al modelo. El servidor resuelve la cortesía y las aclaraciones en local.",
-        "Claude recibe contexto y puede solicitar herramientas. El servidor ejecuta las consultas de lectura y comprueba las citas.",
-        "El canal SSE comunica la actividad del turno. El operador decide si guarda el resumen."
+        "POST /idioma, la cookie wellmart_lang y GET /js/i18n/{idioma}.js fijan el idioma de pantallas y prompts.",
+        "Claude recibe identidad-agente[_en] e instrucciones-sistema[_en]. Las herramientas leen columnas *_en de las vistas v_*.",
+        "El verificador comprueba citas ES/EN (RF-08). e2e-agent recorre las suites M1–M8 en un navegador real."
       ]
     }
   ]

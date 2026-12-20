@@ -13,7 +13,7 @@
     },
     "repository": {
       "url": "https://github.com/bigfito/rag-mongodb-atlas-11labs.git",
-      "revision": "16b89d386ff9f7d329014ef931d0585574ff82da"
+      "revision": "cb72a71e1555456612754f584df8e3b63e42d67b"
     }
   },
   "layout": {
@@ -31,7 +31,7 @@
       "attributes": [
         {
           "name": "_id",
-          "type": "string",
+          "type": "string · FAQ-XXX[@en]",
           "key": "pk"
         },
         {
@@ -44,7 +44,8 @@
         },
         {
           "name": "metadata.faq_id",
-          "type": "string"
+          "type": "string",
+          "key": "uk"
         },
         {
           "name": "metadata.category",
@@ -98,7 +99,8 @@
         },
         {
           "name": "metadata.locale",
-          "type": "string"
+          "type": "string · es | en",
+          "key": "uk"
         },
         {
           "name": "metadata.is_time_sensitive",
@@ -117,17 +119,17 @@
         {
           "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
           "line": 60,
-          "end_line": 101
+          "end_line": 106
         },
         {
           "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
-          "line": 158,
-          "end_line": 185
+          "line": 257,
+          "end_line": 268
         },
         {
           "path": "knowledge-base/carga/preparar_documentos.py",
-          "line": 201,
-          "end_line": 221
+          "line": 202,
+          "end_line": 218
         }
       ]
     },
@@ -140,7 +142,7 @@
       "attributes": [
         {
           "name": "_id",
-          "type": "string",
+          "type": "string · POL-…#n[@en]",
           "key": "pk"
         },
         {
@@ -187,7 +189,8 @@
         },
         {
           "name": "metadata.locale",
-          "type": "string"
+          "type": "string · es | en",
+          "key": "uk"
         },
         {
           "name": "metadata.channel",
@@ -263,18 +266,18 @@
       "sources": [
         {
           "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
-          "line": 108,
-          "end_line": 155
+          "line": 110,
+          "end_line": 162
         },
         {
           "path": "data-models/mongodb-model/01-colecciones-e-indices.js",
-          "line": 158,
-          "end_line": 185
+          "line": 270,
+          "end_line": 279
         },
         {
           "path": "knowledge-base/carga/preparar_documentos.py",
-          "line": 201,
-          "end_line": 221
+          "line": 202,
+          "end_line": 218
         }
       ]
     }
@@ -299,7 +302,8 @@
       "title": "Perfil atlas · predeterminado",
       "items": [
         "El índice autoEmbed genera vectores de voyage-4 a partir de content. La aplicación consulta con texto.",
-        "La carga omite faq_embedding y policy_embedding. Las dos filas marcadas como solo local describen el laboratorio."
+        "La carga omite faq_embedding y policy_embedding. Las dos filas marcadas como solo local describen el laboratorio.",
+        "$search usa lucene.spanish y multi.en con lucene.english. $search y $vectorSearch filtran metadata.locale."
       ]
     },
     {
@@ -307,15 +311,17 @@
       "title": "Perfil local · Community",
       "items": [
         "La carga añade el vector de voyage-4-nano en la raíz del documento. Cada vector tiene 1024 dimensiones.",
-        "Los campos con ? son opcionales. Las fechas se guardan como texto AAAA-MM-DD. Cada sección combina policy_id y section_number en un índice único."
+        "Los campos con ? son opcionales. Las fechas se guardan como texto AAAA-MM-DD.",
+        "faq_id_idioma combina faq_id y locale. policy_seccion_idioma combina policy_id, section_number y locale."
       ]
     },
     {
       "dot": "amber",
       "title": "Recuperación y vigencia",
       "items": [
-        "$search usa texto y $vectorSearch busca por significado. La modalidad híbrida combina los resultados con $rankFusion por colección.",
-        "El copiloto usa FAQ con estado activo y políticas con estado active. Las referencias entre documentos son listas de identificadores."
+        "Coexisten 174 FAQs (87 ES + 87 EN) y 454 secciones (227 ES + 227 EN). El ID EN lleva el sufijo @en.",
+        "$search usa texto y $vectorSearch busca por significado. La híbrida combina resultados con $rankFusion por colección.",
+        "El copiloto usa FAQ activo y políticas active del idioma vigente. Las referencias entre documentos son listas de identificadores."
       ]
     }
   ]
