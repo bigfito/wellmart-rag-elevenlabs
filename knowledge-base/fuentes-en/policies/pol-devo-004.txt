@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-004
+Nombre: Returns for Purchases from Authorized Sellers
+Tipo: policy
+Categoría: returns
+Subcategoría: external sellers
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra: authorized_seller
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-007, POL-ATEN-002
+Estado: active
+
+Sección 1. Commercial independence of purchases made from authorized third parties
+Wellmart-branded products occasionally purchased through department stores or authorized external retail distributors constitute transactions entered into directly between you and that external establishment. These transactions do not generate a WM-XXXX order number in Wellmart's order system and are not associated with your direct purchase history. Therefore, the time frame, receipt, exchange, and refund conditions applicable to that purchase are exclusively those published by the external retailer where you made payment; Wellmart's direct-purchase commercial rules do not apply.
+
+Sección 2. Ineligibility for cross-channel returns and refunds at Wellmart
+Neither the online store tienda.wellmart.example nor Wellmart's five company-owned physical stores in Mexico, Colombia, Peru, Chile, and Spain accept returns, process fragrance exchanges, or issue refunds in cash, to a bank card, through PayPal, or to a gift card for items invoiced by authorized external sellers. This restriction applies equally in Argentina and Portugal through digital customer support channels. If you wish to return or exchange an item purchased from a third party, you must go directly to that seller's after-sales service channels and present its sales receipt.
+
+Sección 3. Guidance for identifying the origin of a purchase
+When you contact customer support to return a product and do not have a WM-XXXX order number, the operator searches Wellmart's identified customer records using your email address and phone number. If the purchase does not exist in Wellmart's ecommerce or company-owned point-of-sale records and you present a receipt issued by an external retailer, the operator expressly informs you that you must arrange the return or refund directly with that authorized seller under its own commercial terms.
+
+Sección 4. Quality or safety reports for products purchased from third parties
+Although Wellmart does not refund or exchange purchases invoiced by external sellers, it does handle reports of possible critical packaging defects, manufacturing alterations, or adverse health reactions linked to an original Wellmart-branded item purchased from an authorized distributor. In these cases, you must write to soporte@wellmart.example with the batch code printed on the packaging, photographs of the item, and the name of the retailer where you purchased it; customer support records the incident and escalates it to Product Quality and Safety for an initial response within 24 hours and technical batch follow-up.

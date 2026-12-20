@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-011
+Nombre: General Returns Policy (2025 version)
+Tipo: policy
+Categoría: returns
+Subcategoría: historical general rules
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2025-01-01
+Vigente hasta: 2025-12-31
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001
+Estado: superseded
+
+Sección 1. Historical scope and policy replacement
+This document contains the historical version of Wellmart's general returns policy that was in effect only during 2025 and was fully replaced by the current POL-DEVO-001 policy effective 2026-01-01. It is retained in the document archive exclusively for audit and historical traceability purposes, so its earlier time frames and restrictions must not be applied to evaluate or resolve return requests for current orders in any of the seven countries.
+
+Sección 2. Previous historical window of 15 calendar days
+Under the 2025 rules, the customer had only 15 calendar days from the order's recorded delivery date to request any return or exchange online or at a physical store. Any request submitted from the sixteenth day after receipt onward was rejected as late. This historical 15-calendar-day window ceased to apply when the official extension to 30 calendar days established in the current policy took effect.
+
+Sección 3. Previous requirement for unopened packaging with no trial use
+The superseded 2025 rules required items returned for change of mind to retain an intact seal with no trial use, rejecting any cream, lotion, or mist that the customer had opened. Only claims for defective product, wrong product, or damage in transit were accepted with opened packaging within the historical 15-calendar-day window. This unopened-packaging requirement was replaced by the current criterion of retaining at least 80% of the contents.
+
+Sección 4. Channels and refunds under the superseded version
+While this historical version was in effect, returns in Mexico, Colombia, Peru, Chile, and Spain were received at the physical store in the country or through an authorized carrier, while in Argentina and Portugal they were handled exclusively online and shipped through Rio Guía because no physical stores existed. Refunds were issued for the net amount paid for accepted units, without reimbursing the original shipping cost for change-of-mind returns, within an internal time frame of 1 to 3 calendar days.

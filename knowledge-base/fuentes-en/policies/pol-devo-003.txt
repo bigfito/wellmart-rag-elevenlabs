@@ -1,0 +1,38 @@
+ID de política: POL-DEVO-003
+Nombre: Returns for In-Store Purchases
+Tipo: policy
+Categoría: returns
+Subcategoría: in-store purchase
+Mercado: global
+Idioma: en
+Canal: store
+Tipo de cliente:
+Origen de la compra: store
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-005, POL-DEVO-008
+Estado: active
+
+Sección 1. Scope and physical stores authorized for returns
+This policy applies to all purchases made at the physical point of sale of Wellmart's five branches: Wellmart Reforma in Mexico City, Wellmart Chapinero in Bogotá, Wellmart Miraflores in Lima, Wellmart Providencia in Santiago, and Wellmart Salamanca in Madrid, both for immediate counter handoffs and for orders paid in-store with home delivery. There are no physical stores or point-of-sale transactions in Argentina or Portugal, so all purchases and returns in both markets are governed by the online purchases policy.
+
+Sección 2. Window of 30 calendar days to return in-store purchases
+You have 30 calendar days from the order's recorded delivery date to return a product purchased at a physical store to a branch. When you picked up the items directly at the counter, the 30 calendar days begin on the same day as the purchase; if you arranged home delivery within the same country at a physical store, the window begins on the actual date the carrier delivered the package. Requests submitted after 30 calendar days or for orders not yet delivered are not accepted.
+
+Sección 3. In-person counter return and carrier option
+You can hand in items from a physical-store purchase directly at the counter of the branch in the same country where you purchased them, Monday through Sunday from 11:00 to 20:00 local time, with no logistics cost. If you cannot visit the branch in your country in person, you can also request a domestic carrier return by contacting customer support at soporte.wellmart.example or soporte@wellmart.example; for change of mind, you cover the return shipping, and for a defect, error, or damage, Wellmart issues a prepaid label.
+
+Sección 4. Physical inspection at the branch and order status transition
+Counter staff verify your purchase using the WM-XXXX order number or by locating your identified customer profile with your email address or phone number, and inspect each returned item. For change-of-mind returns, the product must retain its intact original packaging and at least 80% of its original contents; gift cards and incomplete multipiece sets are excluded. While the return is requested or approved, your order retains its delivered status, and it changes to partially returned or returned only when the return is refunded.
+
+Sección 5. Refunds for purchases made at a point of sale
+Once the inspection of a physical-store purchase is approved, Wellmart resolves the request and issues a refund for the net amount paid for the returned units within 1 to 3 calendar days to the same original payment method. If you paid cash in-store and visit the branch in that country in person, you receive a cash refund; if you returned a cash-paid purchase by carrier, the amount is credited to a Wellmart gift card from the same country. For change-of-mind returns of in-store orders with shipping, the original freight is not refunded.

@@ -1,0 +1,43 @@
+ID de política: POL-TARJ-001
+Nombre: Purchasing and Using Gift Cards
+Tipo: policy
+Categoría: gift_cards
+Subcategoría: purchase and redemption
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Finance and Payments Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-TARJ-002, POL-TARJ-003, POL-PAGO-001, POL-FIDE-003
+Estado: active
+
+Sección 1. Available formats and purchase limits by country
+You can purchase digital gift cards at tienda.wellmart.example in the seven countries where Wellmart operates and physical cards at its five company-owned stores, within the following minimum and maximum amounts per card:
+Mexico (MXN): minimum 100.00, maximum 5000.00
+Colombia (COP): minimum 30000.00, maximum 1200000.00
+Peru (PEN): minimum 30.00, maximum 1000.00
+Chile (CLP): minimum 10000.00, maximum 300000.00
+Argentina (ARS): minimum 15000.00, maximum 450000.00
+Spain (EUR): minimum 10.00, maximum 250.00
+Portugal (EUR): minimum 10.00, maximum 250.00
+The initial purchase of a gift card does not accept promotional codes or earn Puntos Aura.
+
+Sección 2. Using gift cards online and in physical stores
+Every Wellmart gift card is issued in the official currency of the country where you purchased it and can be redeemed only on orders placed within that same country and currency. In Mexico, Colombia, Peru, Chile, and Spain, you can use both physical and digital cards interchangeably at tienda.wellmart.example and at the counter of the physical store in that country. In Argentina and Portugal, where Wellmart has no physical stores, only digital gift cards are sold and redemption occurs exclusively at tienda.wellmart.example.
+
+Sección 3. Combining a gift card with another payment method
+If your gift card balance covers your entire purchase, including applicable standard shipping, the order is settled entirely with it and any remaining balance stays available on the same card for future orders. When the balance is insufficient to cover the total, you can combine one gift card with a single credit or debit card online or in-store, or with cash in-store at the five physical branches; combining it with PayPal or using two gift cards on the same order is not permitted.
+
+Sección 4. No expiration and permanent usage restrictions
+Wellmart physical and digital gift cards have no expiration date and are not subject to maintenance or inactivity fees. Once issued, a gift card cannot be returned for change of mind, is nonrefundable, cannot be redeemed in full or in part for cash, cannot be used to purchase or reload another gift card, and does not count toward the free shipping threshold when you are buying it. However, physical products you subsequently purchase with it do qualify for free shipping and Puntos Aura.

@@ -1,0 +1,35 @@
+ID de política: POL-INGR-001
+Nombre: Ingredients and Formulation
+Tipo: policy
+Categoría: product_ingredients
+Subcategoría: formula composition
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Product Quality and Safety Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-INGR-002, POL-USO-001, POL-USO-002
+Estado: active
+
+Sección 1. Publication of complete and featured ingredients
+Wellmart publishes the complete, ordered list of ingredients on the label attached to the physical packaging of every product sold in its seven countries; this label constitutes the definitive composition reference for the batch purchased. Additionally, official catalog sheets and informational responses from customer support provide each item's featured ingredients and main fragrance notes to guide you about its cosmetic or home-fragrance properties, without replacing the mandatory reading of the physical labeling before using the product.
+
+Sección 2. Characteristic components by catalog category
+In the Cuidado corporal category, formulas combine cosmetic humectants and emollients such as shea butter, vegetable glycerin, hyaluronic acid, aloe vera juice, provitamin B5, vitamin E, and mild vegetable oils. In the Fragancia category, mists use cosmetic-grade denatured alcohol, purified water, light humectants, and fragrance compositions. In the Hogar category, candles use blends of soy vegetable wax and refined fragrance wax with 100% cotton wicks with no metal core, while diffusers and sachets use noncombustion fragrance vehicles.
+
+Sección 3. Periodic formulation updates between batches
+To improve the sensory performance or stability of its own lines, Wellmart may make specific adjustments to a product's formulation while retaining the same commercial name and presentation. When a documented formulation change is recorded, units from the previous batch and the updated batch may temporarily coexist in online warehouses and physical stores. Therefore, you must always verify the list printed directly on the packaging received with each purchase, even if you have already used that same fragrance in previous orders.
+
+Sección 4. Ingredient inquiries through support before purchase
+If, before making a purchase at tienda.wellmart.example, you wish to confirm the published featured ingredients of a product in the active catalog or need help locating the batch code and ingredient declaration on the packaging, you can write to the chat at soporte.wellmart.example or to soporte@wellmart.example with the item's name or SKU. Support staff provide only documentary information published by Wellmart and never invent concentration percentages or claim undocumented therapeutic properties.

@@ -1,0 +1,35 @@
+ID de política: POL-SEGU-002
+Nombre: Payment and Gift Card Fraud
+Tipo: policy
+Categoría: security
+Subcategoría: financial fraud prevention
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Information Security and Payments Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-SEGU-001, POL-SEGU-003, POL-PAGO-003, POL-TARJ-002
+Estado: active
+
+Sección 1. Antifraud controls during order validation
+Before capturing the definitive charge and dispatching any online order in its seven markets, Wellmart performs automatic security validations to detect atypical purchasing patterns, repeated attempts with declined cards, or improper use of promotions and gift cards. When an order triggers a preventive risk alert, it remains on hold without advancing to preparation while the specialized team reviews the legitimacy of the transaction, or it is voided without charge and any bank preauthorization is released within 3 to 5 business days.
+
+Sección 2. Prohibition on dictated payments and prevention of gift card scams
+Wellmart never requests or accepts credit or debit card numbers or CVV codes dictated to an operator by phone, email, or chat, and never uses gift cards as a way to collect shipping differences, taxes, or order unlock fees. Purchasing gift cards outside tienda.wellmart.example or the five company-owned physical stores carries a risk of fraud: cards previously purchased with stolen or disputed banking methods are voided and invalidated immediately, with no right to a refund for third-party resellers.
+
+Sección 3. Handling and mandatory escalation for unrecognized charges
+When a customer or a person without a Wellmart account reports an unrecognized charge in Wellmart's name on their bank card or PayPal account, the support operator records the date, amount, currency, and visible last digits or reference without ever requesting the full card number, recommends immediately notifying the issuing financial institution, and must escalate the case file to Security and Fraud Prevention at seguridad@wellmart.example for an initial response within a maximum of 4 hours.
+
+Sección 4. Blocking for fraudulent use of gift cards or chargebacks
+If you report that your Wellmart gift card code was stolen or used without your authorization, or if a fraudulent bank chargeback is detected on the purchase that gave rise to a gift card, the case is immediately routed to seguridad@wellmart.example for an initial response within 4 hours. The team preventively freezes any unconsumed remaining balance associated with the original WM-XXXX order number, cancels fraudulent orders not yet delivered, and coordinates with you the replacement of only the verified legitimate balance.

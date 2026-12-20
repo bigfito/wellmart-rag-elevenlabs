@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """
-Verifica la paridad 1:1 entre el corpus de FAQs en español
-(knowledge-base/fuentes/faqs/) y su traducción al inglés
-(knowledge-base/fuentes-en/faqs/).
+Verifica la paridad 1:1 de FAQs y políticas entre los corpus en español e inglés.
 
-Comprobaciones:
-  1. Conteo exacto: 87 FAQs en ES y 87 FAQs en EN, mismos 5 archivos homólogos.
-  2. Por cada FAQ: identidad de faq_id, Categoría, Intención, Ámbito, Producto,
-     Sensible al tiempo, Última verificación, Estado y Fuente (source_refs),
-     mismo conjunto de etiquetas opcionales, y paridad de cifras y monedas en
-     los campos traducidos.
-  3. Todos los archivos en UTF-8 sin BOM con LF, sin campos obligatorios vacíos
-     y sin bloques residuales de español sin traducir en los campos EN.
+Cobertura:
+  1. FAQs: 87 entradas en 5 archivos homólogos por idioma, con identidad de
+     faq_id, metadatos, etiquetas, cifras, monedas, referencias y tokens WM-*.
+  2. Políticas: 55 documentos y 227 secciones por idioma, con los mismos nombres
+     de archivo, policy_id, secciones, metadatos canónicos y estados de vigencia.
+  3. Ambos corpus: estructura de parser, campos no vacíos, UTF-8 sin BOM con LF,
+     salto final exigido a archivos nuevos/modificados y ausencia de español
+     residual en contenido traducible, incluidas subcategorías y títulos.
 
 Utiliza únicamente la biblioteca estándar de Python 3.13.
 """
@@ -90,6 +88,7 @@ IDENTITY_TAGS = [
     "Fuente",
 ]
 TRANSLATED_TAGS = [
+    "Subcategoría",
     "Pregunta",
     "Preguntas alternativas",
     "Respuesta",
@@ -126,6 +125,9 @@ CURRENCY_RE = re.compile(r"\b(?:MXN|USD|EUR|COP|CLP|PEN|BRL|ARS)\b")
 # terminología aprobada (hechos-wellmart.md EN y messages_en.properties)
 # conserva en español dentro del texto inglés.
 PROTECTED_TERMS = [
+    "Verano Botánico",
+    "Bálsamo",
+    "Lino Limpio",
     "Doble Puntaje de Temporada en Hogar",
     "Doble Puntaje de Temporada",
     "Cuidado corporal",
@@ -235,7 +237,9 @@ SPANISH_WORD_RE = re.compile(
     r"tóxico|tóxica|veneno|venenos|venenoso|venenosa|peligro|peligros|peligroso|peligrosa|"
     r"riesgo|riesgos|seguridad|inseguridad|seguro|segura|inseguro|insegura|protección|"
     r"proteger|protegido|protegida|prevención|prevenir|evitar|evitar|impedir|impedir|"
-    r"bloquear|bloqueo|bloqueado|bloqueada|desbloquear|desbloqueo|desbloqueado|desbloqueada)\b",
+    r"bloquear|bloqueo|bloqueado|bloqueada|desbloquear|desbloqueo|desbloqueado|desbloqueada|"
+    r"mercado|autoridad|empresa|persona|personas|comercial|departamento|miembro|miembros|recompensa|recompensas|"
+    r"marca|usuario|usuarios|privacidad|datos|personales|fraude|incidente|acceso|accesibilidad)\b",
     re.IGNORECASE,
 )
 
@@ -244,12 +248,14 @@ def fail(errors: list[str], msg: str) -> None:
     errors.append(msg)
 
 
-def read_clean(path: Path, errors: list[str]) -> str:
+def read_clean(path: Path, errors: list[str], require_final_lf: bool = False) -> str:
     raw = path.read_bytes()
     if raw.startswith(b"\xef\xbb\xbf"):
         fail(errors, f"[{path.name}] contiene BOM UTF-8.")
     if b"\r" in raw:
         fail(errors, f"[{path.name}] contiene CR (se exige LF).")
+    if require_final_lf and raw and not raw.endswith(b"\n"):
+        fail(errors, f"[{path.name}] no termina con salto de línea LF.")
     try:
         return raw.decode("utf-8", errors="strict")
     except UnicodeDecodeError as exc:
@@ -309,8 +315,7 @@ def check_spanish_residue(fields: dict[str, str], label: str, errors: list[str])
             fail(errors, f"[{label}] {tag}: palabra española residual '{m.group(0)}' en: '{value}'")
 
 
-def main() -> int:
-    errors: list[str] = []
+def verify_faqs(errors: list[str]) -> tuple[int, int]:
     es_files = sorted(p.name for p in ES_DIR.glob("*.txt")) if ES_DIR.is_dir() else []
     en_files = sorted(p.name for p in EN_DIR.glob("*.txt")) if EN_DIR.is_dir() else []
     if es_files != sorted(EXPECTED_FILES):
@@ -327,8 +332,10 @@ def main() -> int:
             continue
         es_text = read_clean(es_path, errors)
         en_text = read_clean(en_path, errors)
+        check_faq_title(en_text, f"EN:{name}", errors)
         es_faqs = parse_file(es_text, "es", f"ES:{name}", errors)
         en_faqs = parse_file(en_text, "en", f"EN:{name}", errors)
+        compare_multisets(es_text, en_text, f"EN:{name}", errors)
         total_es += len(es_faqs)
         total_en += len(en_faqs)
         per_file.append(f"  {name}: ES={len(es_faqs)} EN={len(en_faqs)}")
@@ -377,12 +384,235 @@ def main() -> int:
     for line in per_file:
         print(line)
     print(f"Totales: ES={total_es} EN={total_en}")
+    return total_es, total_en
+
+POLICIES_ES_DIR = KB_DIR / "fuentes" / "policies"
+POLICIES_EN_DIR = KB_DIR / "fuentes-en" / "policies"
+EXPECTED_POLICIES = 55
+EXPECTED_POLICY_SECTIONS = 227
+
+POLICY_HEADER_TAGS = [
+    "ID de política",
+    "Nombre",
+    "Tipo",
+    "Categoría",
+    "Subcategoría",
+    "Mercado",
+    "Idioma",
+    "Canal",
+    "Tipo de cliente",
+    "Origen de la compra",
+    "Categoría de producto",
+    "Vigente desde",
+    "Vigente hasta",
+    "Última verificación",
+    "Versión",
+    "Sustituye a",
+    "Fuente",
+    "Tipo de fuente",
+    "Nivel de autoridad",
+    "Sensible al tiempo",
+    "Requiere escalamiento",
+    "Políticas relacionadas",
+    "Estado",
+]
+POLICY_TAG_RE = re.compile(
+    r"^(" + "|".join(re.escape(t) for t in sorted(POLICY_HEADER_TAGS, key=len, reverse=True)) + r"):(?: (.*))?$"
+)
+POLICY_SECTION_RE = re.compile(r"^Sección\s+(\d+)\.\s+(.+)$")
+POLICY_REQUIRED = [
+    "ID de política",
+    "Nombre",
+    "Tipo",
+    "Categoría",
+    "Mercado",
+    "Idioma",
+    "Última verificación",
+    "Versión",
+    "Fuente",
+    "Tipo de fuente",
+    "Nivel de autoridad",
+    "Sensible al tiempo",
+    "Requiere escalamiento",
+    "Estado",
+]
+POLICY_IDENTITY = [
+    "ID de política",
+    "Tipo",
+    "Categoría",
+    "Mercado",
+    "Canal",
+    "Origen de la compra",
+    "Categoría de producto",
+    "Vigente desde",
+    "Vigente hasta",
+    "Última verificación",
+    "Versión",
+    "Sustituye a",
+    "Tipo de fuente",
+    "Nivel de autoridad",
+    "Sensible al tiempo",
+    "Requiere escalamiento",
+    "Políticas relacionadas",
+    "Estado",
+]
+POLICY_TRANSLATED_HEADERS = ["Nombre", "Subcategoría", "Fuente", "Tipo de cliente"]
+WM_TOKEN_RE = re.compile(r"\bWM-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
+CORPUS_REF_RE = re.compile(r"\b(?:POL|FAQ)-[A-Z]{3,4}-\d{3}\b")
+
+
+def check_spanish_text(value: str, label: str, errors: list[str]) -> None:
+    cleaned = strip_protected(value)
+    if re.search(r"[¿¡áéíóúÁÉÍÓÚñÑ]", cleaned):
+        fail(errors, f"[{label}] caracteres españoles residuales fuera de términos protegidos: '{value}'")
+    match = SPANISH_WORD_RE.search(cleaned)
+    if match:
+        fail(errors, f"[{label}] palabra española residual '{match.group(0)}' en: '{value}'")
+
+
+def check_faq_title(text: str, label: str, errors: list[str]) -> None:
+    first_line = text.split("\n", 1)[0] if text else ""
+    if ":" not in first_line:
+        return
+    title = first_line.split(":", 1)[1].strip()
+    if title:
+        check_spanish_text(title, f"{label} línea de título", errors)
+
+
+def parse_policy(text: str, lang: str, label: str, errors: list[str]) -> dict[str, object]:
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    headers: dict[str, str] = {}
+    sections: list[dict[str, object]] = []
+    current: dict[str, object] | None = None
+    for line in lines:
+        section_match = POLICY_SECTION_RE.match(line)
+        if section_match:
+            current = {
+                "number": int(section_match.group(1)),
+                "title": section_match.group(2).strip(),
+                "lines": [],
+            }
+            sections.append(current)
+            continue
+        if current is None:
+            if not line.strip():
+                continue
+            tag_match = POLICY_TAG_RE.match(line)
+            if not tag_match:
+                fail(errors, f"[{label}] línea de encabezado sin etiqueta conocida: '{line}'")
+                continue
+            tag, value = tag_match.group(1), tag_match.group(2) or ""
+            if tag in headers:
+                fail(errors, f"[{label}] etiqueta duplicada: {tag}")
+            headers[tag] = value
+        elif line.strip():
+            current["lines"].append(line.strip())
+    if headers.get("Idioma") != lang:
+        fail(errors, f"[{label}] encabezado 'Idioma' debe ser '{lang}'")
+    for tag in POLICY_REQUIRED:
+        if not headers.get(tag, "").strip():
+            fail(errors, f"[{label}] campo obligatorio vacío o ausente: {tag}")
+    for section in sections:
+        section["text"] = " ".join(section["lines"]).strip()
+        if not section["text"]:
+            fail(errors, f"[{label}] sección {section['number']} vacía")
+    return {"headers": headers, "sections": sections}
+
+
+def compare_multisets(es_text: str, en_text: str, label: str, errors: list[str]) -> None:
+    checks = [
+        ("cifras", NUMBER_RE),
+        ("monedas", CURRENCY_RE),
+        ("referencias POL/FAQ", CORPUS_REF_RE),
+        ("tokens WM", WM_TOKEN_RE),
+    ]
+    for description, pattern in checks:
+        es_values = sorted(pattern.findall(es_text))
+        en_values = sorted(pattern.findall(en_text))
+        if es_values != en_values:
+            fail(errors, f"[{label}] {description} distintas: ES={es_values} EN={en_values}")
+
+
+def check_policy_spanish_residue(policy: dict[str, object], label: str, errors: list[str]) -> None:
+    headers = policy["headers"]
+    for tag in POLICY_TRANSLATED_HEADERS:
+        value = headers.get(tag, "")
+        if value:
+            check_spanish_text(value, f"{label} {tag}", errors)
+    for section in policy["sections"]:
+        check_spanish_text(section["title"], f"{label} sección {section['number']} título", errors)
+        check_spanish_text(section["text"], f"{label} sección {section['number']} contenido", errors)
+
+
+def verify_policies(errors: list[str]) -> tuple[int, int, int, int]:
+    es_files = sorted(p.name for p in POLICIES_ES_DIR.glob("pol-*.txt")) if POLICIES_ES_DIR.is_dir() else []
+    en_files = sorted(p.name for p in POLICIES_EN_DIR.glob("pol-*.txt")) if POLICIES_EN_DIR.is_dir() else []
+    if len(es_files) != EXPECTED_POLICIES:
+        fail(errors, f"Conteo de archivos ES {len(es_files)} != {EXPECTED_POLICIES}")
+    if len(en_files) != EXPECTED_POLICIES:
+        fail(errors, f"Conteo de archivos EN {len(en_files)} != {EXPECTED_POLICIES}")
+    if es_files != en_files:
+        fail(errors, f"Nombres de archivo distintos: solo ES={sorted(set(es_files) - set(en_files))}; solo EN={sorted(set(en_files) - set(es_files))}")
+
+    total_es = total_en = sections_es = sections_en = 0
+    per_file: list[str] = []
+    for name in es_files:
+        if name not in en_files:
+            continue
+        es_path, en_path = POLICIES_ES_DIR / name, POLICIES_EN_DIR / name
+        es_text = read_clean(es_path, errors, require_final_lf=True)
+        en_text = read_clean(en_path, errors, require_final_lf=True)
+        es_policy = parse_policy(es_text, "es", f"ES:{name}", errors)
+        en_policy = parse_policy(en_text, "en", f"EN:{name}", errors)
+        es_headers, en_headers = es_policy["headers"], en_policy["headers"]
+        es_sections, en_sections = es_policy["sections"], en_policy["sections"]
+        policy_id = es_headers.get("ID de política", "?")
+        label = f"EN:{name}:{policy_id}"
+        total_es += 1
+        total_en += 1
+        sections_es += len(es_sections)
+        sections_en += len(en_sections)
+        per_file.append(f"  {name}: ES={len(es_sections)} EN={len(en_sections)}")
+
+        if list(es_headers) != list(en_headers):
+            fail(errors, f"[{label}] etiquetas u orden distintos: ES={list(es_headers)} EN={list(en_headers)}")
+        for tag in POLICY_IDENTITY:
+            if es_headers.get(tag, "") != en_headers.get(tag, ""):
+                fail(errors, f"[{label}] {tag} difiere: ES='{es_headers.get(tag, '')}' EN='{en_headers.get(tag, '')}'")
+        es_numbers = [section["number"] for section in es_sections]
+        en_numbers = [section["number"] for section in en_sections]
+        if es_numbers != en_numbers:
+            fail(errors, f"[{label}] secciones distintas: ES={es_numbers} EN={en_numbers}")
+        compare_multisets(es_text, en_text, label, errors)
+        check_policy_spanish_residue(en_policy, label, errors)
+
+    if sections_es != EXPECTED_POLICY_SECTIONS:
+        fail(errors, f"Secciones ES {sections_es} != {EXPECTED_POLICY_SECTIONS}")
+    if sections_en != EXPECTED_POLICY_SECTIONS:
+        fail(errors, f"Secciones EN {sections_en} != {EXPECTED_POLICY_SECTIONS}")
+
+    print("\nParidad ES↔EN de políticas (55 documentos y 227 secciones esperados por idioma):")
+    for line in per_file:
+        print(line)
+    print(f"Políticas: ES={total_es} EN={total_en}; secciones: ES={sections_es} EN={sections_en}")
+    return total_es, total_en, sections_es, sections_en
+
+
+def main() -> int:
+    errors: list[str] = []
+    faqs_es, faqs_en = verify_faqs(errors)
+    policies_es, policies_en, sections_es, sections_en = verify_policies(errors)
     if errors:
         print(f"\n{len(errors)} errores:")
-        for e in errors:
-            print(f"  - {e}")
+        for error in errors:
+            print(f"  - {error}")
         return 1
-    print(f"\n{total_es}/{total_en} OK, 0 errores.")
+    print(
+        f"\n{faqs_es}/{faqs_en} FAQs OK; {policies_es}/{policies_en} políticas y "
+        f"{sections_es}/{sections_en} secciones OK, 0 errores."
+    )
     return 0
 
 

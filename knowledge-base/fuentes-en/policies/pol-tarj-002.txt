@@ -1,0 +1,35 @@
+ID de política: POL-TARJ-002
+Nombre: Gift Card Balance, Loss, and Theft
+Tipo: policy
+Categoría: gift_cards
+Subcategoría: balance lookup and protection
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Finance and Payments Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-TARJ-001, POL-TARJ-003, POL-SEGU-002
+Estado: active
+
+Sección 1. Official channels for checking the available balance
+You can check the exact balance and currency of your Wellmart gift card at any time by entering its identifier in your account at tienda.wellmart.example, requesting verification through the chat at soporte.wellmart.example Monday through Sunday from 08:00 to 22:00 local time, or visiting the counter of any of the five company-owned physical stores in Mexico City, Bogotá, Lima, Santiago, or Madrid. In Argentina and Portugal, balance inquiries are always made through the online portal or the official support chat.
+
+Sección 2. Reporting loss or theft and blocking the remaining balance
+You must safeguard your gift card like cash. In case of loss, theft, or accidental deletion of the delivery email, immediately contact soporte.wellmart.example or write to soporte@wellmart.example, providing the WM-XXXX order number for the order where the card was originally purchased and the registered buyer's email address. If the purchase is verified and unused balance remains, Wellmart blocks the previous code and issues a new digital card for the intact remaining balance; Wellmart never replaces balances already spent before the block or cards whose purchase order number cannot be verified.
+
+Sección 3. Handling technical errors when applying a gift card
+If the system rejects your valid gift card code when you attempt to pay at tienda.wellmart.example, first verify that you are browsing the catalog for the same country and currency in which the card was issued and that you are not attempting to use two gift cards on the same order. If a physical card shows wear on its security label or a digital code returns a reading error despite having a current balance, write to soporte@wellmart.example with your original purchase order number to receive validation and technical replacement within 24 business hours.
+
+Sección 4. Preventing scams involving gift card codes
+Wellmart never asks you to pay debts, carrier charges, account verifications, or support procedures using gift card codes or PIN numbers, and it never asks you by phone, email, or chat to reveal the full PIN outside the secure payment screen at tienda.wellmart.example. Do not purchase Wellmart gift cards from resale sites or classified-ad portals between individuals. If you suspect you were deceived or your card code was stolen, report it immediately for escalation to Security and Fraud Prevention at seguridad@wellmart.example.

@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-002
+Nombre: Order Preparation, Status, and Tracking
+Tipo: policy
+Categoría: shipping
+Subcategoría: shipment tracking
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Operations and Logistics Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-001, POL-ENVI-004, POL-PEDI-001
+Estado: active
+
+Sección 1. Order status stages from registration to delivery
+Every order with home delivery advances through sequential statuses that can be verified with your WM-XXXX order number. It begins as received when the request is registered pending payment confirmation; changes to paid when the charge is validated; moves to preparing while the warehouse packs your items; advances to shipped when the carrier collects the package with a shipping date and assigned tracking number; and concludes as delivered when the actual date of receipt at your home is recorded.
+
+Sección 2. Preparation time and tracking number assignment
+Once payment for an order with standard home delivery is confirmed, the warehouse prepares, protects, and hands the package to the authorized carrier within 1 to 2 calendar days. While the order remains received, paid, or preparing, it does not yet have an assigned carrier or tracking number. Only when the order changes to shipped are the shipping date, the name of the logistics provider—Centro Envíos, Andes Express, or Rio Guía—and the corresponding tracking number recorded simultaneously.
+
+Sección 3. Tracking lookup and estimated delivery date
+At the time of purchase, your order records an estimated delivery date between 2 and 8 calendar days after purchase. As soon as the package leaves the warehouse and changes to shipped, you receive a notification at your registered email address with the tracking number and assigned carrier. You can also check the updated status, promised date, and tracking number at any time by signing in at tienda.wellmart.example or requesting the status at soporte.wellmart.example with your WM-XXXX order number, email address, or phone number.
+
+Sección 4. Tracking differences for store pickup and counter purchases
+Orders purchased online with store pickup in Mexico, Colombia, Peru, Chile, and Spain, as well as in-person counter sales at those five branches, do not generate a carrier, tracking number, or postal shipping date, and their shipping cost is always zero. For store pickup, the order moves directly from preparation to ready for pickup at the selected branch, while in Argentina and Portugal all orders follow the home delivery flow through Rio Guía because there are no physical stores.

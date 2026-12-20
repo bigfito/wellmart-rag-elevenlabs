@@ -1,0 +1,35 @@
+ID de política: POL-TERM-002
+Nombre: Accounts, User Content, and Intellectual Property
+Tipo: terms
+Categoría: terms
+Subcategoría: intellectual property and accounts
+Mercado: global
+Idioma: en
+Canal: online
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Legal and Compliance Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-TERM-001, POL-PRIV-003, POL-SEGU-001, POL-FIDE-006
+Estado: active
+
+Sección 1. Accuracy and responsibility for the customer account
+To operate at Wellmart, you must provide your own accurate and up-to-date information when registering your first name, last name, unique email address, and delivery addresses. You are responsible for safeguarding the confidentiality of your credentials and for transactions made from your active session until you report any unauthorized use at soporte.wellmart.example or seguridad@wellmart.example. Each person must maintain only one profile per country and must not impersonate another person or use third-party email addresses or phone numbers without authorization.
+
+Sección 2. Intellectual property of the Wellmart own brand
+All commercial names, line and fragrance names in Wellmart's own catalog, packaging designs, descriptive texts, photographs, logos, interfaces, and documents published at wellmart.example and in physical stores belong exclusively to Wellmart Care Stores. Your access to the portal grants you only a personal, limited, nonexclusive permission to browse the catalog and make retail purchases; reproducing, modifying, distributing, or commercially exploiting Wellmart brands or content without written authorization is prohibited.
+
+Sección 3. Rules for reviews, opinions, and user-submitted content
+When you submit comments, fragrance ratings, or suggestions through Wellmart's enabled channels, you retain ownership of your text but authorize Wellmart, free of charge and on a nonexclusive basis, to display it alongside the corresponding product sheet. Publishing offensive language, medical or curative claims about cosmetics, external links outside wellmart.example, third-party advertising, or personal data belonging to you or others—such as phone numbers, full addresses, payment references, or card numbers—is not permitted.
+
+Sección 4. Moderation and removal of reported content within 5 business days
+Wellmart reviews user-submitted opinions and reports to preserve a truthful, respectful, and safe environment. If you detect a comment at wellmart.example that exposes personal data, violates third-party rights, or infringes the content rules, you can request a review by writing to soporte@wellmart.example with the reference of the product involved. The responsible team evaluates the report and moderates, edits, or permanently removes the inappropriate content within a maximum of 5 business days from receipt of the notice.

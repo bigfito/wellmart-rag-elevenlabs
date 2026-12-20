@@ -1,0 +1,35 @@
+ID de política: POL-FIDE-001
+Nombre: Loyalty Program Terms and Conditions
+Tipo: terms
+Categoría: loyalty
+Subcategoría: general terms
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente: Círculo Aura member
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial and Loyalty Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-002, POL-FIDE-003, POL-FIDE-004, POL-FIDE-006
+Estado: active
+
+Sección 1. Purpose and official name of the Círculo Aura program
+Círculo Aura is Wellmart Care Stores' official free loyalty program, created to reward personal retail purchases made by identified members at tienda.wellmart.example and at Wellmart's five company-owned physical stores. The program's earning unit is called Puntos Aura, and the rewards issued upon reaching the earning target are called Bonos Aura. Participation in Círculo Aura implies full acceptance of these terms and of the program's current operating policies.
+
+Sección 2. Non-monetary nature and nontransferability of points and vouchers
+Puntos Aura and Bonos Aura constitute internal promotional discount rights subject to validity and use conditions within Wellmart; they do not represent electronic money, bank balances, gift cards, or transferable property. Selling, assigning, bequeathing, auctioning, or transferring Puntos Aura, Bonos Aura, or tier benefits to another customer is prohibited, as is combining balances from two different email addresses or profiles, even when they belong to relatives or to the same person in different countries.
+
+Sección 3. National scope of the account and currency of benefits
+Each Círculo Aura membership is linked to the country of residence selected when you enroll in one of the seven markets where Wellmart operates: Mexico, Colombia, Peru, Chile, Argentina, Spain, or Portugal. Earning Puntos Aura and issuing and redeeming Bonos Aura are processed only for purchases made in that same country and in its official currency. In Argentina and Portugal, all Círculo Aura benefits are earned and redeemed through tienda.wellmart.example because there are no physical stores in either country.
+
+Sección 4. Separation from the order system and official clarification channel
+Puntos Aura balances, member tiers, and available Bonos Aura are administered on Wellmart's specialized loyalty platform and are not part of the transactional order database queried by frontline operators or the support copilot. Therefore, any question about uncredited points, a tier adjustment, or a justified replacement of a Bono Aura must be escalated by customer support to Círculo Aura Loyalty Support at aura@wellmart.example, with a maximum response time of 3 business days.

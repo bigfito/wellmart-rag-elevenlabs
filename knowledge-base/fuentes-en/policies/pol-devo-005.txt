@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-005
+Nombre: Returns with a Receipt, Gift Receipt, or No Receipt
+Tipo: policy
+Categoría: returns
+Subcategoría: proof of purchase
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-006, POL-DEVO-008
+Estado: active
+
+Sección 1. Returns with proof of purchase or lookup through a customer profile
+To arrange a standard return eligible for a refund to the original payment method, simply present the receipt with the WM-XXXX order number within 30 calendar days following delivery. Since every Wellmart online or physical-store sale must be registered under an identified customer profile, if you lose your printed receipt or confirmation email, store or support staff can locate your order using your registered email address or phone number and apply the same conditions as a return with a complete receipt.
+
+Sección 2. Returns accompanied by a gift receipt
+If you received a Wellmart product as a gift and have a gift receipt associated with the original order, you can request a return or exchange within 30 calendar days from the order's recorded delivery date. A gift-receipt return does not provide a cash, credit or debit card, or PayPal refund, and it neither notifies nor credits funds to the original buyer: instead, you can exchange the item at a physical store or receive the net amount paid for that order line on a Wellmart gift card issued in the country's local currency.
+
+Sección 3. Rules and limits for requests without a receipt or buyer information
+When you present a gifted item without a gift receipt and do not know the original buyer's WM-XXXX order number, email address, or phone number, Wellmart does not issue refunds in money or to a gift card under any circumstances. Only Wellmart's five company-owned physical stores in Mexico, Colombia, Peru, Chile, and Spain may authorize a direct in-person exchange for another fragrance of the same line and size, provided the packaging is authentic, the product is still current, and it retains at least 80% of its contents. Government-issued ID is required, with a limit of 1 exchange without proof of purchase every 90 days.
+
+Sección 4. Handling missing receipts in countries without a physical store
+In Argentina and Portugal, where Wellmart has no physical stores and every after-sales transaction is handled remotely through customer support and the Rio Guía carrier, in-person exchanges without a receipt are unavailable. Therefore, to arrange any return of your own order or a received gift in Argentina or Portugal, you must provide support at soporte.wellmart.example or soporte@wellmart.example with the WM-XXXX order number, a valid gift receipt, or the registered buyer's email address to verify the purchase and the 30-calendar-day window from delivery.

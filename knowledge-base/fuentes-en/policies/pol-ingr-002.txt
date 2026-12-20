@@ -1,0 +1,35 @@
+ID de política: POL-INGR-002
+Nombre: Statements on Testing, Excluded Ingredients, and Sensitivity
+Tipo: policy
+Categoría: product_ingredients
+Subcategoría: testing and sensitivity
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Product Quality and Safety Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-INGR-001, POL-USO-001, POL-ATEN-002
+Estado: active
+
+Sección 1. Official commitment not to conduct animal testing
+Wellmart does not conduct animal testing at any stage of research, formulation, evaluation, or manufacture of its final Cuidado corporal, Fragancia, and Hogar products, and does not commission external laboratories to perform animal tests to market its own-brand lines in the seven countries where it operates. This institutional statement applies uniformly to Wellmart's entire own-brand catalog and is supported by safety evaluations based on known cosmetic raw materials and alternative laboratory methods.
+
+Sección 2. Scope of dermatological tolerance evaluations
+Wellmart's cosmetic lines applied to the skin, such as body creams, shower gels, hand lotions, and balms, undergo standard dermatological tests intended to verify their general cosmetic tolerance on healthy skin under normal external-use conditions. However, passing dermatological tests or containing plant-derived extracts never constitutes a guarantee of absolute hypoallergenicity or ensures the absence of sensitivity, irritation, or allergic reaction in a particular person, since any skin can react to specific fragrance or cosmetic components.
+
+Sección 3. Statements on excluded ingredients and allergy review
+Wellmart reports only technical exclusions expressly verified for each product family, such as the use of 100% cotton wicks free of metal cores or lead in its home candles. Customer support does not declare a product free of a specific allergen unless that statement appears verbatim in its official documentation. If you have a history of allergy or sensitivity to a particular compound, you must review the entire label on the physical packaging and consult a physician yourself before using it.
+
+Sección 4. Prohibition on medical recommendations and escalation route
+Neither the copilot nor customer support operators are authorized to provide medical diagnoses, advise on product use during pregnancy or breastfeeding, recommend items for dermatological or respiratory conditions, or guarantee personal clinical compatibility. When you ask about a preexisting medical condition, you are directed to consult a healthcare professional; if you report having suffered an adverse reaction after using a Wellmart item, you are asked to stop using it and the operator must escalate the case to Product Quality and Safety at calidad@wellmart.example for a response within 24 hours.

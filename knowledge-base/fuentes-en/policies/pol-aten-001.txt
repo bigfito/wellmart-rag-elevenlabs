@@ -1,0 +1,35 @@
+ID de política: POL-ATEN-001
+Nombre: Support and Self-Service Channels
+Tipo: operational
+Categoría: customer_care
+Subcategoría: contact channels
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 4
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-ATEN-002, POL-SEGU-001, POL-ACCE-001
+Estado: active
+
+Sección 1. Direct tasks through portal self-service
+By signing in with your account at tienda.wellmart.example, you can use self-service to view the history and status of your WM-XXXX orders, review the tracking number and assigned carrier once your order has shipped, edit your address book for future purchases, check gift card balances, and review your communication preferences and Círculo Aura information. To cancel eligible orders, correct an address before preparation, or initiate returns, you must contact support.
+
+Sección 2. Role of the internal copilot and operator-assisted support
+Wellmart's operations copilot exclusively assists human customer support operators by querying your order status in read-only mode and retrieving current official policies and FAQs to provide you with grounded responses. End customers always interact with official Wellmart channels and never directly with internal tools. No automated system modifies orders, authorizes exceptions outside policy, or invents time frames, rates, or rules not stated in the current regulations.
+
+Sección 3. Official digital and telephone channels and hours
+Wellmart handles inquiries, eligible cancellations, shipping incidents, and return requests in its seven markets exclusively through three official remote channels under the wellmart.example domain: the online chat at soporte.wellmart.example available Monday through Sunday from 08:00 to 22:00 local time in each country; email at soporte@wellmart.example with a maximum initial response time of 24 business hours; and the toll-free telephone line +00-800-000-0100, extension 100, available Monday through Saturday from 09:00 to 20:00 local time.
+
+Sección 4. In-person assistance at branches and operations in Argentina and Portugal
+For counter purchases, collection of orders ready for pickup, direct fragrance exchanges, and in-person returns, you can visit the physical store in your country Monday through Sunday from 11:00 to 20:00 local time: Wellmart Reforma in Mexico City, Wellmart Chapinero in Bogotá, Wellmart Miraflores in Lima, Wellmart Providencia in Santiago, or Wellmart Salamanca in Madrid. There are no physical stores in Argentina or Portugal, so all pre-sale and after-sales assistance is provided entirely through official remote channels.

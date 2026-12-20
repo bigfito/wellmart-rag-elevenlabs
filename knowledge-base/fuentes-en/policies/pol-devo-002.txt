@@ -1,0 +1,41 @@
+ID de política: POL-DEVO-002
+Nombre: Returns for Online Purchases
+Tipo: policy
+Categoría: returns
+Subcategoría: online purchase
+Mercado: global
+Idioma: en
+Canal: online
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-007, POL-DEVO-008
+Estado: active
+
+Sección 1. Eligibility of orders placed through the online store
+You can return all or part of the products purchased at tienda.wellmart.example, whether you chose standard home delivery or store pickup, provided the order is recorded as delivered and you submit your request within 30 calendar days following the recorded delivery date. To start the process, you must provide the order number in WM-XXXX format or allow customer support to locate the purchase using the email address or phone number registered in your customer profile. Online orders still in transit cannot be returned before receipt.
+
+Sección 2. Return request through customer support
+To arrange an online purchase return remotely, you must contact the chat available at soporte.wellmart.example Monday through Sunday from 08:00 to 22:00 local time, or write to soporte@wellmart.example, where you will receive an initial response within a maximum of 24 business hours. Your request must detail the order number, the name or code of each item you wish to return, the number of units, and the reason—change of mind, defective product, wrong product, or damage in transit—attaching photographs of the item and packaging if you report a defect, error, or damage.
+
+Sección 3. Carrier return shipping and freight coverage
+When you return an online purchase for defective product, wrong product, or damage in transit, customer support issues a prepaid shipping label at no cost to you with the authorized carrier in your country: Centro Envíos in Mexico; Andes Express in Colombia, Peru, and Chile; or Rio Guía in Argentina, Spain, and Portugal. If you request a carrier return for an online purchase due to change of mind, you must send the properly protected package to the domestic return address provided by support and cover the freight yourself; Wellmart does not deduct logistics charges from the product refund.
+
+Sección 4. In-person return of online purchases at a physical store
+If you made your online purchase in Mexico, Colombia, Peru, Chile, or Spain, you can go directly to the physical store in the same country within 30 calendar days from delivery to return your items with no shipping cost: Wellmart Reforma in Mexico City, Wellmart Chapinero in Bogotá, Wellmart Miraflores in Lima, Wellmart Providencia in Santiago, or Wellmart Salamanca in Madrid, Monday through Sunday from 11:00 to 20:00. There are no physical branches in Argentina or Portugal, so every online purchase is returned only using a Rio Guía carrier label.
+
+Sección 5. Partial returns and order status changes
+For an online order containing several items or more than one unit of the same item, you can return only the units you need without being required to send back the rest of the purchase. While the return is requested or approved, the order retains its delivered status, and it changes to partially returned or returned only when the return is refunded. Wellmart refunds exclusively the net amount paid for the returned units; the original shipping cost is not refunded for partial returns or change-of-mind returns, leaving the payment as partially refunded.
+
+Sección 6. Return inspection and refund issuance time frame
+Once the returned package arrives at the receiving warehouse or you hand in the items at an authorized physical store, Wellmart verifies that the units match the registered request and meet the physical conditions applicable to the return reason. After passing inspection, Wellmart resolves the request and issues the refund to the same original payment method within 1 to 3 calendar days from approval. After Wellmart issues the refund, the bank that issued your credit or debit card or your PayPal account provider may take an additional 3 to 10 business days to post the credit.

@@ -1,0 +1,35 @@
+ID de política: POL-PROM-006
+Nombre: Verano Botánico SOL20 Promotional Campaign
+Tipo: promotion
+Categoría: discounts
+Subcategoría: expired campaigns
+Mercado: global
+Idioma: en
+Canal: online
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto: Cuidado corporal
+Vigente desde: 2026-06-01
+Vigente hasta: 2026-08-31
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 3
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PROM-001, POL-PROM-002
+Estado: expired
+
+Sección 1. Ended validity of the Verano Botánico SOL20 campaign
+The Verano Botánico seasonal promotional campaign, identified by the code SOL20, was valid only from 2026-06-01 through 2026-08-31 for purchases made through tienda.wellmart.example in Mexico, Colombia, Peru, Chile, Argentina, Spain, and Portugal. Since its official end date has passed, this promotion has expired and the SOL20 code is no longer accepted by the digital cart and cannot be manually reactivated by customer support for current orders.
+
+Sección 2. Historical benefit granted during the campaign
+While active between June and August 2026, the SOL20 promotional code granted a 20% discount on the unit list price of products belonging exclusively to the Gel de Ducha and Loción de Manos lines within the Cuidado corporal category. The discount was calculated by line on eligible units in the order in each country's official currency with taxes included, within the retail limit of 10 units per SKU and 30 units per order.
+
+Sección 3. Exclusions applicable to the expired promotion
+During its operating period, the SOL20 code did not apply discounts to the Crema Corporal Seda or Bálsamo lines, products in the Fragancia and Hogar categories, purchases of physical or digital gift cards, or standard home delivery rates. It also could not be combined with the BIENVENIDA code or other quantity promotions, respecting the general rule of registering a maximum of one promotional code for each confirmed online order.
+
+Sección 4. Ineligibility for application after expiration
+Under Wellmart's general rules for temporary promotions, the 20% benefit of the Verano Botánico SOL20 campaign ended definitively on 2026-08-31 and never constituted a permanent price for the Gel de Ducha or Loción de Manos lines. If a customer asks about the SOL20 code today, customer support informs them that the campaign has already expired and can provide guidance only on codes or promotions active on the current purchase date.

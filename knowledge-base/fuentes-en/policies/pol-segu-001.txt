@@ -1,0 +1,35 @@
+ID de política: POL-SEGU-001
+Nombre: Account and Credential Protection
+Tipo: policy
+Categoría: security
+Subcategoría: account security
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Information Security Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-SEGU-002, POL-SEGU-003, POL-ATEN-001, POL-ATEN-002
+Estado: active
+
+Sección 1. Confidentiality of passwords and verification codes
+Your personal account at tienda.wellmart.example is for individual use and is protected by your unique email address and a secret password known only to you. Neither human operators, the internal copilot, nor any Wellmart department will ever ask you by phone, chat, or email for your sign-in password, temporary one-time verification codes, full bank card numbers, CVVs, or the complete PIN code of your gift cards.
+
+Sección 2. Preventive block after 5 failed sign-in attempts
+To protect your profile, address book, and Bonos Aura against automated intrusion attempts, the tienda.wellmart.example portal temporarily blocks sign-in for 30 minutes when it detects 5 consecutive failed password attempts for the same email address. If you forgot your password, you can reset it yourself by requesting a temporary link sent exclusively to your registered email address; customer support never assigns passwords through chat or unlocks accounts without validating the account holder.
+
+Sección 3. Verification of authentic channels under wellmart.example
+Every legitimate digital communication from Wellmart comes exclusively from addresses belonging to the official wellmart.example domain, such as tienda.wellmart.example, soporte.wellmart.example, and mailboxes ending in @wellmart.example. You should distrust messages received from external domains, unverified social media accounts, or shortened links offering fake prizes, requesting urgent payment detail updates, or asking for transfers to release packages held by the carrier, since Centro Envíos, Andes Express, and Rio Guía do not charge additional fees through external links.
+
+Sección 4. Immediate escalation for unauthorized account access
+If you detect WM-XXXX orders in your profile that you did not place, unexpected changes to your address book, unrecognized Bonos Aura redemptions, or password-change notices you did not request, report it immediately at soporte.wellmart.example or directly at seguridad@wellmart.example. The operator does not handle the case as an ordinary cancellation; instead, the operator must escalate the incident to Security and Fraud Prevention, which preventively blocks the compromised access and provides an initial response within a maximum of 4 hours.

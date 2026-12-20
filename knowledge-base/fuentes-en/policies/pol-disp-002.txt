@@ -1,0 +1,35 @@
+ID de política: POL-DISP-002
+Nombre: Seasonal, Out-of-Stock, and Discontinued Products
+Tipo: policy
+Categoría: product_availability
+Subcategoría: catalog lifecycle
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-DISP-001, POL-PEDI-003, POL-DEVO-006, POL-DEVO-007
+Estado: active
+
+Sección 1. Temporarily out-of-stock products and no preorders
+When an item in Wellmart's regular catalog temporarily runs out of stock at the national online warehouse or the physical store in your country, the portal blocks it from being added to the cart until a new replenishment batch arrives. Wellmart does not operate waiting lists with advance payment, preorders for out-of-stock merchandise, or vouchers that freeze promotional prices for subsequent purchases, and customer support only provides restocking dates once they are officially confirmed in the catalog.
+
+Sección 2. Limited editions and seasonal collections
+Throughout the year, Wellmart launches limited-production seasonal fragrances and presentations intended to remain on sale only during a specific season or until the units assigned to each country are sold out. Círculo Aura members at Nivel Esencia enjoy 24 hours of early access to these seasonal launches. Once the inventory of a seasonal edition is exhausted, immediate replenishment or permanent inclusion in the brand's ongoing collection is not guaranteed.
+
+Sección 3. Discontinued products and suggestions for active alternatives
+When Wellmart permanently removes a fragrance, line, or size from its active catalog, the item becomes discontinued and is neither manufactured to individual order nor imported from other markets. Customer support never promises the return of a discontinued product unless an official announcement has been published by Wellmart; to help you choose a replacement, the operator can suggest current active products from the same category or fragrance family, such as Cuidado corporal, Fragancia, or Hogar.
+
+Sección 4. Resolution when an item requiring warranty replacement is out of stock
+If you request a replacement within 30 calendar days from delivery for an item received as a defective product, a wrong product, or damaged in transit and that item is already out of stock or has been discontinued in your country, Wellmart does not send a different fragrance without your express approval. In that scenario, a refund is issued for the net amount paid for the affected unit within 1 to 3 calendar days, or if you visit a physical store in your country, you can choose an available equivalent exchange.

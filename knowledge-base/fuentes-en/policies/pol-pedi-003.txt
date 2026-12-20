@@ -1,0 +1,35 @@
+ID de política: POL-PEDI-003
+Nombre: Availability and Incidents When Placing an Order
+Tipo: policy
+Categoría: orders
+Subcategoría: purchase incidents
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PEDI-001, POL-PEDI-002, POL-PAGO-002, POL-DISP-001
+Estado: active
+
+Sección 1. Inventory reservation at checkout and active carts
+Adding items to your shopping cart at tienda.wellmart.example does not reserve stock or guarantee that prices or temporary promotions will be retained while you browse. Availability for each product is validated by country and channel when the order checkout is processed. For purchases with store pickup in Mexico, Colombia, Peru, Chile, and Spain, stock is verified against the selected branch's own inventory, while home deliveries in all seven countries are validated against the corresponding national warehouse.
+
+Sección 2. Cancellation due to subsequent lack of inventory before shipping
+In the exceptional case that, after your order is registered, the warehouse or branch detects that an item is out of stock or fails physical quality control before dispatch, Wellmart does not substitute another fragrance for the product without your consent. If the order consists of a single out-of-stock item, the order changes to canceled and the full amount is released or refunded within 1 to 3 calendar days; if it includes other available items, customer support notifies you by email of the full refund for the unfulfilled unit.
+
+Sección 3. Interrupted orders or missing confirmation email
+If you experience an unexpected browser closure or network interruption while paying at tienda.wellmart.example and do not receive the confirmation email with your WM-XXXX order number after 30 minutes, you must first check the orders section of your account before attempting to pay again to avoid duplicate purchases. If no order number appears or an order is shown as received with payment pending, you can contact the chat at soporte.wellmart.example to verify whether the incomplete attempt should be voided before generating a new order.
+
+Sección 4. Handling technical errors at checkout
+When the portal displays an error while validating your domestic address, store pickup availability, or standard shipping calculation, customer support at soporte.wellmart.example Monday through Sunday from 08:00 to 22:00 local time or at soporte@wellmart.example verifies that your address belongs to the same country as the catalog you are browsing and that you do not exceed the limit of 10 units per SKU or 30 units per order. Operators provide guided assistance to help you complete your purchase, but they do not take payments using card details dictated through chat or email.

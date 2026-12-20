@@ -1,0 +1,35 @@
+ID de política: POL-PRIV-002
+Nombre: Cookies and Communication Preferences
+Tipo: terms
+Categoría: privacy
+Subcategoría: digital preferences
+Mercado: global
+Idioma: en
+Canal: online
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Privacy and Compliance Office
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PRIV-001, POL-PRIV-003, POL-TERM-001
+Estado: active
+
+Sección 1. Use of essential technical cookies on the portal
+Official portals under the wellmart.example domain use strictly necessary technical cookies to keep you signed in, remember the country and currency of the catalog you are browsing, temporarily retain items added to your shopping cart, and protect payment forms against automated abuse attempts. These essential cookies do not collect browsing history outside wellmart.example and are indispensable for completing online orders in any of the seven countries.
+
+Sección 2. Optional preference and internal measurement cookies
+Separate from essential cookies, tienda.wellmart.example offers optional functionality and aggregate analytics cookies that make it possible to remember your visual preferences or statistically evaluate which catalog sections require experience and accessibility improvements. You can accept, reject, or modify these optional cookies at any time from the preferences panel available in the footer of tienda.wellmart.example; rejecting them does not limit your ability to shop or view your orders.
+
+Sección 3. Express consent for promotional communications
+Newsletters about new fragrances, promotional codes for seasonal campaigns, or Círculo Aura early-access notices are sent by email only when you have given your express consent during registration or through your account settings. Giving or withdrawing that commercial consent is completely voluntary and does not affect the creation of your identified customer profile, your Círculo Aura membership, or the application of current promotions when you shop online or at a physical store.
+
+Sección 4. Opting out of commercial messages and mandatory transactional notices
+You can stop receiving promotional communications at any time by clearing the corresponding checkbox in your profile at tienda.wellmart.example, using the opt-out link included in every newsletter, or requesting it at soporte@wellmart.example or privacidad@wellmart.example; Wellmart applies the commercial opt-out within a maximum of 48 hours. Even after you opt out of advertising messages, you will continue to receive strictly operational notifications such as WM-XXXX order confirmations, tracking-number notices, store pickup alerts, and refund or security confirmations.

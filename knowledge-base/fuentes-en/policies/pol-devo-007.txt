@@ -1,0 +1,38 @@
+ID de política: POL-DEVO-007
+Nombre: Defective, Damaged, or Incorrect Products
+Tipo: policy
+Categoría: returns
+Subcategoría: quality and delivery incidents
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-008, POL-ENVI-004, POL-USO-002
+Estado: active
+
+Sección 1. Cases covered as defects, fulfillment errors, or damage in transit
+This policy protects delivered purchases when you receive a defective product with a manufacturing defect in its formula, packaging, spray nozzle, or wick; a wrong product whose item does not match the line invoiced on your order; or an item damaged in transit through breakage, spillage, or severe physical alteration caused by extreme heat or cold during transport. For these three reasons, the item is not required to retain 80% of its contents for the claim to be accepted, provided the issue is not normal wear or misuse after receipt.
+
+Sección 2. Claim window and required evidence
+You have 30 calendar days from the order's recorded delivery date to report a defective product, a wrong product, or damage in transit. You can present the item directly at the Wellmart physical store in your country in Mexico, Colombia, Peru, Chile, or Spain, or initiate the report at soporte.wellmart.example or soporte@wellmart.example; in Argentina and Portugal, the process is always handled online. When reporting remotely, you must provide your WM-XXXX order number, the affected item, the number of units, and clear photographs of the product, its label, and the shipping box.
+
+Sección 3. Prepaid return label at no cost to the customer
+For all approved returns for defective product, wrong product, or damage in transit, Wellmart fully covers return transportation costs in the seven countries where it operates. Customer support emails you a prepaid label at no charge with the authorized carrier in your market: Centro Envíos in Mexico, Andes Express in Colombia, Peru, and Chile, or Rio Guía in Argentina, Spain, and Portugal. If you prefer to visit in person in the five countries with a physical branch, you can also hand in the affected item at the counter at no cost.
+
+Sección 4. Refund of the affected unit, initial shipping, and order status
+For each unit returned due to a defect, wrong product, or damage in transit, the returns system refunds the net amount actually paid for that unit on the order line, or Wellmart dispatches an identical replacement with free shipping if stock is available. The order remains delivered while the return is requested or approved, and changes to partially returned or returned when the return is refunded. If every unit in a shipped order was affected and you also request recovery of the initial shipping cost, support escalates that additional adjustment to Operations and Refund Supervisors.
+
+Sección 5. Distinction from health reactions caused by product use
+A physical or manufacturing defect in the item is handled under this commercial returns policy, but any report in which you describe skin irritation, respiratory discomfort, or another adverse health reaction associated with product use receives priority safety attention. In that case, you must stop using the item immediately and consult a medical professional; the operator does not provide diagnoses or clinical assessments and must escalate the case to Product Quality and Safety at calidad@wellmart.example for an initial response within 24 hours, in addition to handling the corresponding return.

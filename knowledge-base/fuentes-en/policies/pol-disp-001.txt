@@ -1,0 +1,35 @@
+ID de política: POL-DISP-001
+Nombre: Online and In-Store Availability
+Tipo: policy
+Categoría: product_availability
+Subcategoría: inventory by channel
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial and Operations Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-DISP-002, POL-PEDI-003, POL-ENVI-005
+Estado: active
+
+Sección 1. Independent management of online and in-store inventory
+Inventory for home deliveries from tienda.wellmart.example is managed in national warehouses separate from the inventory held by each of Wellmart's five physical stores: Wellmart Reforma in Mexico City, Wellmart Chapinero in Bogotá, Wellmart Miraflores in Lima, Wellmart Providencia in Santiago, and Wellmart Salamanca in Madrid. Therefore, a fragrance or presentation may be out of stock for online shipping while remaining available for in-person purchase or store pickup at the branch in that country, or vice versa.
+
+Sección 2. Ineligibility for informal holds and transfers between branches
+Wellmart does not make verbal merchandise holds by phone, email, or support chat. The only way to reserve units from a physical store's inventory for later collection is to complete and pay for an order at tienda.wellmart.example using store pickup, subject to that branch's current stock. Likewise, Wellmart does not transfer individual units between stores in different countries or ship products from a foreign branch to another market.
+
+Sección 3. Online-only availability in Argentina and Portugal
+In Argentina and Portugal, Wellmart operates its entire commercial catalog through tienda.wellmart.example with standard home delivery through the Rio Guía carrier because there are no company-owned physical stores in either country. Consequently, every stock inquiry in Argentina and Portugal refers exclusively to the active inventory of each market's national online warehouse, with no counter purchase or in-person pickup option.
+
+Sección 4. Dynamic nature of availability shown in the catalog
+Stock information published at tienda.wellmart.example or provided during a conversation with customer support reflects a dynamic situation that can change within minutes as other orders are confirmed. Keeping a product in the digital cart does not block inventory units; final assignment occurs when the order's payment is validated within the retail limit of 10 units per SKU and 30 units per order, and a prior inquiry does not guarantee future availability.

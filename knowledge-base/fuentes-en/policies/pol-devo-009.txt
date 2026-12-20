@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-009
+Nombre: Price Adjustments
+Tipo: policy
+Categoría: returns
+Subcategoría: price adjustments
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-008, POL-PROM-001
+Estado: active
+
+Sección 1. Conditions and 7-calendar-day window for a price adjustment
+If you purchased a product at its regular list price at tienda.wellmart.example or a Wellmart physical store and its official list price decreases in that same country and channel within 7 calendar days following your order date, you can request a one-time price adjustment for the difference between the unit price you paid and the new current list price. The same item, in the identical fragrance and size, must be available in active inventory in your country when customer support validates your request.
+
+Sección 2. Delivery of the adjustment through a gift card
+Approved price adjustments do not retroactively modify the original order lines or generate partial refunds to your credit or debit card, PayPal account, or cash payment. In every market where Wellmart operates, the amount authorized as a price adjustment is delivered exclusively by issuing or reloading a Wellmart digital gift card in the local currency of the country of purchase within 1 to 3 calendar days. The gift card has no expiration date and can be used for future purchases within the same country.
+
+Sección 3. Promotional exclusions and limit of one request per line
+A price adjustment is not available when the subsequent reduction comes from promotional codes such as BIENVENIDA or NUBES15, quantity promotions such as Trío Aromático 3x2, flash campaigns lasting less than 48 hours, benefits exclusive to Círculo Aura members, or clearance sales of discontinued items. Order lines on which you already applied any discount code or promotion at the time of purchase are also ineligible for a price adjustment, as are gift cards. Only one price adjustment is granted for each eligible line of the original order.
+
+Sección 4. Channels for requesting a price adjustment by country
+You can request a price adjustment within 7 calendar days from the purchase date through the chat at soporte.wellmart.example Monday through Sunday from 08:00 to 22:00 local time, by email at soporte@wellmart.example, or by taking your WM-XXXX order number to the counter of the Wellmart physical store in your country in Mexico, Colombia, Peru, Chile, or Spain. In Argentina and Portugal, where there are no physical stores, all price adjustment requests are handled online through customer support, and the resulting digital gift card is sent to your registered email address.
