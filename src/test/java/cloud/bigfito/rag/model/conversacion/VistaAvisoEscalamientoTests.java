@@ -1,7 +1,9 @@
 package cloud.bigfito.rag.model.conversacion;
 
 import java.util.List;
+import java.util.Locale;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.copiloto.EstadoRespuestaCopiloto;
 import cloud.bigfito.rag.model.copiloto.FraseRespuesta;
 import org.junit.jupiter.api.Test;
@@ -154,5 +156,18 @@ class VistaAvisoEscalamientoTests {
     private static VistaFuente cita(String etiqueta) {
         return new VistaFuente(1, "POL-DEVO-001#2", "POL-DEVO-001-2", etiqueta, "Política de devoluciones",
                 null, null, null, "Política oficial (nivel 1)", null, null, null, null, null, "Vigente", null, null);
+    }
+
+    @Test
+    void recuperaFoliosDeDatosEnAmbosIdiomasAntesDeUsarLaConsulta() {
+        var turno = turno(EstadoRespuestaCopiloto.CON_FUENTES, "WM-9999",
+                List.of(VistaFrase.desde(FraseRespuesta.dato("First", "order:WM-0016")),
+                        VistaFrase.desde(FraseRespuesta.dato("Second", "pedido:WM-2024-0010")),
+                        VistaFrase.desde(FraseRespuesta.dato("Repeat", "pedido:WM-0016")),
+                        VistaFrase.desde(FraseRespuesta.dato("Invalid", "order:WM-0002-extra"))), List.of(), null);
+        var resumen = Mensajes.conIdioma(Locale.US,
+                () -> VistaAvisoEscalamiento.desde(turno, "fraude", null).resumen());
+        assertThat(resumen).contains("Related order: WM-0016, WM-2024-0010").containsOnlyOnce("WM-0016")
+                .doesNotContain("WM-0002");
     }
 }

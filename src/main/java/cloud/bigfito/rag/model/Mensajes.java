@@ -38,7 +38,7 @@ public final class Mensajes {
     public static <T> T conIdioma(Locale locale, java.util.function.Supplier<T> tarea) {
         var anterior = LocaleContextHolder.getLocaleContext();
         try {
-            LocaleContextHolder.setLocale(Locale.ENGLISH.getLanguage().equals(locale.getLanguage()) ? Locale.ENGLISH : ES);
+            LocaleContextHolder.setLocale(locale != null && "en".equals(locale.getLanguage()) ? Locale.ENGLISH : ES);
             return tarea.get();
         } finally {
             LocaleContextHolder.setLocaleContext(anterior);

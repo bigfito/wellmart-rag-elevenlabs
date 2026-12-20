@@ -2,8 +2,10 @@ package cloud.bigfito.rag.service.copiloto;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
@@ -283,5 +285,17 @@ class VerificadorMemoriaTests {
                 "policy", "returns", 1, "global", "es", "2026-12-10", "2026-01-01", null,
                 "active", 1, false, new OrigenHibrido(1, 1, 0.9d)
         );
+    }
+
+    @Test
+    void losConectoresInglesesNoExigenRepetirLaMemoriaPeroLosHechosSi() {
+        String valida = "In an earlier conversation the customer was told to use Central Plaza for pickup by appointment.";
+        var entregadas = Map.of("memoria:M1", memoria("m-en", "Use Central Plaza. Pickup appointments offered."));
+        var salida = new SalidaModelo(true, List.of(frase(valida, "memoria:M1"),
+                frase("The customer prefers Airport Plaza.", "memoria:M1")), List.of(), List.of(), "");
+        var resultado = Mensajes.conIdioma(Locale.US,
+                () -> verificador.verificar(salida, "Pickup", List.of(), Map.of(), entregadas, f -> true));
+        assertThat(resultado.respuestaDirecta()).extracting(f -> f.texto())
+                .containsExactly(valida, entregadas.get("memoria:M1").contenido());
     }
 }

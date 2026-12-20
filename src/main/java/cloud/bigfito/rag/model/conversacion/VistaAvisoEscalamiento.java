@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 public record VistaAvisoEscalamiento(String motivo, @Nullable String canal, String resumen) {
 
     private static final Pattern FOLIO = Pattern.compile("WM-\\d+(?:-\\d+)*");
-    private static final String PREFIJO_PEDIDO = "pedido:";
+    private static final Pattern REFERENCIA_PEDIDO = Pattern.compile("(?:pedido|order):\\s*(" + FOLIO.pattern() + ")\\s*");
 
     public static VistaAvisoEscalamiento desde(VistaTurno turno, String motivo, @Nullable String canal) {
         motivo = etiqueta(motivo);
@@ -73,13 +73,10 @@ public record VistaAvisoEscalamiento(String motivo, @Nullable String canal, Stri
     private static List<String> folios(VistaTurno turno) {
         Set<String> folios = new LinkedHashSet<>();
         for (VistaFrase frase : todasLasFrases(turno)) {
-            // En las frases de dato la referencia pedido:... vive en etiquetaCita, no en citaTextual.
-            String referencia = frase.etiquetaCita();
-            if (frase.esDato() && referencia != null && referencia.startsWith(PREFIJO_PEDIDO)) {
-                String folio = referencia.substring(PREFIJO_PEDIDO.length()).trim();
-                if (!folio.isEmpty()) {
-                    folios.add(folio);
-                }
+            if (!frase.esDato() || frase.etiquetaCita() == null) continue;
+            Matcher referencia = REFERENCIA_PEDIDO.matcher(frase.etiquetaCita());
+            if (referencia.matches()) {
+                folios.add(referencia.group(1));
             }
         }
         if (folios.isEmpty() && turno.consulta() != null) {

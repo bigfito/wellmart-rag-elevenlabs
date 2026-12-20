@@ -339,7 +339,7 @@ public class CopilotoService {
         if (!Boolean.TRUE.equals(proveedorClaveConfigurada.get())) {
             throw new IllegalStateException("No se puede saludar: la clave del modelo no está configurada.");
         }
-        boolean inglesActivo = "en".equals(locale.getLanguage());
+        boolean inglesActivo = locale != null && "en".equals(locale.getLanguage());
         String sistema = inglesActivo ? conexionIngles(
                 "Greet the operator as described in the When connecting section of your identity. "
                 + "Use at most five short sentences. Introduce yourself as Copiloto ROC, Wellmart’s AI agent. "
@@ -374,7 +374,7 @@ public class CopilotoService {
             return MensajeConexion.DESPEDIDA.respaldo(locale);
         }
         try {
-            boolean inglesActivo = "en".equals(locale.getLanguage());
+            boolean inglesActivo = locale != null && "en".equals(locale.getLanguage());
             String sistema = inglesActivo ? conexionIngles(
                     "Say goodbye to the operator as described in the When disconnecting section of your identity. "
                     + "Use at most three short sentences. Thank the operator and confirm the conversation is ending. "

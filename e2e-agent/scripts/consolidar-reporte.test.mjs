@@ -58,10 +58,10 @@ test("Rechaza datos inválidos, capturas inseguras y ausencia de navegador en PA
 test("Matrices sin duplicados, criterios del código y aislamiento entre modos", () => {
   const local = crearPlan("--sin-llm").casos;
   const completo = crearPlan("--completo").casos;
-  assert.equal(local.length, 228);
-  assert.equal(new Set(completo.map(c => c.id)).size, 243);
+  assert.equal(local.length, 249);
+  assert.equal(new Set(completo.map(c => c.id)).size, 269);
   assert.ok(!local.some(c => c.id === "M7-Q01"));
-  assert.equal(local.filter(c => c.viewport === "390x844").length, 4);
+  assert.equal(local.filter(c => c.viewport === "390x844").length, 6);
   assert.equal(local.filter(c => /^M6-(pagina|panel)-/.test(c.id)).length, 36);
   const ids = new Set(local.map(c => c.id));
   for (const [modulo, clase, total] of [["M4", "OrdenCatalogo", 7], ["M5", "OrdenPolitica", 12]]) {
@@ -76,7 +76,7 @@ test("Matrices sin duplicados, criterios del código y aislamiento entre modos",
     }
   }
   assert.throws(() => crearPlan("--otro"));
-  assert.throws(() => crearPlan("--completo", ["M8"]));
+  assert.throws(() => crearPlan("--completo", ["M9"]));
 });
 
 test("La consolidación detecta vacíos, faltantes, evidencias ausentes y nombres incorrectos", t => {
@@ -123,4 +123,43 @@ test("Informe reproducible con todos los estados y mejoras separadas por capa", 
   assert.ok(md.includes("Alerta \\| foco segundo renglón &lt;dato&gt;"));
   assert.ok(md.includes("Sin control real del navegador"));
   assert.deepEqual(consolidar("unidad", base), resultado);
+});
+
+test("M8 coincide con la suite y conserva la matriz M1–M7 en ambos modos", () => {
+  const suite = readFileSync(new URL("../suites/M8-internacionalizacion.md", import.meta.url), "utf8");
+  const ids = [...suite.matchAll(/^\| (M8-[a-zA-Z0-9-]+) \|/gm)].map(m => m[1]);
+  assert.equal(ids.length, 26);
+  for (const [modo, anteriores, cantidad] of [["--sin-llm", 228, 21], ["--completo", 243, 26]]) {
+    const base = crearPlan(modo, ["M1", "M2", "M3", "M4", "M5", "M6", "M7"]).casos;
+    assert.equal(base.length, anteriores);
+    const m8 = crearPlan(modo, ["M8"]).casos;
+    assert.deepEqual(m8.map(c => c.id), ids.slice(0, cantidad));
+    assert.deepEqual(crearPlan(modo).casos, [...base, ...m8]);
+    for (const c of m8) assert.equal(c.viewport, c.id.includes("-movil-") ? "390x844" : "1440x900");
+  }
+});
+
+test("M8 restringe modo, nombres y viewport incluso en resultados sin plan", () => {
+  const caso = { ...bloqueo, modulo: "M8", id: "M8-Q13" };
+  validarCaso({ ...caso, modo: "--completo" });
+  for (const id of ["M8-sinCliente", "M8-Q13", "M8-turnos", "M8-aprobar", "M8-recuerdo",
+    "M8-inventado", "M8-selector-movil-raton"]) {
+    assert.throws(() => validarCaso({ ...caso, id }), /M8/);
+  }
+});
+
+test("M8 consolida bloqueos sin simular evidencia ni usar el proveedor", () => {
+  const base = mkdtempSync(join(tmpdir(), "wellmart-m8-"));
+  try {
+    for (const modo of ["--sin-llm", "--completo"]) {
+      const corrida = "m8" + modo;
+      const plan = preparar(corrida, modo, ["M8"], base);
+      assert.equal(bloquearSinNavegador(corrida, "Unidad", base), plan.casos.length);
+      const resultado = consolidar(corrida, base);
+      assert.equal(resultado.totales.BLOQUEADA, plan.casos.length);
+      assert.ok(resultado.casos.every(c => c.modulo === "M8" && c.captura === null));
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });

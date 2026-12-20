@@ -247,11 +247,13 @@ public class VerificadorRespuesta {
             "nada", "nadie", "sin", "not", "never", "without", "neither", "nor", "cannot", "none"
     );
     private static final Set<String> FUNCIONALES_MEMORIA = Set.of(
+            "in", "an", "was", "to", "for", "by",
             "el", "la", "los", "las", "un", "una", "unos", "unas", "al", "del", "lo",
             "a", "con", "de", "en", "para", "por", "sobre",
             "y", "e", "o", "u", "que", "se", "le", "les", "su", "sus", "tu", "tus", "te", "es", "fue"
     );
     private static final Set<String> CONECTORES_MEMORIA = Set.of(
+            "earlier", "conversation", "told",
             "customer", "prefers", "preference", "the", "cliente", "clienta", "prefiere", "prefieres", "preferencia",
             "según", "memoria", "registrada", "guardada", "hacer", "realizar",
             "conversación", "conversacion", "anterior", "anteriormente",

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const salida = fileURLToPath(new URL("../../target/e2e-agent/", import.meta.url));
-const modulos = ["M1", "M2", "M3", "M4", "M5", "M6", "M7"];
+const modulos = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"];
 const tipos = ["texto", "semantica", "hibrida"];
 const ordenes = {
   M4: ["id", "titulo", "categoria", "verificacion", "tamano", "estado", "relevancia"],
@@ -17,6 +17,36 @@ export function carpeta(corrida, base = salida) {
     throw new Error("Indica una corrida alfanumérica, admite guion y guion bajo");
   }
   return join(base, corrida);
+}
+
+function casosM8(modo) {
+  const casos = [];
+  function incluir(paso, viewport = "1440x900") {
+    casos.push({ id: "M8-" + paso, viewport });
+  }
+  for (const idioma of ["en-US", "sinCabecera", "fr-FR"]) incluir("deteccion-" + idioma);
+  for (const vista of ["login", "escritorio", "movil"]) {
+    for (const medio of ["raton", "teclado"]) {
+      incluir("selector-" + vista + "-" + medio, vista === "movil" ? "390x844" : "1440x900");
+    }
+  }
+  incluir("persistencia");
+  for (const modulo of ["faqs", "politicas"]) {
+    for (const tipo of ["catalogo", ...tipos]) incluir(modulo + "-" + tipo);
+  }
+  incluir("pedidos");
+  incluir("conversacion-es-en");
+  incluir("conversacion-en-es");
+  if (modo === "--completo") {
+    for (const paso of ["sinCliente", "Q13", "turnos", "aprobar", "recuerdo"]) incluir(paso);
+  }
+  return casos;
+}
+
+export function validarM8({ id, viewport }, modo) {
+  if (id.startsWith("M8-") && !casosM8(modo).some(c => c.id === id && c.viewport === viewport)) {
+    throw new Error("Caso M8 incompatible con el modo o viewport " + id);
+  }
 }
 
 export function crearPlan(modo, seleccion = []) {
@@ -61,6 +91,7 @@ export function crearPlan(modo, seleccion = []) {
     for (const paso of ["Q01", "Q13", "Q25", "sinCliente", "Q28", "Q24", "Q14", "Q19",
       "ajeno", "Q30", "Q22", "descartar", "aprobar", "cierre", "recuerdo"]) agregar("M7-" + paso);
   }
+  for (const { id, viewport } of casosM8(modo)) agregar(id, viewport);
   return { modo, casos };
 }
 
@@ -80,7 +111,8 @@ export function bloquearSinNavegador(corrida, agente, base = salida) {
   const { modo, casos } = JSON.parse(readFileSync(join(ruta, "plan.json"), "utf8"));
   let bloqueados = 0;
   for (const { id, viewport } of casos) {
-    if (!/^M[1-7]-[a-zA-Z0-9-]+$/.test(id)) throw new Error("ID inválido en plan");
+    if (!/^M[1-8]-[a-zA-Z0-9-]+$/.test(id)) throw new Error("ID inválido en plan");
+    validarM8({ id, viewport }, modo);
     const archivo = join(ruta, "casos", id + ".json");
     if (existsSync(archivo)) continue;
     const caso = {

@@ -3,8 +3,10 @@ package cloud.bigfito.rag.config.i18n;
 import java.util.Locale;
 import java.util.Properties;
 
+import cloud.bigfito.rag.config.WellmartConfig;
 import cloud.bigfito.rag.model.conversacion.FormularioConsulta;
 import jakarta.servlet.http.Cookie;
+import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
@@ -108,6 +110,7 @@ class IdiomaLocaleResolverTests {
         for (String base : new String[]{"messages", "ValidationMessages"}) {
             Properties es = catalogo(base, "es");
             Properties en = catalogo(base, "en");
+            assertThat(catalogo(base, "")).as("Catálogo raíz de " + base).isEqualTo(es);
             assertThat(en.keySet()).isNotEmpty().isEqualTo(es.keySet());
             en.forEach((clave, valor) -> assertThat(valor.toString()).as(clave.toString()).isNotBlank());
         }
@@ -116,7 +119,7 @@ class IdiomaLocaleResolverTests {
     private Properties catalogo(String base, String idioma) throws Exception {
         Properties propiedades = new Properties();
         try (var lector = new java.io.InputStreamReader(
-                getClass().getResourceAsStream("/" + base + "_" + idioma + ".properties"),
+                getClass().getResourceAsStream("/" + base + (idioma.isEmpty() ? "" : "_" + idioma) + ".properties"),
                 java.nio.charset.StandardCharsets.UTF_8)) {
             propiedades.load(lector);
         }
@@ -136,6 +139,27 @@ class IdiomaLocaleResolverTests {
                     .satisfies(error -> assertThat(error.getMessage()).isEqualTo("Escribe la consulta del cliente en lenguaje natural antes de enviar."));
         } finally {
             LocaleContextHolder.setLocaleContext(anterior);
+        }
+    }
+
+    @Test
+    void losRecursosRaizValidanEnEspanolFueraDeMvcSinIdiomaDelSistema() {
+        var anterior = Locale.getDefault();
+        var contexto = LocaleContextHolder.getLocaleContext();
+        try {
+            Locale.setDefault(Locale.ROOT);
+            LocaleContextHolder.resetLocaleContext();
+            assertThat(new IdiomaConfig().messageSource().getMessage("aviso.identificar", null, Locale.ROOT))
+                    .isEqualTo("Primero identifica al cliente para consultar sus pedidos o los datos de su cuenta.");
+            try (var fabrica = Validation.buildDefaultValidatorFactory()) {
+                var zona = new WellmartConfig.ZonaProperties("");
+                assertThat(fabrica.getValidator().validate(zona)).extracting(error -> error.getMessage())
+                        .containsExactlyInAnyOrder("La zona horaria no puede estar vacía",
+                                "La zona horaria configurada no es un identificador IANA válido");
+            }
+        } finally {
+            Locale.setDefault(anterior);
+            LocaleContextHolder.setLocaleContext(contexto);
         }
     }
 }

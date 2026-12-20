@@ -12,8 +12,8 @@
     "datosUsados", "esperado", "observado", "erroresConsola", "erroresRed", "captura"
   ],
   "properties": {
-    "id": { "type": "string", "pattern": "^M[1-7]-[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$", "maxLength": 100 },
-    "modulo": { "type": "string", "pattern": "^M[1-7]$" },
+    "id": { "type": "string", "pattern": "^M[1-8]-[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$", "maxLength": 100 },
+    "modulo": { "type": "string", "pattern": "^M[1-8]$" },
     "agente": { "$ref": "#/$defs/texto" },
     "herramientaNavegador": { "$ref": "#/$defs/texto" },
     "modo": { "enum": ["--sin-llm", "--completo"] },

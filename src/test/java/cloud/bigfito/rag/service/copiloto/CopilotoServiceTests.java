@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import cloud.bigfito.rag.config.copiloto.CopilotoProperties;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
@@ -1025,5 +1026,25 @@ class CopilotoServiceTests {
                 "OPERATOR INQUIRY", "citaTextual", "propuestaMemoria", "motivoEscalamiento", pasaje)
                 .doesNotContain("Texto de otro idioma", "CONSULTA DEL OPERADOR", "FUENTES VIGENTES", "REGLAS PARA CONSULTAS");
         assertThat(respuesta.citasVerificadas()).hasSize(1);
+    }
+
+    @Test
+    void elIdiomaNuloUsaEspanolSinAlterarElContextoIngles() {
+        var servicio = crearServicio(modeloOk("Hola, soy Copiloto ROC."), true);
+        var anterior = LocaleContextHolder.getLocaleContext();
+        try {
+            LocaleContextHolder.setLocale(Locale.UK);
+            assertThat(Mensajes.conIdioma(null, Mensajes::idioma)).isEqualTo(Locale.forLanguageTag("es"));
+            assertThat(MensajeConexion.SALUDO.respaldo(null)).startsWith("Hola");
+            assertThat(servicio.generarSaludo(null, null)).startsWith("Hola");
+            assertThat(ultimoPromptEnviado.get().getContents()).contains("Saluda al operador");
+            servicio.generarDespedida(null);
+            assertThat(ultimoPromptEnviado.get().getContents()).contains("Despídete del operador");
+            assertThat(crearServicio(modeloQueFallaSiSeLlama(), false).generarDespedida(null))
+                    .isEqualTo(CopilotoService.DESPEDIDA_FIJA);
+            assertThat(LocaleContextHolder.getLocale()).isEqualTo(Locale.UK);
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
     }
 }

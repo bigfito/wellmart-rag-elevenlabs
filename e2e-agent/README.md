@@ -37,12 +37,17 @@ El nombre de corrida admite letras ASCII, números, guiones y guiones bajos. Deb
 | [M5 · Políticas](suites/M5-politicas.md) | 96 | Tres tipos, doce órdenes, vigencia y anclas |
 | [M6 · Historial](suites/M6-historial-fuentes.md) | 39 | Dos superficies, 36 combinaciones, lectura y evidencia |
 | [M7 · Conversación](suites/M7-conversacion-ia.md) | 8 o 23 | Dos viewports y, en completo, 14 envíos y cierre |
+| [M8 · Internacionalización](#internacionalización) | 21 o 26 | Detección, selector, persistencia, catálogos, pedidos y conversación ES ↔ EN |
 
-El [preparador](scripts/preparar-corrida.mjs) expande 228 casos en `--sin-llm` o 243 en `--completo`. El segundo modo requiere autorización explícita para usar Claude y persistir decisiones en el laboratorio. Usar una instancia con el proveedor real configurado de forma segura. Los turnos, los saludos y las despedidas pueden generar cargos. Para limitar la corrida de pago al módulo conversacional, usar `node e2e-agent/scripts/preparar-corrida.mjs conversacion-v2 --completo M7`.
+El [preparador](scripts/preparar-corrida.mjs) expande 249 casos en `--sin-llm` o 269 en `--completo`. El segundo modo requiere autorización explícita para usar Claude y persistir decisiones en el laboratorio. Usar una instancia con el proveedor real configurado de forma segura. Los turnos, los saludos y las despedidas pueden generar cargos. Para limitar la corrida de pago al módulo conversacional, usar `node e2e-agent/scripts/preparar-corrida.mjs conversacion-v2 --completo M7`.
+
+## Internacionalización
+
+La guía `suites/M8-internacionalizacion.md` detalla los 21 casos comunes y los cinco exclusivos de `--completo`. Para ejecutar solo M8 sin consumo, generar el dataset y preparar `node e2e-agent/scripts/preparar-corrida.mjs idiomas-01 --sin-llm M8`. Usar perfiles nuevos para las tres pruebas de detección y el servicio aislado para los cambios de idioma con el agente conectado.
 
 ## Conexión local sin LLM
 
-Para `--sin-llm` usar servicios e índices locales sin facturación. M7 requiere aislar el proveedor porque la aplicación solicita un saludo y una despedida incluso con cero consultas. El [servicio de conexión](scripts/conexion-local.mjs) escucha solo en loopback, acepta esas dos operaciones y rechaza otros mensajes. No prueba respuestas de Claude. No dirigir tráfico de instancias compartidas a este servicio.
+Para `--sin-llm` usar servicios e índices locales sin facturación. M7 y los casos de conversación de M8 requieren aislar el proveedor porque la aplicación solicita un saludo y una despedida incluso con cero consultas. El [servicio de conexión](scripts/conexion-local.mjs) escucha solo en loopback, acepta esas dos operaciones y rechaza otros mensajes. No prueba respuestas de Claude. No dirigir tráfico de instancias compartidas a este servicio.
 
 Con las dependencias locales del proyecto ya disponibles, iniciar el servicio en una terminal.
 
@@ -56,11 +61,11 @@ En otra terminal, iniciar una **instancia dedicada** de la aplicación desde el 
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--server.address=127.0.0.1 --spring.ai.anthropic.base-url=http://127.0.0.1:18081 --spring.ai.anthropic.api-key=local"
 ```
 
-En otros sistemas usar `./mvnw` con los mismos argumentos. Detener solo los procesos propios con Ctrl+C al finalizar. Sin aislamiento verificable seguir los bloqueos de M7. Las suites de lectura pueden ejecutarse por separado.
+En otros sistemas usar `./mvnw` con los mismos argumentos. Detener solo los procesos propios con Ctrl+C al finalizar. Sin aislamiento verificable seguir los bloqueos de M7 y M8. Las suites de lectura pueden ejecutarse por separado.
 
 ## Datos, evidencia y CI
 
-El [extractor](scripts/extraer-datos.mjs) lee los [TXT de FAQs](../knowledge-base/fuentes/faqs), [TXT de políticas](../knowledge-base/fuentes/policies), la semilla y las [preguntas de evaluación](../src/test/resources/evaluacion/preguntas.json). En `target/e2e-agent/dataset.json`, buscar por ID o número, no por posición.
+El [extractor](scripts/extraer-datos.mjs) lee los [TXT de FAQs](../knowledge-base/fuentes/faqs), [TXT de políticas](../knowledge-base/fuentes/policies), los [catálogos ingleses](../knowledge-base/fuentes-en/), la semilla y las [preguntas de evaluación](../src/test/resources/evaluacion/preguntas.json). En `target/e2e-agent/dataset.json`, buscar por ID o número, no por posición. Para M8 usar `faqsEn`, `politicasEn`, `productosEn` y `paisesEn` con las mismas claves de negocio que sus pares en español.
 
 - `faqs` contiene 87 registros con preguntas, alternativas, palabras clave y estado. `politicas` contiene 55 documentos con 227 anclas. `vigente` refleja estado editorial en la instantánea de referencia. Verificar las fechas del entorno por separado.
 - `clientes` asocia 10 números por orden de inserción tras `RESTART IDENTITY` con folios propios y ajenos. `pedidos` incluye titular, líneas, envío y total calculado para los 35 folios. `productos` contiene 15 SKU y precios por código de `paises` con moneda.

@@ -15,10 +15,15 @@ function unicos(filas, campo, total) {
     "Se esperaban " + total + " valores únicos de " + campo + ", revisar fuentes");
 }
 
-function documentos(carpeta) {
-  const ruta = "knowledge-base/fuentes/" + carpeta;
+function documentos(carpeta, idioma) {
+  const ruta = (idioma === "en" ? "knowledge-base/fuentes-en/" : "knowledge-base/fuentes/") + carpeta;
   return readdirSync(join(raiz, ruta)).filter(n => n.endsWith(".txt")).sort()
-    .map(n => ({ archivo: ruta + "/" + n, texto: leer(ruta + "/" + n) }));
+    .map(n => {
+      const archivo = ruta + "/" + n;
+      const texto = leer(archivo);
+      comprobar(campos(texto.split("\n\n")[0], archivo)("Idioma") === idioma, "Idioma incorrecto en " + archivo);
+      return { archivo, texto };
+    });
 }
 
 function campos(texto, archivo) {
@@ -29,8 +34,8 @@ function campos(texto, archivo) {
   };
 }
 
-function faqs() {
-  return documentos("faqs").flatMap(({ archivo, texto }) =>
+function faqs(idioma) {
+  return documentos("faqs", idioma).flatMap(({ archivo, texto }) =>
     texto.split(/(?=^ID: )/m).slice(1).map(bloque => {
       const campo = campos(bloque, archivo);
       return {
@@ -43,8 +48,8 @@ function faqs() {
     }));
 }
 
-function politicas() {
-  return documentos("policies").map(({ archivo, texto }) => {
+function politicas(idioma) {
+  return documentos("policies", idioma).map(({ archivo, texto }) => {
     const campo = campos(texto.split("\n\n")[0], archivo);
     const secciones = [...texto.matchAll(/^Sección (\d+)\. (.+)$/gm)]
       .map(([, numero, titulo]) => ({ numero: Number(numero), titulo, ancla: "#seccion-" + numero }));
@@ -143,12 +148,27 @@ export function extraerDatos() {
   const sql = "data-models/postgresql-model/02-datos-sinteticos.sql";
   const evaluacion = "src/test/resources/evaluacion/preguntas.json";
   const { preguntas } = JSON.parse(leer(evaluacion));
-  const datos = { fuentes: { sql, evaluacion }, faqs: faqs(), politicas: politicas(),
-    ...extraerSql(leer(sql)), preguntas };
-  unicos(datos.faqs, "id", 87);
-  unicos(datos.politicas, "id", 55);
+  const datos = { fuentes: { sql, evaluacion }, faqs: faqs("es"), politicas: politicas("es"),
+    faqsEn: faqs("en"), politicasEn: politicas("en"), ...extraerSql(leer(sql)), preguntas };
+  datos.paisesEn = datos.paises.map(({ codigo, nombreEn, moneda }) => ({ codigo, nombre: nombreEn, moneda }));
+  datos.productosEn = datos.productos.map(({ sku, nombreEn, lineaEn, tamanoEn, precios }) =>
+    ({ sku, nombre: nombreEn, linea: lineaEn, tamano: tamanoEn, precios }));
+  comprobar(datos.paisesEn.every(p => p.nombre) && datos.productosEn.every(p => p.nombre && p.linea && p.tamano),
+    "Faltan traducciones en la semilla SQL");
   unicos(preguntas, "id", 30);
-  comprobar(datos.politicas.filter(p => p.vigente).length === 52, "Revisar vigencia de las políticas");
+  for (const [es, en, total, vigentes] of [[datos.faqs, datos.faqsEn, 87, 85],
+    [datos.politicas, datos.politicasEn, 55, 52]]) {
+    unicos(es, "id", total);
+    unicos(en, "id", total);
+    comprobar(es.filter(p => p.vigente).length === vigentes, "Revisar vigencia del catálogo");
+    const pares = new Map(en.map(p => [p.id, p]));
+    for (const p of es) {
+      const par = pares.get(p.id);
+      comprobar(par?.estado === p.estado && par.secciones?.length === p.secciones?.length,
+        "Falta equivalencia bilingüe para " + p.id);
+    }
+  }
+  comprobar(datos.politicas.flatMap(p => p.secciones).length === 227, "Revisar total de secciones");
   return datos;
 }
 

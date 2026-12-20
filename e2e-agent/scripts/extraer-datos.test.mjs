@@ -89,3 +89,46 @@ test("Conversación conserva el oráculo, contexto y casos adversos originales",
   assert.ok(q("Q30").debeAbstenerse);
   assert.ok(q("Q30").texto.includes("WM-0002"));
 });
+
+test("M8 extrae el contenido inglés y conserva los identificadores de las dos fuentes", () => {
+  for (const [es, en] of [[d.faqs, d.faqsEn], [d.politicas, d.politicasEn]]) {
+    assert.deepEqual(en.map(p => p.id).sort(), es.map(p => p.id).sort());
+    for (const p of en) {
+      assert.match(p.archivo, /^knowledge-base\/fuentes-en\//);
+      const original = leer(p.archivo);
+      assert.match(original, /^Idioma: en\r?$/m);
+      const par = es.find(f => f.id === p.id);
+      assert.equal(p.estado, par.estado);
+      if (p.secciones) {
+        assert.ok(original.includes("Nombre: " + p.nombre));
+        assert.deepEqual(p.secciones.map(s => s.ancla), par.secciones.map(s => s.ancla));
+        for (const s of p.secciones) assert.ok(original.includes("Sección " + s.numero + ". " + s.titulo));
+      } else {
+        const bloque = original.split("ID: " + p.id)[1].split(/\r?\n\r?\n/)[0];
+        for (const valor of [p.pregunta, p.respuesta, ...p.alternativas, ...p.palabrasClave]) {
+          assert.ok(bloque.includes(valor), p.id);
+        }
+      }
+    }
+  }
+  assert.equal(d.faqsEn.find(f => f.id === "FAQ-DEVO-001").pregunta,
+    "How long do I have to return a product purchased at Wellmart?");
+  assert.equal(d.politicasEn.find(p => p.id === "POL-DEVO-001").nombre, "General Returns Policy");
+  assert.equal(d.politicasEn.flatMap(p => p.secciones).length, 227);
+});
+
+test("M8 usa las traducciones SQL con las mismas claves, monedas y precios", () => {
+  assert.equal(d.paisesEn.length, 7);
+  assert.equal(d.productosEn.length, 15);
+  for (const { codigo, nombreEn, moneda } of d.paises) {
+    assert.deepEqual(d.paisesEn.find(p => p.codigo === codigo), { codigo, nombre: nombreEn, moneda });
+  }
+  for (const { sku, nombreEn, lineaEn, tamanoEn, precios } of d.productos) {
+    assert.deepEqual(d.productosEn.find(p => p.sku === sku),
+      { sku, nombre: nombreEn, linea: lineaEn, tamano: tamanoEn, precios });
+  }
+  assert.equal(d.paisesEn.find(p => p.codigo === "ES").nombre, "Spain");
+  const crema = d.productosEn.find(p => p.sku === "WM-CC-2402");
+  assert.deepEqual([crema.nombre, crema.linea, crema.tamano, crema.precios.MX],
+    ["Night Cedar", "Silk Body Cream", "226 g", { precio: 349, moneda: "MXN" }]);
+});

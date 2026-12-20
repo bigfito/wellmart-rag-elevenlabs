@@ -53,7 +53,7 @@ public enum MensajeConexion {
     }
 
     public String respaldo(Locale locale) {
-        if (!"en".equals(locale.getLanguage())) return respaldo;
+        if (locale == null || !"en".equals(locale.getLanguage())) return respaldo;
         return this == SALUDO
                 ? "Hello, I’m Copiloto ROC, Wellmart’s AI agent. How can I help you?"
                 : "Thank you for the conversation. This session is now ending.";
