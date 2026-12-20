@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resultado individual de navegador Wellmart ROC",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "texto": { "type": "string", "pattern": "\\S" },
+    "lista": { "type": "array", "items": { "$ref": "#/$defs/texto" } }
+  },
+  "required": [
+    "id", "modulo", "agente", "herramientaNavegador", "modo", "estado", "viewport",
+    "datosUsados", "esperado", "observado", "erroresConsola", "erroresRed", "captura"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^M[1-7]-[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$", "maxLength": 100 },
+    "modulo": { "type": "string", "pattern": "^M[1-7]$" },
+    "agente": { "$ref": "#/$defs/texto" },
+    "herramientaNavegador": { "$ref": "#/$defs/texto" },
+    "modo": { "enum": ["--sin-llm", "--completo"] },
+    "estado": { "enum": ["PASA", "FALLA", "BLOQUEADA"] },
+    "viewport": { "type": "string", "pattern": "^[1-9][0-9]{1,4}x[1-9][0-9]{1,4}$" },
+    "datosUsados": { "$ref": "#/$defs/lista" },
+    "esperado": { "$ref": "#/$defs/texto" },
+    "observado": { "$ref": "#/$defs/texto" },
+    "erroresConsola": { "$ref": "#/$defs/lista" },
+    "erroresRed": { "$ref": "#/$defs/lista" },
+    "captura": { "type": ["string", "null"], "pattern": "^capturas/[A-Za-z0-9_-]+\\.(png|jpg|jpeg|webp)$" },
+    "capaDefecto": { "enum": ["frontend", "backend", "datos_entorno", "mixto"] },
+    "severidad": { "enum": ["critica", "alta", "media", "baja"] },
+    "causaRaiz": { "$ref": "#/$defs/texto" },
+    "mejoraPropuesta": { "$ref": "#/$defs/texto" },
+    "archivoSospechoso": { "type": "string", "pattern": "^[a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+)*$" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "estado": { "const": "FALLA" } } },
+      "then": { "required": ["capaDefecto", "severidad", "causaRaiz", "mejoraPropuesta", "archivoSospechoso"] }
+    },
+    {
+      "if": { "properties": { "estado": { "enum": ["PASA", "FALLA"] } } },
+      "then": { "properties": { "captura": { "type": "string" }, "herramientaNavegador": { "not": { "const": "ninguna" } } } }
+    }
+  ]
+}
