@@ -1,6 +1,28 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
+  <!-- Selector compartido: dos botones nativos, CSRF automático y retorno a la ruta actual. -->
+  <form class="selector-idioma"
+        th:fragment="selector-idioma"
+        method="post"
+        th:action="@{/idioma}"
+        th:attr="aria-label=#{idioma.etiqueta}">
+    <input type="hidden"
+           name="redirect"
+           th:value="${rutaRetornoIdioma}">
+    <button class="selector-idioma-opcion"
+            type="submit"
+            name="lang"
+            value="es"
+            th:attr="aria-pressed=${#locale.language == 'es'},aria-label=#{idioma.cambiar-es}">ES</button>
+    <span class="selector-idioma-separador" aria-hidden="true">|</span>
+    <button class="selector-idioma-opcion"
+            type="submit"
+            name="lang"
+            value="en"
+            th:attr="aria-pressed=${#locale.language == 'en'},aria-label=#{idioma.cambiar-en}">EN</button>
+  </form>
+
   <!-- Cabecera pública de la pantalla /login -->
   <header class="topbar home-topbar" th:fragment="cabecera-home">
     <div class="home-topbar-inner">
@@ -13,8 +35,9 @@
       </div>
       <p class="badge badge-secondary home-internal-badge">
         <span data-icon="shield-check"></span>
-        <span>Herramienta interna · Atención a clientes</span>
+        <span th:text="#{cabecera.herramienta}">Herramienta interna · Atención a clientes</span>
       </p>
+      <div th:replace="~{fragments/header :: selector-idioma}"></div>
     </div>
   </header>
 
@@ -67,6 +90,8 @@
         <span class="brand-reducida" aria-hidden="true">W</span><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
       </a>
     </div>
+
+    <div th:replace="~{fragments/header :: selector-idioma}"></div>
 
     <details class="cuenta">
       <summary th:attr="aria-label=${'Cuenta de ' + (operadorNombre != null ? operadorNombre : 'Operador')}">

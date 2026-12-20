@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
   <!-- Componente visual único: el texto siempre acompaña al color y al icono. -->
   <span th:fragment="estado(vista)" th:class="${vista.clase()}">

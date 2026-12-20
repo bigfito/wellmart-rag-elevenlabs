@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
   <!-- CMP-05: detalle transaccional de solo lectura; primero el recorrido del envío. -->
   <article class="order-panel" th:fragment="resumen-pedido(detalle, zonaHoraria)"

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
   <!-- RF-53: decisión de cierre dentro del chat (resumen con aprobación). Única vía de cierre. -->
   <div th:fragment="cierre-inline" class="cierre-inline stack" id="cierre-inline" th:if="${cierreInline != null}">

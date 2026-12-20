@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,6 +31,7 @@
     <div class="acceso-entrada">
       <header class="home-topbar">
         <a class="brand home-brand" th:href="@{/login}" aria-label="Wellmart ROC, inicio de sesión"><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span></a>
+        <div th:replace="~{fragments/header :: selector-idioma}"></div>
       </header>
       <section class="login-card" aria-labelledby="login-title">
         <h2 id="login-title">Acceso de operadores</h2>

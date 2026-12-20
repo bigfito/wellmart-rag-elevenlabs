@@ -223,8 +223,8 @@ class PedidoControllerTests {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 
-        // El token CSRF del botón Cerrar sesión cambia en cada respuesta: se compara sin él.
-        assertThat(sinTokenCsrf(inexistente)).isEqualTo(sinTokenCsrf(ajeno));
+        // Se excluyen el token CSRF y el selector, cuyo redirect conserva correctamente cada folio actual.
+        assertThat(sinControlesDinamicos(inexistente)).isEqualTo(sinControlesDinamicos(ajeno));
     }
 
     @Test
@@ -273,7 +273,8 @@ class PedidoControllerTests {
         return new PedidoPantalla(resumen, List.of(linea), List.of(pago), envio, List.<DevolucionPedido>of());
     }
 
-    private static String sinTokenCsrf(String html) {
-        return html.replaceAll("name=\"_csrf\" value=\"[^\"]*\"", "name=\"_csrf\" value=\"\"");
+    private static String sinControlesDinamicos(String html) {
+        return html.replaceAll("(?s)<form class=\"selector-idioma\".*?</form>", "")
+                .replaceAll("name=\"_csrf\" value=\"[^\"]*\"", "name=\"_csrf\" value=\"\"");
     }
 }

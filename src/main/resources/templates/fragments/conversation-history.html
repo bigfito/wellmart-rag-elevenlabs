@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
   <div th:fragment="panel" class="historial-panel" data-fragment="panel-historial">
     <div class="alert alert-error" role="alert" th:if="${errorHistorial != null}">

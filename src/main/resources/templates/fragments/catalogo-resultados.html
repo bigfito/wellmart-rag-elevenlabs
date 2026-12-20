@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
   <!-- Tabla, orden y paginación del catálogo. RF-61 puede rellenar la misma vista. -->
   <section th:fragment="resultados" class="catalogo-resultados" aria-labelledby="resumen">

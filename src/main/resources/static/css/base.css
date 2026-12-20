@@ -67,6 +67,16 @@ a { color: var(--wm-color-enlace); }
 .btn-primary:active { background: var(--wm-color-primario-800); }
 .btn:disabled { background: var(--wm-color-neutro-100); border-color: var(--wm-color-neutro-100); color: var(--wm-color-texto-deshabilitado); cursor: not-allowed; }
 
+/* Selector de idioma: botones nativos para conservar foco y activación por teclado. */
+.selector-idioma { display: inline-flex; flex: none; align-items: center; }
+.selector-idioma-opcion {
+  min-width: var(--wm-espacio-8); min-height: var(--wm-toque-min); padding: 0 var(--wm-espacio-1);
+  border: 0; border-radius: var(--wm-radio-md); background: transparent; color: var(--wm-color-enlace);
+  cursor: pointer; font-size: var(--wm-tamano-auxiliar); line-height: var(--wm-interlineado-auxiliar); font-weight: var(--wm-peso-seminegrita);
+}
+.selector-idioma-opcion[aria-pressed="true"] { background: var(--wm-color-primario-100); color: var(--wm-color-primario-800); }
+.selector-idioma-separador { color: var(--wm-color-texto-secundario); }
+
 /* Campos */
 .field { display: grid; gap: var(--wm-espacio-1); }
 .field > label, .opciones legend { font-size: var(--wm-tamano-etiqueta); line-height: var(--wm-interlineado-etiqueta); font-weight: var(--wm-peso-seminegrita); }
@@ -116,6 +126,8 @@ legend { padding: 0; }
 .brand-reducida { display: none; width: var(--wm-logo-reducido); height: var(--wm-logo-reducido); place-items: center; font: var(--wm-peso-seminegrita) var(--wm-tamano-logotipo)/var(--wm-interlineado-logotipo) var(--wm-fuente-titulo); color: var(--wm-color-texto-invertido); background: var(--wm-color-primario-900); border-radius: var(--wm-radio-md); }
 
 .topbar { position: relative; z-index: var(--wm-z-fija); display: flex; align-items: center; justify-content: space-between; gap: var(--wm-espacio-2); height: 3.5rem; padding-inline: var(--wm-espacio-4); background: var(--wm-color-fondo-superficie); border-bottom: 1px solid var(--wm-color-borde-suave); }
+.home-topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--wm-espacio-3); min-height: var(--wm-toque-min); }
+.home-topbar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wm-espacio-3); width: 100%; }
 .topbar-start { display: flex; align-items: center; gap: var(--wm-espacio-3); }
 .nav-toggle { width: var(--wm-toque-min); padding: 0; border-color: transparent; }
 .nav-toggle > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -139,14 +151,23 @@ legend { padding: 0; }
 .app-nav-item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: var(--wm-espacio-2); bottom: var(--wm-espacio-2); width: 3px; background: var(--wm-color-primario-300); border-radius: var(--wm-radio-pill); }
 @media (hover: hover) { .app-nav-item:hover { background: var(--wm-color-primario-800); color: var(--wm-color-texto-invertido); } }
 
+@media (max-width: 63.99rem) {
+  .app-topbar { gap: var(--wm-espacio-1); padding-inline: var(--wm-espacio-2); }
+  .app-topbar .topbar-start, .app-topbar .brand { gap: var(--wm-espacio-1); }
+}
+
 @media (min-width: 64rem) {
   body.app { display: grid; grid-template-columns: var(--wm-ancho-carril) minmax(0, 1fr); min-height: 100dvh; }
   .carril { position: sticky; z-index: var(--wm-z-fija); top: 0; display: grid; height: 100dvh; background: var(--wm-color-primario-900); }
   .carril > * { grid-area: 1 / 1; }
   .topbar { flex-direction: column; height: 100%; padding: var(--wm-espacio-3) 0 var(--wm-espacio-4); background: none; border: 0; }
   /* La cabecera comparte celda con los enlaces. Solo sus controles capturan el puntero. */
-  .carril .app-topbar { pointer-events: none; }
-  .carril .brand, .carril .cuenta { pointer-events: auto; }
+  .carril .app-topbar { justify-content: flex-start; pointer-events: none; }
+  .carril .brand, .carril .cuenta, .carril .selector-idioma { pointer-events: auto; }
+  .carril .selector-idioma { margin-top: auto; margin-bottom: var(--wm-espacio-2); }
+  .carril .selector-idioma-opcion { color: var(--wm-color-neutro-200); }
+  .carril .selector-idioma-opcion[aria-pressed="true"] { background: var(--wm-color-primario-700); color: var(--wm-color-texto-invertido); }
+  .carril .selector-idioma-separador { color: var(--wm-color-neutro-200); }
   .nav-toggle, .carril .brand-word, .carril .brand-roc { display: none; }
   .brand-reducida { display: grid; }
   .carril .brand { width: var(--wm-toque-min); justify-content: center; }

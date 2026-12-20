@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
   <section th:fragment="fuentes(turno)" class="sources-section" id="retrieved-sources"
            aria-labelledby="retrieved-sources-title" th:with="total=${turno.cantidadCitadas()}">
