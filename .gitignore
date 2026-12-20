@@ -47,3 +47,6 @@ data/*/*
 
 # Coordinación local de migración frontend v2: se conserva en local, no se publica.
 /frontend-migration-v2/
+
+# Coordinación local de internacionalización ES/EN: se conserva en local, no se publica.
+/i18n-es-en/
