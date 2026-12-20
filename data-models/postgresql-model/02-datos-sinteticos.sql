@@ -26,14 +26,14 @@ TRUNCATE
     retail.pais
 RESTART IDENTITY CASCADE;
 
-INSERT INTO retail.pais (codigo, nombre, moneda) VALUES
-    ('MX', 'México', 'MXN'),
-    ('CO', 'Colombia', 'COP'),
-    ('PE', 'Perú', 'PEN'),
-    ('CL', 'Chile', 'CLP'),
-    ('AR', 'Argentina', 'ARS'),
-    ('ES', 'España', 'EUR'),
-    ('PT', 'Portugal', 'EUR');
+INSERT INTO retail.pais (codigo, nombre, nombre_en, moneda) VALUES
+    ('MX', 'México', 'Mexico', 'MXN'),
+    ('CO', 'Colombia', 'Colombia', 'COP'),
+    ('PE', 'Perú', 'Peru', 'PEN'),
+    ('CL', 'Chile', 'Chile', 'CLP'),
+    ('AR', 'Argentina', 'Argentina', 'ARS'),
+    ('ES', 'España', 'Spain', 'EUR'),
+    ('PT', 'Portugal', 'Portugal', 'EUR');
 
 INSERT INTO retail.tienda (codigo, nombre, pais, ciudad) VALUES
     ('WM-MX-REF', 'Wellmart Reforma', 'MX', 'Ciudad de México'),
@@ -42,28 +42,28 @@ INSERT INTO retail.tienda (codigo, nombre, pais, ciudad) VALUES
     ('WM-CL-PRO', 'Wellmart Providencia', 'CL', 'Santiago'),
     ('WM-ES-SAL', 'Wellmart Salamanca', 'ES', 'Madrid');
 
-INSERT INTO retail.categoria (nombre) VALUES
-    ('Cuidado corporal'),
-    ('Fragancia'),
-    ('Hogar');
+INSERT INTO retail.categoria (nombre, nombre_en) VALUES
+    ('Cuidado corporal', 'Body Care'),
+    ('Fragancia', 'Fragrance'),
+    ('Hogar', 'Home');
 
 -- peso_gramos: 1 ml cuenta como 1 g; el sachet de 3 piezas cuenta 90 g (H-015).
-INSERT INTO retail.producto (categoria_id, sku, nombre, linea, tamano, peso_gramos) VALUES
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2401', 'Luna de Azahar', 'Crema Corporal Seda', '226 g', 226),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2402', 'Cedro Nocturno', 'Crema Corporal Seda', '226 g', 226),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2403', 'Marea Salada', 'Gel de Ducha', '295 ml', 295),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2404', 'Jardín de Higo', 'Loción de Manos', '88 ml', 88),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2405', 'Naranja en Flor', 'Bálsamo', '15 g', 15),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3101', 'Ámbar de Mercado', 'Bruma Perfumada', '236 ml', 236),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3102', 'Té Blanco Andino', 'Bruma Perfumada', '236 ml', 236),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3103', 'Rosa de Patio', 'Bruma Perfumada', '236 ml', 236),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3104', 'Cítricos de Lisboa', 'Bruma Perfumada', '100 ml', 100),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3105', 'Bosque de Pino', 'Bruma Perfumada', '236 ml', 236),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4201', 'Vainilla de Nube', 'Vela de Hogar', '411 g', 411),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4202', 'Lino Limpio', 'Vela de Hogar', '411 g', 411),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4203', 'Madera de Olivo', 'Difusor de Ambiente', '100 ml', 100),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4204', 'Cacao de Selva', 'Difusor de Ambiente', '100 ml', 100),
-    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4205', 'Flor de Algodón', 'Sachet de Cajón', '3 piezas', 90);
+INSERT INTO retail.producto (categoria_id, sku, nombre, nombre_en, linea, linea_en, tamano, tamano_en, peso_gramos) VALUES
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2401', 'Luna de Azahar', 'Orange Blossom Moon', 'Crema Corporal Seda', 'Silk Body Cream', '226 g', '226 g', 226),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2402', 'Cedro Nocturno', 'Night Cedar', 'Crema Corporal Seda', 'Silk Body Cream', '226 g', '226 g', 226),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2403', 'Marea Salada', 'Salty Tide', 'Gel de Ducha', 'Shower Gel', '295 ml', '295 ml', 295),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2404', 'Jardín de Higo', 'Fig Garden', 'Loción de Manos', 'Hand Lotion', '88 ml', '88 ml', 88),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Cuidado corporal'), 'WM-CC-2405', 'Naranja en Flor', 'Orange Blossom', 'Bálsamo', 'Balm', '15 g', '15 g', 15),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3101', 'Ámbar de Mercado', 'Market Amber', 'Bruma Perfumada', 'Perfumed Mist', '236 ml', '236 ml', 236),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3102', 'Té Blanco Andino', 'Andean White Tea', 'Bruma Perfumada', 'Perfumed Mist', '236 ml', '236 ml', 236),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3103', 'Rosa de Patio', 'Patio Rose', 'Bruma Perfumada', 'Perfumed Mist', '236 ml', '236 ml', 236),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3104', 'Cítricos de Lisboa', 'Lisbon Citrus', 'Bruma Perfumada', 'Perfumed Mist', '100 ml', '100 ml', 100),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Fragancia'), 'WM-FR-3105', 'Bosque de Pino', 'Pine Forest', 'Bruma Perfumada', 'Perfumed Mist', '236 ml', '236 ml', 236),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4201', 'Vainilla de Nube', 'Cloud Vanilla', 'Vela de Hogar', 'Home Candle', '411 g', '411 g', 411),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4202', 'Lino Limpio', 'Clean Linen', 'Vela de Hogar', 'Home Candle', '411 g', '411 g', 411),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4203', 'Madera de Olivo', 'Olive Wood', 'Difusor de Ambiente', 'Room Diffuser', '100 ml', '100 ml', 100),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4204', 'Cacao de Selva', 'Jungle Cacao', 'Difusor de Ambiente', 'Room Diffuser', '100 ml', '100 ml', 100),
+    ((SELECT categoria_id FROM retail.categoria WHERE nombre = 'Hogar'), 'WM-HG-4205', 'Flor de Algodón', 'Cotton Blossom', 'Sachet de Cajón', 'Drawer Sachet', '3 piezas', '3 pieces', 90);
 
 -- Precio de lista explícito por país. Sale del precio de México por un cociente,
 -- con redondeo comercial: COP al millar, CLP a la decena, ARS a la centena,

@@ -85,10 +85,10 @@ EXPLAIN (COSTS OFF) EXECUTE pan_pedidos_de_cliente(1);
 -- Exige que el folio pertenezca a ese cliente ($2) para impedir acceso cruzado (PG-03).
 -- Índice: orden_numero_uk.
 PREPARE pan_resumen_de_pedido (text, bigint) AS
-SELECT numero_orden, estado, canal, pais, moneda, tipo_entrega, fecha_orden,
+SELECT numero_orden, estado, canal, pais, pais_en, moneda, tipo_entrega, fecha_orden,
        cliente_id, nombre, apellido, correo, telefono,
        tienda_codigo, tienda_nombre, tienda_ciudad,
-       envio_linea1, envio_linea2, envio_ciudad, envio_region, envio_codigo_postal, envio_pais,
+       envio_linea1, envio_linea2, envio_ciudad, envio_region, envio_codigo_postal, envio_pais, envio_pais_en,
        subtotal, descuento, costo_envio, total, codigo_promocion, pagos,
        paqueteria, numero_guia, fecha_envio, fecha_entrega_estimada, fecha_entrega,
        unidades_devueltas, unidades_en_devolucion, monto_reembolsado
@@ -108,7 +108,7 @@ EXPLAIN (COSTS OFF) EXECUTE pan_resumen_de_pedido('WM-0010', 1);
 -- Pedido por folio del cliente de la conversación, con fecha_orden para los plazos
 -- (ajuste de precio, H-035). Índice: orden_numero_uk.
 PREPARE cop_por_numero (text, bigint) AS
-SELECT numero_orden, cliente_id, estado, canal, pais, moneda, tipo_entrega, fecha_orden,
+SELECT numero_orden, cliente_id, estado, canal, pais, pais_en, moneda, tipo_entrega, fecha_orden,
        tienda_codigo, tienda_nombre, tienda_ciudad,
        subtotal, descuento, costo_envio, total, codigo_promocion, pagos,
        paqueteria, numero_guia, fecha_envio, fecha_entrega_estimada, fecha_entrega,
@@ -142,7 +142,7 @@ EXPLAIN (COSTS OFF) EXECUTE cop_envio('WM-0004', 5);
 
 -- Líneas de esa orden (tamaño, precio y descuento). Índice: detalle_orden_producto_uk.
 PREPARE cop_lineas (text, bigint) AS
-SELECT sku, nombre, linea, tamano, cantidad, precio_unitario, descuento, importe
+SELECT sku, nombre, nombre_en, linea, linea_en, tamano, tamano_en, cantidad, precio_unitario, descuento, importe
   FROM retail.v_detalle_orden
  WHERE numero_orden = $1
    AND cliente_id = $2
@@ -153,7 +153,7 @@ EXPLAIN (COSTS OFF) EXECUTE cop_lineas('WM-0010', 1);
 -- Devoluciones, incluido el reclamo por defecto. Índices: orden_numero_uk,
 -- detalle_orden_producto_uk y devolucion_detalle_idx.
 PREPARE cop_devolucion (text, bigint) AS
-SELECT devolucion_id, numero_orden, sku, producto, cantidad, motivo, estado,
+SELECT devolucion_id, numero_orden, sku, producto, producto_en, cantidad, motivo, estado,
        monto_reembolsado, fecha_solicitud, fecha_resolucion
   FROM retail.v_devolucion
  WHERE numero_orden = $1
@@ -174,7 +174,7 @@ EXPLAIN (COSTS OFF) EXECUTE cop_pagos('WM-0010', 1);
 
 -- Precio de lista vigente de un SKU en un país. Índice: producto_sku_uk y precio_producto_pk.
 PREPARE cop_precio (text, text) AS
-SELECT sku, nombre, linea, tamano, peso_gramos, categoria, pais, moneda, precio_lista
+SELECT sku, nombre, nombre_en, linea, linea_en, tamano, tamano_en, peso_gramos, categoria, categoria_en, pais, pais_en, moneda, precio_lista
   FROM retail.v_precio_producto
  WHERE sku = $1
    AND pais = $2;
@@ -184,7 +184,7 @@ EXPLAIN (COSTS OFF) EXECUTE cop_precio('WM-CC-2401', 'MX');
 -- Catálogo de un país: los 15 productos con su precio. Para preguntas de producto
 -- que las FAQs no cubren. Lee precio_producto completo: son 105 filas.
 PREPARE cop_catalogo (text) AS
-SELECT sku, nombre, linea, tamano, peso_gramos, categoria, moneda, precio_lista
+SELECT sku, nombre, nombre_en, linea, linea_en, tamano, tamano_en, peso_gramos, categoria, categoria_en, pais_en, moneda, precio_lista
   FROM retail.v_precio_producto
  WHERE pais = $1
  ORDER BY categoria, linea, nombre;

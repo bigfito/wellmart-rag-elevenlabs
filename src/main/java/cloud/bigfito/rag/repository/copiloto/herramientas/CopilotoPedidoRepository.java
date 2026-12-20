@@ -11,6 +11,7 @@ import cloud.bigfito.rag.model.pedido.PedidoDetalle;
 import cloud.bigfito.rag.model.pedido.PedidoEnvio;
 import cloud.bigfito.rag.model.pedido.ProductoCatalogo;
 import cloud.bigfito.rag.model.pedido.ProductoPrecio;
+import cloud.bigfito.rag.repository.jdbc.ColumnasIdioma;
 import cloud.bigfito.rag.repository.jdbc.CronometroJdbc;
 import cloud.bigfito.rag.repository.jdbc.MapeoJdbc;
 import org.slf4j.Logger;
@@ -24,16 +25,18 @@ public class CopilotoPedidoRepository {
 
     private static final Logger log = LoggerFactory.getLogger(CopilotoPedidoRepository.class);
 
-    private static final String DETALLE = """
-            SELECT numero_orden, cliente_id, estado, canal, pais, moneda, tipo_entrega, fecha_orden,
-                   tienda_codigo, tienda_nombre, tienda_ciudad,
-                   subtotal, descuento, costo_envio, total, codigo_promocion, pagos,
-                   paqueteria, numero_guia, fecha_envio, fecha_entrega_estimada, fecha_entrega,
-                   unidades_devueltas, unidades_en_devolucion, monto_reembolsado
-              FROM retail.v_orden_resumen
-             WHERE numero_orden = :numeroOrden
-               AND cliente_id = :clienteId
-            """;
+    private static String detalleSql() {
+        return """
+                SELECT numero_orden, cliente_id, estado, canal, %s, moneda, tipo_entrega, fecha_orden,
+                       tienda_codigo, tienda_nombre, tienda_ciudad,
+                       subtotal, descuento, costo_envio, total, codigo_promocion, pagos,
+                       paqueteria, numero_guia, fecha_envio, fecha_entrega_estimada, fecha_entrega,
+                       unidades_devueltas, unidades_en_devolucion, monto_reembolsado
+                  FROM retail.v_orden_resumen
+                 WHERE numero_orden = :numeroOrden
+                   AND cliente_id = :clienteId
+                """.formatted(ColumnasIdioma.pais());
+    }
 
     private static final String LISTA = """
             SELECT numero_orden, estado, canal, tipo_entrega, fecha_orden, moneda, total
@@ -52,22 +55,26 @@ public class CopilotoPedidoRepository {
                AND cliente_id = :clienteId
             """;
 
-    private static final String LINEAS = """
-            SELECT sku, nombre, linea, tamano, cantidad, precio_unitario, descuento, importe
-              FROM retail.v_detalle_orden
-             WHERE numero_orden = :numeroOrden
-               AND cliente_id = :clienteId
-             ORDER BY detalle_orden_id
-            """;
+    private static String lineasSql() {
+        return """
+                SELECT sku, %s, %s, %s, cantidad, precio_unitario, descuento, importe
+                  FROM retail.v_detalle_orden
+                 WHERE numero_orden = :numeroOrden
+                   AND cliente_id = :clienteId
+                 ORDER BY detalle_orden_id
+                """.formatted(ColumnasIdioma.nombre(), ColumnasIdioma.linea(), ColumnasIdioma.tamano());
+    }
 
-    private static final String DEVOLUCIONES = """
-            SELECT devolucion_id, numero_orden, sku, producto, cantidad, motivo, estado,
-                   monto_reembolsado, fecha_solicitud, fecha_resolucion
-              FROM retail.v_devolucion
-             WHERE numero_orden = :numeroOrden
-               AND cliente_id = :clienteId
-             ORDER BY fecha_solicitud
-            """;
+    private static String devolucionesSql() {
+        return """
+                SELECT devolucion_id, numero_orden, sku, %s, cantidad, motivo, estado,
+                       monto_reembolsado, fecha_solicitud, fecha_resolucion
+                  FROM retail.v_devolucion
+                 WHERE numero_orden = :numeroOrden
+                   AND cliente_id = :clienteId
+                 ORDER BY fecha_solicitud
+                """.formatted(ColumnasIdioma.producto());
+    }
 
     private static final String PAGOS = """
             SELECT forma_pago, estado, monto, referencia, pagado_en
@@ -77,19 +84,34 @@ public class CopilotoPedidoRepository {
              ORDER BY pago_id
             """;
 
-    private static final String PRECIO = """
-            SELECT sku, nombre, linea, tamano, peso_gramos, categoria, pais, moneda, precio_lista
-              FROM retail.v_precio_producto
-             WHERE sku = :sku
-               AND pais = :pais
-            """;
+    private static String precioSql() {
+        return """
+                SELECT sku, %s, %s, %s, peso_gramos, %s, %s, moneda, precio_lista
+                  FROM retail.v_precio_producto
+                 WHERE sku = :sku
+                   AND pais = :pais
+                """.formatted(
+                        ColumnasIdioma.nombre(),
+                        ColumnasIdioma.linea(),
+                        ColumnasIdioma.tamano(),
+                        ColumnasIdioma.categoria(),
+                        ColumnasIdioma.pais()
+                );
+    }
 
-    private static final String CATALOGO = """
-            SELECT sku, nombre, linea, tamano, peso_gramos, categoria, moneda, precio_lista
-              FROM retail.v_precio_producto
-             WHERE pais = :pais
-             ORDER BY categoria, linea, nombre
-            """;
+    private static String catalogoSql() {
+        return """
+                SELECT sku, %s, %s, %s, peso_gramos, %s, moneda, precio_lista
+                  FROM retail.v_precio_producto
+                 WHERE pais = :pais
+                 ORDER BY categoria, linea, nombre
+                """.formatted(
+                        ColumnasIdioma.nombre(),
+                        ColumnasIdioma.linea(),
+                        ColumnasIdioma.tamano(),
+                        ColumnasIdioma.categoria()
+                );
+    }
 
     private final JdbcClient jdbcClient;
 
@@ -98,7 +120,7 @@ public class CopilotoPedidoRepository {
     }
 
     public Optional<PedidoDetalle> pedidoPorFolio(String folio, long clienteId) {
-        return CronometroJdbc.medir(log, "cop_por_numero", () -> jdbcClient.sql(DETALLE)
+        return CronometroJdbc.medir(log, "cop_por_numero", () -> jdbcClient.sql(detalleSql())
                 .param("numeroOrden", folio).param("clienteId", clienteId)
                 .query(MapeoJdbc.PEDIDO_DETALLE).optional());
     }
@@ -115,13 +137,13 @@ public class CopilotoPedidoRepository {
     }
 
     public List<LineaPedido> lineasPorFolio(String folio, long clienteId) {
-        return CronometroJdbc.medir(log, "cop_lineas", () -> jdbcClient.sql(LINEAS)
+        return CronometroJdbc.medir(log, "cop_lineas", () -> jdbcClient.sql(lineasSql())
                 .param("numeroOrden", folio).param("clienteId", clienteId)
                 .query(MapeoJdbc.LINEA_PEDIDO).list());
     }
 
     public List<DevolucionPedido> devolucionesPorFolio(String folio, long clienteId) {
-        return CronometroJdbc.medir(log, "cop_devolucion", () -> jdbcClient.sql(DEVOLUCIONES)
+        return CronometroJdbc.medir(log, "cop_devolucion", () -> jdbcClient.sql(devolucionesSql())
                 .param("numeroOrden", folio).param("clienteId", clienteId)
                 .query(MapeoJdbc.DEVOLUCION_PEDIDO).list());
     }
@@ -133,13 +155,13 @@ public class CopilotoPedidoRepository {
     }
 
     public Optional<ProductoPrecio> precioPorSkuYPais(String sku, String pais) {
-        return CronometroJdbc.medir(log, "cop_precio", () -> jdbcClient.sql(PRECIO)
+        return CronometroJdbc.medir(log, "cop_precio", () -> jdbcClient.sql(precioSql())
                 .param("sku", sku).param("pais", pais)
                 .query(MapeoJdbc.PRODUCTO_PRECIO).optional());
     }
 
     public List<ProductoCatalogo> catalogoPorPais(String pais) {
-        return CronometroJdbc.medir(log, "cop_catalogo", () -> jdbcClient.sql(CATALOGO)
+        return CronometroJdbc.medir(log, "cop_catalogo", () -> jdbcClient.sql(catalogoSql())
                 .param("pais", pais).query(MapeoJdbc.PRODUCTO_CATALOGO).list());
     }
 }
