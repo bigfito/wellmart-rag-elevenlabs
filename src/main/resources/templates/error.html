@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Error controlado de Wellmart ROC.">
-  <title>No pudimos completar la acción | Wellmart ROC</title>
+  <meta name="description" th:content="#{meta.error}">
+  <title th:text="#{error.titulo}"></title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
   <link rel="stylesheet" th:href="@{/css/base.css}">
   <link rel="stylesheet" th:href="@{/css/paginas.css}">
   <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/i18n/{idioma}.js(idioma=${#locale.language})}" defer></script>
   <script th:src="@{/js/acceso.js}" defer></script>
 </head>
 <body th:classappend="${operadorNombre != null} ? 'app'">
@@ -21,9 +22,9 @@
   <main class="pagina-error" id="contenido">
     <!-- Sin sesión, la marca encabeza la página tal como en la maqueta v2. -->
     <p class="brand" th:if="${operadorNombre == null}"><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span></p>
-    <h1>No pudimos completar la acción</h1>
-    <p role="alert">Ocurrió un problema inesperado. Vuelve a la conversación e inténtalo de nuevo.</p>
-    <a class="btn btn-primary" th:href="@{/home}" data-icon="arrow-left">Volver a la conversación</a>
+    <h1 th:text="#{error.encabezado}"></h1>
+    <p role="alert" th:text="#{error.mensaje}"></p>
+    <a class="btn btn-primary" th:href="@{/home}" data-icon="arrow-left" th:text="#{volver.conversacion}"></a>
   </main>
 </body>
 </html>

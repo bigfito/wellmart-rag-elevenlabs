@@ -4,9 +4,9 @@ import java.text.Collator;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.catalogo.CriteriosCatalogo;
@@ -131,7 +131,7 @@ public class CatalogoFaqService {
         if (criterios.orden() == OrdenCatalogo.RELEVANCIA) {
             return List.copyOf(filas);
         }
-        Collator collator = Collator.getInstance(Locale.forLanguageTag("es"));
+        Collator collator = Collator.getInstance(Mensajes.idioma());
         List<FilaBusqueda> ordenadas = new ArrayList<>(filas);
         ordenadas.sort((a, b) -> comparar(a, b, criterios, collator));
         return List.copyOf(ordenadas);

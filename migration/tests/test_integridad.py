@@ -36,13 +36,13 @@ def _muestra():
     return {
         "faq": [{
             "_id": "FAQ-DEVO-001",
-            "metadata": {"faq_id": "FAQ-DEVO-001"},
+            "metadata": {"faq_id": "FAQ-DEVO-001", "locale": "es"},
             "content": "Texto editado",
             "faq_embedding": _vector(),
         }],
         "policy": [{
             "_id": "POL-DEVO-001#1",
-            "metadata": {"policy_id": "POL-DEVO-001", "section_number": 1, "version": 2, "status": "expired"},
+            "metadata": {"policy_id": "POL-DEVO-001", "locale": "es", "section_number": 1, "version": 2, "status": "expired"},
             "content": "Texto de archivo",
             "policy_embedding": _vector(),
         }],
@@ -86,6 +86,19 @@ class IntegridadTests(unittest.TestCase):
         self.assertEqual(validar(datos, AHORA), dict.fromkeys(datos, 0))
         del datos["USUARIO"]
         self.rechaza(datos)
+
+    def test_la_reversion_conserva_identidad_e_idioma_de_ambos_corpus(self):
+        datos = _muestra()
+        for nombre in ("faq", "policy"):
+            copia = deepcopy(datos[nombre][0])
+            copia["metadata"]["locale"] = "en"
+            copia["_id"] += "@en"
+            datos[nombre].append(copia)
+            self.assertEqual(validar(datos, AHORA)[nombre], 2)
+            for idioma in ("fr", "es", None):
+                copia["metadata"]["locale"] = idioma
+                self.rechaza(datos)
+            copia["metadata"]["locale"] = "en"
 
     def test_orden_logico_y_lotes_antes_y_despues_de_la_copia(self):
         datos = BSON.encode(_muestra()).decode(codec_options=CodecOptions(tz_aware=True))

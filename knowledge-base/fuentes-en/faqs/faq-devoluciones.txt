@@ -1,0 +1,303 @@
+Preguntas frecuentes: returns
+Idioma: en
+
+ID: FAQ-DEVO-001
+Categoría: returns
+Subcategoría: eligibility
+Intención: return_timeframe
+Ámbito: general
+Producto:
+Pregunta: How long do I have to return a product purchased at Wellmart?
+Preguntas alternativas: What is the maximum return window? | How many days do I have to send an item back after receiving it? | How many days do I have to request a return?
+Respuesta: You have 30 calendar days from the recorded delivery date of your order to request the return of an eligible product purchased in the online store or at a Wellmart physical store.
+Condiciones: For counter purchases at a physical store, the 30 calendar days count from the day you picked up the product at the register, and for orders with shipping or pickup they count from the actual reception date; requests after that window are rejected as late.
+Palabras clave: return, window, 30 calendar days, delivery date, return validity
+Fuente: POL-DEVO-001, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-002
+Categoría: returns
+Subcategoría: eligibility
+Intención: return_before_delivery
+Ámbito: general
+Producto:
+Pregunta: Can I request the return of an order before it is delivered to me?
+Preguntas alternativas: Is it possible to start a return while my package is still on its way? | Can I return a purchase that is still being prepared or is ready for pickup?
+Respuesta: You cannot request the return of an order that has not yet been delivered; it is a mandatory requirement that the order has its actual delivery recorded before starting any return process.
+Condiciones: Orders in received, paid, preparing, shipped in transit, or ready for in-store pickup status do not accept returns until you have received them.
+Palabras clave: return before delivery, order in transit, delivery requirement, eligibility
+Fuente: POL-DEVO-001, sección 1; POL-DEVO-002, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-003
+Categoría: returns
+Subcategoría: eligibility
+Intención: return_product_condition
+Ámbito: general
+Producto:
+Pregunta: What physical condition must an item be in to return it for change of mind?
+Preguntas alternativas: Can I return a fragrance or cream for change of mind if I already tried it a little? | What percentage of its contents must a product keep to be returned if I changed my mind? | What physical condition is required to accept a voluntary return?
+Respuesta: To return an item for change of mind you must hand it in in its original packaging without breaks or alterations and with at least 80% of its original contents, allowing only minimal trial application.
+Excepciones: Physical or digital gift cards, items with less than 80% of their original contents, and incomplete multipiece sets, such as three-piece drawer sachet sets with missing units, are not accepted for change-of-mind returns. The 80% contents requirement does not apply if you return for defective product, wrong product, or damage in transit.
+Condiciones: The return must be requested within 30 calendar days after delivery in the same country of purchase.
+Palabras clave: physical condition, 80 percent, change of mind, original packaging, exclusions
+Fuente: POL-DEVO-001, sección 2; POL-DEVO-001, sección 4; POL-DEVO-001, sección 5
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-004
+Categoría: returns
+Subcategoría: online purchase
+Intención: online_return_request_steps
+Ámbito: general
+Producto:
+Pregunta: How do I request online the return of an order purchased in the online store?
+Preguntas alternativas: What steps should I follow to start a remote return of a web purchase? | Through which channels do I process the online return of my order?
+Respuesta: You must request the return from customer support through the chat at soporte.wellmart.example or by email at soporte@wellmart.example within 30 calendar days after delivery, providing your WM-XXXX order number and the return reason.
+Procedimiento: Contact the soporte.wellmart.example chat Monday through Sunday between 08:00 and 22:00 local time, or write to soporte@wellmart.example detailing the order number, the items, the number of units, and the reason among change of mind, defective product, wrong product, or damage in transit, attaching photos of the item and the packaging if you report a defect, error, or damage.
+Condiciones: The order must appear as delivered and the process must be carried out within the same country of purchase.
+Palabras clave: return request, online purchase, support chat, procedure, order number
+Fuente: POL-DEVO-002, sección 1; POL-DEVO-002, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-005
+Categoría: returns
+Subcategoría: return method
+Intención: online_return_in_store
+Ámbito: general
+Producto:
+Pregunta: Can I return an order I bought in the online store at a physical store?
+Preguntas alternativas: Do branches accept returns of purchases made online? | At which physical stores can I hand in the return of an online order at no cost?
+Respuesta: Yes, you can return your online purchase at no cost at the counter of the Wellmart physical store in the same country if you bought in Mexico, Colombia, Peru, Chile, or Spain; in Argentina and Portugal there are no physical stores and every return is shipped by carrier with Rio Guía.
+Procedimiento: In the five countries with stores, go Monday through Sunday from 11:00 to 20:00 to Wellmart Reforma in Mexico City, Wellmart Chapinero in Bogotá, Wellmart Miraflores in Lima, Wellmart Providencia in Santiago, or Wellmart Salamanca in Madrid with your WM-XXXX order number or your profile details. In Argentina and Portugal, request the return label at soporte.wellmart.example or soporte@wellmart.example.
+Condiciones: The return must be handed in in the same country as the original purchase within 30 calendar days from delivery.
+Palabras clave: in-store return, online purchase, branches, Argentina, Portugal, Rio Guía
+Fuente: POL-DEVO-001, sección 5; POL-DEVO-002, sección 1; POL-DEVO-002, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-006
+Categoría: returns
+Subcategoría: return method
+Intención: return_courier_shipping_cost
+Ámbito: general
+Producto:
+Pregunta: Who pays the return shipping when I send an order back by carrier?
+Preguntas alternativas: Does the carrier label to send an item back to Wellmart have a cost? | When do I get a free prepaid label to ship my return?
+Respuesta: If you return for defective product, wrong product, or damage in transit, Wellmart provides a prepaid label at no cost; however, if you return by carrier due to change of mind, you cover the return shipping yourself.
+Procedimiento: In cases of defect, error, or damage, support emails you the label at no charge with Centro Envíos in Mexico, Andes Express in Colombia, Peru, and Chile, or Rio Guía in Argentina, Spain, and Portugal. For change-of-mind returns by carrier, you ship the protected package to the domestic address support indicates, without Wellmart deducting charges from the product refund.
+Condiciones: In Mexico, Colombia, Peru, Chile, and Spain you can avoid the carrier expense for change of mind by handing the item in directly at the physical store in your country.
+Palabras clave: prepaid label, return cost, carrier, Centro Envíos, Andes Express, Rio Guía
+Fuente: POL-DEVO-002, sección 3; POL-DEVO-002, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-007
+Categoría: returns
+Subcategoría: return
+Intención: partial_order_return
+Ámbito: general
+Producto:
+Pregunta: Can I return only some units or items from my order without sending back the rest?
+Preguntas alternativas: Do you accept partial returns of an order with several products? | Am I required to return my whole purchase if I only want to send back one unit?
+Respuesta: Yes, you can return only the units or references you need from an order made up of several items or units, keeping the rest of your purchase without any issue.
+Condiciones: While the partial return is requested or approved, your order keeps the delivered order status, and it moves to the partially returned order status only when the return is refunded.
+Palabras clave: partial return, individual units, partially returned order, order status
+Fuente: POL-DEVO-002, sección 5
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-008
+Categoría: returns
+Subcategoría: refund
+Intención: return_refund_amount
+Ámbito: general
+Producto:
+Pregunta: What amount is refunded for the products I return?
+Preguntas alternativas: How much money do I get back for each unit accepted in a return? | How is the refund amount calculated when I send an item back?
+Respuesta: Wellmart refunds exclusively the net amount you actually paid for the units returned and approved on that order line, deducting the proportional share of any promotional discount applied at purchase.
+Condiciones: The sum of refunds for a line can never exceed the net amount originally charged for those products on your order.
+Palabras clave: refund amount, net amount, refund calculation, proportional discount
+Fuente: POL-DEVO-001, sección 6; POL-DEVO-010, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-009
+Categoría: returns
+Subcategoría: refund
+Intención: return_original_shipping_cost
+Ámbito: general
+Producto:
+Pregunta: Is the original shipping cost refunded when I return an order?
+Preguntas alternativas: Is what I paid for home delivery returned when I send my purchase back? | What happens to the initial shipping charge in a change-of-mind return?
+Respuesta: No, the original shipping cost paid at purchase is not refunded in change-of-mind returns or in partial returns where you keep other items from the order.
+Excepciones: Because the initial freight is not reimbursed in those cases, the original payment appears as partially refunded even if you returned all units for change of mind. If all units of a shipped order were affected by defect, wrong product, or damage in transit and you request to recover the initial shipping as well, support escalates the adjustment to Operations and Refund Supervisors.
+Condiciones: The order must pass the review corresponding to the return reason within the 30-calendar-day window from delivery.
+Palabras clave: original shipping cost, initial freight, partially refunded, change of mind
+Fuente: POL-DEVO-001, sección 2; POL-DEVO-001, sección 6; POL-DEVO-002, sección 5; POL-DEVO-007, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-010
+Categoría: returns
+Subcategoría: refund
+Intención: return_refund_timeframe
+Ámbito: general
+Producto:
+Pregunta: How long does it take for my refund to be issued and reflected after a return?
+Preguntas alternativas: In how many days do I receive my money after my return is reviewed? | What is the refund resolution window and how long does my bank take to show it?
+Respuesta: Once the returned item is received and approved, Wellmart resolves the request and issues the refund within 1 to 3 calendar days, after which your bank or PayPal may take an additional 3 to 10 business days to reflect the credit.
+Condiciones: For refunds issued to a Wellmart gift card or delivered in cash in person at a branch, the credit is immediate once the request is resolved.
+Palabras clave: refund window, 1 to 3 calendar days, 3 to 10 business days, bank reflection
+Fuente: POL-DEVO-008, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-011
+Categoría: returns
+Subcategoría: refund
+Intención: refund_payment_method
+Ámbito: general
+Producto:
+Pregunta: To which payment method is my refund sent when I paid combining a gift card and a bank card?
+Preguntas alternativas: How do I get my money back if I used a gift card and a credit card on the same order? | Through which means do I receive my refund depending on how I paid?
+Respuesta: Every refund goes back to the same original payment method; if you combined a gift card with a credit or debit card and the refund is partial, it is credited first to your bank card until covering what was charged to it, and any remainder goes back to the gift card.
+Excepciones: If the refund of the combined order is total, the exact amount each means contributed is restored to each one. Purchases paid in cash at a store are refunded in cash at the branch in the country, or to a gift card if you shipped the return by carrier.
+Condiciones: The refund is always processed in the same official currency of the country where the order was placed.
+Palabras clave: refund method, combined payment, gift card, in-store cash
+Fuente: POL-DEVO-008, sección 2; POL-DEVO-008, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-012
+Categoría: returns
+Subcategoría: store purchase
+Intención: store_purchase_return
+Ámbito: general
+Producto:
+Pregunta: How can I return a product I bought at a Wellmart physical store?
+Preguntas alternativas: Where do I hand in the return of a purchase made at a branch counter? | What options do I have to return a purchase made at a Wellmart physical store?
+Respuesta: You can return your physical-store purchase at no cost at the counter of the Wellmart branch in the same country within 30 calendar days from delivery, or request its domestic return by carrier through customer support.
+Procedimiento: Go Monday through Sunday from 11:00 to 20:00 to the store in your country with your WM-XXXX order number or providing your registered email or phone so the order can be located. If you prefer to ship it by carrier and the reason is change of mind, you cover the return shipping; if it is for defect, error, or damage, Wellmart issues a prepaid label.
+Condiciones: This option applies in Mexico, Colombia, Peru, Chile, and Spain, the only countries with company-owned physical stores.
+Palabras clave: store purchase, counter return, physical branch, 30 calendar days
+Fuente: POL-DEVO-003, sección 1; POL-DEVO-003, sección 2; POL-DEVO-003, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-013
+Categoría: returns
+Subcategoría: exceptions
+Intención: authorized_seller_return
+Ámbito: general
+Producto:
+Pregunta: Can I return at Wellmart a brand product bought at another store or authorized distributor?
+Preguntas alternativas: Do your stores or website accept returns of Wellmart items bought from third parties? | Where do I claim an exchange or refund if I bought a Wellmart product at an external retailer?
+Respuesta: No, Wellmart does not accept returns, make exchanges, or issue refunds for items purchased at department stores or authorized external sellers; you must process them directly at the retailer where you made the purchase.
+Excepciones: If your report concerns a critical safety defect in the packaging or an adverse health reaction with an original Wellmart brand item bought from a third party, you can write to soporte@wellmart.example with photos and the batch number so it is escalated to Product Quality and Safety.
+Condiciones: Each external retailer applies its own windows, receipt requirements, and refund conditions.
+Palabras clave: authorized seller, external retailer, department store, ineligible return
+Fuente: POL-DEVO-004, sección 1; POL-DEVO-004, sección 2; POL-DEVO-004, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-014
+Categoría: returns
+Subcategoría: return
+Intención: gift_receipt_return
+Ámbito: general
+Producto:
+Pregunta: How does returning a gift work when I have a gift receipt?
+Preguntas alternativas: What do I receive in exchange if I return a product presenting a gift receipt? | What are the conditions for returning a gift with a gift receipt at Wellmart?
+Respuesta: If you present a gift receipt within 30 calendar days from the delivery of the original order, you can exchange the item at a physical store or receive its net paid amount on a Wellmart gift card issued in the country's local currency.
+Excepciones: A return with a gift receipt does not grant a refund in cash, to a credit or debit card, or to PayPal, and it does not notify or credit funds to the original buyer.
+Condiciones: In Argentina and Portugal, where there are no physical stores, the gift-receipt process is requested online at soporte.wellmart.example or soporte@wellmart.example to receive a digital gift card.
+Palabras clave: gift receipt, gift return, gift card, 30 calendar days
+Fuente: POL-DEVO-005, sección 2; POL-DEVO-005, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-015
+Categoría: returns
+Subcategoría: exchange
+Intención: fragrance_exchange
+Ámbito: general
+Producto:
+Pregunta: How can I exchange a product for another fragrance?
+Preguntas alternativas: Can I change the scent of a cream or mist without paying a difference? | How is a product exchange done if I live in Argentina or Portugal or bought online?
+Respuesta: At the physical stores in Mexico, Colombia, Peru, Chile, and Spain you can make a direct exchange with no payment difference for another fragrance of the same line, same size, and same list price within 30 calendar days from delivery.
+Procedimiento: If you want an item of a different price or line, or if you manage your purchase by carrier or live in Argentina or Portugal where there are no physical stores, you must first process the return with refund at soporte.wellmart.example or soporte@wellmart.example and place a new order at tienda.wellmart.example.
+Condiciones: For a change-of-mind exchange, the delivered item must keep its original packaging in good condition and at least 80% of its contents.
+Palabras clave: fragrance exchange, direct exchange, same line, Argentina, Portugal
+Fuente: POL-DEVO-006, sección 1; POL-DEVO-006, sección 2; POL-DEVO-006, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-016
+Categoría: returns
+Subcategoría: return
+Intención: defective_or_wrong_item_return
+Ámbito: general
+Producto:
+Pregunta: What do I do if I received a defective or wrong product, or one damaged in shipping?
+Preguntas alternativas: How do I claim an item that arrived broken, spilled, or different from what I ordered? | What options does Wellmart offer when a product arrives with a manufacturing fault?
+Respuesta: You must report it within 30 calendar days from delivery at the physical store in your country or at soporte.wellmart.example or soporte@wellmart.example to choose between the net refund of the affected unit or an identical replacement at no shipping cost.
+Procedimiento: When reporting online, provide your WM-XXXX order number, the affected reference, the units, and photos of the item and the packaging; Wellmart will issue a prepaid return label at no charge in any of the seven countries and will not require the 80% contents minimum.
+Condiciones: If you experience a health reaction on your skin or respiratory tract when using the item, stop using it, consult a medical professional, and report it for mandatory escalation to Product Quality and Safety.
+Palabras clave: defective product, wrong product, damage in transit, replacement, free label
+Fuente: POL-DEVO-007, sección 1; POL-DEVO-007, sección 2; POL-DEVO-007, sección 3; POL-DEVO-007, sección 4; POL-DEVO-007, sección 5
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-017
+Categoría: returns
+Subcategoría: refund
+Intención: price_adjustment_request
+Ámbito: general
+Producto:
+Pregunta: Can I request a price adjustment if the product I bought drops in price days later?
+Preguntas alternativas: Do I get the difference credited if the list price of my item decreases shortly after my purchase? | What are the requirements to request a price adjustment at Wellmart?
+Respuesta: Yes, if the official list price of a product bought without a discount decreases in the same country and channel within 7 calendar days after your order date, you can request the difference once on a Wellmart digital gift card.
+Excepciones: It does not apply when the later reduction comes from promotional codes such as BIENVENIDA or NUBES15, quantity promotions such as Trío Aromático 3x2, flash offers shorter than 48 hours, Círculo Aura campaigns, or clearance sales, nor on lines originally bought with a discount.
+Condiciones: The same item must still be available in active inventory when your request is validated, and the digital gift card credit is issued within 1 to 3 calendar days.
+Palabras clave: price adjustment, 7 calendar days, price difference, digital gift card
+Fuente: POL-DEVO-009, sección 1; POL-DEVO-009, sección 2; POL-DEVO-009, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-DEVO-018
+Categoría: returns
+Subcategoría: return
+Intención: return_without_receipt
+Ámbito: general
+Producto:
+Pregunta: What options do I have to return or exchange a product if I do not have the proof of purchase?
+Preguntas alternativas: Can I return an item at Wellmart if I lost my ticket or receipt? | What happens when I want to send a product back and do not have the order number?
+Respuesta: If you made the purchase, staff locate your order using your registered email or phone to process the normal return; if it is a gift and you do not know the buyer's details, there is no refund and only at a physical store is 1 direct exchange every 90 days allowed for another fragrance of the same line and size.
+Excepciones: In Argentina and Portugal there are no physical stores or in-person exchanges without proof of purchase, so it is mandatory to provide the WM-XXXX order number, a gift receipt, or the registered buyer's email.
+Condiciones: For the in-person exchange without the buyer's details in the five countries with stores, you must present a government-issued ID and an authentic item with at least 80% of its original contents.
+Palabras clave: without receipt, lost proof of purchase, lookup by email, 90-day limit
+Fuente: POL-DEVO-005, sección 1; POL-DEVO-005, sección 3; POL-DEVO-005, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo

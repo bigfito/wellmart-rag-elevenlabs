@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import cloud.bigfito.rag.config.busqueda.BusquedaProperties;
 import cloud.bigfito.rag.config.busqueda.BusquedaProperties.ModoVector;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.catalogo.CriteriosCatalogo;
 import cloud.bigfito.rag.model.busqueda.FiltrosBusqueda;
@@ -130,7 +131,7 @@ public class BusquedaConocimientoService {
         LocalDate hoy = LocalDate.now(clock);
         java.util.LinkedHashMap<String, ResultadoFuente> mejores = new java.util.LinkedHashMap<>();
         for (ResultadoFuente item : crudas) {
-            if (esFuenteVigente(item, hoy)) {
+            if (mismoIdioma(item) && esFuenteVigente(item, hoy)) {
                 mejores.putIfAbsent(item.documentoId(), item);
             }
         }
@@ -149,6 +150,7 @@ public class BusquedaConocimientoService {
     /** Lee una sección de política por su {@code _id} y la devuelve solo si está vigente hoy (RF-21). */
     public Optional<ResultadoFuente> politicaVigente(String id) {
         return repository.buscarPoliticaPorId(id)
+                .filter(BusquedaConocimientoService::mismoIdioma)
                 .filter(fuente -> esFuenteVigente(fuente, LocalDate.now(clock)));
     }
 
@@ -230,6 +232,10 @@ public class BusquedaConocimientoService {
         return (coleccion, limite) -> repository.buscarHibrida(coleccion, consulta, vector, filtros, limite, porRama);
     }
 
+    private static boolean mismoIdioma(ResultadoFuente fuente) {
+        return fuente != null && Mensajes.idioma().getLanguage().equals(fuente.idioma());
+    }
+
     private List<ResultadoFuente> filtrarYRenumerar(
             List<ResultadoFuente> crudos,
             LocalDate hoy,
@@ -238,7 +244,7 @@ public class BusquedaConocimientoService {
         List<ResultadoFuente> vigentes = new ArrayList<>(Math.min(crudos.size(), limiteEfectivo));
         int posicion = 1;
         for (ResultadoFuente item : crudos) {
-            if (esFuenteVigente(item, hoy)) {
+            if (mismoIdioma(item) && esFuenteVigente(item, hoy)) {
                 vigentes.add(item.conPosicion(posicion++));
                 if (vigentes.size() >= limiteEfectivo) {
                     break;

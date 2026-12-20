@@ -1,5 +1,7 @@
 package cloud.bigfito.rag.model.memoriacliente;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /**
  * Error de la memoria de largo plazo del cliente (RF-04 y RF-44). Cada código trae el mensaje
  * que ve el operador: qué pasó y qué puede hacer. El mensaje técnico va solo al registro.
@@ -9,31 +11,31 @@ public class ExcepcionMemoriaCliente extends RuntimeException {
     /** Motivo del error, con el texto que se muestra en pantalla. */
     public enum Codigo {
         CLIENTE_INVALIDO(
-                "El número de cliente no es válido. Vuelve a identificar al cliente."),
+                "memoria.clienteInvalido"),
         SIN_CLIENTE(
-                "Esta conversación no tiene un cliente identificado: la memoria del cliente no aplica."),
+                "memoria.sinCliente"),
         CONVERSACION_NO_VIGENTE(
-                "La conversación ya no está activa o no te pertenece. Actualiza la página."),
+                "memoria.inactiva"),
         PROPUESTA_NO_ENCONTRADA(
-                "No encontramos esa propuesta en la conversación activa. Actualiza la página."),
+                "memoria.ausente"),
         PROPUESTA_YA_DECIDIDA(
-                "Esta propuesta ya se decidió antes. No se cambió nada."),
+                "memoria.decidida"),
         PROPUESTA_NO_PERMITIDA(
-                "La propuesta no cumple las reglas de privacidad o de preferencias permitidas. No se guardó."),
+                "memoria.rechazada"),
         VECTOR_NO_DISPONIBLE(
-                "No pudimos guardar la memoria porque el servicio de vectores no respondió. La propuesta sigue pendiente; inténtalo de nuevo."),
+                "memoria.sinVectores"),
         SIN_TURNOS(
-                "La conversación todavía no tiene turnos que terminar."),
+                "memoria.sinTurnos"),
         SIN_TURNOS_VERIFICADOS(
-                "La conversación no tiene respuestas verificadas que resumir. Puedes terminar sin guardar o seguir conversando."),
+                "memoria.sinVerificar"),
         TURNO_EN_CURSO(
-                "Hay una consulta en curso en esta conversación. Espera a que termine e inténtalo de nuevo."),
+                "memoria.enCurso"),
         RESUMEN_NO_VIGENTE(
-                "El resumen ya no corresponde a la conversación: llegó otro turno o la conversación cambió. Vuelve a pulsar «Terminar conversación»."),
+                "memoria.desactualizada"),
         RESUMEN_DESCARTADO_PRIVACIDAD(
-                "El resumen se descartó por privacidad. Puedes terminar sin guardar o seguir conversando."),
+                "memoria.privacidadResumen"),
         RESUMEN_NO_DISPONIBLE(
-                "No pudimos redactar el resumen en este momento. Puedes reintentar o terminar sin guardarlo.");
+                "memoria.errorResumen");
 
         private final String mensajeOperador;
 
@@ -42,7 +44,7 @@ public class ExcepcionMemoriaCliente extends RuntimeException {
         }
 
         public String mensajeOperador() {
-            return mensajeOperador;
+            return Mensajes.texto(mensajeOperador);
         }
     }
 

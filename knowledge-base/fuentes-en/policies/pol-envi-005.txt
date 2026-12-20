@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-005
+Nombre: Store Pickup
+Tipo: policy
+Categoría: shipping
+Subcategoría: branch pickup
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Operations and Logistics Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-001, POL-ENVI-002, POL-PEDI-002
+Estado: active
+
+Sección 1. Availability by country and free store pickup
+Online purchase with store pickup has zero cost and is available exclusively for orders placed at tienda.wellmart.example in the five countries where Wellmart operates a physical branch: Wellmart Reforma in Mexico City, Wellmart Chapinero in Bogotá, Wellmart Miraflores in Lima, Wellmart Providencia in Santiago, and Wellmart Salamanca in Madrid. The selected branch must be in the same country as the purchase. There are no physical stores in Argentina or Portugal, so this option is unavailable and all purchases are delivered to your home through Rio Guía.
+
+Sección 2. Preparation time and ready-for-pickup notification
+Once payment for your online order with store pickup is confirmed, branch staff gather your products from local inventory and change the order status to ready for pickup between the same day of purchase—within a maximum of 4 hours during store opening hours—and a limit of 2 calendar days. You must not go to the branch before receiving the email notification expressly confirming that your WM-XXXX order is ready for pickup.
+
+Sección 3. Identification requirements and collection by an authorized person
+To collect your order at the counter of the selected physical store, Monday through Sunday from 11:00 to 20:00 local time, you must present the WM-XXXX order number and valid government-issued photo ID whose name matches the customer who owns the order. If you need another person to collect the package on your behalf, you must first register the authorized third party's full name through the chat at soporte.wellmart.example or by writing to soporte@wellmart.example from your registered email address, and that person must present their own government-issued ID upon collection.
+
+Sección 4. Holding period of 7 calendar days and uncollected orders
+The branch holds your order for a maximum of 7 calendar days from the date it changed to ready for pickup. You can cancel the order at no cost at any time before collecting it. If the 7 calendar days end without you or your authorized representative collecting the items, the store returns the merchandise to its inventory, the order automatically changes to canceled, and Wellmart issues a full refund to your original payment method within 1 to 3 calendar days.

@@ -1,0 +1,35 @@
+ID de política: POL-ATEN-002
+Nombre: Escalation Routes
+Tipo: operational
+Categoría: customer_care
+Subcategoría: specialized escalation
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 4
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-ATEN-001, POL-PAGO-003, POL-USO-001, POL-FIDE-003, POL-SEGU-003
+Estado: active
+
+Sección 1. Situations requiring specialized human escalation
+Frontline operators and the support copilot never resolve ten critical situations on their own or through documentary inference: possible fraud, unrecognized charges, account security incidents, orders that cannot be located in the system, conflicts between policies, commercial exception requests, discrepancies in refunds, missing points or Bonos Aura, health reactions associated with product use, and cases where current documentation does not contain sufficient information. In all these cases, the order number is recorded and the case is routed to the corresponding specialized team.
+
+Sección 2. Escalation to Security and Fraud and to Product Quality
+Every report of unrecognized card or PayPal charges, gift card fraud, impersonation, unauthorized account access, or digital vulnerabilities is immediately escalated to Security and Fraud Prevention at seguridad@wellmart.example, which applies preventive blocks and provides an initial response within a maximum of 4 hours. Any report of a skin, eye, or respiratory reaction after using an item or a serious safety defect in candles or packaging must be escalated to Product Quality and Safety at calidad@wellmart.example for an initial response within 24 hours.
+
+Sección 3. Escalation to Loyalty Support and Operations Supervision
+Because the order database does not store points or rewards, every claim for missing Puntos Aura within the 45-calendar-day window, tier discrepancies, or replacement of Bonos Aura for defect-related returns is escalated to Círculo Aura Loyalty Support at aura@wellmart.example for resolution within a maximum of 3 business days. Packages lost by the carrier, orders not located, differences in refunded amounts, freight adjustments for entirely defective orders, and policy exception requests are escalated to Operations and Refund Supervisors at supervision@wellmart.example for a response within 2 business days.
+
+Sección 4. Escalation to Privacy and Accessibility Support
+Formal requests to exercise rights of access, correction, deletion, or objection regarding personal data, as well as inquiries about the accounting block on historical records, are routed to Privacy and Personal Data at privacidad@wellmart.example, which resolves them within a maximum of 15 business days. Finally, requests for personalized assistance with browsing or shopping using assistive technologies and reports of digital barriers at wellmart.example are channeled to Accessibility Support at accesibilidad@wellmart.example for a response within a maximum of 24 business hours.

@@ -1,0 +1,35 @@
+ID de política: POL-USO-001
+Nombre: Product Use, Precautions, and Warnings
+Tipo: policy
+Categoría: product_safety
+Subcategoría: safe use
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Product Quality and Safety Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-USO-002, POL-INGR-002, POL-DEVO-007, POL-ATEN-002
+Estado: active
+
+Sección 1. External use and precautions for body care products
+All items in Wellmart's Cuidado corporal category, including the Crema Corporal Seda, Gel de Ducha, Loción de Manos, and Bálsamo lines, are cosmetic products formulated exclusively for external topical application to healthy, intact skin. They must not be ingested, applied inside the eyes, or placed on open wounds, burns, or irritated skin. In case of accidental eye contact, rinse immediately with plenty of clean water, and always keep containers tightly closed between 15 °C and 25 °C out of the reach of small children.
+
+Sección 2. Flammability warnings for scented mists and diffusers
+Items in the Bruma Perfumada line within the Fragancia category and products in the Difusor de Ambiente line within the Hogar category contain flammable bases, so they must never be used, sprayed, or placed near open flames, lit candles, sparks, cigarettes, or hot surfaces, and must be stored between 15 °C and 25 °C. Avoid spraying mists toward the face or eyes, and do not apply or spill mist or diffuser liquid on varnished wood, painted plastics, or delicate textiles because fragrance oils can stain them.
+
+Sección 3. Mandatory safety instructions for home candles
+When using any item from the 411 g Vela de Hogar line, you must trim the cotton wick to 6 mm before each lighting and remove wick debris from the wax. Always keep the lit candle in sight on a flat, heat-resistant surface away from drafts, curtains, children, and pets, and do not keep it lit for more than 4 consecutive hours. Never move the hot glass or extinguish the flame with water; store it between 15 °C and 25 °C and permanently stop using it when 10 mm of wax remains at the base.
+
+Sección 4. Action and mandatory escalation for health reactions
+If you experience redness, itching, skin irritation, eye discomfort, or respiratory discomfort when using any Wellmart cream, gel, lotion, balm, mist, diffuser, or candle, you must stop using the item immediately and consult a healthcare professional. Neither support operators nor the copilot provides medical diagnoses or clinical recommendations. When you report a health reaction at soporte.wellmart.example or soporte@wellmart.example, customer support must escalate the incident to Product Quality and Safety at calidad@wellmart.example for an initial response within a maximum of 24 hours.

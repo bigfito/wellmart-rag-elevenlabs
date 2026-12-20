@@ -100,14 +100,18 @@ Etapa -nombre "2. Servicios encendidos y sanos" {
 Etapa -nombre "3A. MongoDB: colecciones y conteos" {
     $resultado = Mongo @'
 const base = db.getSiblingDB("wellmart");
-const esperados = { faq: 87, policy: 227 };
+const esperados = { faq: 174, policy: 454 };
 for (const [coleccion, total] of Object.entries(esperados)) {
+  for (const locale of ["es", "en"]) {
+    const parcial = base.getCollection(coleccion).countDocuments({ "metadata.locale": locale });
+    if (parcial !== total / 2) throw new Error(coleccion + " tiene " + parcial + " documentos en " + locale + ".");
+  }
   const real = base.getCollection(coleccion).countDocuments({});
   if (real !== total) throw new Error(coleccion + " tiene " + real + " documentos; se esperaban " + total + ".");
 }
-print("FAQ=87 y policy=227.");
+print("FAQ=174 y policy=454.");
 '@
-    if ($resultado -notmatch "FAQ=87") { throw $resultado }
+    if ($resultado -notmatch "FAQ=174") { throw $resultado }
     "Conteos exactos de la base de conocimiento."
 } -correccion "Revisa la carga del corpus y repite únicamente el procedimiento autorizado."
 
@@ -129,8 +133,8 @@ Etapa -nombre "3C. MongoDB: índices normales y de búsqueda READY" {
     $resultado = Mongo @"
 const base = db.getSiblingDB("wellmart");
 const normales = {
-  faq: ["faq_estado_categoria", "faq_fuentes"],
-  policy: ["policy_seccion_unica", "policy_estado_categoria"],
+  faq: ["faq_id_idioma", "faq_estado_categoria", "faq_fuentes"],
+  policy: ["policy_seccion_idioma", "policy_estado_categoria"],
   session: ["session_caducidad", "session_cliente", "session_operador"],
   session_event: ["evento_orden", "evento_caducidad", "evento_compactacion"],
   customer_memory: ["memoria_caducidad", "memoria_dato_unico", "memoria_cliente"],
@@ -144,8 +148,8 @@ Object.keys(normales).forEach(function(coleccion) {
   });
 });
 const busqueda = [
-  ["faq", "faq_vector_index"], ["faq", "faq_text_index"],
-  ["policy", "policy_vector_index"], ["policy", "policy_text_index"],
+  ["faq", "faq_vector_index"], ["faq", "faq_search_index"],
+  ["policy", "policy_vector_index"], ["policy", "policy_search_index"],
   ["session", "session_text_index"], ["session", "session_vector_index"],
   ["customer_memory", "memory_vector_index"]$extra
 ];

@@ -2,6 +2,9 @@
 (function () {
   "use strict";
 
+  var t = window.WellmartI18n || ((clave, respaldo, ...valores) =>
+    respaldo.replace(/\{(\d+)\}/g, (_, i) => valores[i]));
+
   var panel = document.getElementById("chat-panel");
   var formulario = document.getElementById("query-form");
   var texto = document.getElementById("customer-query");
@@ -17,12 +20,12 @@
   var huellaEnvio = null;
   var ejecucion = null;
   var estadosActividad = {
-    COMPLETED: ["circle-check", "Completada"],
-    RUNNING: ["loader-2", "En curso"],
-    FAILED: ["alert-circle", "Fallida"],
-    PENDING: ["clock", "Pendiente"],
-    SKIPPED: ["x", "Omitida"],
-    CANCELLED: ["circle-x", "Cancelada"]
+    COMPLETED: ["circle-check", t("actividad.completada", "Completada")],
+    RUNNING: ["loader-2", t("actividad.enCurso", "En curso")],
+    FAILED: ["alert-circle", t("actividad.fallida", "Fallida")],
+    PENDING: ["clock", t("estado.pendiente", "Pendiente")],
+    SKIPPED: ["x", t("actividad.omitida", "Omitida")],
+    CANCELLED: ["circle-x", t("estado.cancelada", "Cancelada")]
   };
   var eventosAgente = ["AGENT_STARTED", "AGENT_ACTIVITY", "RESPONSE_COMPLETED",
     "AGENT_COMPLETED", "AGENT_FAILED", "AGENT_CANCELLED"];
@@ -76,11 +79,11 @@
     li.dataset.envioPendiente = String(id);
     var burbuja = crear("article", "msg-operator chat-burbuja");
     var cabecera = crear("div", "msg-operator-head");
-    cabecera.appendChild(crear("strong", "chat-autor", "Tú"));
+    cabecera.appendChild(crear("strong", "chat-autor", t("chat.tu", "Tú")));
     var numero = lista.querySelectorAll(".thread-item-operator").length + 1;
-    cabecera.appendChild(crear("span", "turn-badge", "Turno " + numero));
+    cabecera.appendChild(crear("span", "turn-badge", t("chat.turno", "Turno {0}", numero)));
     var ahora = new Date();
-    var hora = crear("time", "", ahora.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }));
+    var hora = crear("time", "", ahora.toLocaleTimeString(document.documentElement?.lang || "es", { timeZone: "America/Mexico_City", hour: "2-digit", minute: "2-digit" }));
     hora.dateTime = ahora.toISOString();
     cabecera.appendChild(hora);
     burbuja.appendChild(cabecera);
@@ -96,9 +99,9 @@
     li.dataset.esperaTurno = String(id);
     li.setAttribute("role", "status");
     var burbuja = crear("div", "agent-message chat-burbuja");
-    burbuja.appendChild(crear("strong", "chat-autor", "Copiloto ROC"));
+    burbuja.appendChild(crear("strong", "chat-autor", t("chat.copiloto", "Copiloto ROC")));
     var puntos = crear("span", "chat-espera-puntos");
-    puntos.setAttribute("aria-label", "El agente está respondiendo");
+    puntos.setAttribute("aria-label", t("chat.respondiendo", "El agente está respondiendo"));
     puntos.append(crear("i"), crear("i"), crear("i"));
     burbuja.appendChild(puntos);
     li.append(avatar(false), burbuja);
@@ -113,9 +116,9 @@
     var desconectar = document.getElementById("desconectar");
     if (desconectar) { desconectar.disabled = valor || !activo; }
     var estado = document.getElementById("thread-status");
-    if (estado && valor) { estado.textContent = "El agente está respondiendo…"; }
-    else if (estado && estado.textContent === "El agente está respondiendo…") {
-      estado.textContent = "Listo para consultar";
+    if (estado && valor) { estado.textContent = t("chat.espera", "El agente está respondiendo…"); }
+    else if (estado && estado.textContent === t("chat.espera", "El agente está respondiendo…")) {
+      estado.textContent = t("chat.listo", "Listo para consultar");
     }
   }
   // RF-66. El resultado confirmado por SSE lleva las fuentes del turno exacto.
@@ -134,7 +137,7 @@
     });
     var codigo = crear("div", "fuentes-codigo");
     codigo.appendChild(crear("span", "", fuente.etiquetaCita));
-    if (citada) { codigo.appendChild(crear("span", "fuentes-citada", "Citada")); }
+    if (citada) { codigo.appendChild(crear("span", "fuentes-citada", t("fuente.citada", "Citada"))); }
     var titulo = crear("h4");
     var enlace = crear("a", "result-title", fuente.subtituloSeccion || fuente.titulo);
     enlace.setAttribute("href", "#" + tarjeta.id);
@@ -145,11 +148,11 @@
     abrir.setAttribute("aria-hidden", "true");
     var detalle = crear("div", "fuentes-detalle");
     if (fuente.subtituloSeccion) { detalle.appendChild(crear("p", "", fuente.titulo)); }
-    if (fuente.condiciones) { detalle.appendChild(crear("p", "", "Condiciones: " + fuente.condiciones)); }
+    if (fuente.condiciones) { detalle.appendChild(crear("p", "", t("fuente.conCondiciones", "Condiciones: {0}", fuente.condiciones))); }
     detalle.appendChild(crear("strong", "", fuente.resumenPuntaje));
     if (fuente.detalleOrigenHibrido) { detalle.appendChild(crear("p", "", fuente.detalleOrigenHibrido)); }
-    detalle.appendChild(crear("p", "", fuente.vigenciaTexto + " · Categoría: " + fuente.categoria
-      + " · Versión: " + fuente.version + " · Verificación: " + fuente.ultimaVerificacion));
+    detalle.appendChild(crear("p", "", t("fuente.metadata", "{0} · Categoría: {1} · Versión: {2} · Verificación: {3}",
+      fuente.vigenciaTexto, fuente.categoria, fuente.version, fuente.ultimaVerificacion)));
     tarjeta.append(crear("span", "fuentes-indice", String(fuente.posicion)), codigo, titulo,
       crear("p", "fuentes-extracto", fuente.fragmento), abrir, detalle);
     return tarjeta;
@@ -157,7 +160,7 @@
   function listaFuentes(fuentes, citas, politicas) {
     var seccion = crear("section", "fuentes-panel");
     var cabecera = crear("div", "fuentes-panel-titulo");
-    var titulo = crear("h3", "", politicas ? "Políticas" : "Preguntas frecuentes");
+    var titulo = crear("h3", "", politicas ? t("nav.politicas", "Políticas") : t("faq.nombre", "Preguntas frecuentes"));
     titulo.id = politicas ? "policies-title" : "faqs-title";
     seccion.setAttribute("aria-labelledby", titulo.id);
     var icono = crear("span");
@@ -166,13 +169,13 @@
     cabecera.append(icono, titulo, crear("span", "fuentes-cuenta", String(fuentes.length)));
     seccion.appendChild(cabecera);
     if (!fuentes.length) {
-      seccion.appendChild(crear("p", "fuentes-vacio", "Sin coincidencias vigentes para esta consulta."));
+      seccion.appendChild(crear("p", "fuentes-vacio", t("fuentes.vacio", "Sin coincidencias vigentes para esta consulta.")));
       return seccion;
     }
-    seccion.appendChild(crear("p", "fuentes-no-citadas", "La respuesta no cita fuentes de este tipo."));
+    seccion.appendChild(crear("p", "fuentes-no-citadas", t("fuentes.sinCitas", "La respuesta no cita fuentes de este tipo.")));
     var resultados = crear("ol", "fuentes-lista");
     resultados.setAttribute("tabindex", "0");
-    resultados.setAttribute("aria-label", titulo.textContent + " por relevancia");
+    resultados.setAttribute("aria-label", t("fuentes.relevancia", "{0} por relevancia", titulo.textContent));
     fuentes.forEach(function (fuente) {
       var fila = crear("li");
       var citada = citas.has(fuente.id);
@@ -312,8 +315,8 @@
     li.id = "chat-error-red";
     var alerta = crear("div", "alert alert-error");
     alerta.setAttribute("role", "alert");
-    alerta.appendChild(crear("strong", "alert-title", "No pudimos generar la respuesta"));
-    alerta.appendChild(crear("p", "", "Tu mensaje se conservó. Inténtalo de nuevo."));
+    alerta.appendChild(crear("strong", "alert-title", t("chat.error", "No pudimos generar la respuesta")));
+    alerta.appendChild(crear("p", "", t("chat.reintento", "Tu mensaje se conservó. Inténtalo de nuevo.")));
     li.appendChild(alerta);
     lista.appendChild(li);
     if (estaAbajo()) { irAbajo(); }
@@ -336,7 +339,7 @@
     if (!pasos || !vista) { return; }
     pasos.hidden = !expandida;
     vista.setAttribute("aria-expanded", String(expandida));
-    document.getElementById("actividad-vista-texto").textContent = expandida ? "Ver menos" : "Ver actividades";
+    document.getElementById("actividad-vista-texto").textContent = expandida ? t("actividad.menos", "Ver menos") : t("chat.verActividad", "Ver actividades");
     if (ejecucion) { actualizarResumenActividad(ejecucion); }
   }
   function iniciarActividad(e) {
@@ -346,12 +349,12 @@
     vaciar(document.getElementById("actividad-pasos"));
     document.getElementById("actividad-pasos").hidden = true;
     document.getElementById("actividad-vista").setAttribute("aria-expanded", "false");
-    document.getElementById("actividad-vista-texto").textContent = "Ver actividades";
-    document.getElementById("actividad-titulo").textContent = "El agente está trabajando…";
+    document.getElementById("actividad-vista-texto").textContent = t("chat.verActividad", "Ver actividades");
+    document.getElementById("actividad-titulo").textContent = t("actividad.trabajando", "El agente está trabajando…");
     document.getElementById("actividad-nota").hidden = true;
     document.getElementById("actividad-recuperar").hidden = true;
     document.getElementById("actividad-cancelar").disabled = true;
-    e.actual = "El agente está trabajando…";
+    e.actual = t("actividad.trabajando", "El agente está trabajando…");
     anunciarActividad(e.actual);
   }
   function ocultarActividad() {
@@ -367,12 +370,12 @@
     });
     if (!actual && e.actividades.length) { actual = e.actividades[e.actividades.length - 1].mensaje; }
     if (actual) { e.actual = actual; }
-    document.getElementById("actividad-titulo").textContent = expandida ? "Actividad del agente"
-      : (e.reconectando ? "Reconectando…" : e.actual);
+    document.getElementById("actividad-titulo").textContent = expandida ? t("chat.actividad", "Actividad del agente")
+      : (e.reconectando ? t("actividad.reconexion", "Reconectando…") : e.actual);
     var nota = document.getElementById("actividad-nota");
     var fallida = e.actividades.some(function (actividad) { return actividad.estado === "FAILED"; });
     if (e.reconectando) {
-      nota.textContent = "El turno continúa. Se muestran los últimos pasos recibidos. Podrás cancelar cuando vuelva la conexión.";
+      nota.textContent = t("actividad.continua", "El turno continúa. Se muestran los últimos pasos recibidos. Podrás cancelar cuando vuelva la conexión.");
       nota.hidden = false;
     } else if (e.notaRecuperacion) {
       nota.textContent = e.notaRecuperacion;
@@ -381,7 +384,7 @@
       nota.textContent = e.notaCancelacion;
       nota.hidden = false;
     } else {
-      nota.textContent = "Una actividad falló. El agente puede continuar con el turno.";
+      nota.textContent = t("actividad.error", "Una actividad falló. El agente puede continuar con el turno.");
       nota.hidden = !(expandida && fallida);
     }
   }
@@ -396,7 +399,7 @@
     document.getElementById("actividad").classList.toggle("actividad-sin-canal", valor);
     document.getElementById("actividad-cancelar").disabled = valor || e.cancelando || !e.id;
     actualizarResumenActividad(e);
-    if (valor) { anunciarActividad("Conexión interrumpida. Recuperando la actividad del turno."); }
+    if (valor) { anunciarActividad(t("actividad.interrumpida", "Conexión interrumpida. Recuperando la actividad del turno.")); }
   }
   function cerrarCanal(e) {
     if (e.canal) { e.canal.abort(); e.canal = null; }
@@ -442,9 +445,9 @@
     aviso.id = "thread-vector-alert";
     aviso.setAttribute("role", "status");
     var contenido = crear("div", "chat-burbuja");
-    contenido.appendChild(crear("p", "", mensaje || "No pude usar la búsqueda de vectores."));
-    contenido.appendChild(crear("p", "", "Consulta original: " + e.consulta));
-    var buscar = crear("button", "btn btn-secondary", "Buscar en texto");
+    contenido.appendChild(crear("p", "", mensaje || t("chat.sinVectores", "No pude usar la búsqueda de vectores.")));
+    contenido.appendChild(crear("p", "", t("chat.original", "Consulta original: {0}", e.consulta)));
+    var buscar = crear("button", "btn btn-secondary", t("buscar.enTexto", "Buscar en texto"));
     buscar.type = "button";
     buscar.addEventListener("click", function () {
       if (ocupado || e.solicitud !== solicitud || firma() !== e.firmaInicial) { return; }
@@ -483,8 +486,8 @@
     quitarPendientes();
     terminarEjecucion(e);
     var mensaje = datos.mensaje || (datos.error === "turno_en_curso"
-      ? "Ya hay un turno en curso. Tu borrador se conservó; espera a que termine."
-      : "El contexto cambió. Tu borrador se conservó; comprueba la conversación activa.");
+      ? t("actividad.ocupado", "Ya hay un turno en curso. Tu borrador se conservó; espera a que termine.")
+      : t("actividad.contexto", "El contexto cambió. Tu borrador se conservó; comprueba la conversación activa."));
     mostrarAvisoEjecucion(mensaje);
   }
   function esContextoDesactualizado(datos) {
@@ -543,16 +546,16 @@
     cerrarCanal(e);
     e.agotado = true;
     e.reconectando = false;
-    e.actual = "Recuperación necesaria";
+    e.actual = t("actividad.recuperar", "Recuperación necesaria");
     e.notaCancelacion = "";
-    e.notaRecuperacion = mensaje || "No pudimos recuperar este turno. Reintenta la recuperación sin volver a enviar la pregunta.";
+    e.notaRecuperacion = mensaje || t("actividad.errorRecuperar", "No pudimos recuperar este turno. Reintenta la recuperación sin volver a enviar la pregunta.");
     document.getElementById("actividad").classList.toggle("actividad-sin-canal", true);
     document.getElementById("actividad-recuperar").hidden = false;
     document.getElementById("actividad-cancelar").disabled = true;
     fijarOcupado(true);
     texto.disabled = false;
     actualizarResumenActividad(e);
-    anunciarActividad("Recuperación pausada. Puedes reintentar sin duplicar el envío.");
+    anunciarActividad(t("actividad.pausa", "Recuperación pausada. Puedes reintentar sin duplicar el envío."));
   }
   function recuperarEjecucion() {
     var e = ejecucion;
@@ -601,9 +604,9 @@
       icono.dataset.icon = "circle-x";
       icono.setAttribute("aria-hidden", "true");
       var detalle = crear("div");
-      var textoMarca = datos.marca === "pregunta_cancelada" ? "Pregunta cancelada" : (datos.marca || "Turno cancelado");
+      var textoMarca = datos.marca === "pregunta_cancelada" ? t("chat.cancelada", "Pregunta cancelada") : (datos.marca || t("actividad.cancelado", "Turno cancelado"));
       detalle.append(crear("strong", "alert-title actividad-cancelada", textoMarca),
-        crear("p", "", "Tu pregunta se conservó. Puedes escribir una nueva."));
+        crear("p", "", t("chat.conservada", "Tu pregunta se conservó. Puedes escribir una nueva.")));
       alerta.append(icono, detalle);
       estado.appendChild(alerta);
       e.pregunta.after(estado);
@@ -615,7 +618,7 @@
     if (window.WellmartFuentes) { window.WellmartFuentes.preparar(); }
     document.getElementById("envio-id").value = nuevoEnvioId();
     huellaEnvio = null;
-    anunciarActividad("Turno cancelado. Tu pregunta se ha conservado.");
+    anunciarActividad(t("actividad.conservada", "Turno cancelado. Tu pregunta se ha conservado."));
     terminarEjecucion(e);
     refrescarIconos();
   }
@@ -647,7 +650,7 @@
       if (respuesta.status === 410) {
         e.finalSolicitado = true;
         if (e.turno) { recuperarHome(e, "RECUPERADA"); }
-        else { mostrarRecuperacion(e, "El canal expiró. Reintenta la recuperación del mismo turno sin volver a enviarlo."); }
+        else { mostrarRecuperacion(e, t("actividad.expiro", "El canal expiró. Reintenta la recuperación del mismo turno sin volver a enviarlo.")); }
         return null;
       }
       if (respuesta.status !== 200 && respuesta.status !== 202 && respuesta.status !== 409) {
@@ -741,20 +744,24 @@
         e.actividades.push(actividad);
       }
       actividad.estado = datos.status;
-      actividad.mensaje = datos.message;
+      // El tipo y el estado son estables aunque el canal se reanude en otro idioma.
+      var tipo = datos.activityType === "response_generation" ? "drafting" : datos.activityType;
+      var fase = datos.status === "PENDING" ? "RUNNING" : datos.status;
+      var clave = fase === "CANCELLED" ? "evento.CANCELLED" : "evento." + tipo + "." + fase;
+      actividad.mensaje = document.documentElement?.lang === "en" ? t(clave, datos.message) : datos.message;
       actividad.fila.dataset.estado = datos.status;
       var svgAnterior = actividad.simbolo.querySelector("svg");
       if (svgAnterior) { svgAnterior.remove(); }
       actividad.simbolo.dataset.icon = estado[0];
-      actividad.mensajeNodo.textContent = datos.message;
+      actividad.mensajeNodo.textContent = actividad.mensaje;
       actividad.accesible.textContent = estado[1];
-      anunciarActividad(datos.message + ". " + estado[1] + ".");
+      anunciarActividad(actividad.mensaje + ". " + estado[1] + ".");
       refrescarIconos();
     } else if (nombre === "AGENT_STARTED") {
-      e.actual = "El agente está trabajando…";
+      e.actual = t("actividad.trabajando", "El agente está trabajando…");
       anunciarActividad(e.actual);
     } else if (nombre === "RESPONSE_COMPLETED") {
-      e.actual = "Respuesta comprobada. Preparando el resultado…";
+      e.actual = t("actividad.comprobada", "Respuesta comprobada. Preparando el resultado…");
       anunciarActividad(e.actual);
     } else if (nombre !== "AGENT_ACTIVITY") {
       e.finalSolicitado = true;
@@ -841,7 +848,7 @@
     e.cancelando = true;
     e.notaCancelacion = "";
     document.getElementById("actividad-cancelar").disabled = true;
-    anunciarActividad("Solicitando la cancelación del turno.");
+    anunciarActividad(t("actividad.cancelando", "Solicitando la cancelación del turno."));
     fetch(urlEjecucion(e, "/cancelacion"), {
       method: "POST", body: new FormData(formulario), credentials: "same-origin",
       headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
@@ -862,7 +869,7 @@
       if (!estadoPertenece(e, datos, true)) { descartarEjecucion(e); return; }
       if (resultado.conflicto) {
         e.cancelando = false;
-        e.notaCancelacion = datos.mensaje || "La cancelación no se confirmó. Comprobando el estado real del turno.";
+        e.notaCancelacion = datos.mensaje || t("actividad.sinConfirmar", "La cancelación no se confirmó. Comprobando el estado real del turno.");
         actualizarResumenActividad(e);
         consultarEstado(e);
         return;
@@ -873,7 +880,7 @@
     }).catch(function () {
       if (descartarSiObsoleta(e)) { return; }
       e.cancelando = false;
-      e.notaCancelacion = "No pudimos cancelar el turno. Puedes volver a intentarlo.";
+      e.notaCancelacion = t("actividad.noCancelada", "No pudimos cancelar el turno. Puedes volver a intentarlo.");
       document.getElementById("actividad-cancelar").disabled = false;
       actualizarResumenActividad(e);
     });

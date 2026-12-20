@@ -5,6 +5,8 @@
 (function () {
   "use strict";
 
+  var t = window.WellmartI18n || ((clave, respaldo) => respaldo);
+
   // /home usa el contenedor de la pestaña; /historial ya incluye el fragmento SSR.
   var panel = document.getElementById("panel-historial")
     || document.querySelector('.historial-main [data-fragment="panel-historial"]');
@@ -33,13 +35,12 @@
     panel.setAttribute("aria-busy", ocupado ? "true" : "false");
     if (estado) {
       estado.hidden = !ocupado;
-      estado.textContent = ocupado ? "Cargando el historial…" : "";
+      estado.textContent = ocupado ? t("historial.cargando", "Cargando el historial…") : "";
     }
   }
 
   function fragmentoValido(html) {
-    var temporal = document.createElement("div");
-    temporal.innerHTML = html;
+    var temporal = new DOMParser().parseFromString(html, "text/html");
     return temporal.querySelector('[data-fragment="panel-historial"]');
   }
 
@@ -71,7 +72,11 @@
 
   function pintar(fragmento) {
     // En /historial conservamos la raíz SSR; en /home montamos el fragmento completo.
-    panel.innerHTML = panel.hasAttribute("data-fragment") ? fragmento.innerHTML : fragmento.outerHTML;
+    if (panel.hasAttribute("data-fragment")) {
+      panel.replaceChildren(...fragmento.childNodes);
+    } else {
+      panel.replaceChildren(fragmento);
+    }
     dibujarIconos(panel);
   }
 
@@ -120,9 +125,16 @@
 
   function mostrarError(accion) {
     var mover = accion && focoSigueEnElPanelOEnBody();
-    panel.innerHTML = '<p class="alert alert-error" role="alert">No pudimos cargar el historial.</p>'
-      + '<button type="button" class="btn btn-secondary" id="historial-reintentar">Reintentar</button>';
-    var boton = document.getElementById("historial-reintentar");
+    var aviso = document.createElement("p");
+    aviso.className = "alert alert-error";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = t("historial.errorCarga", "No pudimos cargar el historial.");
+    var boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "btn btn-secondary";
+    boton.id = "historial-reintentar";
+    boton.textContent = t("accion.reintentar", "Reintentar");
+    panel.replaceChildren(aviso, boton);
     if (boton) {
       boton.addEventListener("click", function () {
         cargar(ultimaUrl, ultimaAccion);

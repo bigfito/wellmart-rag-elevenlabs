@@ -1,0 +1,35 @@
+ID de política: POL-PROM-001
+Nombre: General Rules for Promotions and Discounts
+Tipo: policy
+Categoría: discounts
+Subcategoría: promotional framework
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PROM-002, POL-PROM-003, POL-PROM-004, POL-DEVO-010
+Estado: active
+
+Sección 1. Temporary nature and territorial scope of every promotion
+All promotions, discount codes, quantity offers, and special benefits published by Wellmart constitute dynamic commercial conditions strictly subject to their official start and end dates. No temporary promotion forms part of a product's permanent features or constitutes a lifetime entitlement of the Círculo Aura loyalty program. Unless a campaign states otherwise, each promotion applies in the local currency of the country where you make the purchase in Mexico, Colombia, Peru, Chile, Argentina, Spain, or Portugal.
+
+Sección 2. Applying the discount by line to the list price
+Wellmart promotional discounts are calculated exclusively on the unit list price of eligible products included in the order and are recorded as a monetary amount deducted directly from each benefiting line, never from the standard shipping cost. The amount deducted from a line can never exceed the value of multiplying the number of units by their unit price. All amounts before and after the discount retain the applicable taxes of each country.
+
+Sección 3. Requirement to apply the promotion before confirming the order
+To receive any promotional benefit by code, you must enter and validate the corresponding code in the cart at tienda.wellmart.example before completing payment, while current automatic promotions are calculated when the eligible items are gathered in the same transaction. Once the order is confirmed with a WM-XXXX order number, neither the system nor customer support can add forgotten promotional codes or recalculate discounts retroactively; only if the order can still be canceled before preparation can you void it and purchase again.
+
+Sección 4. Inventory availability during promotional campaigns
+Application of any promotion or discount code is subject to stock availability at the national warehouse of tienda.wellmart.example or at the corresponding physical store in Mexico, Colombia, Peru, Chile, and Spain when checkout is completed. Wellmart does not issue rain checks, promotional price reservations, or preorders for out-of-stock items during a campaign. In Argentina and Portugal, where Wellmart operates only online without physical stores, only promotions enabled for the ecommerce channel participate.

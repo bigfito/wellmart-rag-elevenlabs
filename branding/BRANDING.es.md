@@ -2,7 +2,7 @@
 
 [English](BRANDING.md) · **Español (México)**
 
-**Versión:** 1.3 · **Idioma de interfaz:** español · **Modo:** claro únicamente
+**Versión:** 1.4 · **Idioma de interfaz:** español o inglés · **Modo:** claro únicamente
 
 Las reglas de esta guía son obligatorias. Los valores en píxeles se basan en `1 rem = 16 px`. No se redondean ni se sustituyen por aproximaciones. Las variables CSS se consolidan en la sección 17.
 
@@ -41,7 +41,7 @@ Esta guía define la identidad visual y verbal de **Wellmart ROC (Retail Operati
 
 ## 3. Voz y tono de la interfaz
 
-**Personalidad verbal:** humana, precisa y serena. Dirigirse al operador de **tú**. Usar español neutro y expresar una sola idea por oración. La respuesta destinada a leerse al cliente puede citarse como bloque independiente, sin cambiar los hechos.
+**Personalidad verbal:** humana, precisa y serena. Dirigirse al operador de **tú** en español y de **you** en inglés. Usar el idioma activo de la interfaz (`es` o `en`) y expresar una sola idea por oración. La respuesta destinada a leerse al cliente puede citarse como bloque independiente, sin cambiar los hechos.
 
 | Contexto | Regla | Correcto | Incorrecto |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Esta guía define la identidad visual y verbal de **Wellmart ROC (Retail Operati
 | Escalamiento | Motivo + acción humana + destino solo si consta. | `Este caso debe escalarse por una discrepancia en el reembolso.` | `La IA no puede hacer nada.` |
 | Confirmación | Describe el resultado, sin entusiasmo artificial. | `Respuesta copiada.` | `¡Perfecto! Lo lograste.` |
 
-**Reglas adicionales:** no usar jerga de bases de datos (`orden_id`, `NULL`) en texto visible; no anteponer “Wellmart” a cada mensaje; no usar emojis como sustitutos de iconos; no prometer plazos, disponibilidad o reembolsos no respaldados por una fuente vigente. Mostrar valores internos solo en detalles técnicos y siempre junto a su etiqueta en español.
+**Reglas adicionales:** no usar jerga de bases de datos (`orden_id`, `NULL`) en texto visible; no anteponer “Wellmart” a cada mensaje; no usar emojis como sustitutos de iconos; no prometer plazos, disponibilidad o reembolsos no respaldados por una fuente vigente. Mostrar valores internos solo en detalles técnicos y siempre junto a su etiqueta en el idioma activo.
 
 ## 4. Logotipo
 
@@ -392,7 +392,7 @@ Las variables de punto de quiebre documentan los valores. CSS no admite variable
 
 ### Estructura de pantalla
 
-1. **Carril de escritorio:** desde 1024 px, columna fija de 80 px en `--wm-color-primario-900`. Arriba, la marca reducida `W`. Debajo, icono y etiqueta de cada área. Abajo, la cuenta del operador. No contiene promociones.
+1. **Carril de escritorio:** desde 1024 px, columna fija de 80 px en `--wm-color-primario-900`. Arriba, la marca reducida `W`. Debajo, icono y etiqueta de cada área. Abajo, el selector `ES | EN` y la cuenta del operador. No contiene promociones.
 2. **Navegación:** elementos con icono 20 px y etiqueta. Orden: `Conversación`, `Pedidos`, `FAQs`, `Políticas`, `Historial`. En el carril, el texto inactivo usa `--wm-color-neutro-200`; la sección activa usa fondo `--wm-color-primario-700`, texto blanco e indicador de 3 px en `--wm-color-primario-300`. Por debajo de 1024 px, una barra blanca de 56 px muestra el logotipo completo y abre un cajón verde de 16 rem.
 3. **Área de trabajo:** fondo de página; cabecera con h1, descripción y acciones; contenido con hueco de 24 px. Máximo 1440 px, sin limitar tablas a 65ch.
 4. **Panel lateral:** `.lateral` de hasta 432 px (`--wm-ancho-evidencia`) en pantalla amplia, fondo `--wm-color-fondo-suave`, borde izquierdo 1 px, relleno 24 px. En `/home` reúne Evidencia, Historial y Memoria. Por debajo de 1024 px se abre sobre el contenido o, en la conversación, la prueba aparece debajo de la frase.
@@ -472,6 +472,20 @@ Las curvas son moderadas: amables en controles y tarjetas, nunca orgánicas ni i
 **Para qué sirven:** mantener orientación y acceso a las cinco áreas sin restar espacio a la consulta.
 
 **Anatomía:** desde 1024 px, carril `.carril` de `--wm-ancho-carril` (80 px) en `--wm-color-primario-900`, con marca reducida `W`, icono de 20 px y etiqueta de 12 px/16 px. Por debajo de 1024 px, barra blanca de 56 px con logotipo completo, disparador del menú y cuenta; el cajón verde mide 16 rem. Variables: `--wm-ancho-carril`, `--wm-color-primario-900`, `--wm-color-neutro-200`, `--wm-color-primario-700`, `--wm-color-primario-300`, `--wm-espacio-4`, `--wm-radio-md`, `--wm-z-fija` y `--wm-z-nav`.
+
+### 12.2.1 Selector de idioma `ES | EN`
+
+**Para qué sirve:** cambiar el idioma de la interfaz sin alterar la marca, la navegación ni la cuenta.
+
+**Anatomía:** un formulario `.selector-idioma` con dos botones nativos `ES` y `EN`, separados por `|`. Cada botón `.selector-idioma-opcion` mide al menos `--wm-espacio-8` de ancho (`32 px`) y `--wm-toque-min` de alto (`44 px`), es decir `32 × 44 px`, usa `--wm-tamano-auxiliar` (12 px/16 px) y peso 600, y declara `aria-pressed`. El envío es `POST /idioma` con CSRF. Los estilos viven en `base.css` y usan solo tokens `--wm-*`.
+
+| Superficie | Dónde aparece | Relación con el resto |
+|---|---|---|
+| `.home-topbar` | `/login` | A la derecha de la marca completa, sobre fondo de superficie. Texto `--wm-color-enlace`; al pasar, fondo `--wm-color-primario-50`; activo, fondo `--wm-color-primario-100`. |
+| `.carril` (`80px`) | Escritorio `≥ 64rem` | Encima de `.cuenta`, con `margin-top: auto`. Texto `--wm-color-neutro-200`; al pasar, fondo `--wm-color-primario-600`; activo, fondo `--wm-color-primario-700` y texto invertido. Solo el selector, la marca y `.cuenta` capturan el puntero. |
+| `.app-topbar` | Móvil `< 64rem` | En la barra superior, entre la marca y `.cuenta`, con hueco compacto. |
+
+El selector no forma parte de `.app-nav` ni de `.cuenta`. No usa colores literales. El idioma activo se refleja también en `<html lang="es">` o `<html lang="en">`.
 
 | Estado | Especificación |
 |---|---|
@@ -834,7 +848,7 @@ Las 22 combinaciones esenciales de interfaz superan 3:1; la mínima es **3.10:1*
 - **Actualizaciones:** `aria-live="polite"` para generación y resultados; `role="alert"` solo para errores urgentes. No anunciar cada fragmento de una respuesta en generación.
 - **Estados:** color + icono + texto; selección además con casilla o `aria-selected`; enlaces subrayados en texto continuo.
 - **Movimiento:** respetar sección 15; nada parpadea más de tres veces por segundo.
-- **Contenido:** idioma `lang="es"`, nombres accesibles que coinciden con la etiqueta visible, instrucciones sin depender de posición, forma o sonido.
+- **Contenido:** idioma `lang="es"` o `lang="en"` según el idioma activo, nombres accesibles que coinciden con la etiqueta visible, instrucciones sin depender de posición, forma o sonido.
 - **Privacidad:** lectores de pantalla reciben los mismos datos visibles necesarios, pero el rastro no expone secretos ni información personal oculta. Botones `Copiar` anuncian el resultado sin leer datos sensibles completos.
 - **Verificación obligatoria al implementar:** teclado, zoom, reflujo, contraste real del navegador y áreas táctiles. Los cálculos de esta guía no sustituyen esas pruebas.
 
@@ -1099,3 +1113,4 @@ No quedan decisiones visuales abiertas. Las siguientes dependen de información 
 |---|---|---|
 | 1.2 | Anterior a v2 | Guía vigente antes de integrar el frontend v2: barra superior, navegación de 72 o 240 px y panel de 360 px. |
 | 1.3 | 19 dic 2026 | Incorpora las ocho ampliaciones aprobadas: carril de 80 px, marca reducida en escritorio, portada de 40 a 64 px, pregunta del operador, conclusión en 20/30 px, hilo de evidencia, panel `.lateral` de hasta 432 px y buscador de catálogo de 56 px. `microphone` queda fuera. |
+| 1.4 | 20 dic 2026 | Documenta el selector `ES \| EN` en `.home-topbar`, `.carril` (`80px`) y `.app-topbar`, con tokens `--wm-*` y sin interferir con `.app-nav` ni `.cuenta`. La interfaz admite español e inglés. |

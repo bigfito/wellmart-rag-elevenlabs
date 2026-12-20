@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
   <!-- CMP-01: identificación del cliente; los formularios usan POST y recarga completa. -->
   <section class="client-panel" th:classappend="${clienteSeleccionado != null} ? 'cliente-activo'"
@@ -9,39 +9,39 @@
       <div class="cliente-banda">
         <div class="cliente-identidad">
           <h2 id="identify-title">
-            <span data-icon="circle-check" aria-hidden="true"></span>Cliente identificado
-            <span class="cliente-numero" th:text="|N.º ${clienteSeleccionado.clienteId}|">N.º 1</span>
+            <span data-icon="circle-check" aria-hidden="true"></span>[[#{cliente.identificado}]]
+            <span class="cliente-numero" th:text="#{cliente.numeroCorto(${clienteSeleccionado.clienteId.toString()})}"></span>
           </h2>
           <strong class="cliente-nombre"
-                  th:text="${clienteSeleccionado.nombreCompleto()}">Ana Solís</strong>
+                  th:text="${clienteSeleccionado.nombreCompleto()}"></strong>
         </div>
         <div class="cliente-herramientas">
           <a class="cliente-pedidos" th:href="@{/pedidos}">
-            <span data-icon="package" aria-hidden="true"></span>Ver pedidos
-            <span class="cliente-cantidad" th:text="${clienteSeleccionado.pedidos}">3</span>
+            <span data-icon="package" aria-hidden="true"></span>[[#{cliente.pedidos}]]
+            <span class="cliente-cantidad" th:text="${clienteSeleccionado.pedidos}"></span>
           </a>
           <label class="cliente-contacto">
             <input type="checkbox" class="sr-only" aria-controls="datos-contacto">
-            <span class="sr-only">Mostrar datos de </span>Contacto
+            <span class="sr-only" th:text="#{cliente.mostrar}"></span>[[#{cliente.contacto}]]
             <span data-icon="chevron-down" aria-hidden="true"></span>
           </label>
           <details class="cliente-acciones">
-            <summary aria-label="Más acciones del cliente"><span aria-hidden="true">•••</span></summary>
+            <summary th:aria-label="#{cliente.acciones}"><span aria-hidden="true">•••</span></summary>
             <div>
               <form method="post" th:action="@{/clientes/cambiar}">
-                <button type="submit">Cambiar cliente</button>
+                <button type="submit" th:text="#{cliente.cambiar}"></button>
               </form>
               <form method="post" th:action="@{/clientes/quitar}">
-                <button type="submit">Quitar cliente</button>
+                <button type="submit" th:text="#{cliente.quitar}"></button>
               </form>
             </div>
           </details>
         </div>
       </div>
       <dl id="datos-contacto">
-        <div><dt>Nombre</dt><dd th:text="${clienteSeleccionado.nombreCompleto()}">Ana Solís</dd></div>
-        <div><dt><span data-icon="mail" aria-hidden="true"></span>Correo</dt><dd th:text="${clienteSeleccionado.correo}">ana.solis@correo.demo</dd></div>
-        <div><dt><span data-icon="phone" aria-hidden="true"></span>Teléfono</dt><dd th:text="${clienteSeleccionado.telefono}">+525500010001</dd></div>
+        <div><dt th:text="#{campo.nombre}"></dt><dd th:text="${clienteSeleccionado.nombreCompleto()}"></dd></div>
+        <div><dt><span data-icon="mail" aria-hidden="true"></span>[[#{campo.correo}]]</dt><dd th:text="${clienteSeleccionado.correo}"></dd></div>
+        <div><dt><span data-icon="phone" aria-hidden="true"></span>[[#{campo.telefono}]]</dt><dd th:text="${clienteSeleccionado.telefono}"></dd></div>
       </dl>
     </th:block>
 
@@ -50,74 +50,74 @@
              th:if="${clienteSeleccionado == null or errorIdentificacion != null or resultadoIdentificacion != null}"
              th:attr="open=${errorIdentificacion != null or resultadoIdentificacion != null ? 'open' : null}">
       <summary class="cluster">
-        <strong class="cliente-nombre" th:if="${clienteSeleccionado == null}">Consulta general</strong>
-        <span class="muted small" th:if="${clienteSeleccionado == null}">Sin cliente identificado</span>
-        <span class="btn btn-secondary">Identificar cliente</span>
+        <strong class="cliente-nombre" th:if="${clienteSeleccionado == null}" th:text="#{cliente.general}"></strong>
+        <span class="muted small" th:if="${clienteSeleccionado == null}" th:text="#{cliente.sinIdentificar}"></span>
+        <span class="btn btn-secondary" th:text="#{cliente.identificar}"></span>
       </summary>
       <div class="cliente-formulario stack">
-        <h2 th:id="${clienteSeleccionado == null ? 'identify-title' : 'identify-retry-title'}">Identifica al cliente</h2>
+        <h2 th:id="${clienteSeleccionado == null ? 'identify-title' : 'identify-retry-title'}" th:text="#{cliente.encabezado}"></h2>
         <form id="client-form" method="post" th:action="@{/clientes/identificar}" novalidate>
           <fieldset class="opciones">
-            <legend>Buscar por</legend>
+            <legend th:text="#{cliente.buscar}"></legend>
             <div class="opciones-lista">
-              <label class="opcion"><input type="radio" name="campo" value="nombre" th:checked="${campoCliente == null or campoCliente == 'nombre'}"><span>Nombre</span></label>
-              <label class="opcion"><input type="radio" name="campo" value="correo" th:checked="${campoCliente == 'correo'}"><span>Correo</span></label>
-              <label class="opcion"><input type="radio" name="campo" value="numero" th:checked="${campoCliente == 'numero'}"><span>Número de cliente</span></label>
-              <label class="opcion"><input type="radio" name="campo" value="telefono" th:checked="${campoCliente == 'telefono'}"><span>Teléfono</span></label>
-              <label class="opcion"><input type="radio" name="campo" value="folio" th:checked="${campoCliente == 'folio'}"><span>Folio de pedido</span></label>
+              <label class="opcion"><input type="radio" name="campo" value="nombre" th:checked="${campoCliente == null or campoCliente == 'nombre'}"><span th:text="#{campo.nombre}"></span></label>
+              <label class="opcion"><input type="radio" name="campo" value="correo" th:checked="${campoCliente == 'correo'}"><span th:text="#{campo.correo}"></span></label>
+              <label class="opcion"><input type="radio" name="campo" value="numero" th:checked="${campoCliente == 'numero'}"><span th:text="#{cliente.numero}"></span></label>
+              <label class="opcion"><input type="radio" name="campo" value="telefono" th:checked="${campoCliente == 'telefono'}"><span th:text="#{campo.telefono}"></span></label>
+              <label class="opcion"><input type="radio" name="campo" value="folio" th:checked="${campoCliente == 'folio'}"><span th:text="#{cliente.folio}"></span></label>
             </div>
           </fieldset>
-          <div class="field">
+          <div th:with="campoActivo=${campoCliente == 'correo' or campoCliente == 'numero' or campoCliente == 'telefono' or campoCliente == 'folio' ? campoCliente : 'nombre'}" class="field">
             <label for="client-query" id="client-query-label"
-                   th:text="${campoCliente == 'correo' ? 'Correo electrónico' : (campoCliente == 'numero' ? 'Número de cliente' : (campoCliente == 'telefono' ? 'Teléfono celular' : (campoCliente == 'folio' ? 'Folio de pedido' : 'Nombre del cliente')))}">Nombre del cliente</label>
+                   th:text="${#messages.msg('cliente.' + campoActivo)}"></label>
             <input id="client-query" name="criterio" type="search"
-                   placeholder="Ejemplo: Ana Solís" autocomplete="off"
-                   th:placeholder="${campoCliente == 'correo' ? 'Ejemplo: ana.solis@correo.demo' : (campoCliente == 'numero' ? 'Ejemplo: 1' : (campoCliente == 'telefono' ? 'Ejemplo: +52 55 0001 0001' : (campoCliente == 'folio' ? 'Ejemplo: WM-0010' : 'Ejemplo: Ana Solís')))}"
+                    autocomplete="off"
+                   th:placeholder="${#messages.msg('cliente.ejemplo.' + campoActivo)}"
                    aria-describedby="client-query-help client-query-error"
                    th:value="${criterioCliente}"
                    th:aria-invalid="${resultadoIdentificacion != null and resultadoIdentificacion.estado.name() == 'INVALIDO'}"
                    th:autofocus="${resultadoIdentificacion != null and resultadoIdentificacion.estado.name() == 'INVALIDO'}">
             <p class="help" id="client-query-help"
-               th:text="${campoCliente == 'correo' ? 'Escribe el correo completo.' : (campoCliente == 'numero' ? 'Escribe solo el número, sin prefijo.' : (campoCliente == 'telefono' ? 'Escribe al menos ocho dígitos. El código del país es opcional.' : (campoCliente == 'folio' ? 'Escribe el folio completo. Se identifica al titular del pedido.' : 'Escribe el nombre, el apellido o una parte. Respeta los acentos.')))}">Escribe el nombre, el apellido o una parte. Respeta los acentos.</p>
+               th:text="${#messages.msg('cliente.ayuda.' + campoActivo)}"></p>
             <p class="field-error" id="client-query-error" role="alert"
                th:hidden="${resultadoIdentificacion == null or resultadoIdentificacion.estado.name() != 'INVALIDO'}"
                th:text="${resultadoIdentificacion != null and resultadoIdentificacion.estado.name() == 'INVALIDO' ? resultadoIdentificacion.mensaje : ''}"></p>
-            <p class="help">Sin cliente identificado, la consulta será general.</p>
+            <p class="help" th:text="#{cliente.aviso}"></p>
           </div>
-          <button class="btn btn-primary client-identificar" id="client-submit" type="submit" data-icon="search">Identificar cliente</button>
+          <button class="btn btn-primary client-identificar" id="client-submit" type="submit" data-icon="search" th:text="#{cliente.identificar}"></button>
         </form>
 
         <div class="alert alert-error" id="client-error-anterior" role="alert" th:if="${errorIdentificacion != null}">
           <span data-icon="alert-circle"></span>
-          <p th:text="${errorIdentificacion}">No pudimos confirmar el cliente.</p>
+          <p th:text="${errorIdentificacion}"></p>
         </div>
 
         <div id="client-resultados" th:if="${resultadoIdentificacion != null}">
           <div class="alert alert-info" role="status" th:if="${resultadoIdentificacion.esVarios()}">
             <span data-icon="info-circle"></span>
-            <p th:text="${resultadoIdentificacion.mensaje}">Selecciona el cliente correcto.</p>
+            <p th:text="${resultadoIdentificacion.mensaje}"></p>
           </div>
           <div class="alert alert-warning" role="status"
                th:if="${resultadoIdentificacion.estado.name() == 'NINGUNO'}">
             <span data-icon="info-circle"></span>
-            <p th:text="${resultadoIdentificacion.mensaje}">No encontramos clientes.</p>
+            <p th:text="${resultadoIdentificacion.mensaje}"></p>
           </div>
           <div class="alert alert-error" role="alert" th:if="${resultadoIdentificacion.estado.name() == 'ERROR'}">
             <span data-icon="alert-circle"></span>
-            <p th:text="${resultadoIdentificacion.mensaje}">No pudimos consultar los clientes.</p>
+            <p th:text="${resultadoIdentificacion.mensaje}"></p>
           </div>
 
           <ul class="match-list stack" th:if="${resultadoIdentificacion.esVarios()}">
             <li class="match-row between" th:each="coincidencia : ${resultadoIdentificacion.coincidencias}">
               <div>
-                <strong th:text="${coincidencia.nombreCompleto()}">Camila Hernández</strong>
-                <span class="mono" th:text="'Cliente ' + ${coincidencia.clienteId}">Cliente 4</span>
-                <span th:text="${coincidencia.correo}">camila@correo.demo</span>
+                <strong th:text="${coincidencia.nombreCompleto()}"></strong>
+                <span class="mono" th:text="#{cliente.id(${coincidencia.clienteId.toString()})}"></span>
+                <span th:text="${coincidencia.correo}"></span>
               </div>
               <form method="post" th:action="@{/clientes/seleccionar}">
                 <input type="hidden" name="clienteId" th:value="${coincidencia.clienteId}">
                 <button class="btn btn-secondary" type="submit"
-                        th:text="'Seleccionar a ' + ${coincidencia.nombreCompleto()} + ', cliente ' + ${coincidencia.clienteId}">Seleccionar</button>
+                        th:text="#{cliente.seleccionar(${coincidencia.nombreCompleto()},${coincidencia.clienteId.toString()})}"></button>
               </form>
             </li>
           </ul>

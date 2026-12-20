@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /** Criterio validado y normalizado para el campo elegido, sin detección automática. */
 public record CriterioBusquedaCliente(String valor, TipoCriterioCliente tipo) {
 
@@ -12,27 +14,21 @@ public record CriterioBusquedaCliente(String valor, TipoCriterioCliente tipo) {
     private static final Pattern NUMERO_ENTERO = Pattern.compile("\\d+");
     private static final Pattern TELEFONO = Pattern.compile("\\+?[\\d\\s().-]+");
     private static final Pattern FOLIO = Pattern.compile("(?i)^WM-\\d+$");
-    private static final String FORMATO_NOMBRE = "Escribe un nombre parcial, con letras y acentos, sin dígitos ni @.";
-    private static final String FORMATO_CORREO = "Escribe un correo completo, por ejemplo, nombre@dominio.com.";
-    private static final String FORMATO_NUMERO = "El número de cliente debe ser un entero mayor que cero.";
-    private static final String FORMATO_TELEFONO =
-            "Escribe un teléfono con al menos ocho dígitos y, opcionalmente, el prefijo internacional con +.";
-    private static final String FORMATO_FOLIO = "Escribe un folio con el formato WM- seguido de dígitos.";
 
     public static CriterioBusquedaCliente crear(TipoCriterioCliente tipo, String entrada) {
         if (tipo == null) {
-            throw new IllegalArgumentException("Selecciona el campo de búsqueda.");
+            throw new IllegalArgumentException(Mensajes.texto("validar.campo"));
         }
         String valor = entrada == null ? "" : entrada.trim();
         if (valor.isEmpty()) {
-            throw new IllegalArgumentException("Escribe el dato que quieres buscar.");
+            throw new IllegalArgumentException(Mensajes.texto("validar.criterio"));
         }
         return switch (tipo) {
-            case NOMBRE -> validar(valor, tipo, NOMBRE, FORMATO_NOMBRE);
-            case CORREO -> validar(valor, tipo, CORREO, FORMATO_CORREO);
+            case NOMBRE -> validar(valor, tipo, NOMBRE, Mensajes.texto("validar.nombre"));
+            case CORREO -> validar(valor, tipo, CORREO, Mensajes.texto("validar.correo"));
             case NUMERO -> validarNumero(valor);
             case TELEFONO -> validarTelefono(valor);
-            case FOLIO -> validar(valor.toUpperCase(Locale.ROOT), tipo, FOLIO, FORMATO_FOLIO);
+            case FOLIO -> validar(valor.toUpperCase(Locale.ROOT), tipo, FOLIO, Mensajes.texto("validar.folio"));
         };
     }
 
@@ -45,7 +41,7 @@ public record CriterioBusquedaCliente(String valor, TipoCriterioCliente tipo) {
     }
 
     private static CriterioBusquedaCliente validarNumero(String valor) {
-        CriterioBusquedaCliente criterio = validar(valor, TipoCriterioCliente.NUMERO, NUMERO_ENTERO, FORMATO_NUMERO);
+        CriterioBusquedaCliente criterio = validar(valor, TipoCriterioCliente.NUMERO, NUMERO_ENTERO, Mensajes.texto("validar.numero"));
         criterio.numeroDeCliente();
         return criterio;
     }
@@ -53,7 +49,7 @@ public record CriterioBusquedaCliente(String valor, TipoCriterioCliente tipo) {
     private static CriterioBusquedaCliente validarTelefono(String valor) {
         String digitos = valor.replaceAll("\\D", "");
         if (!TELEFONO.matcher(valor).matches() || digitos.length() < 8) {
-            throw new IllegalArgumentException(FORMATO_TELEFONO);
+            throw new IllegalArgumentException(Mensajes.texto("validar.telefono"));
         }
         return new CriterioBusquedaCliente(valor, TipoCriterioCliente.TELEFONO);
     }
@@ -66,7 +62,7 @@ public record CriterioBusquedaCliente(String valor, TipoCriterioCliente tipo) {
             }
             return numero;
         } catch (NumberFormatException ex) {
-            throw new IllegalArgumentException(FORMATO_NUMERO, ex);
+            throw new IllegalArgumentException(Mensajes.texto("validar.numero"), ex);
         }
     }
 

@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-006
+Nombre: Product and Fragrance Exchanges
+Tipo: policy
+Categoría: returns
+Subcategoría: exchanges
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-003, POL-DEVO-005
+Estado: active
+
+Sección 1. Conditions for a direct fragrance exchange at a physical store
+Within 30 calendar days after your order's delivery date, you can visit the Wellmart physical store in the same country of purchase in Mexico, Colombia, Peru, Chile, or Spain to make a direct fragrance exchange with no payment difference. To qualify for a direct exchange, the delivered item must retain its original packaging in good condition with at least 80% of its contents, and the new item selected must belong to exactly the same line and presentation size, have the same current list price, and be immediately available at that branch.
+
+Sección 2. Exchanges for products of a different line, size, or price
+If you wish to replace an eligible item with a product from another category, line, or size, or at a different list price, a one-for-one direct exchange is not available. In that case, a formal return of the delivered unit is processed first within 30 calendar days from delivery, refunding the net amount you actually paid for the original line under the refund rules; you then make a new purchase of the desired item at the price current at that time, without carrying over any single-use promotional codes already consumed.
+
+Sección 3. Exchange procedure for online purchases and markets without stores
+Wellmart does not make direct exchanges of one fragrance for another through carrier shipments for change of mind. If you purchased online and do not wish to or cannot visit a physical store, or if you live in Argentina or Portugal where Wellmart has no physical stores, you must request a return and refund for your delivered order at soporte.wellmart.example or soporte@wellmart.example within 30 calendar days, ship the item at your own expense to the domestic address provided, and place a separate new order at tienda.wellmart.example.
+
+Sección 4. Free replacement when the exchange is due to a defect or error
+When you request an exchange for a unit because it arrived as a defective product, a wrong product, or damaged in transit within 30 calendar days from delivery, you can choose between a refund of the net amount paid for the affected unit or free shipment of an identical new unit, subject to available inventory in your country. In any of the seven countries, including Argentina and Portugal, Wellmart issues a prepaid return label at no charge through Centro Envíos, Andes Express, or Rio Guía to recover the damaged or incorrect item.

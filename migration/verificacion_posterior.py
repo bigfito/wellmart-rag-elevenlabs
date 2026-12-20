@@ -20,8 +20,8 @@ _TTL = {
 }
 # Nombre del índice de texto, nombre del vectorial y ruta del vector manual de la opción B.
 _BUSQUEDA = {
-    "faq": ("faq_text_index", "faq_vector_index", None),
-    "policy": ("policy_text_index", "policy_vector_index", None),
+    "faq": ("faq_search_index", "faq_vector_index", None),
+    "policy": ("policy_search_index", "policy_vector_index", None),
     "session": ("session_text_index", "session_vector_index", "title_embedding"),
     "customer_memory": (None, "memory_vector_index", "memory_embedding"),
 }
@@ -64,7 +64,11 @@ def _validar_busqueda(nombre: str, indices: list[dict]) -> None:
         if indice["name"] == texto:
             _exigir(indice["type"] == "search", f"Tipo incorrecto en el índice de texto de {nombre}.")
             continue
-        campos = [c for c in indice["latestDefinition"]["fields"] if c["type"] != "filter"]
+        definiciones = indice["latestDefinition"]["fields"]
+        if nombre in {"faq", "policy"}:
+            _exigir(any(c["type"] == "filter" and c.get("path") == "metadata.locale" for c in definiciones),
+                    f"Falta filtro de idioma en el índice vectorial de {nombre}.")
+        campos = [c for c in definiciones if c["type"] != "filter"]
         _exigir(indice["type"] == "vectorSearch" and len(campos) == 1,
                 f"Definición vectorial inválida en {nombre}.")
         esperado = (

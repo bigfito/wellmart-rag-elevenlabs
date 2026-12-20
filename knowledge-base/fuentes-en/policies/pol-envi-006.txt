@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-006
+Nombre: Pilot Express Shipping Service in Capital Cities
+Tipo: policy
+Categoría: shipping
+Subcategoría: express shipping under evaluation
+Mercado: global
+Idioma: en
+Canal: online
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto:
+Vigente desde: 2026-11-15
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Operations and Logistics Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-001, POL-ENVI-002
+Estado: under_review
+
+Sección 1. Document under review and not available to the public
+This policy describes the operating proposal for a 24-hour express shipping pilot service in selected metropolitan areas and is currently under internal review by Wellmart's Operations and Logistics Department. While the document remains under review, this option is not active at tienda.wellmart.example or in physical stores, and operators must not offer it as available; the only current home delivery option remains standard shipping within 2 to 8 calendar days.
+
+Sección 2. Proposed geographic coverage for the logistics evaluation
+The design under review considers evaluating priority deliveries within central postal codes in Mexico City with Centro Envíos; Bogotá, Lima, and Santiago with Andes Express; and Buenos Aires, Madrid, and Lisbon with Rio Guía, while maintaining a fully digital operation without physical stores in Argentina and Portugal. Future activation of these routes depends on completing tests of daily dispatch capacity and reinforced packaging for glass containers before their possible official publication.
+
+Sección 3. Planned technical restrictions for flammable merchandise
+The technical draft under evaluation plans to exclude items with a flammable base from the Bruma Perfumada and Difusor de Ambiente lines from air transport or accelerated express shipping when transportation requires restricted routes, initially limiting internal tests to nonflammable cosmetic items from Cuidado corporal and textile sachets. None of these product-family filtering criteria currently applies to actual customer orders while the service remains under review.
+
+Sección 4. Tentative rates pending commercial approval
+The proposed additional per-order rates for the express shipping pilot and its possible exclusion from the free shipping benefit are pending final financial validation for the six official currencies MXN, COP, PEN, CLP, ARS, and EUR; therefore, no authorized amounts are published to customers at this stage. Any customer question about same-day or next-day urgent delivery must be answered by providing only the current time frames and costs of standard shipping or store pickup.

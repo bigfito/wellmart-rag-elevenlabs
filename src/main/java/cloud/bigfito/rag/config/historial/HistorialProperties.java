@@ -18,20 +18,20 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "wellmart.historial")
 public record HistorialProperties(
-        @Positive(message = "tamano-por-omision debe ser mayor que cero")
-        @Max(value = 100, message = "tamano-por-omision no debe exceder 100")
+        @Positive(message = "{tamano-por-omision.positivo}")
+        @Max(value = 100, message = "{tamano-por-omision.max100}")
         int tamanoPorOmision,
 
-        @Positive(message = "limite-busqueda debe ser mayor que cero")
-        @Max(value = 100, message = "limite-busqueda no debe exceder 100")
+        @Positive(message = "{limite-busqueda.positivo}")
+        @Max(value = 100, message = "{limite-busqueda.max100}")
         int limiteBusqueda,
 
-        @Positive(message = "por-busqueda-hibrida debe ser mayor que cero")
-        @Max(value = 100, message = "por-busqueda-hibrida no debe exceder 100")
+        @Positive(message = "{por-busqueda-hibrida.positivo}")
+        @Max(value = 100, message = "{por-busqueda-hibrida.max100}")
         int porBusquedaHibrida,
 
-        @DecimalMin(value = "0.0", message = "puntaje-minimo no puede ser negativo")
-        @DecimalMax(value = "1.0", message = "puntaje-minimo no puede ser mayor que 1")
+        @DecimalMin(value = "0.0", message = "{puntaje-minimo.min}")
+        @DecimalMax(value = "1.0", message = "{puntaje-minimo.limite}")
         double puntajeMinimo
 ) {
 }

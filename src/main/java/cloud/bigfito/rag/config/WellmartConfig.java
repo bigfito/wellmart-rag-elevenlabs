@@ -40,9 +40,9 @@ public class WellmartConfig {
     /** Propiedad raíz {@code wellmart.zona-horaria} (RF-22). */
     @Validated
     @ConfigurationProperties(prefix = "wellmart")
-    public record ZonaProperties(@NotBlank(message = "La zona horaria no puede estar vacía") String zonaHoraria) {
+    public record ZonaProperties(@NotBlank(message = "{zona.vacia}") String zonaHoraria) {
 
-        @AssertTrue(message = "La zona horaria configurada no es un identificador IANA válido")
+        @AssertTrue(message = "{zona.invalida}")
         public boolean isZonaHorariaValida() {
             if (zonaHoraria == null || zonaHoraria.isBlank()) {
                 return false;

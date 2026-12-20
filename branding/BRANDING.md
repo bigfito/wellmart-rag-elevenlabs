@@ -2,7 +2,7 @@
 
 **English** · [Español (México)](BRANDING.es.md)
 
-**Version** 1.3 · **Interface language** Spanish · **Mode** Light only
+**Version** 1.4 · **Interface language** Spanish or English · **Mode** Light only
 
 These guidelines are mandatory. Pixel values assume `1 rem = 16 px`. Never round them or substitute approximate values. Section 17 lists all CSS variables.
 
@@ -41,7 +41,7 @@ This guide defines the visual identity and voice of **Wellmart ROC (Retail Opera
 
 ## 3. Interface voice and tone
 
-**Voice** should be human, precise, and calm. Address the operator as **tú** in neutral Spanish and express one idea per sentence. An answer intended to be read aloud to the customer may appear in a separate block quote. Keep the facts intact.
+**Voice** should be human, precise, and calm. Address the operator as **tú** in Spanish and as **you** in English. Use the active interface language (`es` or `en`) and express one idea per sentence. An answer intended to be read aloud to the customer may appear in a separate block quote. Keep the facts intact.
 
 | Context | Rule | Correct | Incorrect |
 |---|---|---|---|
@@ -56,7 +56,7 @@ This guide defines the visual identity and voice of **Wellmart ROC (Retail Opera
 | Escalation | Give the reason and the action a person needs to take. Include the destination only if documented. | `Este caso debe escalarse por una discrepancia en el reembolso.` | `La IA no puede hacer nada.` |
 | Confirmation | Describe the outcome without forced enthusiasm. | `Respuesta copiada.` | `¡Perfecto! Lo lograste.` |
 
-**Additional rules** apply to all visible copy. Avoid database jargon (`orden_id`, `NULL`). Don’t start every message with “Wellmart” or substitute emoji for icons. Only promise time frames, availability, or refunds backed by a current source. Show internal values only in technical details and always alongside their Spanish labels.
+**Additional rules** apply to all visible copy. Avoid database jargon (`orden_id`, `NULL`). Don’t start every message with “Wellmart” or substitute emoji for icons. Only promise time frames, availability, or refunds backed by a current source. Show internal values only in technical details and always alongside their labels in the active language.
 
 ## 4. Logo
 
@@ -392,7 +392,7 @@ Breakpoint variables document the values. CSS does not support variables in `@me
 
 ### Screen layout
 
-1. **Desktop rail** — From 1024 px, use a fixed 80 px column in `--wm-color-primario-900`. Place the compact `W` at the top, each area’s icon and label below it, and the operator account at the bottom. Keep promotions out of the rail.
+1. **Desktop rail** — From 1024 px, use a fixed 80 px column in `--wm-color-primario-900`. Place the compact `W` at the top, each area’s icon and label below it, and the `ES | EN` selector plus the operator account at the bottom. Keep promotions out of the rail.
 2. **Navigation** — Use items with a 20 px icon and a label. Order the items as `Conversación`, `Pedidos`, `FAQs`, `Políticas`, `Historial`. On the rail, inactive text uses `--wm-color-neutro-200`. The active section uses background `--wm-color-primario-700`, white text, and a 3 px indicator in `--wm-color-primario-300`. Below 1024 px, a 56 px white bar shows the full logo and opens a 16 rem green drawer.
 3. **Workspace** — Use the page background. Include an h1, description, and actions in the header. Use a 24 px gap between content elements. Cap the width at 1440 px and exempt tables from the 65ch limit.
 4. **Side panel** — On wide screens, use `.lateral` up to 432 px (`--wm-ancho-evidencia`) with background `--wm-color-fondo-suave`, a 1 px left border, and 24 px padding. On `/home` it holds Evidence, History, and Memory. Below 1024 px it opens over the content or, in conversation, the evidence appears under the sentence.
@@ -472,6 +472,20 @@ Use subtle curves to give controls and cards a friendly look. Avoid organic or i
 **Purpose** — Help operators stay oriented and reach all five areas while preserving space for the query.
 
 **Anatomy** — From 1024 px, use the `.carril` rail at `--wm-ancho-carril` (80 px) in `--wm-color-primario-900`, with the compact `W`, a 20 px icon, and a 12 px/16 px label. Below 1024 px, use a 56 px white bar with the full logo, the menu trigger, and the account control. The green drawer is 16 rem wide. Use `--wm-ancho-carril`, `--wm-color-primario-900`, `--wm-color-neutro-200`, `--wm-color-primario-700`, `--wm-color-primario-300`, `--wm-espacio-4`, `--wm-radio-md`, `--wm-z-fija`, and `--wm-z-nav`.
+
+### 12.2.1 `ES | EN` language selector
+
+**Purpose** — Change the interface language without altering the brand, navigation, or account control.
+
+**Anatomy** — A `.selector-idioma` form with two native `ES` and `EN` buttons separated by `|`. Each `.selector-idioma-opcion` button is at least `--wm-espacio-8` wide (`32 px`) and `--wm-toque-min` high (`44 px`), that is `32 × 44 px`, uses `--wm-tamano-auxiliar` (12 px/16 px) and weight 600, and sets `aria-pressed`. The form posts to `POST /idioma` with CSRF. Styles live in `base.css` and use only `--wm-*` tokens.
+
+| Surface | Where it appears | Relationship to the rest of the chrome |
+|---|---|---|
+| `.home-topbar` | `/login` | To the right of the full logo, on the surface background. Text `--wm-color-enlace`; hover background `--wm-color-primario-50`; active background `--wm-color-primario-100`. |
+| `.carril` (`80px`) | Desktop `≥ 64rem` | Above `.cuenta`, with `margin-top: auto`. Text `--wm-color-neutro-200`; hover background `--wm-color-primario-600`; active background `--wm-color-primario-700` and reversed text. Only the selector, the logo, and `.cuenta` receive pointer events. |
+| `.app-topbar` | Mobile `< 64rem` | In the top bar, between the logo and `.cuenta`, with compact spacing. |
+
+The selector is separate from `.app-nav` and `.cuenta`. It uses no literal colors. The active language is also reflected in `<html lang="es">` or `<html lang="en">`.
 
 | State | Specification |
 |---|---|
@@ -834,7 +848,7 @@ All 22 essential interface combinations exceed 3:1. The minimum is **3.10:1**.
 - **Updates** — Use `aria-live="polite"` for answer generation and results. Reserve `role="alert"` for urgent errors. Avoid announcing each fragment as the answer is generated.
 - **States** — Combine color, icon, and text. Also indicate selection with a checkbox or `aria-selected`. Underline links in running text.
 - **Motion** — Follow Section 15. Nothing may flash more than three times per second.
-- **Content** — Set the language to `lang="es"`. Match accessible names to visible labels. Give instructions that work independently of position, shape, or sound.
+- **Content** — Set the language to `lang="es"` or `lang="en"` for the active language. Match accessible names to visible labels. Give instructions that work independently of position, shape, or sound.
 - **Privacy** — Give screen readers access to the same necessary data that appears on screen. Keep secrets and hidden personal information out of the trace. The `Copiar` buttons announce the result without reading sensitive data in full.
 - **Required implementation checks** — Test keyboard use, zoom, reflow, actual browser contrast, and touch targets. These tests remain mandatory even with the calculations in this guide.
 
@@ -1099,3 +1113,4 @@ All visual decisions are final. The remaining decisions depend on information or
 |---|---|---|
 | 1.2 | Before v2 | Guide in force before the v2 frontend: top bar, 72 or 240 px navigation, and a 360 px panel. |
 | 1.3 | 19 Dec 2026 | Adds the eight approved extensions: 80 px rail, compact desktop logo, 40 to 64 px cover title, operator question, 20/30 px conclusion, evidence thread, `.lateral` panel up to 432 px, and 56 px catalog search. `microphone` stays out. |
+| 1.4 | 20 Dec 2026 | Documents the `ES \| EN` selector in `.home-topbar`, `.carril` (`80px`), and `.app-topbar`, using `--wm-*` tokens without interfering with `.app-nav` or `.cuenta`. The interface supports Spanish and English. |

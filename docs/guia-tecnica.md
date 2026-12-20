@@ -250,7 +250,7 @@ This 32-step walkthrough organizes the repository procedures for a trial install
 
 8. Isolate the Compose project, ports, and empty local storage. Verify that there are zero existing containers. Run `docker compose up -d --wait postgres` and validate the mount and confirm that exactly one row matches the expected SQL target. Also require `SELECT to_regnamespace('retail') IS NULL` to return true.
 9. Follow [Order data](#-order-data-in-postgresql) without recreating the schema. Apply `01-esquema.sql`, `02-datos-sinteticos.sql`, and `02b-datos-volumen.sql` in order. Stop at the first error and require exit code 0 from every process.
-10. Create `wellmart_copilot` with `03-rol-solo-lectura.sql` for the 6 SQL views. Run `05-verificar-datos.sql`. Require exit code 0 from both and 50 valid rows out of 50, with no duplicates, invalid, missing, or unexpected rows, or violations. Only then run `docker compose up -d --wait --no-deps fechas` and check service health.
+10. Create `wellmart_copilot` with `03-rol-solo-lectura.sql` for the 6 SQL views. Run `05-verificar-datos.sql`. Require exit code 0 from both and 56 valid rows out of 56 (50 order rules and 6 bilingual coverage rules), with no duplicates, invalid, missing, or unexpected rows, or violations. Only then run `docker compose up -d --wait --no-deps fechas` and check service health.
 
 #### Collections, indexes, and corpus
 
@@ -261,8 +261,8 @@ This 32-step walkthrough organizes the repository procedures for a trial install
 15. Apply [08](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js) and verify that `USUARIO` contains no operators.
 16. Run `python knowledge-base\verificar_corpus.py`. Require exit code 0. The range of section counts per policy cannot establish the total loaded.
 17. Confirm that all six collections are empty and cross-check the host, database, identity, and loading mode. Set `CARGA_MONGODB_URI` in the process and configure `CARGA_EMBEDDINGS=atlas_autoembed` independently of Spring. Run `python knowledge-base\carga\cargar_base_conocimiento.py` exactly once. Stop if the external process returns an exit code other than 0.
-18. Repeat the target and identity checks, now with 87 FAQs and 227 sections. Run `python knowledge-base\carga\verificar_mongodb.py --skip-repeat`. Require complete output and exit code 0, removal of temporary resources, 85 active FAQs and 2 no longer in effect, and 215 active sections and 12 no longer in effect across 55 policies.
-19. Complete the inventory with six collections and their validators, 14 regular indexes, three TTL indexes, and seven Search or Vector Search indexes marked `READY` and `queryable`. Verify the source and model, text and vector indexes for FAQs, policies, and titles, a vector index for memory, and no search indexes for events or `USUARIO`. Remove provisioning access from the process.
+18. Repeat the target and identity checks, now with 174 FAQs and 454 sections (87 FAQs and 227 sections per language). Run `python knowledge-base\carga\verificar_mongodb.py --skip-repeat`. Require complete output and exit code 0, removal of temporary resources, and in each language 85 active FAQs and 2 no longer in effect, plus 215 active sections and 12 no longer in effect across 55 policies.
+19. Complete the inventory with six collections and their validators, 15 regular indexes (including the three TTL indexes), and seven Search or Vector Search indexes marked `READY` and `queryable`. Verify the source and model, text and vector indexes for FAQs, policies, and titles, a vector index for memory, and no search indexes for events or `USUARIO`. Remove provisioning access from the process.
 
 #### Operator registration, sign-in, and teardown
 
@@ -290,7 +290,7 @@ RF-47 checks local Compose services. It does not check the Atlas cluster. Before
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verificar-entorno.ps1
 ```
 
-The script reads the environment file without printing secrets. In order, it checks required variables, the health of all five services, collections and counts (87 FAQs and 227 sections), validators, regular indexes and search indexes in the `READY` state, users and roles, smoke tests 03/06/09 in `wellmart_prueba`, the PostgreSQL schema and views, `wellmart_copilot` privileges, the 50 rules, current dates, and embeddings with 2048 dimensions. The smoke tests and rules use temporary copies of the current repository files. The script removes them on completion even if a stage fails. It exits with code 0 only if all checks pass. On failure it identifies the stage, suggests a fix, and exits with a nonzero code.
+The script reads the environment file without printing secrets. In order, it checks required variables, the health of all five services, collections and counts (174 FAQs and 454 sections, 87 and 227 per language), validators, regular indexes and search indexes in the `READY` state, users and roles, smoke tests 03/06/09 in `wellmart_prueba`, the PostgreSQL schema and views, `wellmart_copilot` privileges, the 50 order rules the script still requires, current dates, and embeddings with 2048 dimensions. `05-verificar-datos.sql` emits 56 rules; the extra 6 cover the `_en` columns. The smoke tests and rules use temporary copies of the current repository files. The script removes them on completion even if a stage fails. It exits with code 0 only if all checks pass. On failure it identifies the stage, suggests a fix, and exits with a nonzero code.
 
 You can simulate failures without stopping services. Stages before the simulated failure run normally, including smoke tests if the process reaches them.
 
@@ -520,7 +520,7 @@ For a new installation, use the database and user names from the environment tem
    }
    ```
 
-6. Verify the data. All 50 rules must return `0`.
+6. Verify the data. All 56 rules must return `0`.
 
    ```powershell
    docker compose exec postgres psql -v ON_ERROR_STOP=1 -U wellmart -d wellmart -f /tmp/modelo/05-verificar-datos.sql
@@ -555,7 +555,7 @@ Each document stores text in `content` and metadata in `metadata`. In Atlas, `au
 
 The catalogs support three search modes.
 
-1. 🔤 **Text search** uses `$search` and a Spanish analyzer to find exact words and codes.
+1. 🔤 **Text search** uses `$search` on `faq_search_index` and `policy_search_index`: `lucene.spanish` by default and `multi.en` with `lucene.english`. Every query filters on `metadata.locale`.
 2. 🧭 **Semantic search** uses `$vectorSearch` to find matches by meaning even when the wording differs.
 3. 🔀 **Hybrid search** uses `$rankFusion` to combine both methods. This is the default.
 
@@ -633,7 +633,7 @@ These steps apply to the **local lab**. For Atlas, see the [migration plan](../m
 
 9. Confirm the target before loading. The [mongosh runner](../knowledge-base/carga/mongosh_runner.py) chooses the connection independently of the Spring profile. For this walkthrough, check that the process has no values set for `CARGA_MONGODB_URI`, `WELLMART_DB`, `CARGA_EMBEDDINGS`, or `WELLMART_VECTOR_MODE`. The default target is `wellmart` in the `mongod` container. Loading replaces FAQs and policies and deletes documents missing from the corpus. To verify an existing load without repeating it, see the [verifier guide](../knowledge-base/README.md) and use `--skip-repeat`.
 
-   Load the knowledge base with 87 FAQs and 227 policy sections, including their vectors. This requires the `embeddings` service to be running and takes about a minute.
+   Load the knowledge base with 174 FAQs and 454 policy sections, including their vectors (87 FAQs and 227 sections per language). This requires the `embeddings` service to be running.
 
    ```powershell
    python knowledge-base\carga\cargar_base_conocimiento.py
@@ -652,13 +652,14 @@ All content is synthetic and specific to Wellmart. It comes from a single [fact 
 |:-:|---|---|---|
 | 📜 | Policies | 55 PDFs, including 52 current policies and 3 test policies (superseded, under review, and expired) | [`src/main/resources/policies/`](../src/main/resources/policies/) |
 | ❓ | Frequently asked questions | 5 PDFs containing 87 questions | [`src/main/resources/faqs/`](../src/main/resources/faqs/) |
-| 🧾 | Source texts | 60 editable text files | [`knowledge-base/fuentes/`](../knowledge-base/fuentes/) |
+| 🧾 | Spanish source texts | 60 editable text files | [`knowledge-base/fuentes/`](../knowledge-base/fuentes/) |
+| 🌐 | English source texts | 60 counterpart files: 87 FAQs and 55 policies / 227 sections | [`knowledge-base/fuentes-en/`](../knowledge-base/fuentes-en/) |
 
 Each policy has a header with 23 metadata fields and numbered sections. Each FAQ is a block covering a single intent and the policy supporting it. The loader stores each section and each FAQ as a separate MongoDB document.
 
 To change the corpus, always edit the source text. Never edit the PDF directly. Use Java 25 and Python 3.13 for the following steps.
 
-1. Edit the file in `knowledge-base/fuentes/`.
+1. Edit the file in `knowledge-base/fuentes/` and its counterpart in `knowledge-base/fuentes-en/`. Check parity with `python knowledge-base\verificar_paridad_en.py`.
 2. Regenerate the PDFs.
 
    ```powershell
@@ -884,7 +885,7 @@ Open `http://127.0.0.1:8081/home`. Press **Ctrl+C** in that terminal to stop the
 
 All application screens and routes require an active operator session except `/login` and static resources (`/css/**`, `/js/**`, and `/assets/**`).
 
-- 👤 **Authentication against `USUARIO`.** The `/login` screen validates credentials using Spring Security (form login and BCrypt with cost 12). The `wellmart_app` user has read access to the `USUARIO` collection. The server trims leading and trailing spaces from the username and converts it to lowercase. The desktop rail, or the 56 px bar below 1024 px, displays the operator's `displayName`, navigation for the five areas, and sign-out (`POST /logout` with CSRF).
+- 👤 **Authentication against `USUARIO`.** The `/login` screen validates credentials using Spring Security (form login and BCrypt with cost 12). The `wellmart_app` user has read access to the `USUARIO` collection. The server trims leading and trailing spaces from the username and converts it to lowercase. The desktop rail, or the 56 px bar below 1024 px, displays the operator's `displayName`, navigation for the five areas, and sign-out (`POST /logout` with CSRF). The `ES | EN` selector appears in `.home-topbar` on `/login`, in `.app-topbar` below `64rem`, and in the `.carril` rail from `64rem`, clear of `.app-nav` and `.cuenta`. `POST /idioma` stores the `wellmart_lang` cookie.
 - 🍪 **Sessions and temporary lockouts.** Signing in rotates the `JSESSIONID` identifier (`HttpOnly`, `SameSite=Lax`, and `Secure` with `wellmart.acceso.cookie-segura=true`). The session expires after **8 hours** of inactivity (`server.servlet.session.timeout: 8h`). Failed attempt tracking (`wellmart.acceso.intentos.*`) works at two levels. **5** consecutive failures for a `usuario normalizado + IP` pair lock that pair for **15 minutes**. A successful sign-in resets that pair. Nonexistent users count the same way. **20** failures from one IP within **15 minutes** block the entire IP for **15 minutes** (`/login?locked`). A successful sign-in does not reset this limit.
 - 🌱 **Operator registration.** Combine `seed` with a MongoDB profile. The process runs separately without starting the web server. It reads a JSON file **outside the repository** and uses `wellmart_alta` with `MONGODB_ALTA_URI` in `local,seed` or with `MONGODB_ATLAS_ALTA_URI` in `atlas,seed`. The latter URI is reserved for registration. The server validates each password (at least 12 characters and at most 72 UTF-8 bytes), stores `passwordHash` using BCrypt with cost 12 without `_class`, inserts or updates records without duplicates, and exits.
 

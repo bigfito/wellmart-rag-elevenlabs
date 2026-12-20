@@ -22,21 +22,21 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "wellmart.embeddings")
 public record EmbeddingsProperties(
-        @NotNull(message = "La URL del servicio de embeddings es obligatoria")
+        @NotNull(message = "{embeddings.url}")
         URI url,
 
-        @NotBlank(message = "El nombre del modelo de embeddings es obligatorio")
+        @NotBlank(message = "{embeddings.modelo}")
         String modelo,
 
-        @Positive(message = "La dimensión del vector debe ser mayor que cero")
-        @Max(value = 2048, message = "La dimensión del vector no puede superar 2048")
+        @Positive(message = "{embeddings.dimension}")
+        @Max(value = 2048, message = "{embeddings.dimension.max}")
         int dimension,
 
-        @NotNull(message = "El tiempo máximo de embeddings es obligatorio")
+        @NotNull(message = "{embeddings.tiempo}")
         Duration tiempoMaximo
 ) {
 
-    @AssertTrue(message = "La URL del servicio de embeddings debe usar esquema http o https y tener host")
+    @AssertTrue(message = "{embeddings.url.host}")
     public boolean isUrlValida() {
         if (url == null || url.getScheme() == null || url.getHost() == null || url.getHost().isBlank()) {
             return false;
@@ -45,7 +45,7 @@ public record EmbeddingsProperties(
         return "http".equals(scheme) || "https".equals(scheme);
     }
 
-    @AssertTrue(message = "El tiempo máximo de embeddings debe ser estrictamente positivo")
+    @AssertTrue(message = "{embeddings.tiempo.positivo}")
     public boolean isTiempoMaximoPositivo() {
         return tiempoMaximo != null && !tiempoMaximo.isZero() && !tiempoMaximo.isNegative();
     }

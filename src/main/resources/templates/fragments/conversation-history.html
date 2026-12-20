@@ -1,103 +1,103 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
   <div th:fragment="panel" class="historial-panel" data-fragment="panel-historial">
     <div class="alert alert-error" role="alert" th:if="${errorHistorial != null}">
       <span data-icon="alert-circle"></span>
       <div>
-        <p th:text="${errorHistorial}">No pudimos consultar el historial en este momento.</p>
-        <a class="btn btn-secondary" th:href="${enPanel} ? @{/historial/panel} : @{/historial}">Reintentar</a>
+        <p th:text="${errorHistorial}"></p>
+        <a class="btn btn-secondary" th:href="${enPanel} ? @{/historial/panel} : @{/historial}" th:text="#{accion.reintentar}"></a>
       </div>
     </div>
     <div class="alert alert-info" role="status" th:if="${sinCliente != null}">
       <span data-icon="info-circle"></span>
       <div>
-        <p th:text="${sinCliente}">Identifica al cliente para ver su historial.</p>
-        <a class="btn btn-secondary" href="/home">Identificar cliente</a>
+        <p th:text="${sinCliente}"></p>
+        <a class="btn btn-secondary" href="/home" th:text="#{cliente.identificar}"></a>
       </div>
     </div>
     <form class="historial-busqueda" method="get"
           th:attr="action=${enPanel} ? @{/historial/panel} : @{/historial}"
           th:if="${sinCliente == null}">
       <div class="field">
-        <label for="consulta-historial">Buscar por título</label>
+        <label for="consulta-historial" th:text="#{historial.buscar}"></label>
         <input id="consulta-historial" name="consulta" type="search" th:value="${consulta}"
-               placeholder="Ejemplo: devolución de un pedido">
+               th:placeholder="#{historial.ejemplo}">
       </div>
       <div class="field">
-        <label for="tipo-historial">Tipo de búsqueda</label>
+        <label for="tipo-historial" th:text="#{buscar.tipo}"></label>
         <div class="select-wrap">
           <select id="tipo-historial" name="tipo">
             <option th:each="m : ${modalidades}"
                     th:value="${m.codigo()}"
                     th:text="${m.etiqueta()}"
-                    th:selected="${tipo != null and m == tipo}">Híbrida</option>
+                    th:selected="${tipo != null and m == tipo}"></option>
           </select>
           <span data-icon="chevron-down" aria-hidden="true"></span>
         </div>
       </div>
       <div class="field">
-        <label for="tamano-historial">Por página</label>
+        <label for="tamano-historial" th:text="#{pagina.tamano}"></label>
         <div class="select-wrap">
           <select id="tamano-historial" name="tamano">
-            <option th:each="n : ${tamanos}" th:value="${n}" th:text="${n}" th:selected="${n == tamano}">50</option>
+            <option th:each="n : ${tamanos}" th:value="${n}" th:text="${n}" th:selected="${n == tamano}"></option>
           </select>
           <span data-icon="chevron-down" aria-hidden="true"></span>
         </div>
       </div>
       <input type="hidden" name="orden" th:if="${orden != null}" th:value="${orden.codigo()}">
-      <button class="btn btn-primary" type="submit" data-icon="search">Buscar</button>
+      <button class="btn btn-primary" type="submit" data-icon="search" th:text="#{accion.buscar}"></button>
       <a class="btn btn-tertiary"
-         th:href="${enPanel} ? @{/historial/panel(orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})} : @{/historial(orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})}">Limpiar</a>
+         th:href="${enPanel} ? @{/historial/panel(orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})} : @{/historial(orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})}" th:text="#{accion.limpiar}"></a>
     </form>
 
     <div class="alert alert-error" role="alert" th:if="${errorTipo != null}">
       <span data-icon="alert-circle"></span>
-      <p th:text="${errorTipo}">Ese tipo de búsqueda no existe.</p>
+      <p th:text="${errorTipo}"></p>
     </div>
     <div class="alert alert-warning" role="status" th:if="${avisoVectores != null}">
       <span data-icon="alert-triangle"></span>
       <div>
-        <p th:text="${avisoVectores}">No pude usar la búsqueda de vectores.</p>
+        <p th:text="${avisoVectores}"></p>
         <a class="btn btn-secondary"
-           th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo='texto', orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})} : @{/historial(consulta=${consulta}, tipo='texto', orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})}">Buscar en texto</a>
+           th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo='texto', orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})} : @{/historial(consulta=${consulta}, tipo='texto', orden=${orden != null ? orden.codigo() : null}, tamano=${tamano})}" th:text="#{buscar.enTexto}"></a>
       </div>
     </div>
 
     <section th:if="${pagina != null}" aria-labelledby="lista-titulo">
       <div class="between">
-        <h2 id="lista-titulo" th:text="${pagina.busqueda} ? 'Resultados de la búsqueda' : 'Conversaciones'">Conversaciones</h2>
-        <p class="muted small" th:text="${pagina.total} + ' conversaciones'">0 conversaciones</p>
+        <h2 id="lista-titulo" th:text="${pagina.busqueda} ? #{historial.resultados} : #{historial.conversaciones}"></h2>
+        <p class="muted small" th:text="${pagina.total == 1} ? #{historial.una} : #{historial.total(${pagina.total})}"></p>
       </div>
-      <nav class="historial-orden" aria-label="Orden por fecha" th:if="${!pagina.busqueda}">
+      <nav class="historial-orden" th:aria-label="#{historial.orden}" th:if="${!pagina.busqueda}">
         <a th:each="opcion : ${ordenes}"
            th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${opcion.codigo()}, tamano=${tamano}, pagina=1)} : @{/historial(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${opcion.codigo()}, tamano=${tamano}, pagina=1)}"
-           th:text="${opcion == T(cloud.bigfito.rag.model.historial.OrdenHistorial).FECHA_ASC ? 'Fecha ascendente' : 'Fecha descendente'}"
-           th:attr="aria-current=${opcion == orden ? 'true' : null}">Fecha descendente</a>
+           th:text="${opcion == T(cloud.bigfito.rag.model.historial.OrdenHistorial).FECHA_ASC ? #messages.msg('historial.asc') : #messages.msg('historial.desc')}"
+           th:attr="aria-current=${opcion == orden ? 'true' : null}"></a>
       </nav>
-      <p class="muted" th:if="${pagina.total == 0 and !pagina.busqueda}">Este cliente no tiene conversaciones.</p>
-      <p class="muted" th:if="${pagina.total == 0 and pagina.busqueda and avisoVectores == null}">La búsqueda no encontró ninguna conversación.</p>
-      <ol class="historial-lista" tabindex="0" aria-label="Lista de conversaciones del historial" th:if="${pagina.total > 0}">
+      <p class="muted" th:if="${pagina.total == 0 and !pagina.busqueda}" th:text="#{historial.vacio}"></p>
+      <p class="muted" th:if="${pagina.total == 0 and pagina.busqueda and avisoVectores == null}" th:text="#{historial.sinResultados}"></p>
+      <ol class="historial-lista" tabindex="0" th:aria-label="#{historial.lista}" th:if="${pagina.total > 0}">
         <li th:each="conversacion : ${pagina.elementos}">
           <a th:href="@{/historial/{id}(id=${conversacion.id})}">
-            <span th:text="${conversacion.titulo}">Conversación sin título</span>
+            <span th:text="${conversacion.titulo}"></span>
             <time th:datetime="${conversacion.creada}"
-                  th:text="${conversacion.creada != null ? T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(conversacion.creada, zonaHoraria) : 'No registrado'}">11 dic 2026</time>
-            <span class="muted" th:text="${conversacion.operador}">operador</span>
+                  th:text="${conversacion.creada != null ? T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(conversacion.creada, zonaHoraria) : #messages.msg('campo.sinRegistro')}"></time>
+            <span class="muted" th:text="${conversacion.operador}"></span>
           </a>
         </li>
       </ol>
-      <nav class="pagination" aria-label="Paginación del historial" th:if="${pagina.totalPaginas > 1}">
-        <p class="pagination-summary" th:text="${pagina.desde} + ' a ' + ${pagina.hasta} + ' de ' + ${pagina.total}">1 a 50 de 55</p>
+      <nav class="pagination" th:aria-label="#{historial.paginas}" th:if="${pagina.totalPaginas > 1}">
+        <p class="pagination-summary" th:text="#{pagina.rango(${pagina.desde},${pagina.hasta},${pagina.total})}"></p>
         <div class="pagination-buttons">
           <a class="btn btn-tertiary" th:if="${pagina.tieneAnterior()}"
-             th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.anterior()})} : @{/historial(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.anterior()})}">Anterior</a>
+             th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.anterior()})} : @{/historial(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.anterior()})}" th:text="#{pagina.anterior}"></a>
           <a class="btn btn-tertiary page-number" th:each="n : ${pagina.numeros()}"
              th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${n})} : @{/historial(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${n})}"
              th:text="${n}"
-             th:attr="aria-current=${n == pagina.pagina ? 'page' : null}">1</a>
+             th:attr="aria-current=${n == pagina.pagina ? 'page' : null}"></a>
           <a class="btn btn-tertiary" th:if="${pagina.tieneSiguiente()}"
-             th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.siguiente()})} : @{/historial(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.siguiente()})}">Siguiente</a>
+             th:href="${enPanel} ? @{/historial/panel(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.siguiente()})} : @{/historial(consulta=${consulta}, tipo=${tipo.codigo()}, orden=${orden.codigo()}, tamano=${tamano}, pagina=${pagina.siguiente()})}" th:text="#{pagina.siguiente}"></a>
         </div>
       </nav>
     </section>

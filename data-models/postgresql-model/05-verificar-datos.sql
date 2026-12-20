@@ -562,3 +562,77 @@ SELECT regla, violaciones
         ) AS mal
   ) AS reglas
  ORDER BY regla;
+
+
+-- E6: cobertura bilingüe de catálogos y exposición de las columnas _en en vistas.
+WITH esperadas (vista, columna) AS (
+    VALUES
+        ('v_detalle_orden', 'nombre_en'),
+        ('v_detalle_orden', 'linea_en'),
+        ('v_detalle_orden', 'tamano_en'),
+        ('v_devolucion', 'producto_en'),
+        ('v_orden_resumen', 'pais_en'),
+        ('v_orden_resumen', 'envio_pais_en'),
+        ('v_precio_producto', 'categoria_en'),
+        ('v_precio_producto', 'pais_en'),
+        ('v_precio_producto', 'nombre_en'),
+        ('v_precio_producto', 'linea_en'),
+        ('v_precio_producto', 'tamano_en')
+)
+SELECT 'columnas _en presentes en vistas'::text AS regla,
+       count(*) AS violaciones
+  FROM esperadas e
+ WHERE NOT EXISTS (
+     SELECT 1
+       FROM information_schema.columns c
+      WHERE c.table_schema = 'retail'
+        AND c.table_name = e.vista
+        AND c.column_name = e.columna
+ )
+UNION ALL
+SELECT 'pais nombre_en completo y unico',
+       (SELECT count(*) FROM retail.pais WHERE btrim(nombre_en) = '')
+       + (SELECT count(*) FROM (SELECT nombre_en FROM retail.pais GROUP BY nombre_en HAVING count(*) > 1) repetidos)
+       + (SELECT CASE WHEN count(*) = 7 THEN 0 ELSE 1 END FROM retail.pais)
+UNION ALL
+SELECT 'categoria nombre_en completo y unico',
+       (SELECT count(*) FROM retail.categoria WHERE btrim(nombre_en) = '')
+       + (SELECT count(*) FROM (SELECT nombre_en FROM retail.categoria GROUP BY nombre_en HAVING count(*) > 1) repetidas)
+       + (SELECT CASE WHEN count(*) = 3 THEN 0 ELSE 1 END FROM retail.categoria)
+UNION ALL
+SELECT 'producto columnas _en completas',
+       (SELECT count(*)
+          FROM retail.producto
+         WHERE btrim(nombre_en) = '' OR btrim(linea_en) = '' OR btrim(tamano_en) = '')
+       + (SELECT CASE WHEN count(*) = 15 THEN 0 ELSE 1 END FROM retail.producto)
+UNION ALL
+SELECT 'vistas accesibles solo lectura para wellmart_copilot',
+       CASE WHEN count(DISTINCT table_name) = 6 THEN 0 ELSE 1 END
+  FROM information_schema.role_table_grants
+ WHERE grantee = 'wellmart_copilot'
+   AND table_schema = 'retail'
+   AND table_name IN (
+       'v_cliente', 'v_orden_resumen', 'v_detalle_orden',
+       'v_pago', 'v_devolucion', 'v_precio_producto'
+   )
+   AND privilege_type = 'SELECT'
+UNION ALL
+SELECT 'wellmart_copilot sin escritura ni acceso a tablas base',
+       (
+           SELECT count(*)
+             FROM information_schema.role_table_grants
+            WHERE grantee = 'wellmart_copilot'
+              AND table_schema = 'retail'
+              AND table_name NOT IN (
+                  'v_cliente', 'v_orden_resumen', 'v_detalle_orden',
+                  'v_pago', 'v_devolucion', 'v_precio_producto'
+              )
+       )
+       + (
+           SELECT count(*)
+             FROM information_schema.role_table_grants
+            WHERE grantee = 'wellmart_copilot'
+              AND table_schema = 'retail'
+              AND privilege_type IN ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'TRIGGER', 'REFERENCES')
+       )
+ ORDER BY regla;

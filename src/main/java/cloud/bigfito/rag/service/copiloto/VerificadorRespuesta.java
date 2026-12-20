@@ -7,10 +7,12 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.service.actividad.ActividadTurno;
 import cloud.bigfito.rag.service.actividad.NotificadorActividad;
 import java.util.regex.Matcher;
@@ -85,7 +87,14 @@ public class VerificadorRespuesta {
             + "|\\b(?:incorrect[oa]|equivocad[oa]|err[oó]ne[oa]|error)\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS
     );
-    private static final Locale ESPANOL = Locale.forLanguageTag("es");
+    // Una contracción o un compuesto con guion es una palabra. Los signos aislados no cuentan.
+    private static final Pattern PALABRA_CITA = Pattern.compile("(?U)(?<!\\S)\\S*[\\p{L}\\p{N}]\\S*");
+    private static final Pattern FOLIO_EN = Pattern.compile(
+            "(?:please )?(?:(?:can|could|would) you (?:please )?)?(?:provide|share|confirm|give me|send me) "
+            + "(?:the |your |that )?order number(?: please)?|what(?:'s| is) (?:the|your) order number");
+    private static final Pattern RECTIFICACION_EN = Pattern.compile(
+            "\\b(?:i (?:was wrong|made a mistake|stand corrected)|correction|let me correct|i need to correct"
+            + "|(?:previous|earlier|last) (?:answer|reply|response).{0,80}(?:wrong|incorrect|inaccurate|unsupported|false))\\b");
     private static final Pattern PALABRA = Pattern.compile("\\p{L}+",
             Pattern.UNICODE_CHARACTER_CLASS);
     /**
@@ -93,7 +102,7 @@ public class VerificadorRespuesta {
      * una frase de fuente, con su cita.
      */
     private static final Pattern REGLA_DE_POLITICA = Pattern.compile(
-            "\\b(?:pol-[a-z]{3,4}-\\d{3}|faq-[a-z]{3,4}-\\d{3}|pol[ií]ticas?|preguntas?\\s+frecuentes?)\\b",
+            "\\b(?:polic(?:y|ies)|faqs?|pol-[a-z]{3,4}-\\d{3}|faq-[a-z]{3,4}-\\d{3}|pol[ií]ticas?|preguntas?\\s+frecuentes?)\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS
     );
     /**
@@ -102,7 +111,11 @@ public class VerificadorRespuesta {
      * {@code FUENTE}.
      */
     private static final Pattern AFIRMACION_DE_REGLA_EN_MEMORIA = Pattern.compile(
-            "\\b(?:reglas?|normas?|requisitos?|condici[oó]n|condiciones|excepci[oó]n|excepciones"
+            "\\b(?:rules?|requirements?|conditions?|exceptions?|can|may|must|should|allowed|permitted|prohibited"
+            + "|eligible|eligibility|entitled|entitlements?|mandatory|rights?|obligations?|requires?|required"
+            + "|free|costs?|charges?|fees?|refunds?|refundable|guarantees?|deadlines?|time limits?|return window"
+            + "|prices?|amounts?|hours?|days?|weeks?|months?|immediately|expires?|accepts?|covers?|receipts?"
+            + "|reglas?|normas?|requisitos?|condici[oó]n|condiciones|excepci[oó]n|excepciones"
             + "|pued(?:e|en|es|o)|podr[aáeé][ns]?|podr[ií]a[ns]?|permite[ns]?|permitid[oa]s?"
             + "|admitid[oa]s?|autorizad[oa]s?|elegibles?|elegibilidad|prohibid[oa]s?|proh[ií]be[ns]?"
             + "|deb(?:e|en|es)|deber[aá][ns]?|deber[ií]a[ns]?|tien(?:e|en|es)\\s+que|hay\\s+que"
@@ -117,30 +130,30 @@ public class VerificadorRespuesta {
     );
     /** Un recuerdo atribuye la pregunta o la frase al operador: solo un evento USER puede respaldarlo. */
     private static final Pattern AUTOR_OPERADOR = Pattern.compile(
-            "\\b(?:me\\s+preguntaste|preguntaste|el\\s+operador\\s+(?:pregunt[oó]|dijo))\\b",
+            "\\b(?:you (?:asked|told|said)(?: me)?|the operator (?:asked|said)|me\\s+preguntaste|preguntaste|el\\s+operador\\s+(?:pregunt[oó]|dijo))\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
     /** Un recuerdo atribuye la respuesta al copiloto: solo un evento ASSISTANT puede respaldarlo. */
     private static final Pattern AUTOR_COPILOTO = Pattern.compile(
-            "\\b(?:me\\s+(?:dijiste|indicaste|respondiste)|te\\s+(?:dije|indiqu[eé]|respond[ií]|coment[eé]|pregunt[eé])"
+            "\\b(?:i (?:told you|said|answered|replied|asked(?: you)?)|the copilot (?:said|answered|asked)|me\\s+(?:dijiste|indicaste|respondiste)|te\\s+(?:dije|indiqu[eé]|respond[ií]|coment[eé]|pregunt[eé])"
             + "|respond[ií]|dije|indiqu[eé]|coment[eé]|contest[eé]|pregunt[eé]|yo\\s+pregunt[eé]"
             + "|el\\s+(?:copiloto|agente)\\s+(?:dijo|respondi[oó]|pregunt[oó])|tu\\s+respuesta)\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
     /** Sin signos hacen falta interrogativos o una pregunta explícitamente rotulada. */
     private static final Pattern INICIO_INTERROGATIVO = Pattern.compile(
-            "^(?:que|cuales|cual|como|cuando|cuantos?|cuantas?|donde|por que|quienes|quien|pregunta)\\b");
+            "^(?:what|when|which|who|where|why|how|can|could|do|does|did|is|are|was|were|que|cuales|cual|como|cuando|cuantos?|cuantas?|donde|por que|quienes|quien|pregunta)\\b");
     /**
      * Un recuerdo tampoco afirma importes, montos ni precios —ni con verbo («cuesta 950 pesos»)
      * ni con cifra y moneda—: exigen fuente o herramienta de este turno, aunque la pregunta
      * original los haya mencionado.
      */
     private static final Pattern IMPORTE_EN_RECUERDO = Pattern.compile(
-            "\\b(?:importes?|montos?|precios?|cuesta[ns]?|cost[oó]|costaba[ns]?|vale[ns]?|val[ií]a[ns]?)\\b"
+            "\\b(?:amounts?|prices?|costs?|dollars?|importes?|montos?|precios?|cuesta[ns]?|cost[oó]|costaba[ns]?|vale[ns]?|val[ií]a[ns]?)\\b"
             + "|\\b\\d[\\d.,]*\\s*(?:pesos?|mxn|d[oó]lares?|usd|euros?)\\b"
             + "|\\$\\s*\\d",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
     /** El recuerdo afirma que algo fue lo primero: solo el primer evento de ese autor puede respaldarlo. */
     private static final Pattern PRIMERA_EN_RECUERDO = Pattern.compile(
-            "\\b(?:lo\\s+primero|lo\\s+primer|la\\s+primera|mi\\s+primera|primera\\s+pregunta|primer\\s+pregunta"
+            "\\b(?:first|at the beginning|lo\\s+primero|lo\\s+primer|la\\s+primera|mi\\s+primera|primera\\s+pregunta|primer\\s+pregunta"
             + "|al\\s+(?:inicio|comienzo|principio))\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
     /**
@@ -149,16 +162,16 @@ public class VerificadorRespuesta {
      * por separado; la atribución de una no cubre la aseveración de otra.
      */
     private static final Pattern SEPARADOR_DE_CLAUSULAS = Pattern.compile(
-            "[.!?…]+|[,;:]|\\b(?:y|e|o|u|pero|sino|aunque|porque|pues|entonces)\\b"
+            "[.!?…]+|[,;:]|\\b(?:and|or|but|because|although|then|y|e|o|u|pero|sino|aunque|porque|pues|entonces)\\b"
             + "|\\b(?:ya|dado|as[ií])\\s+que\\b|\\bpor\\s+lo\\s+que\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
     /** «Te pregunté» / «pregunté»: el agente pregunta; solo una pregunta suya puede respaldarlo. */
     private static final Pattern PREGUNTA_DEL_AGENTE = Pattern.compile(
-            "\\b(?:te\\s+pregunt[eé]|yo\\s+pregunt[eé]|pregunt[eé]|el\\s+(?:copiloto|agente)\\s+pregunt[oó])\\b",
+            "\\b(?:i asked|the copilot asked|te\\s+pregunt[eé]|yo\\s+pregunt[eé]|pregunt[eé]|el\\s+(?:copiloto|agente)\\s+pregunt[oó])\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
     /** «El operador dijo…»: el operador afirma; solo una afirmación suya puede respaldarlo. */
     private static final Pattern OPERADOR_AFIRMA = Pattern.compile(
-            "\\bel\\s+operador\\s+dijo\\b",
+            "\\b(?:you (?:told|said)|the operator said|el\\s+operador\\s+dijo)\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
     /**
      * Gramática completa de la petición del folio (texto normalizado y sin acentos): forma de
@@ -203,7 +216,8 @@ public class VerificadorRespuesta {
     );
     /** El estado actual de un pedido, producto o trámite no se afirma desde un recuerdo (RF-56). */
     private static final Pattern ESTADO_ACTUAL_EN_RECUERDO = Pattern.compile(
-            "\\b(?:estado\\s+actual|actualmente|al\\s+momento|ahora\\s+mismo|en\\s+este\\s+momento|se\\s+encuentra"
+            "\\b(?:current status|currently|right now|today|in stock|out of stock|available|in transit"
+            + "|delivered|cancelled|canceled|shipped|pending|refunded|arrives?|estado\\s+actual|actualmente|al\\s+momento|ahora\\s+mismo|en\\s+este\\s+momento|se\\s+encuentra"
             + "|sigue|contin[uú]a|est[aá]\\s+(?:entregad[oa]|cancelad[oa]|enviad[oa]|en\\s+tr[aá]nsito|en\\s+camino"
             + "|pendiente|list[oa]|activ[oa]|vigente|reembolsad[oa])"
             + "|est[aá]n\\s+(?:entregad[oa]s|cancelad[oa]s|enviad[oa]s|pendientes|list[oa]s|activ[oa]s|vigentes)"
@@ -230,15 +244,17 @@ public class VerificadorRespuesta {
     private static final Set<String> NEGACIONES_MEMORIA = Set.of(
             "no", "ni", "nunca", "jamás", "jamas", "tampoco",
             "ningún", "ningun", "ninguno", "ninguna", "ningunos", "ningunas",
-            "nada", "nadie", "sin"
+            "nada", "nadie", "sin", "not", "never", "without", "neither", "nor", "cannot", "none"
     );
     private static final Set<String> FUNCIONALES_MEMORIA = Set.of(
+            "in", "an", "was", "to", "for", "by",
             "el", "la", "los", "las", "un", "una", "unos", "unas", "al", "del", "lo",
             "a", "con", "de", "en", "para", "por", "sobre",
             "y", "e", "o", "u", "que", "se", "le", "les", "su", "sus", "tu", "tus", "te", "es", "fue"
     );
     private static final Set<String> CONECTORES_MEMORIA = Set.of(
-            "cliente", "clienta", "prefiere", "prefieres", "preferencia",
+            "earlier", "conversation", "told",
+            "customer", "prefers", "preference", "the", "cliente", "clienta", "prefiere", "prefieres", "preferencia",
             "según", "memoria", "registrada", "guardada", "hacer", "realizar",
             "conversación", "conversacion", "anterior", "anteriormente",
             "indicó", "indico", "informó", "informo",
@@ -311,7 +327,7 @@ public class VerificadorRespuesta {
                         return false;
                     }
                     // Los modales se permiten únicamente dentro de la gramática de petición o cortesía.
-                    String sinPeticion = limpio.replaceAll("\\b(?:puedes?|puedo|podr[ií]as?|necesito)\\b", " ");
+                    String sinPeticion = limpio.replaceAll("\\b(?:can|could|would|puedes?|puedo|podr[ií]as?|necesito)\\b", " ");
                     if (REGLA_DE_POLITICA.matcher(sinPeticion).find()
                             || AFIRMACION_DE_REGLA_EN_MEMORIA.matcher(sinPeticion).find()) {
                         return false;
@@ -344,7 +360,8 @@ public class VerificadorRespuesta {
          * («folio», «¿?», un verbo inicial) no basta.
          */
         private static boolean esPeticionDeFolio(String clausula) {
-            return PETICION_FOLIO_COMPLETA.matcher(quitarAcentos(normalizar(clausula))).matches();
+            String texto = quitarAcentos(normalizar(clausula));
+            return PETICION_FOLIO_COMPLETA.matcher(texto).matches() || FOLIO_EN.matcher(texto).matches();
         }
     }
 
@@ -408,7 +425,9 @@ public class VerificadorRespuesta {
         actividad.iniciar("validity_check", "Comprobando la respuesta");
         Map<String, ResultadoFuente> enviadas = new LinkedHashMap<>();
         for (ResultadoFuente fuente : fuentesEnviadas) {
-            enviadas.put(fuente.id(), fuente);
+            if (Mensajes.idioma().getLanguage().equals(fuente.idioma())) {
+                enviadas.put(fuente.id(), fuente);
+            }
         }
 
         List<String> descartes = new ArrayList<>();
@@ -502,31 +521,31 @@ public class VerificadorRespuesta {
                 String motivoDescarte = null;
                 if (REGLA_DE_POLITICA.matcher(texto).find()) {
                     motivoDescarte = donde + ": frase de memoria que afirma reglas de una política";
-                } else if (!cifras(memoria.contenido()).containsAll(cifras(texto))) {
+                } else if (!cifras(memoria.contenidoParaAgente()).containsAll(cifras(texto))) {
                     motivoDescarte = donde + ": cifra ausente en la memoria " + fuenteId;
                 } else if (AFIRMACION_DE_REGLA_EN_MEMORIA.matcher(texto).find()) {
                     motivoDescarte = donde + ": frase de memoria que afirma reglas de una política";
-                } else if (tieneNegacionAjena(texto, memoria.contenido())) {
+                } else if (tieneNegacionAjena(texto, memoria.contenidoParaAgente())) {
                     motivoDescarte = donde + ": negación ausente en la memoria " + fuenteId;
-                } else if (pierdeNegacionDeLaOracionQueLaRespalda(texto, memoria.contenido())) {
+                } else if (pierdeNegacionDeLaOracionQueLaRespalda(texto, memoria.contenidoParaAgente())) {
                     motivoDescarte = donde + ": la frase no conserva la negación de la memoria " + fuenteId;
-                } else if (!palabrasRespaldadasEnMemoria(texto, memoria.contenido())) {
+                } else if (!palabrasRespaldadasEnMemoria(texto, memoria.contenidoParaAgente())) {
                     motivoDescarte = donde + ": palabras sin respaldo en la memoria " + fuenteId;
                 }
                 if (motivoDescarte != null) {
-                    if (REGLA_DE_POLITICA.matcher(memoria.contenido()).find()
-                            || AFIRMACION_DE_REGLA_EN_MEMORIA.matcher(memoria.contenido()).find()) {
+                    if (REGLA_DE_POLITICA.matcher(memoria.contenidoParaAgente()).find()
+                            || AFIRMACION_DE_REGLA_EN_MEMORIA.matcher(memoria.contenidoParaAgente()).find()) {
                         descartes.add(motivoDescarte);
                         continue;
                     }
                     log.info("Frase de memoria sustituida por el contenido aprobado en {}.", donde);
-                    texto = memoria.contenido();
+                    texto = memoria.contenidoParaAgente();
                 }
                 if (!memoriasMostradas.add(memoria.id() + "\n" + normalizar(texto))) {
                     continue;
                 }
                 // La memoria cuenta como respaldo de sus cifras: se agrega a los datos citados.
-                datosCitados.put(fuenteId, memoria.contenido());
+                datosCitados.put(fuenteId, memoria.contenidoParaAgente());
                 aprobadas.add(FraseRespuesta.memoria(texto, memoria.id()));
                 continue;
             }
@@ -576,7 +595,7 @@ public class VerificadorRespuesta {
                 descartes.add(donde + ": la frase copiada de " + fuenteId + " es demasiado corta");
                 continue;
             }
-            if (!normalizar(textoDeFuente(fuente)).contains(citaNormalizada)) {
+            if (!contieneCita(fuente, citaNormalizada)) {
                 descartes.add(donde + ": la frase copiada no está en " + fuenteId);
                 continue;
             }
@@ -656,8 +675,8 @@ public class VerificadorRespuesta {
         return proposiciones.isEmpty() ? "no consta ninguna proposición" : null;
     }
 
-    private static final Set<String> NEXOS_CAUSALES = Set.of("pero", "sino", "aunque", "porque", "pues", "entonces");
-    private static final Pattern COORDINACION = Pattern.compile("(?iu)\\b(?:y|e|o|u)\\b");
+    private static final Set<String> NEXOS_CAUSALES = Set.of("but", "because", "although", "then", "pero", "sino", "aunque", "porque", "pues", "entonces");
+    private static final Pattern COORDINACION = Pattern.compile("(?iu)\\b(?:and|or|y|e|o|u)\\b");
 
     /** Divide el recuerdo en fragmentos de proposición protegiendo las citas literales. */
     private static List<String> dividirProposiciones(String texto, boolean separarCoordinadas) {
@@ -946,9 +965,9 @@ public class VerificadorRespuesta {
     /** Solo se elimina la introducción. Los verbos, nexos y cifras del contenido conservan su lugar. */
     private static final String ATRIBUCION = "(?:" + AUTOR_OPERADOR.pattern() + "|" + AUTOR_COPILOTO.pattern() + ")";
     private static final Pattern INTRODUCCION_RECUERDO = Pattern.compile(
-            "^(?:(?:lo primero que|al inicio|al comienzo|al principio) )?"
+            "^(?:(?:first|at the beginning|lo primero que|al inicio|al comienzo|al principio) )?"
             + ATRIBUCION + "(?: (?:y )?" + ATRIBUCION + ")?"
-            + "(?: fue)?(?: que| si| sobre| por)?\\b", Pattern.UNICODE_CHARACTER_CLASS);
+            + "(?: fue)?(?: that| whether| about| if| que| si| sobre| por)?\\b", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern TERMINO = Pattern.compile("\\p{L}+|" + NUMERO.pattern());
     private static final Set<String> ARTICULOS = Set.of("el", "la", "los", "las", "un", "una", "unos", "unas");
 
@@ -1028,10 +1047,11 @@ public class VerificadorRespuesta {
         if (texto == null) {
             return "";
         }
-        String t = Normalizer.normalize(texto, Normalizer.Form.NFC).toLowerCase(ESPANOL)
+        String t = Normalizer.normalize(texto, Normalizer.Form.NFC).toLowerCase(Locale.ROOT)
                 .replaceAll("[“”«»„]", "\"")
                 .replaceAll("[‘’]", "'")
-                .replaceAll("[–—]", "-")
+                .replaceAll("[‐‑–—]", "-")
+                .replaceAll("\\p{Zs}+", " ")
                 .replaceAll("\\s+", " ")
                 .trim();
         return t.replaceAll("^[\\s.,;:\"'¡!¿?()]+|[\\s.,;:\"'¡!¿?()]+$", "");
@@ -1039,12 +1059,20 @@ public class VerificadorRespuesta {
 
     static boolean esCorreccionDeRespuestaAnterior(String texto) {
         String limpio = normalizar(texto);
-        return CORRECCION_EXPLICITA.matcher(limpio).find()
+        return RECTIFICACION_EN.matcher(limpio).find() || CORRECCION_EXPLICITA.matcher(limpio).find()
                 || (REFERENCIA_A_RESPUESTA_ANTERIOR.matcher(limpio).find() && DESMENTIDO.matcher(limpio).find());
     }
 
+    private static boolean contieneCita(ResultadoFuente fuente, String cita) {
+        String original = normalizar(textoDeFuente(fuente));
+        if (!"en".equals(fuente.idioma())) return original.contains(cita);
+        // No admitir recortes de una palabra, una contracción o un número compuesto.
+        return Pattern.compile("(?<![\\p{L}\\p{N}'-])" + Pattern.quote(cita) + "(?![\\p{L}\\p{N}'-])")
+                .matcher(original).find();
+    }
+
     private static int contarPalabras(String textoNormalizado) {
-        return textoNormalizado.isBlank() ? 0 : textoNormalizado.split(" ").length;
+        return (int) PALABRA_CITA.matcher(textoNormalizado).results().count();
     }
 
     /**
@@ -1147,7 +1175,9 @@ public class VerificadorRespuesta {
         if (texto == null) {
             return resultado;
         }
-        String limpio = Normalizer.normalize(texto, Normalizer.Form.NFC).toLowerCase(ESPANOL);
+        String limpio = Normalizer.normalize(texto, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        // La negación de una contracción debe sobrevivir a la tokenización de memoria.
+        limpio = limpio.replaceAll("n['’]t\\b", " not");
         Matcher m = PALABRA.matcher(limpio);
         while (m.find()) {
             resultado.add(m.group());

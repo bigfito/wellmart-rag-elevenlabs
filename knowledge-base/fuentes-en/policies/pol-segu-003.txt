@@ -1,0 +1,35 @@
+ID de política: POL-SEGU-003
+Nombre: Security Incident Reporting
+Tipo: policy
+Categoría: security
+Subcategoría: incident response
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Information Security Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-SEGU-001, POL-SEGU-002, POL-ATEN-002, POL-PRIV-001
+Estado: active
+
+Sección 1. Official channel for reporting impersonation or security failures
+Any customer, visitor, or researcher who identifies fake emails impersonating Wellmart, fraudulent sites imitating tienda.wellmart.example, deceptive delivery messages, or possible technical vulnerabilities in portals under the wellmart.example domain can report them directly to the specialized mailbox seguridad@wellmart.example or through the chat at soporte.wellmart.example. When a report arrives through general support or by phone, the operator classifies it as a priority and must escalate it to Security and Fraud Prevention.
+
+Sección 2. Useful information when reporting an incident and safeguarding evidence
+When sending a security report to seguridad@wellmart.example, it is helpful to include the approximate date and time of the finding, the observed fraudulent sender or address, screenshots that do not show your passwords or full card details, and, if applicable, the related WM-XXXX order number. Never forward or write your current password, CVV code, or gift card PIN codes in the report. If you suspect you entered your password on a fake page, change it immediately at tienda.wellmart.example.
+
+Sección 3. Response time of 4 hours and containment measures
+Every incident received or escalated at seguridad@wellmart.example receives acknowledgment and an initial technical assessment within a maximum of 4 hours. When the report involves active risk to a customer account, fraudulent orders pending dispatch, or exposed gift card or Círculo Aura balances, the security team immediately implements containment measures such as closing open sessions, temporarily blocking credentials, holding logistics dispatch, and invalidating compromised codes while the analysis is completed.
+
+Sección 4. Priority of security policies and notification to affected parties
+If there is operational uncertainty between expediting a transaction and protecting the integrity of your account or payment methods, Wellmart's security policies always take precedence over any ordinary procedure or general FAQ. If a confirmed incident were to compromise personal contact information or your account history, Wellmart will notify you directly at your registered email address, indicating the measures applied and preventive recommendations, and will coordinate follow-up with the Privacy Office at privacidad@wellmart.example.

@@ -2,7 +2,7 @@
 
 **English** · [Español (México)](contratos-aplicacion.es.md)
 
-This guide covers the 30 Wellmart ROC MVC routes and the two form submissions
+This guide covers the 32 Wellmart ROC MVC routes and the two form submissions
 that Spring Security handles. The browser uses forms and Thymeleaf HTML views,
 plus JSON and server-sent events (SSE) to track a turn. Table inputs are form
 or query parameters except for path segments in braces and the headers
@@ -22,6 +22,9 @@ All other screens require authentication. POST forms include the
 CSRF token. The local session uses the `JSESSIONID` cookie with `HttpOnly` and
 `SameSite=Lax`. The session ID changes at sign-in. The session expires after eight hours of inactivity.
 The `Secure` attribute is configurable and defaults to off for local HTTP.
+The `wellmart_lang` cookie stores `es` or `en` for 30 days (`Path=/`, `HttpOnly`,
+`SameSite=Lax`; `Secure` follows `wellmart.acceso.cookie-segura`) and takes priority
+over `Accept-Language`, including on `/login`.
 
 | Request | Inputs | Typical result |
 |---|---|---|
@@ -29,6 +32,8 @@ The `Secure` attribute is configurable and defaults to off for local HTTP.
 | `POST /login` | `username`, `password` | Redirects to `/home` or returns to sign-in with `error` or `locked`. |
 | `POST /logout` | Session | Invalidates the session, deletes the cookie, and redirects to `/login?logout`. |
 | `GET /` | None | Redirects to `/home`. |
+| `POST /idioma` | `lang` (`es` or `en`), optional `redirect` | Public. Requires CSRF, writes `wellmart_lang`, and returns `303` to a safe internal path, or to `/home` or `/login`. |
+| `GET /js/i18n/{idioma}.js` | `idioma` equal to `es` or `en` | Public JavaScript dictionary for the interface. |
 
 Unauthenticated browsers go to the sign-in page. If the session expired, the
 redirect includes `expired`. Background requests identified by
@@ -37,6 +42,10 @@ is required. A submission without CSRF protection may return 403. A 401 response
 redirect to sign-in does not indicate a completed turn. See
 [SeguridadBaseTests](../src/test/java/cloud/bigfito/rag/config/acceso/SeguridadBaseTests.java) and
 [SesionSeguridadTests](../src/test/java/cloud/bigfito/rag/config/acceso/SesionSeguridadTests.java).
+Language switching and the dictionary live in
+[IdiomaController](../src/main/java/cloud/bigfito/rag/controller/idioma/IdiomaController.java),
+[MensajesCliente](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java), and
+[IdiomaWebTests](../src/test/java/cloud/bigfito/rag/controller/idioma/IdiomaWebTests.java).
 
 ## Customers and orders
 

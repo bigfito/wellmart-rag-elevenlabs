@@ -704,7 +704,7 @@ class MemoriaClientePantallaTests {
     void alVolverARedactarASeConservaLaPropuestaDeB() throws Exception {
         Session a = conversacionConTurno(CLIENTE, false, null);
         MockHttpSession http = sesionHttp(a.id(), CLIENTE);
-        when(copilotoService.generarSaludo(CLIENTE)).thenReturn(
+        when(copilotoService.generarSaludo(CLIENTE, java.util.Locale.forLanguageTag("es"))).thenReturn(
                 "Hola, soy Copiloto ROC, el agente de IA de Wellmart. ¿En qué puedo ayudarte?");
         java.util.concurrent.CountDownLatch redactando = new java.util.concurrent.CountDownLatch(1);
         java.util.concurrent.CountDownLatch liberar = new java.util.concurrent.CountDownLatch(1);

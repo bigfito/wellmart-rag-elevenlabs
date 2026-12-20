@@ -1,0 +1,35 @@
+ID de política: POL-PROM-003
+Nombre: Quantity Promotions and Free Items
+Tipo: promotion
+Categoría: discounts
+Subcategoría: volume offers
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-10-01
+Vigente hasta: 2027-05-31
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 3
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PROM-001, POL-PROM-004, POL-DEVO-010
+Estado: active
+
+Sección 1. Per-unit mechanics and cap of one free unit per order
+The Trío Aromático 3x2 promotion is valid from 2026-10-01 through 2027-05-31 both for ecommerce at tienda.wellmart.example in all seven countries and at the five company-owned physical stores in Mexico, Colombia, Peru, Chile, and Spain; in Argentina and Portugal it applies online. The promotion counts units, not distinct products, so you can gather units of the same item or different items from Cuidado corporal and Fragancia. With 3 or more eligible units at list price in the order and no other code, one unit per order is free: the lowest-priced unit.
+
+Sección 2. Automatic registration of the TRIO3X2 identifier with no other code
+The Trío Aromático 3x2 promotion activates automatically at the physical-store register or in the digital cart when 3 or more eligible units are gathered and the order has no other promotional code, without needing to enter a coupon. To ensure commercial traceability and customer support lookup, every order with this benefit is recorded with the identifier TRIO3X2 in the order's promotional code field. Since each order accepts only one code in that field, TRIO3X2 cannot coexist with any other code and makes a maximum of 1 unit free per order.
+
+Sección 3. Items excluded from the promotion unit count
+All items in the Hogar category—home candles, room diffusers, and drawer sachet sets—as well as purchases of physical or digital gift cards and standard home delivery charges are completely excluded from the unit count and free-item benefit of Trío Aromático 3x2. If you add only 2 eligible units from Cuidado corporal or Fragancia together with a candle from Hogar, you do not reach the minimum of 3 eligible units and the TRIO3X2 promotion does not activate.
+
+Sección 4. Discount registration by line and effect on returns
+The discount equivalent to 100% of the price of the single lowest-value unit made free per order with TRIO3X2 is recorded as the amount deducted from the corresponding eligible line without altering catalog unit prices. The net subtotal after subtracting that discount determines whether your order reaches your country's free standard shipping threshold and how many Puntos Aura it earns. If you return all units in the order within 30 calendar days from delivery, you receive the total net amount paid. For a partial return, each paid unit is refunded at its price and the free unit generates no refund; if it is for change of mind and you keep fewer than 3 eligible units, the price of the free unit is deducted from the refund.

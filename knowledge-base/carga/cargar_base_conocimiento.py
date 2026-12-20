@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
 Orquestador completo de la carga de la base de conocimiento de Wellmart ROC en MongoDB:
-1) Ejecuta data-models/mongodb-model/01-colecciones-e-indices.js sobre la base wellmart.
-2) Extrae los 5 PDF de FAQs y los 55 PDF de políticas con Apache PDFBox y calcula los vectores
-   solo para los modos local y voyage.
+1) Valida ambas fuentes y calcula los vectores solo para los modos local y voyage.
+2) Ejecuta data-models/mongodb-model/01-colecciones-e-indices.js.
 3) Ejecuta cargar_mongodb.js: carga transaccional y espera de los cuatro índices de búsqueda.
 
 Variables de entorno para el destino y el modelo:
@@ -35,12 +34,16 @@ CONTAINER_DIR = "/tmp/wellmart_carga"
 
 
 def ejecutar_carga_completa(verbose: bool = True) -> dict[str, object]:
-    """Inicializa colecciones, prepara el corpus y ejecuta la carga transaccional."""
+    """Prepara el corpus, inicializa colecciones y ejecuta la carga transaccional."""
     base = validar_destino()
     if not SCRIPT_INDICES.is_file():
         raise FileNotFoundError(f"No existe el script de índices: {SCRIPT_INDICES}")
 
-    # 1. Colecciones, validadores e índices
+    # Comprobar la paridad antes de cualquier escritura en la base.
+    metrics = preparar_documentos()
+    if metrics["faq_count"] != 174 or metrics["policy_section_count"] != 454:
+        raise RuntimeError("Carga cancelada. Se requieren 174 FAQs y 454 secciones.")
+
     out_indices = ejecutar_mongosh(
         [SCRIPT_INDICES], "01-colecciones-e-indices.js", CONTAINER_DIR, "ejecutar 01-colecciones-e-indices.js"
     )
@@ -49,27 +52,13 @@ def ejecutar_carga_completa(verbose: bool = True) -> dict[str, object]:
         print("=== Inicialización de colecciones e índices ===")
         print(out_indices)
 
-    # 2. Extraer los PDF con Apache PDFBox y calcular los vectores
-    metrics = preparar_documentos()
-    if verbose:
-        print("\n=== Extracción PDFBox y vectorización ===")
+        print(f"Documentos por idioma: {metrics['por_idioma']}")
         print(
-            f"FAQs extraídas: {metrics['faq_count']} ({metrics['faq_pdf_count']} PDF) | "
-            f"Secciones de política extraídas: {metrics['policy_section_count']} ({metrics['policy_pdf_count']} PDF)"
-        )
-        print(
-            f"Tiempo extracción PDFBox: {metrics['extract_seconds']:.2f} s | "
+            f"Tiempo de lectura: {metrics['extract_seconds']:.2f} s | "
             f"Tiempo cálculo de vectores ({metrics['total_documents_embedded']} documentos en "
             f"{metrics['embedding_batches']} peticiones de <= {metrics['max_batch_size']}): "
             f"{metrics['vector_seconds']:.2f} s"
         )
-
-    # Una carga inicial incompleta en Atlas impediría volver a intentarla sin intervención.
-    if proveedor_de_vectores() == "atlas_autoembed" and (
-        metrics["faq_pdf_count"] != 5 or metrics["policy_pdf_count"] != 55
-        or metrics["faq_count"] != 87 or metrics["policy_section_count"] != 227
-    ):
-        raise RuntimeError("Carga cancelada. Se requieren 60 PDF con 87 FAQs y 227 secciones de política.")
 
     # 3. Escribir en MongoDB y esperar a que los índices de búsqueda queden al día
     out_carga = ejecutar_mongosh(

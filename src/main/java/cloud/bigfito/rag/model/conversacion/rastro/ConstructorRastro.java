@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.memoria.MotivoFalloTurno;
 
 /**
@@ -155,7 +156,7 @@ public final class ConstructorRastro {
             }
             for (MotivoFalloTurno motivo : MotivoFalloTurno.values()) {
                 if (motivo.codigo().equals(evento.motivo())) {
-                    return motivo.detalleOperador();
+                    return Mensajes.texto("rastro." + motivo.codigo());
                 }
             }
         }
@@ -250,7 +251,7 @@ public final class ConstructorRastro {
         if (!seccion.chars().allMatch(Character::isDigit)) {
             return id;
         }
-        return politica + ", sección " + seccion;
+        return Mensajes.texto("fuente.cita", politica, seccion);
     }
 
     private static Instant instante(Object valor) {

@@ -2,6 +2,8 @@ package cloud.bigfito.rag.model.conversacion.rastro;
 
 import java.time.Instant;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /**
  * Un paso observable del turno. El detalle ya sale ofuscado.
  *
@@ -14,12 +16,24 @@ public record VistaPaso(String paso, Instant hora, EstadoPaso estado, String det
 
     public VistaPaso {
         detalle = OfuscadorRastro.limpiar(detalle);
+        if (detalle != null) {
+            // Los eventos históricos guardan el detalle, no la clave de interfaz.
+            for (String clave : new String[]{"rastro.rechazo", "rastro.verificadas", "rastro.errorMemoria",
+                    "rastro.sinCoincidencia", "rastro.sinMemoria", "rastro.model_error", "rastro.refusal",
+                    "rastro.truncated", "rastro.timeout"}) {
+                if (Mensajes.es(clave).equals(detalle)) {
+                    detalle = Mensajes.texto(clave);
+                    break;
+                }
+            }
+        }
         if ("order_tool".equals(paso) && detalle != null) {
             detalle = detalle
-                    .replace("pedidos_cliente", "pedidos del cliente")
-                    .replace("detalle_pedido", "detalle del pedido")
-                    .replace("precio_producto", "precio del producto")
-                    .replace("catalogo_productos", "catálogo de productos");
+                    .replace(Mensajes.es("rastro.herramientas"), Mensajes.texto("rastro.herramientas"))
+                    .replace("pedidos_cliente", Mensajes.texto("paso.pedidos"))
+                    .replace("detalle_pedido", Mensajes.texto("paso.detalle"))
+                    .replace("precio_producto", Mensajes.texto("paso.precio"))
+                    .replace("catalogo_productos", Mensajes.texto("paso.catalogo"));
         }
     }
 
@@ -31,12 +45,12 @@ public record VistaPaso(String paso, Instant hora, EstadoPaso estado, String det
             return "";
         }
         return switch (paso) {
-            case "short_term_memory" -> "Memoria de corto plazo";
-            case "long_term_memory" -> "Memoria de largo plazo";
-            case "knowledge_search" -> "Búsqueda de conocimiento";
-            case "order_tool" -> "Consulta de pedido";
-            case "validity_check" -> "Comprobación de vigencia";
-            case "answer" -> "Respuesta";
+            case "short_term_memory" -> Mensajes.texto("paso.corto");
+            case "long_term_memory" -> Mensajes.texto("paso.largo");
+            case "knowledge_search" -> Mensajes.texto("paso.buscar");
+            case "order_tool" -> Mensajes.texto("paso.pedido");
+            case "validity_check" -> Mensajes.texto("paso.vigencia");
+            case "answer" -> Mensajes.texto("faq.respuesta");
             default -> paso;
         };
     }

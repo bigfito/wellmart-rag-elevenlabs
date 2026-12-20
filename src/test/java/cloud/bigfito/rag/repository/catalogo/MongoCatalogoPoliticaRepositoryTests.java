@@ -1,6 +1,7 @@
 package cloud.bigfito.rag.repository.catalogo;
 
 import java.util.List;
+import java.util.Locale;
 
 import cloud.bigfito.rag.model.catalogo.DireccionCatalogo;
 import cloud.bigfito.rag.model.catalogo.DocumentoPolitica;
@@ -8,6 +9,7 @@ import cloud.bigfito.rag.model.catalogo.OrdenPolitica;
 import org.bson.Document;
 import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationResults;
@@ -60,27 +62,27 @@ class MongoCatalogoPoliticaRepositoryTests {
         List<Document> hasta = repositorio.etapasListado(OrdenPolitica.HASTA, DireccionCatalogo.DESC, 25, 25, hoy);
 
         assertThat(asc).extracting(Document::keySet).containsExactly(
-                java.util.Set.of("$group"), java.util.Set.of("$set"), java.util.Set.of("$sort"),
+                java.util.Set.of("$match"), java.util.Set.of("$group"), java.util.Set.of("$set"), java.util.Set.of("$sort"),
                 java.util.Set.of("$skip"), java.util.Set.of("$limit"));
-        assertThat(asc.get(3)).isEqualTo(new Document("$skip", 25));
-        assertThat(asc.get(4)).isEqualTo(new Document("$limit", 25));
-        assertThat(desc.get(3)).isEqualTo(new Document("$skip", 50));
-        assertThat(hasta.get(3)).isEqualTo(new Document("$skip", 25));
+        assertThat(asc.get(4)).isEqualTo(new Document("$skip", 25));
+        assertThat(asc.get(5)).isEqualTo(new Document("$limit", 25));
+        assertThat(desc.get(4)).isEqualTo(new Document("$skip", 50));
+        assertThat(hasta.get(4)).isEqualTo(new Document("$skip", 25));
 
-        Document sortAsc = asc.get(2).get("$sort", Document.class);
-        Document sortDesc = desc.get(2).get("$sort", Document.class);
+        Document sortAsc = asc.get(3).get("$sort", Document.class);
+        Document sortDesc = desc.get(3).get("$sort", Document.class);
         assertThat(sortAsc.keySet()).containsExactly("ordenEstado", "_id");
         assertThat(sortAsc.getInteger("ordenEstado")).isEqualTo(1);
         assertThat(sortAsc.getInteger("_id")).isEqualTo(1);
         assertThat(sortDesc.getInteger("ordenEstado")).isEqualTo(-1);
         assertThat(sortDesc.getInteger("_id")).isEqualTo(1);
-        Document sortHasta = hasta.get(2).get("$sort", Document.class);
+        Document sortHasta = hasta.get(3).get("$sort", Document.class);
         assertThat(sortHasta.keySet()).containsExactly("finAusente", "hasta", "_id");
         assertThat(sortHasta.getInteger("finAusente")).isEqualTo(1);
         assertThat(sortHasta.getInteger("hasta")).isEqualTo(-1);
         assertThat(sortHasta.getInteger("_id")).isEqualTo(1);
 
-        Document etiquetas = asc.get(1).get("$set", Document.class);
+        Document etiquetas = asc.get(2).get("$set", Document.class);
         Document sinHasta = new Document("$in", List.of(new Document("$ifNull", List.of("$hasta", "")), List.of("")));
         assertThat(etiquetas.get("finAusente")).isEqualTo(new Document("$cond", List.of(sinHasta, 1, 0)));
         List<?> vigencia = ((Document) ((Document) etiquetas.get("ordenEstado")).getList("$cond", Object.class).get(0))
@@ -94,6 +96,31 @@ class MongoCatalogoPoliticaRepositoryTests {
         assertThat(((Document) etiquetas.get("ordenEstado")).getList("$cond", Object.class).get(1)).isEqualTo("Vigente");
         assertThat(((Document) ((Document) etiquetas.get("ordenEstado")).getList("$cond", Object.class).get(2))
                 .getList("$cond", Object.class).get(1)).isEqualTo("No vigente");
+    }
+
+    @Test
+    void inglesAislaElConteoLaAgrupacionElDetalleYLosResultados() {
+        var anterior = LocaleContextHolder.getLocaleContext();
+        try {
+            LocaleContextHolder.setLocale(Locale.US);
+            MongoTemplate mongo = mock(MongoTemplate.class);
+            var captor = ArgumentCaptor.forClass(Aggregation.class);
+            when(mongo.aggregate(captor.capture(), eq("policy"), eq(Document.class)))
+                    .thenReturn(new AggregationResults<>(List.of(new Document("n", 55)), new Document()))
+                    .thenReturn(new AggregationResults<>(List.of(), new Document()));
+            var repo = new MongoCatalogoPoliticaRepository(mongo);
+            assertThat(repo.listar(OrdenPolitica.ID, DireccionCatalogo.ASC, 1, 25, java.time.LocalDate.now()).total())
+                    .isEqualTo(55);
+            repo.buscarPorId("POL-DEVO-001");
+            repo.porIds(List.of("POL-DEVO-001"));
+            assertThat(captor.getAllValues()).hasSize(4).allSatisfy(agregacion ->
+                    assertThat(agregacion.toPipeline(Aggregation.DEFAULT_CONTEXT).getFirst().get("$match", Document.class))
+                            .containsEntry("metadata.locale", "en"));
+            assertThat(etapa(captor.getAllValues().get(2), "$match").get("$match", Document.class))
+                    .containsEntry("metadata.policy_id", "POL-DEVO-001");
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
     }
 
     private static int salto(Aggregation agregacion) {

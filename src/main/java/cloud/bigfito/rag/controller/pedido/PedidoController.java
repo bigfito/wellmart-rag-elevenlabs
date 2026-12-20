@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 import cloud.bigfito.rag.controller.cliente.ClienteController;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
 import cloud.bigfito.rag.service.cliente.ClienteService;
@@ -24,11 +25,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class PedidoController {
 
     public static final String SIN_CLIENTE =
-            "Identifica al cliente desde la pantalla principal para consultar sus pedidos.";
+            Mensajes.es("pedidos.identificar");
     public static final String PEDIDO_NO_ENCONTRADO =
-            "No encontramos ese pedido para el cliente identificado.";
+            Mensajes.es("pedidos.ausente");
     public static final String ERROR_PEDIDOS =
-            "No pudimos consultar los pedidos en este momento. Inténtalo de nuevo.";
+            Mensajes.es("pedidos.error");
 
     private static final Logger log = LoggerFactory.getLogger(PedidoController.class);
 
@@ -55,7 +56,7 @@ public class PedidoController {
         Optional<ClientePerfil> cliente = clienteDeSesion(session, model);
         if (cliente.isEmpty()) {
             if (!model.containsAttribute("errorPedidos")) {
-                model.addAttribute("avisoSinCliente", SIN_CLIENTE);
+                model.addAttribute("avisoSinCliente", Mensajes.texto("pedidos.identificar"));
             }
             return "pedidos";
         }
@@ -65,7 +66,7 @@ public class PedidoController {
             model.addAttribute("pedidos", pedidoService.listarDeCliente(cliente.get().clienteId()));
         } catch (DataAccessException ex) {
             registrarFallo("lista", ex);
-            model.addAttribute("errorPedidos", ERROR_PEDIDOS);
+            model.addAttribute("errorPedidos", Mensajes.texto("pedidos.error"));
         }
         return "pedidos";
     }
@@ -76,7 +77,7 @@ public class PedidoController {
         Optional<ClientePerfil> cliente = clienteDeSesion(session, model);
         if (cliente.isEmpty()) {
             if (!model.containsAttribute("errorPedidos")) {
-                model.addAttribute("avisoSinCliente", SIN_CLIENTE);
+                model.addAttribute("avisoSinCliente", Mensajes.texto("pedidos.identificar"));
             }
             return "pedidos";
         }
@@ -88,11 +89,11 @@ public class PedidoController {
             pedidoService.detalleDeCliente(folioNormalizado, cliente.get().clienteId())
                     .ifPresentOrElse(
                             detalle -> model.addAttribute("pedidoDetalle", detalle),
-                            () -> model.addAttribute("pedidoNoEncontrado", PEDIDO_NO_ENCONTRADO)
+                            () -> model.addAttribute("pedidoNoEncontrado", Mensajes.texto("pedidos.ausente"))
                     );
         } catch (DataAccessException ex) {
             registrarFallo("detalle", ex);
-            model.addAttribute("errorPedidos", ERROR_PEDIDOS);
+            model.addAttribute("errorPedidos", Mensajes.texto("pedidos.error"));
         }
         return "pedidos";
     }
@@ -108,7 +109,7 @@ public class PedidoController {
             }
             return cliente;
         } catch (ExcepcionDatosCliente ex) {
-            model.addAttribute("errorPedidos", ERROR_PEDIDOS);
+            model.addAttribute("errorPedidos", Mensajes.texto("pedidos.error"));
             return Optional.empty();
         }
     }

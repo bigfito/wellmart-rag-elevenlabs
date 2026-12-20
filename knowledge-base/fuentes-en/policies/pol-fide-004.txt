@@ -1,0 +1,43 @@
+ID de política: POL-FIDE-004
+Nombre: Rewards and Redemption
+Tipo: policy
+Categoría: loyalty
+Subcategoría: rewards
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente: Círculo Aura member
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial and Loyalty Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-001, POL-FIDE-003, POL-FIDE-005, POL-PROM-004
+Estado: active
+
+Sección 1. Automatic issuance and Bono Aura value by country
+Each time your balance reaches 100 available Puntos Aura, the system automatically deducts those 100 points and issues 1 Bono Aura in your account, redeemable for a future product purchase within the same country for the following discount amount:
+Mexico (MXN): 100.00
+Colombia (COP): 25000.00
+Peru (PEN): 20.00
+Chile (CLP): 5000.00
+Argentina (ARS): 7500.00
+Spain (EUR): 5.00
+Portugal (EUR): 5.00
+If you accumulate several multiples of 100 points in one order, an independent Bono Aura is issued for each complete block of 100 points.
+
+Sección 2. Rules and limits for redeeming Bonos Aura on an order
+You can redeem your valid Bonos Aura when shopping at tienda.wellmart.example in any of the seven countries or at the counter of the five company-owned physical stores; in Argentina and Portugal, redemption is exclusively online. A maximum of 2 Bonos Aura can be applied to the same order, provided the product subtotal before shipping equals or exceeds the sum of the vouchers selected. A Bono Aura does not cover shipping costs, cannot be used to purchase gift cards, and provides no change or residual balance.
+
+Sección 3. Validity of 90 calendar days for each Bono Aura issued
+Every Bono Aura has a nonextendable validity of 90 calendar days from its exact issue date. You can check the expiration date of each active voucher by signing in to your profile at tienda.wellmart.example. If a Bono Aura is not used within those 90 calendar days, it expires automatically and definitively, and the 100 Puntos Aura that generated it are not returned to your account balance and do not entitle you to compensation in money or on a gift card.
+
+Sección 4. Annual birthday benefit by member tier
+If you registered your date of birth at least 30 calendar days before the start of your birthday month and made at least 1 eligible delivered purchase in the past 12 months, you receive a personal benefit valid for 30 calendar days on the first day of your birthday month. When you make your first delivered purchase within that window, you are credited 50 additional Puntos Aura if you belong to Nivel Brisa, or 100 additional Puntos Aura if you belong to Nivel Esencia, applicable once per calendar year.

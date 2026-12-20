@@ -1,0 +1,342 @@
+Preguntas frecuentes: product
+Idioma: en
+
+ID: FAQ-PROD-001
+Categoría: product
+Subcategoría: description
+Intención: product_description
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: What is Luna de Azahar Seda Body Cream and what size does it come in?
+Preguntas alternativas: What is Luna de Azahar body cream like and what size is its container? | What is the description and weight of Luna de Azahar from the Crema Corporal Seda line?
+Respuesta: Luna de Azahar is a moisturizing body cream with a silky texture and fast absorption from the Crema Corporal Seda line, available in a 226 g size within the Cuidado corporal category.
+Detalles: It is formulated for daily care of normal to dry skin with a soft citrus-floral scent inspired by night gardens in bloom.
+Condiciones:
+Palabras clave: Luna de Azahar, Crema Corporal Seda, 226 g, description, Cuidado corporal
+Fuente: Ficha de producto WM-CC-2401
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-002
+Categoría: product
+Subcategoría: benefits
+Intención: product_benefits
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: What are the benefits of Luna de Azahar Seda Body Cream?
+Preguntas alternativas: What does Luna de Azahar body cream do for the skin? | What moisturizing effects does Luna de Azahar offer in daily care?
+Respuesta: Luna de Azahar Seda Body Cream provides continuous hydration and immediate comfort after bathing, helps soften rough areas such as elbows and knees, and leaves a light, non-greasy finish on the skin.
+Detalles: Besides moisturizing without a heavy feel, it leaves a delicate floral scent trail suitable for everyday use.
+Condiciones:
+Palabras clave: benefits, Luna de Azahar, hydration, non-greasy finish, softness
+Fuente: Ficha de producto WM-CC-2401
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-003
+Categoría: product
+Subcategoría: fragrance
+Intención: product_fragrance
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: What does Luna de Azahar Seda Body Cream smell like and what are its fragrance notes?
+Preguntas alternativas: What are the fragrance notes of Luna de Azahar cream? | What scent family and accords does Luna de Azahar have?
+Respuesta: Luna de Azahar belongs to the luminous floral family and combines top notes of fresh orange blossom and green mandarin peel, a heart of white jasmine and neroli, and a soft base of clean musk with light wood.
+Detalles: Its profile balances the initial citrus freshness with a clean, comforting white-floral bouquet.
+Condiciones:
+Palabras clave: fragrance, scent notes, Luna de Azahar, orange blossom, jasmine, neroli
+Fuente: Ficha de producto WM-CC-2401
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-004
+Categoría: product
+Subcategoría: ingredients
+Intención: product_ingredients
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: What key ingredients does Luna de Azahar Seda Body Cream contain?
+Preguntas alternativas: What are the main components of Luna de Azahar body cream? | Does the Luna de Azahar formula contain shea butter and hyaluronic acid?
+Respuesta: Among its key ingredients, Luna de Azahar Seda Body Cream includes shea butter, vegetable glycerin, sweet almond oil, hyaluronic acid, vitamin E, and orange blossom aromatic extract.
+Detalles: Its formula has not been tested on animals and has a dermatological evaluation of basic cosmetic tolerance, although the full ingredient list should always be checked on the physical container before use if you have a known sensitivity.
+Condiciones: Cosmetic evaluations do not guarantee the absence of individual allergic reactions.
+Palabras clave: ingredients, Luna de Azahar, shea butter, hyaluronic acid, not tested on animals
+Fuente: Ficha de producto WM-CC-2401; POL-INGR-001, sección 1; POL-INGR-002, sección 1; POL-INGR-002, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-005
+Categoría: product
+Subcategoría: usage
+Intención: product_usage
+Ámbito: producto
+Producto: Luna de Azahar
+Pregunta: How do I apply Luna de Azahar Seda Body Cream and what precautions should I follow?
+Preguntas alternativas: What is the recommended way to use Luna de Azahar body cream? | What instructions and care apply when using Luna de Azahar?
+Respuesta: Apply a generous amount of Luna de Azahar to clean, dry body skin, massaging in gentle circular motions until fully absorbed, preferably after showering.
+Detalles: It is a cosmetic for external use only that must be stored between 15 °C and 25 °C away from direct sunlight, avoiding contact with the eyes or injured skin.
+Condiciones: If you notice redness or discomfort, stop using it immediately, consult a health professional, and report it to customer support for escalation to Product Quality and Safety.
+Palabras clave: usage, precautions, Luna de Azahar, external use, storage
+Fuente: Ficha de producto WM-CC-2401; POL-USO-001, sección 1; POL-USO-001, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-006
+Categoría: product
+Subcategoría: description
+Intención: product_description
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: What is Marea Salada Shower Gel and how much does its container hold?
+Preguntas alternativas: What is the description and size of Marea Salada body gel? | What size does Marea Salada from the Gel de Ducha line come in?
+Respuesta: Marea Salada is a body cleansing gel with light foam and quick rinsing from the Gel de Ducha line within Cuidado corporal, presented in a 295 ml container.
+Detalles: It is designed for daily cleansing during bathing with a marine, refreshing scent experience.
+Condiciones:
+Palabras clave: Marea Salada, Gel de Ducha, 295 ml, description, Cuidado corporal
+Fuente: Ficha de producto WM-CC-2403
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-007
+Categoría: product
+Subcategoría: benefits
+Intención: product_benefits
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: What benefits does Marea Salada Shower Gel offer in daily bathing?
+Preguntas alternativas: What are the advantages of using Marea Salada body gel? | What effect does Marea Salada Shower Gel leave on the skin?
+Respuesta: Marea Salada Shower Gel cleanses everyday impurities without drying or leaving a tight feeling, instantly refreshes the skin, and leaves it ready for lotion or moisturizing cream after bathing.
+Detalles: Its light foam rinses off easily under lukewarm water without leaving heavy residue.
+Condiciones:
+Palabras clave: benefits, Marea Salada, gentle cleansing, freshness, no tight feeling
+Fuente: Ficha de producto WM-CC-2403
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-008
+Categoría: product
+Subcategoría: fragrance
+Intención: product_fragrance
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: What are the fragrance notes of Marea Salada Shower Gel?
+Preguntas alternativas: What does Wellmart's Marea Salada body gel smell like? | What scent family and notes make up the Marea Salada fragrance?
+Respuesta: Marea Salada belongs to the fresh aquatic family, with top notes of sea breeze, coastal salt, and bergamot, a heart of white algae and water lily, and a clean base of driftwood and mineral amber.
+Detalles: It offers a clean, invigorating, coastal character during the shower.
+Condiciones:
+Palabras clave: fragrance, Marea Salada, sea breeze, bergamot, fresh aquatic
+Fuente: Ficha de producto WM-CC-2403
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-009
+Categoría: product
+Subcategoría: ingredients
+Intención: product_ingredients
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: What key ingredients does Marea Salada Shower Gel have?
+Preguntas alternativas: What are the main components of the Marea Salada formula? | Does Marea Salada Shower Gel include aloe vera and provitamin B5?
+Respuesta: Marea Salada Shower Gel contains aloe vera leaf juice, provitamin B5 known as panthenol, vegetable glycerin, gentle plant-based surfactants, and marine mineral extract.
+Detalles: It is a formula free of animal testing and dermatologically evaluated for basic tolerance; the full ingredient list is printed on the label of the 295 ml container.
+Condiciones: No general dermatological test guarantees the absence of particular sensitivity in each person.
+Palabras clave: ingredients, Marea Salada, aloe vera, panthenol, vegetable glycerin
+Fuente: Ficha de producto WM-CC-2403; POL-INGR-001, sección 1; POL-INGR-002, sección 1; POL-INGR-002, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-010
+Categoría: product
+Subcategoría: usage
+Intención: product_usage
+Ámbito: producto
+Producto: Marea Salada
+Pregunta: How do I use Marea Salada Shower Gel correctly and what care does it require?
+Preguntas alternativas: What are the application and rinsing instructions for Marea Salada? | What precautions should I take when bathing with Marea Salada Shower Gel?
+Respuesta: Place a small amount of Marea Salada in your hand or on a damp sponge, massage gently over wet body skin until it lathers, and rinse completely with plenty of lukewarm water.
+Detalles: It is intended for external use only; avoid contact with the eyes, rinse with plenty of clean water if accidental contact occurs, and store it closed between 15 °C and 25 °C.
+Condiciones: Stop applying it immediately if any skin irritation occurs and consult a medical professional.
+Palabras clave: usage, Marea Salada, shower application, precautions, external use
+Fuente: Ficha de producto WM-CC-2403; POL-USO-001, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-011
+Categoría: product
+Subcategoría: description
+Intención: product_description
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: What is Ámbar de Mercado Perfumed Mist and what size is its container?
+Preguntas alternativas: What is the description and volume of Ámbar de Mercado? | What is the Ámbar de Mercado body mist from the Fragancia category like?
+Respuesta: Ámbar de Mercado is a perfumed body mist with a fine atomizer from the Bruma Perfumada line in the Fragancia category, available in a 236 ml size.
+Detalles: It is designed to scent the skin in an enveloping, buildable way with a warm, spicy accord of artisanal inspiration.
+Condiciones:
+Palabras clave: Ámbar de Mercado, Bruma Perfumada, 236 ml, description, Fragancia
+Fuente: Ficha de producto WM-FR-3101
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-012
+Categoría: product
+Subcategoría: benefits
+Intención: product_benefits
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: What benefits does Ámbar de Mercado Perfumed Mist offer?
+Preguntas alternativas: What are the advantages of scenting yourself with Ámbar de Mercado mist? | Why choose Ámbar de Mercado Perfumed Mist for daily use?
+Respuesta: Ámbar de Mercado lets you refresh and adjust the intensity of your fragrance throughout the day without becoming heavy, providing a fine, even diffusion over the skin.
+Detalles: It can be applied after a neutral or warm body cream to help prolong the scent's staying power on the skin.
+Condiciones:
+Palabras clave: benefits, Ámbar de Mercado, fine diffusion, daily reapplication, staying power
+Fuente: Ficha de producto WM-FR-3101
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-013
+Categoría: product
+Subcategoría: fragrance
+Intención: product_fragrance
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: What are the scent notes of Ámbar de Mercado Perfumed Mist?
+Preguntas alternativas: What does Ámbar de Mercado body mist smell like? | What fragrance family and notes does Ámbar de Mercado have?
+Respuesta: Ámbar de Mercado belongs to the amber oriental family, with top notes of toasted cardamom and soft pink pepper, a heart of golden amber resin and cinnamon flower, and a base of creamy sandalwood, tonka bean, and dry vanilla.
+Detalles: Its evolution leaves a warm, spicy, slightly resinous trail on the skin.
+Condiciones:
+Palabras clave: fragrance, scent notes, Ámbar de Mercado, cardamom, amber, sandalwood
+Fuente: Ficha de producto WM-FR-3101
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-014
+Categoría: product
+Subcategoría: ingredients
+Intención: product_ingredients
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: What key ingredients make up Ámbar de Mercado Perfumed Mist?
+Preguntas alternativas: What is the base and main ingredients of Ámbar de Mercado mist? | What components does the Ámbar de Mercado formulation include?
+Respuesta: Ámbar de Mercado Perfumed Mist is made with cosmetic-grade denatured alcohol, purified water, light moisturizing glycerin, and an aromatic composition of amber and soft spices.
+Detalles: It is a product free of animal testing; the full ingredient declaration and possible fragrance allergens can be checked directly on the physical label of the 236 ml container.
+Condiciones:
+Palabras clave: ingredients, Ámbar de Mercado, cosmetic alcohol, glycerin, not tested on animals
+Fuente: Ficha de producto WM-FR-3101; POL-INGR-001, sección 1; POL-INGR-002, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-015
+Categoría: product
+Subcategoría: usage
+Intención: product_usage
+Ámbito: producto
+Producto: Ámbar de Mercado
+Pregunta: How should I apply Ámbar de Mercado Perfumed Mist and what precautions does it have?
+Preguntas alternativas: What are the usage instructions and safety warnings for Ámbar de Mercado? | At what distance should Ámbar de Mercado mist be sprayed and which surfaces should I avoid?
+Respuesta: Hold the container upright 15 to 20 cm from the body and spray 2 to 4 times onto clean pulse points such as wrists, neck, and forearms, letting it air-dry without rubbing.
+Detalles: Because of its alcohol base it is a flammable liquid for external use: keep it between 15 °C and 25 °C away from open flames, sparks, and heat sources, and do not spray it toward the eyes, injured skin, varnished wood, or delicate fabrics.
+Condiciones: If you experience irritation when applying it, stop using it immediately and consult a health professional.
+Palabras clave: usage, precautions, Ámbar de Mercado, flammable, pulse points
+Fuente: Ficha de producto WM-FR-3101; POL-USO-001, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-016
+Categoría: product
+Subcategoría: description
+Intención: product_description
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: What is Vainilla de Nube Home Candle and what is its net weight?
+Preguntas alternativas: What is the description and size of the Vainilla de Nube candle? | What is Vainilla de Nube like within Wellmart's Hogar category?
+Respuesta: Vainilla de Nube is an aromatic indoor candle in a heat-resistant glass container from the Vela de Hogar line in the Hogar category, presented in a 411 g size.
+Detalles: It combines even-burning waxes with lead-free cotton wicks to scent medium and large rooms with a warm profile.
+Condiciones:
+Palabras clave: Vainilla de Nube, Vela de Hogar, 411 g, description, Hogar category
+Fuente: Ficha de producto WM-HG-4201
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-017
+Categoría: product
+Subcategoría: benefits
+Intención: product_benefits
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: What benefits does Vainilla de Nube Home Candle offer for scenting spaces?
+Preguntas alternativas: What are the advantages of lighting the Vainilla de Nube aromatic candle at home? | What fragrance performance does Vainilla de Nube Home Candle provide?
+Respuesta: Vainilla de Nube Home Candle distributes its fragrance steadily and evenly in living rooms, dining rooms, or studies, achieving an even wax melt pool and a cozy atmosphere.
+Detalles: Its cotton wicks with no metal core promote a clean burn when the trimming and maximum burn-time instructions are followed.
+Condiciones:
+Palabras clave: benefits, Vainilla de Nube, home fragrancing, even burn
+Fuente: Ficha de producto WM-HG-4201
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-018
+Categoría: product
+Subcategoría: fragrance
+Intención: product_fragrance
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: What are the fragrance notes of Vainilla de Nube Home Candle?
+Preguntas alternativas: What does Wellmart's Vainilla de Nube candle smell like? | What scent family and accords make up the Vainilla de Nube fragrance?
+Respuesta: Vainilla de Nube belongs to the soft gourmand warm family, with top notes of vanilla flower and warm almond milk, a heart of light brown sugar and heliotrope, and a base of cashmere wood with white musk.
+Detalles: Its combination envelops rooms with a balanced sweet scent and soft woodiness.
+Condiciones:
+Palabras clave: fragrance, Vainilla de Nube, vanilla flower, almond milk, cashmere wood
+Fuente: Ficha de producto WM-HG-4201
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-019
+Categoría: product
+Subcategoría: ingredients
+Intención: product_ingredients
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: What materials and ingredients is Vainilla de Nube Home Candle made of?
+Preguntas alternativas: What type of wax and wicks does the Vainilla de Nube candle contain? | What are the key components of Vainilla de Nube Home Candle?
+Respuesta: Vainilla de Nube Home Candle is made with a blend of vegetable soy wax and refined fragrance-grade wax, 100% cotton braided wicks with no metal core, and concentrated aromatic oils of vanilla and soft woods.
+Detalles: None of its components has been tested on animals, and the composition information and warnings appear on the label attached to the base of the glass container.
+Condiciones:
+Palabras clave: ingredients, materials, Vainilla de Nube, soy wax, lead-free cotton wick
+Fuente: Ficha de producto WM-HG-4201; POL-INGR-001, sección 1; POL-INGR-002, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-PROD-020
+Categoría: product
+Subcategoría: usage
+Intención: product_usage
+Ámbito: producto
+Producto: Vainilla de Nube
+Pregunta: How do I light Vainilla de Nube Home Candle safely and when should I stop using it?
+Preguntas alternativas: What are the usage and safety instructions for the Vainilla de Nube candle? | To what length do I trim the wick and how many consecutive hours can I burn Vainilla de Nube?
+Respuesta: Before each lighting, trim the wicks to 6 mm, place it on a flat, heat-resistant surface away from drafts, children, and pets, do not keep it lit for more than 4 consecutive hours, and stop using it when 10 mm of wax remains at the bottom.
+Detalles: Always keep the lit candle in sight, do not move the container with liquid wax or hot glass, never extinguish it with water, and store it between 15 °C and 25 °C away from direct sunlight.
+Condiciones: If you notice respiratory discomfort when using it indoors, extinguish it, ventilate the room, consult a medical professional, and report it for escalation to Product Quality and Safety.
+Palabras clave: usage, candle safety, Vainilla de Nube, 6 mm wick, maximum 4 hours, 10 mm of wax
+Fuente: Ficha de producto WM-HG-4201; POL-USO-001, sección 3; POL-USO-001, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo

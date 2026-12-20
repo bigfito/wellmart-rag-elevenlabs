@@ -1,0 +1,41 @@
+ID de política: POL-DEVO-001
+Nombre: General Returns Policy
+Tipo: policy
+Categoría: returns
+Subcategoría: general rules
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 2
+Sustituye a: POL-DEVO-011
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-002, POL-DEVO-003, POL-DEVO-008
+Estado: active
+
+Sección 1. General scope and delivered-order requirement
+This policy governs returns of products purchased directly from Wellmart's online store or company-owned physical stores in Mexico, Colombia, Peru, Chile, Argentina, Spain, and Portugal. To initiate any return, the order must already have been delivered to the customer; orders that are still received, paid, being prepared, shipped in transit, or ready for in-store pickup cannot be returned until their actual delivery has been recorded. Every Wellmart purchase is linked to an identified customer's profile, allowing the original transaction to be verified before any request is authorized.
+
+Sección 2. Official window for requesting a return
+You have a single window of 30 calendar days from the order's recorded delivery date to request the return of one or more eligible items. For in-person counter purchases at a physical store, the 30 calendar days begin on the same day you pick up the products at the register; for orders with home delivery or store pickup, they begin on the actual date of receipt. Any request submitted after the 30 calendar days following delivery has elapsed is rejected as late and does not entitle you to an exchange or refund.
+
+Sección 3. Valid return reasons
+Every return request at Wellmart must be registered under one of four official reasons: change of mind when you decide not to keep an item that has no defect; defective product when there is a manufacturing defect in the formula, packaging, spray nozzle, or wick; wrong product when you received a different item from the one requested in your order; or damage in transit when the item arrived broken, spilled, or altered by transport conditions. The declared and verified reason determines the physical inspection conditions for the item, coverage of return shipping, and the applicable refund treatment.
+
+Sección 4. Physical condition of the product and excluded items
+When you request a voluntary return for change of mind, the product must be presented in its original packaging, unbroken and unaltered, and retain at least 80% of its original contents, with only minimal trial use permitted. Change-of-mind returns exclude Wellmart gift cards in physical or digital format, products with less than 80% of their contents remaining, and multipiece sets returned incomplete, such as three-piece drawer sachet sets with missing units. The 80% contents requirement does not apply if the item is defective, incorrect, or damaged in transit.
+
+Sección 5. Return channels by country of purchase
+The return must always be arranged within the same country where the original purchase was made. In Mexico, Colombia, Peru, Chile, and Spain, you can hand in eligible items at no cost at the counter of the Wellmart physical store in the corresponding country or arrange a carrier return through customer support. In Argentina and Portugal, markets where Wellmart operates exclusively online and has no physical stores, in-store returns and exchanges are unavailable; in both countries, all returns are requested online through customer support and shipped via the authorized carrier Rio Guía.
+
+Sección 6. General rule on refundable amount and shipping cost
+The maximum refundable amount for each returned product is the net amount you actually paid for the units accepted on that order line, less any promotional discount applied at purchase. For change-of-mind returns, only the net value of the returned units is refunded, and the original shipping charge paid for the order is never refunded. When you return a defective product, a wrong product, or an item damaged in transit, Wellmart refunds the net amount of each affected unit returned and provides a prepaid return shipping label at no cost to you.

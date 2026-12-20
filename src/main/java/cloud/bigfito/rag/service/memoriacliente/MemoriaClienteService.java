@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 
 import cloud.bigfito.rag.config.memoria.MemoriaProperties;
 import cloud.bigfito.rag.config.memoriacliente.MemoriaClienteProperties;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
 import cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart;
 import cloud.bigfito.rag.model.memoriacliente.ClaveMemoria;
@@ -229,7 +230,7 @@ public class MemoriaClienteService {
         for (MemoriaCliente m : memorias) {
             vistas.add(new VistaMemoriaCliente(
                     m.tipo(),
-                    m.tipo().etiqueta(),
+                    Mensajes.texto(m.tipo() == TipoMemoria.RESUMEN ? "memoria.tipoResumen" : "memoria.tipoDato"),
                     m.contenido(),
                     m.aprobadaEn().toString(),
                     FormateadorMarcaWellmart.formatearInstante(m.aprobadaEn(), zonaHoraria),

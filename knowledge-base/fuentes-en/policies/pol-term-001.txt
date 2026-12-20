@@ -1,0 +1,35 @@
+ID de política: POL-TERM-001
+Nombre: Website and Application Terms of Use
+Tipo: terms
+Categoría: terms
+Subcategoría: use of digital services
+Mercado: global
+Idioma: en
+Canal: online
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Legal and Compliance Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-TERM-002, POL-PRIV-001, POL-PEDI-001, POL-SEGU-001
+Estado: active
+
+Sección 1. Acceptance of the terms and minimum age of 18 years
+Access, browsing, and making purchases through the portals and digital services operated under the official wellmart.example domain, including tienda.wellmart.example and soporte.wellmart.example in Mexico, Colombia, Peru, Chile, Argentina, Spain, and Portugal, are intended exclusively for individuals aged 18 or older for personal and retail consumption purposes. By creating an identified customer profile or confirming an order, you agree to be bound by these terms of use and Wellmart's current commercial policies.
+
+Sección 2. Prohibited conduct and technical protection of the platform
+Using bots, mass price or catalog scraping programs, automated purchasing tools, unauthorized intrusion testing, or mechanisms that overload or interfere with the operation of wellmart.example is strictly prohibited. Purchasing products or taking advantage of Círculo Aura promotions and rewards for wholesale distribution or unauthorized commercial resale is also prohibited. Upon any verified violation, Wellmart may block technical access, cancel orders not yet delivered, and suspend the offending account.
+
+Sección 3. Accuracy of catalog information and informational scope
+Wellmart endeavors to keep the descriptions, fragrance notes, sizes, featured ingredients, tax-inclusive prices, and availability statuses displayed at tienda.wellmart.example up to date for each country. Packaging images are illustrative, and the definitive list of ingredients is always the one printed on the physical label of the delivered item. Information provided on the website and through customer support is commercial and guidance-oriented and does not constitute personalized medical, dermatological, or legal advice.
+
+Sección 4. Continuity of digital service, dispute handling, and updates
+Wellmart's digital services may experience brief technical maintenance windows without affecting WM-XXXX orders already confirmed and paid. If any disagreement arises regarding use of the website or a commercial transaction, you can first submit it to soporte@wellmart.example for an initial response within 24 business hours or request a review by Operations and Refund Supervisors at supervision@wellmart.example within 2 business days. Wellmart publishes every update to these terms at tienda.wellmart.example, indicating its effective date.

@@ -1,0 +1,35 @@
+ID de política: POL-FIDE-006
+Nombre: Account Suspension and Cancellation, and Program Changes
+Tipo: terms
+Categoría: loyalty
+Subcategoría: validity and termination
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente: Círculo Aura member
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial and Loyalty Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-001, POL-FIDE-002, POL-PRIV-003, POL-SEGU-001
+Estado: active
+
+Sección 1. Full expiration of points after 12 months of inactivity
+To keep your Puntos Aura active, you must register at least 1 eligible purchase in delivered status within each continuous 12-month period. If 12 consecutive months pass without your Círculo Aura account earning points from a delivered online or physical-store purchase, your entire accumulated Puntos Aura balance expires automatically with no possibility of reactivation, although your customer profile remains open at Nivel Brisa so you can start earning from zero on future purchases.
+
+Sección 2. Voluntary withdrawal requested by the member
+You can voluntarily withdraw from the Círculo Aura program at any time without penalty by sending your request from your registered email address to soporte@wellmart.example or aura@wellmart.example. When your voluntary withdrawal is processed within a maximum of 3 business days, all accumulated Puntos Aura, the tier reached, and the Bonos Aura pending redemption associated with your membership are permanently and irreversibly canceled, without affecting warranties or ongoing returns for orders you have already placed at Wellmart.
+
+Sección 3. Suspension or cancellation of membership for noncompliance
+Wellmart reserves the right to preventively suspend or permanently cancel any Círculo Aura account, voiding its active Puntos Aura and Bonos Aura without compensation, when it verifies the creation of duplicate accounts by the same person, unauthorized commercialization or resale of merchandise or rewards, fraudulent manipulation of returns, or the provision of false information. Any inquiry about a suspended account is handled through escalation to Círculo Aura Loyalty Support at aura@wellmart.example within a maximum of 3 business days.
+
+Sección 4. Modification of rules or termination of the Círculo Aura program
+Wellmart may update earning rates, tier thresholds, the value of Bonos Aura, or the operating rules of Círculo Aura, and may terminate the program in one or more countries. When a modification reduces the value of points already accumulated or involves closing the program, Wellmart will notify active members by email and at tienda.wellmart.example at least 30 calendar days in advance so they can redeem valid Bonos Aura under the published conditions.

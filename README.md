@@ -8,7 +8,7 @@
 
 Wellmart ROC (Retail Operations Copilot) helps support staff at a fictional retailer check the policy and the order. **Adolfo Orozco chose PostgreSQL for orders (D1)**. The application restricts each lookup to the customer in the session. MongoDB supplies the current policy. On synthetic data, **30/30 cases passed** after the judge reassessed the original answers once.
 
-[Case study](docs/case-study.md) · [Wiki (Non-technical guide)](https://github.com/bigfito/rag-mongodb-atlas-11labs/wiki) · [Executive demo](guided-demo/demos.md#video-1--executive-demo-117-s) · [Technical demo](guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s) · [Quick start](#quick-start)
+[Case study](docs/case-study.md) · [Wiki (Non-technical guide)](https://github.com/bigfito/rag-mongodb-atlas-11labs/wiki) · [Executive demo](guided-demo/demos.md#video-1--executive-demo-117-s) · [Technical demo](guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s) · [Quick start](#quick-start) · [Language ES / EN](#language-es--en)
 
 [Interactive architecture (Spanish)](docs/wellmart-roc-architecture.html) · [Technical guide](docs/guia-tecnica.md) · [Test results](docs/guia-tecnica.md#-test-results) · [Database snapshots](data-backup/README.md) · [UI mockups](frontend-mockups/README.md) · [Atlas setup](docs/guia-tecnica.md#setting-up-atlas-m10-from-scratch)
 
@@ -59,6 +59,18 @@ Text and vector search bring back current policies and FAQs. The operator can op
 - <a name="️-eliminar-los-datos-de-un-cliente"></a>**[Customer data deletion](docs/guia-tecnica.md#-deleting-a-customers-data)** covered deletion in isolated Community and Atlas environments. Operator accounts in MongoDB's `USUARIO` collection and orders in PostgreSQL are outside its scope. Commercial access is read-only through 6 SQL views. Deleting one customer’s memory preserved the other customer’s records.
 - [Top 3 retrieval](docs/guia-tecnica.md#retrieval-by-profile) on 19 questions. Text and semantic search found the expected sources in 14/19 and 17/19 on both profiles. Hybrid search reached 19/19 on Community and 18/19 on Atlas.
 - **Answer quality** · [30/30 evaluated and passed](docs/guia-tecnica.md#current-evaluation), 29/30 strict, 9/9 critical (Q22–Q30), 0 outdated citations and 5/5 independent reviews. Separate conversation checks (23a–23e) passed 5/5. Total LLM spend including the conversation and rejudging was 6.057800 USD.
+
+## Language ES / EN
+
+The interface, catalogs, copilot, and corpus run in Spanish or English.
+
+- **Initial detection.** Without a valid cookie, `IdiomaLocaleResolver` reads `Accept-Language`. If the first preference with a positive weight is `en` or an `en-*` variant (`en`, `en-US`, `en-GB`, and so on), the app serves **EN**. Any other language, a missing header, or an invalid header falls back to **ES**.
+- **Persistence.** The `wellmart_lang` cookie stores `es` or `en` for 30 days (`Max-Age=2592000`, `Path=/`, `HttpOnly`, `SameSite=Lax`; `Secure` follows `wellmart.acceso.cookie-segura`). An invalid cookie is ignored. The cookie takes priority over `Accept-Language` and also applies on `/login`.
+- **`ES | EN` selector.** The `fragments/header.html` fragment posts to `POST /idioma` with CSRF. It appears in `.home-topbar` on `/login`, in `.app-topbar` below `64rem`, and in the `80px` `.carril` rail from `64rem`, above `.cuenta` and clear of `.app-nav`. The native buttons work with mouse and keyboard.
+- **Switching during an active conversation.** `POST /idioma` accepts only `lang` in `{es, en}` and redirects with `303` to a safe internal path. The view reloads and keeps the thread and the identified customer. Messages already shown stay in their original language; new turns use the active language.
+- **Corpus and data.** `knowledge-base/fuentes/` and `knowledge-base/fuentes-en/` cover 87 FAQs and 55 policies / 227 sections per language. MongoDB stores 174 FAQs and 454 sections, with `metadata.locale` and an `@en` suffix on English `_id` values. PostgreSQL exposes catalog `_en` columns through the read-only views.
+
+**Load and reindex.** Locally, `python knowledge-base\carga\cargar_base_conocimiento.py` reads the TXT files in both languages, applies `01-colecciones-e-indices.js`, and leaves 174 FAQs and 454 sections. On an empty Atlas cluster the same load uses `CARGA_EMBEDDINGS=atlas_autoembed` and requires both `faq` and `policy` to be empty. If `wellmart` already holds all 628 documents, verify with `--skip-repeat`. If it still holds only the Spanish corpus, the expansion inserts the `@en` translations without emptying the collections. Details are in [knowledge-base/README.md](knowledge-base/README.md). The document model is in [MODELO-DATOS-MONGODB.md](data-models/mongodb-model/MODELO-DATOS-MONGODB.md) and the relational model is in [MODELO-DATOS-POSTGRESQL.md](data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.md).
 
 ## Quick start
 

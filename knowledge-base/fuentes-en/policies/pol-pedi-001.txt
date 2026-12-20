@@ -1,0 +1,35 @@
+ID de política: POL-PEDI-001
+Nombre: Order Creation and Confirmation
+Tipo: policy
+Categoría: orders
+Subcategoría: purchase process
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PEDI-002, POL-PEDI-003, POL-PAGO-001, POL-PAGO-002
+Estado: active
+
+Sección 1. Mandatory identified customer requirement for every purchase
+Every purchase made at Wellmart, whether at tienda.wellmart.example or at the point of sale of its five company-owned physical stores, must be associated with a registered customer profile containing a first name, last name, and unique email address, with an optional contact phone number. Wellmart does not process anonymous counter purchases or online guest orders without registration. This requirement ensures traceability for every WM-XXXX order number, receipt lookup during after-sales support, and crediting of benefits when you belong to the Círculo Aura program.
+
+Sección 2. Unit limits per item and order structure
+Wellmart retail orders are intended exclusively for personal consumption or gifting and allow a maximum of 10 units of the same item identified by its SKU and up to 30 total units across all items in a single order. Within an order, each product appears consolidated on a single line with its total quantity, the unit price charged in the official currency of the country of purchase, and the amount discounted from that line if a current promotion applied. Corporate requests for larger volumes are routed through soporte@wellmart.example.
+
+Sección 3. Tax-inclusive prices and order total calculation
+All catalog prices by country and standard shipping costs published by Wellmart include the indirect taxes applicable in each territory, so no separate tax charges are ever added at checkout. The total amount payable for any order equals exactly the sum of the quantities multiplied by their charged unit price, less promotional discounts applied to eligible lines, plus the shipping cost when the method is home delivery and the free threshold was not reached.
+
+Sección 4. Difference between order received, preauthorization, and confirmation
+Completing the purchase form assigns a unique WM-XXXX order number in received status, but neither that initial record nor a temporary bank preauthorization yet constitutes definitive confirmation of dispatch. The order is confirmed when Wellmart verifies the capture or validity of the payment method and confirms physical inventory availability in the corresponding country, sending you the official confirmation email within a maximum of 30 minutes after you complete your online purchase.

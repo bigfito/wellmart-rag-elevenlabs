@@ -27,10 +27,13 @@ def _indices(nombre):
         campo = {"type": "vector", "numDimensions": 1024, "similarity": "cosine",
                  "path": "memory_embedding" if nombre == "customer_memory" else "title_embedding"}
     prefijo = "memory" if nombre == "customer_memory" else nombre
+    conocimiento = nombre in {"faq", "policy"}
+    filtro = {"type": "filter", "path": "metadata.locale" if conocimiento else "metadata.customer_id"}
     resultado = [{**base, "name": prefijo + "_vector_index", "type": "vectorSearch",
-                  "latestDefinition": {"fields": [campo, {"type": "filter", "path": "metadata.customer_id"}]}}]
+                  "latestDefinition": {"fields": [campo, filtro]}}]
     if nombre != "customer_memory":
-        resultado.append({**base, "name": prefijo + "_text_index", "type": "search"})
+        texto = prefijo + ("_search_index" if conocimiento else "_text_index")
+        resultado.append({**base, "name": texto, "type": "search"})
     return resultado
 
 

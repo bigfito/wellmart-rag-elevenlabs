@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.conversacion.VistaTurno;
 import cloud.bigfito.rag.model.copiloto.EstadoRespuestaCopiloto;
@@ -31,6 +32,7 @@ import cloud.bigfito.rag.service.memoria.ConversacionMemoriaService;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -149,7 +151,17 @@ public class ServicioEjecucionAgente {
             return registrada.arranqueRepetido();
         }
         try {
-            executor.execute(() -> correr(ejecucion));
+            // Solo transferir el idioma, nunca la petición ni la sesión al hilo reutilizable.
+            var idioma = Mensajes.idioma();
+            executor.execute(() -> {
+                var anterior = LocaleContextHolder.getLocaleContext();
+                try {
+                    LocaleContextHolder.setLocale(idioma);
+                    correr(ejecucion);
+                } finally {
+                    LocaleContextHolder.setLocaleContext(anterior);
+                }
+            });
         } catch (RuntimeException ex) {
             retirar(ejecucion);
             if (!yaReservado) {
@@ -734,6 +746,8 @@ public class ServicioEjecucionAgente {
         });
 
         private final SseEmitter emisor;
+        // Cada reconexión puede tener un idioma de interfaz distinto al del turno original.
+        private final java.util.Locale idioma = Mensajes.idioma();
         private final java.util.ArrayDeque<EventoAgente> cola = new java.util.ArrayDeque<>();
         private final Object envio = new Object();
         private long ultimoEncolado;
@@ -772,7 +786,10 @@ public class ServicioEjecucionAgente {
                 }
                 if (!drenando) {
                     drenando = true;
-                    ENVIOS.execute(this::drenar);
+                    ENVIOS.execute(() -> Mensajes.conIdioma(idioma, () -> {
+                        drenar();
+                        return null;
+                    }));
                 }
             }
         }

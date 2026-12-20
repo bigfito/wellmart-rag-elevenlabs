@@ -11,6 +11,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
+import cloud.bigfito.rag.config.i18n.IdiomaConfig;
 import cloud.bigfito.rag.controller.cliente.ClienteController;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.model.pedido.DevolucionPedido;
@@ -45,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WithMockUser(username = "maria.lopez")
 @WebMvcTest(PedidoController.class)
-@Import(PresentadorEstados.class)
+@Import({PresentadorEstados.class, IdiomaConfig.class})
 class PedidoControllerTests {
 
     @Autowired
@@ -131,6 +132,20 @@ class PedidoControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Este cliente no tiene pedidos registrados.")))
                 .andExpect(content().string(containsString("0 pedidos")));
+    }
+
+    @Test
+    void detalleEnInglesConservaLosDatosDelPedido() throws Exception {
+        when(clienteService.revalidar(1)).thenReturn(Optional.of(cliente()));
+        when(pedidoService.detalleDeCliente("WM-0010", 1)).thenReturn(Optional.of(detalleEn()));
+        String html = mockMvc.perform(get("/pedidos/WM-0010").session(sesion(1)).header("Accept-Language", "en-US"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(html).contains("<html lang=\"en\">", "Order WM-0010", "Shipped", "Home delivery", "Captured",
+                        "Dec 4, 2026", "Tax included.", "Copy tracking number", "1,250.00 MXN", "SKU-001",
+                        "Demo Product", "Care · 100 ml", "Mexico · MXN")
+                .doesNotContain("Enviada", "Copiar guía", "Capturado", "No registrado", "Impuestos incluidos.", "??",
+                        "Producto Demo", "Cuidado · 100 ml", "MX · MXN");
     }
 
     @Test
@@ -223,8 +238,8 @@ class PedidoControllerTests {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 
-        // El token CSRF del botón Cerrar sesión cambia en cada respuesta: se compara sin él.
-        assertThat(sinTokenCsrf(inexistente)).isEqualTo(sinTokenCsrf(ajeno));
+        // Se excluyen el token CSRF y el selector, cuyo redirect conserva correctamente cada folio actual.
+        assertThat(sinControlesDinamicos(inexistente)).isEqualTo(sinControlesDinamicos(ajeno));
     }
 
     @Test
@@ -273,7 +288,29 @@ class PedidoControllerTests {
         return new PedidoPantalla(resumen, List.of(linea), List.of(pago), envio, List.<DevolucionPedido>of());
     }
 
-    private static String sinTokenCsrf(String html) {
-        return html.replaceAll("name=\"_csrf\" value=\"[^\"]*\"", "name=\"_csrf\" value=\"\"");
+    private static PedidoPantalla detalleEn() {
+        PedidoPantalla base = detalle();
+        PedidoResumen resumen = base.resumen();
+        PedidoResumen en = new PedidoResumen(
+                resumen.numeroOrden(), resumen.estado(), resumen.canal(), "Mexico", resumen.moneda(),
+                resumen.tipoEntrega(), resumen.fechaOrden(), resumen.clienteId(), resumen.nombre(),
+                resumen.apellido(), resumen.correo(), resumen.telefono(), resumen.tiendaCodigo(),
+                resumen.tiendaNombre(), "Mexico City", resumen.envioLinea1(), resumen.envioLinea2(),
+                "Mexico City", resumen.envioRegion(), resumen.envioCodigoPostal(), "Mexico",
+                resumen.subtotal(), resumen.descuento(), resumen.costoEnvio(), resumen.total(),
+                resumen.codigoPromocion(), resumen.pagos(), resumen.paqueteria(), resumen.numeroGuia(),
+                resumen.fechaEnvio(), resumen.fechaEntregaEstimada(), resumen.fechaEntrega(),
+                resumen.unidadesDevueltas(), resumen.unidadesEnDevolucion(), resumen.montoReembolsado()
+        );
+        LineaPedido linea = new LineaPedido(
+                "SKU-001", "Demo Product", "Care", "100 ml", 1,
+                new BigDecimal("1200.00"), new BigDecimal("34.90"), new BigDecimal("1200.00")
+        );
+        return new PedidoPantalla(en, List.of(linea), base.pagos(), base.envio(), base.devoluciones());
+    }
+
+    private static String sinControlesDinamicos(String html) {
+        return html.replaceAll("(?s)<form class=\"selector-idioma\".*?</form>", "")
+                .replaceAll("name=\"_csrf\" value=\"[^\"]*\"", "name=\"_csrf\" value=\"\"");
     }
 }

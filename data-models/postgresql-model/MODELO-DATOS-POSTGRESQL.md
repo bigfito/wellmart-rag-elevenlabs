@@ -15,7 +15,7 @@ Rerunning `01-esquema.sql` drops the `retail` schema, including the views and th
 ## Design decisions
 
 - **Historical address.** At the time of sale, `orden` copies the `envio_*` fields. The `direccion` address book remains editable. Together, `direccion_id` and `cliente_id` ensure that the address belongs to the same customer.
-- **Country and currency.** The `pais` table contains the ISO 3166-1 alpha-2 code, name, and ISO 4217 currency for Mexico, Colombia, Peru, Chile, Argentina, Spain, and Portugal. Spain and Portugal share EUR. The `orden` table references the `(pais, moneda)` pair. Both `tienda` and `direccion` reference `pais`, as does `envio_pais`. The string `'mexico'` is not a valid country code in the table.
+- **Country and currency.** The `pais` table contains the ISO 3166-1 alpha-2 code, name, `nombre_en`, and ISO 4217 currency for Mexico, Colombia, Peru, Chile, Argentina, Spain, and Portugal. Spain and Portugal share EUR. The `orden` table references the `(pais, moneda)` pair. Both `tienda` and `direccion` reference `pais`, as does `envio_pais`. The string `'mexico'` is not a valid country code in the table.
 - **Store associated with the order.** When `tienda_id` is present, the order must belong to the store's country. The foreign key `(tienda_id, pais)` → `tienda (tienda_id, pais)` enforces this.
 - **E-commerce shipping without a store.** `tienda_id` is NULL when `canal = 'ecommerce'` and `tipo_entrega = 'envio'`.
 - **Three fulfillment methods.** `envio` means home delivery. `recogida` means in-store pickup of an e-commerce order. `mostrador` means an over-the-counter POS sale. It requires `canal = 'pos'` and a store and prohibits an address, carrier, tracking number, or shipping charge.
@@ -54,7 +54,7 @@ detalle_orden 1──< devolucion
 
 ### `pais`
 
-`codigo` (PK), `nombre`, `moneda`. The order foreign key references the columns in `UNIQUE (codigo, moneda)`.
+`codigo` (PK), `nombre`, `nombre_en`, `moneda`. The order foreign key references the columns in `UNIQUE (codigo, moneda)`. `nombre_en` is required.
 
 ### `tienda`
 
@@ -62,7 +62,7 @@ Store location. `pais` → `pais`. The order foreign key references the columns 
 
 ### `categoria` / `producto`
 
-`producto.sku` is unique. The `tamano` field describes the package size customers see, and `peso_gramos` is the net shipping weight. Prices are stored separately.
+`producto.sku` is unique. The `tamano` field describes the package size customers see, and `peso_gramos` is the net shipping weight. Prices are stored separately. `categoria.nombre_en` and `producto.nombre_en`, `linea_en`, and `tamano_en` are required. Identifiers, SKUs, prices, and customer names are not translated.
 
 ### `precio_producto`
 
@@ -421,11 +421,13 @@ Sort
 With `security_invoker = false`, the view owner reads the base tables. The copilot has no `SELECT` privileges on those tables.
 
 - `v_cliente` — first name, last name, email address, and phone number.
-- `v_orden_resumen` — one row per order, including totals, tracking number, store, and payment summary. The `unidades_devueltas` field counts only refunded returns. Requested or approved returns count toward `unidades_en_devolucion`.
-- `v_detalle_orden` — customer, price, discount, and amount for each line item.
+- `v_orden_resumen` — one row per order, including totals, tracking number, store, and payment summary. The `unidades_devueltas` field counts only refunded returns. Requested or approved returns count toward `unidades_en_devolucion`. The view exposes `pais_en` and `envio_pais_en`.
+- `v_detalle_orden` — customer, price, discount, and amount for each line item. The view exposes `nombre_en`, `linea_en`, and `tamano_en`.
 - `v_pago` — payment method, status, amount, and authorization reference number.
-- `v_devolucion` — reason, status, units, and refund amount.
-- `v_precio_producto` — SKU, name, product line, size, weight, category, country, currency, and list price for active products only.
+- `v_devolucion` — reason, status, units, and refund amount. The view exposes `producto_en`.
+- `v_precio_producto` — SKU, name, product line, size, weight, category, country, currency, and list price for active products only. The view exposes `categoria_en`, `pais_en`, `nombre_en`, `linea_en`, and `tamano_en`.
+
+The six read-only views expose **11 `_en` columns**: 2 on `v_orden_resumen`, 3 on `v_detalle_orden`, 1 on `v_devolucion`, and 5 on `v_precio_producto`. `v_cliente` and `v_pago` add no language columns. The application selects the Spanish or English column from the active language. Country filters in SQL still use the ISO code.
 
 ## Security and personal data
 
@@ -451,9 +453,12 @@ psql -v copilot_password='(fuera del repo)' -f 03-rol-solo-lectura.sql
 psql -f 04-consultas-copiloto.sql
 psql -f 05-verificar-datos.sql
 psql -f 06-actualizar-fechas.sql
+psql -f 07-agregar-columnas-en.sql
 ```
 
-You can rerun `01` (it requires `-v recrear_esquema=si` if orders are already loaded). You must rerun `03` afterward. Script `02` empties the tables, reloads reference data and curated cases, and sets `control_fechas.fecha_referencia` to the load date. It creates the table if the database predates that change. Script `02b` deletes and regenerates only the bulk data (orders starting with `WM-0036` and customers matching `vol####@correo.demo`). Script `03` creates the role or updates its password and settings. Script `05` lists 50 consistency rules, each of which must return 0 violations. Script `06` moves recent orders forward to the current day. The `fechas` service in Compose runs it at stack startup and every hour thereafter.
+You can rerun `01` (it requires `-v recrear_esquema=si` if orders are already loaded). You must rerun `03` afterward. Script `02` empties the tables, reloads reference data and curated cases, and sets `control_fechas.fecha_referencia` to the load date. It creates the table if the database predates that change. Script `02b` deletes and regenerates only the bulk data (orders starting with `WM-0036` and customers matching `vol####@correo.demo`). Script `03` creates the role or updates its password and settings. Script `05` lists 56 consistency rules (50 order rules and 6 bilingual coverage rules), each of which must return 0 violations. Script `06` moves recent orders forward to the current day. The `fechas` service in Compose runs it at stack startup and every hour thereafter.
+
+`07-agregar-columnas-en.sql` is idempotent. On an already populated database it adds `nombre_en` to `pais` and `categoria`, and `nombre_en`, `linea_en`, and `tamano_en` to `producto`, fills the translations, and recreates the views with the 11 `_en` columns. It does not delete orders, customers, or order numbers. Rerun `03` afterward to restore the view `GRANT` privileges. Do not rerun the seed scripts or recreate the schema on existing data.
 
 ### Automatic date updates
 

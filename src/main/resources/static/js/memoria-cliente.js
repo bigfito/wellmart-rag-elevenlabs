@@ -8,6 +8,8 @@
 (function () {
   "use strict";
 
+  var t = window.WellmartI18n || ((clave, respaldo) => respaldo);
+
   // Solo controles que de verdad reciben el foco: un <link href> de la hoja de estilos no cuenta.
   var ENFOCABLES = "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), [tabindex]:not([tabindex='-1'])";
 
@@ -167,7 +169,7 @@
         }
         var activo = ev.submitter || ev.target.querySelector("button[type='submit']");
         if (activo && activo.id === "end-retry") {
-          activo.textContent = "Redactando resumen…";
+          activo.textContent = t("cierre.redactando", "Redactando resumen…");
         }
       });
     }
@@ -183,7 +185,7 @@
       boton.setAttribute("aria-busy", "true");
       var etiqueta = boton.querySelector("span:last-child");
       if (etiqueta) {
-        etiqueta.textContent = "Preparando cierre…";
+        etiqueta.textContent = t("cierre.preparando", "Preparando cierre…");
       }
       window.setTimeout(function () {
         boton.disabled = true;

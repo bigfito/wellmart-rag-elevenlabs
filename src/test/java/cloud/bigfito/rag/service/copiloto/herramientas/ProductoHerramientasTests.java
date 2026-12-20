@@ -3,6 +3,7 @@ package cloud.bigfito.rag.service.copiloto.herramientas;
 import java.math.BigDecimal;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataAccessResourceFailureException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +67,51 @@ class ProductoHerramientasTests {
 
         assertThat(resultado.estado()).isEqualTo("ENCONTRADO");
         assertThat(registro.resultados()).containsOnlyKeys("producto:SKU-001");
+    }
+
+    @Test
+    void precioEnInglesDevuelveNombreLineaCategoriaYPaisLocalizados() {
+        ProductoPrecio producto = new ProductoPrecio(
+                "WM-CC-2401", "Orange Blossom Moon", "Silk Body Cream", "226 g", 226,
+                "Body Care", "Mexico", "MXN", new BigDecimal("349.00")
+        );
+        when(repository.precioPorSkuYPais("WM-CC-2401", "MX")).thenReturn(Optional.of(producto));
+        ToolContext contexto = ejecutor.nuevoContexto(null, registro);
+
+        ResultadoHerramienta resultado = herramientas.precioProducto("wm-cc-2401", "mx", contexto);
+
+        assertThat(resultado.estado()).isEqualTo("ENCONTRADO");
+        assertThat(registro.resultados().get("producto:WM-CC-2401"))
+                .contains("Orange Blossom Moon", "Silk Body Cream", "Body Care", "Mexico", "349.00");
+    }
+
+    @Test
+    void catalogoEnInglesDevuelveProductosLocalizados() {
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+        try {
+            ProductoCatalogo producto = new ProductoCatalogo(
+                    "WM-CC-2401", "Orange Blossom Moon", "Silk Body Cream", "226 g", 226,
+                    "Body Care", "Mexico", "MXN", new BigDecimal("349.00")
+            );
+            when(repository.catalogoPorPais("MX")).thenReturn(List.of(producto));
+            ToolContext contexto = ejecutor.nuevoContexto(null, registro);
+
+            ResultadoHerramienta resultado = herramientas.catalogoProductos("mx", contexto);
+
+            assertThat(resultado.estado()).isEqualTo("ENCONTRADO");
+            Object elemento = ((List<?>) resultado.datos()).getFirst();
+            assertThat(elemento).isInstanceOf(Map.class);
+            Map<String, Object> datos = (Map<String, Object>) elemento;
+            assertThat(datos)
+                    .containsEntry("nombre", "Orange Blossom Moon")
+                    .containsEntry("linea", "Silk Body Cream")
+                    .containsEntry("categoria", "Body Care")
+                    .containsEntry("pais", "Mexico");
+            assertThat(registro.resultados().get("producto:WM-CC-2401"))
+                    .contains("Orange Blossom Moon", "Silk Body Cream", "Body Care", "Mexico", "349.00");
+        } finally {
+            LocaleContextHolder.setLocale(Locale.forLanguageTag("es"));
+        }
     }
 
     @Test

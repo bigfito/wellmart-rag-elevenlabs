@@ -14,8 +14,9 @@ public enum ColeccionConocimiento {
             "metadata.faq_id",
             "faq_vector_index",
             "faq_embedding",
-            "faq_text_index",
-            List.of("content", "metadata.keywords", "metadata.conditions")
+            "faq_search_index",
+            List.of("content", "metadata.keywords", "metadata.conditions",
+                    "metadata.question", "metadata.alt_questions", "metadata.answer")
     ),
     POLICY(
             "policy",
@@ -23,8 +24,8 @@ public enum ColeccionConocimiento {
             "metadata.policy_id",
             "policy_vector_index",
             "policy_embedding",
-            "policy_text_index",
-            List.of("content")
+            "policy_search_index",
+            List.of("content", "metadata.policy_name", "metadata.section_title")
     );
 
     private final String nombreColeccion;

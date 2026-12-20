@@ -1,0 +1,35 @@
+ID de política: POL-TARJ-003
+Nombre: Refunds for Purchases Paid with a Gift Card
+Tipo: policy
+Categoría: gift_cards
+Subcategoría: refunds to a gift card
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Finance and Payments Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-TARJ-001, POL-DEVO-005, POL-DEVO-008, POL-PAGO-001
+Estado: active
+
+Sección 1. Refunds for orders settled entirely with a gift card
+When you return an eligible order that you paid for entirely with a Wellmart gift card within 30 calendar days from delivery, or when you cancel an order paid with that method before delivery, the refund is never provided in cash or transferred to a bank or PayPal account. Wellmart returns the corresponding amount within 1 to 3 calendar days by crediting it back to your gift card balance or issuing a new digital gift card in the same currency of the country of purchase.
+
+Sección 2. Refund order for purchases with combined payment
+For orders paid by combining a Wellmart gift card with a credit or debit card, or with cash at a physical store, a full refund returns to each of the two methods the exact amount it covered in the original transaction. When the refund is partial, either because you return only some units or because standard shipping is not reimbursed for a change-of-mind return, Wellmart first credits your bank card or cash up to the amount paid with that method, and only the remainder returns to the gift card.
+
+Sección 3. Gift card issuance for gift receipts and remote cash refunds
+There are three cases in which you receive your refund or compensation on a Wellmart digital gift card even if the original order was paid with another method: when you arrange a return by presenting a gift receipt within 30 calendar days from delivery; when you request an eligible price adjustment within 7 calendar days from the purchase date; and when you ship a return by domestic carrier for a physical-store purchase originally paid with cash in-store.
+
+Sección 4. Accounting record of payment and order status during a return
+For every return of a purchase paid in full or in part with a gift card, the payment record retains its original charged amount and changes to refunded if one hundred percent of that payment was refunded, or to partially refunded if a fraction, such as the initial freight, was not refunded. Meanwhile, the order remains delivered while the return is requested or approved, and changes to partially returned or returned only when the refund has been issued.

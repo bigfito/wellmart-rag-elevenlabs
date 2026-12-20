@@ -1,0 +1,35 @@
+ID de política: POL-FIDE-005
+Nombre: Effect of Cancellations and Returns on Points
+Tipo: policy
+Categoría: loyalty
+Subcategoría: return adjustments
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente: Círculo Aura member
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial and Loyalty Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-003, POL-FIDE-004, POL-PEDI-002, POL-DEVO-008
+Estado: active
+
+Sección 1. Orders canceled before delivery and restoration of vouchers
+When an order is canceled within the permitted window before delivery, it never reaches delivered status and therefore does not credit Puntos Aura to your account. If you had redeemed one or two valid Bonos Aura on that canceled order, the Círculo Aura platform automatically restores those vouchers to your profile within a maximum of 48 hours after the cancellation is recorded, retaining their original expiration date of 90 calendar days from when they were issued.
+
+Sección 2. Deduction of Puntos Aura when a return is refunded
+When you return part or all of a delivered order and the return changes to refunded, the ordinary Puntos Aura, additional Nivel Esencia points, and promotional points that had been credited for the refunded units are deducted from your Círculo Aura account. If you had already converted those points into a Bono Aura and redeemed it before the return, the deduction may temporarily leave your points balance negative; it is automatically offset with points you earn on subsequent purchases.
+
+Sección 3. Treatment of Bonos Aura used on returned purchases
+If you used a Bono Aura to pay for part of an order and subsequently return the items for change of mind, you receive only a refund of the net amount you paid with your own payment methods, and the consumed Bono Aura is neither reissued nor converted into money. In contrast, if the return is for verified defective product, wrong product, or damage in transit within 30 calendar days from delivery, customer support escalates the exceptional replacement of the Bono Aura to Círculo Aura Loyalty Support at aura@wellmart.example.
+
+Sección 4. Recalculation of annual tier after refunded returns
+Base Puntos Aura deducted due to a refunded return are also subtracted from the annual counter that determines advancement to or retention of Nivel Esencia at 500 base points per calendar year. If, as a result of one or more refunded returns, your net annual accumulation falls below the threshold of 500 base Puntos Aura that had recently allowed you to advance to Nivel Esencia without having consolidated it, your account is adjusted back to Nivel Brisa for subsequent purchases.

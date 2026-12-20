@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-004
+Nombre: Delivery Incidents
+Tipo: policy
+Categoría: shipping
+Subcategoría: logistics incidents
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Operations and Logistics Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-002, POL-DEVO-007, POL-ATEN-002
+Estado: active
+
+Sección 1. Orders in transit past their estimated delivery date
+A shipment is considered delayed when your order remains shipped with an active tracking number and the promised estimated delivery date has already passed without any record of receipt. You can report the delay to customer support at soporte.wellmart.example or soporte@wellmart.example starting 1 calendar day after the estimated date has passed. The operator opens a priority tracking inquiry with Centro Envíos, Andes Express, or Rio Guía and informs you of the logistics investigation result within a maximum of 5 business days.
+
+Sección 2. Confirmation of a lost package and customer compensation
+A shipment is declared lost in transit when the tracking number accumulates 10 consecutive calendar days without a movement update in the carrier's network or when the carrier formally confirms the loss within the 5 business days of investigation. For a confirmed loss in any of the seven countries, customer support escalates the case file to Operations and Refund Supervisors at supervision@wellmart.example for resolution within 2 business days, offering you, at your choice, free reshipment of available items or a full refund including the shipping charge paid.
+
+Sección 3. Packages marked as delivered that the customer did not receive
+If the tracking information indicates completed delivery but you did not receive the package and neither a neighbor, relative, nor your home reception received it, you have a maximum of 7 calendar days from the recorded delivery date to report the incident at soporte.wellmart.example or soporte@wellmart.example with your WM-XXXX order number. Customer support requests a signed or georeferenced proof of delivery from the carrier and resolves the claim within a maximum of 5 business days, escalating to Operations and Refund Supervisors if a replacement or refund is warranted.
+
+Sección 4. Missing items in the box or items damaged during transport
+When you receive your box with units missing from the lines invoiced on your order, you must report it within 7 calendar days following delivery, providing the WM-XXXX order number and photographs of the packaging received to validate the weight dispatched from the warehouse. If the items arrived broken, spilled, or altered by temperature during transport, you have the general window of 30 calendar days from delivery to arrange a free return or replacement under the damage-in-transit reason with a prepaid label issued by Wellmart.

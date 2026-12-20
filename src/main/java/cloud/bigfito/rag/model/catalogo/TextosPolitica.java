@@ -3,43 +3,61 @@ package cloud.bigfito.rag.model.catalogo;
 import java.util.Locale;
 import java.util.Map;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /** Etiquetas visibles de políticas, alineadas con la maqueta. */
 public final class TextosPolitica {
 
-    public static final Map<String, String> CATEGORIAS = Map.ofEntries(
-            Map.entry("returns", "Devoluciones"),
-            Map.entry("shipping", "Envíos y recogida"),
-            Map.entry("orders", "Pedidos"),
-            Map.entry("payments", "Pagos"),
-            Map.entry("gift_cards", "Tarjetas de regalo"),
-            Map.entry("discounts", "Descuentos y promociones"),
-            Map.entry("loyalty", "Círculo Aura"),
-            Map.entry("product_ingredients", "Ingredientes"),
-            Map.entry("product_safety", "Seguridad de producto"),
-            Map.entry("product_availability", "Disponibilidad"),
-            Map.entry("customer_care", "Atención al cliente"),
-            Map.entry("privacy", "Privacidad"),
-            Map.entry("security", "Seguridad"),
-            Map.entry("terms", "Términos de uso"),
-            Map.entry("accessibility", "Accesibilidad")
+    private static final Map<String, String> CATEGORIAS = Map.ofEntries(
+            Map.entry("returns", "pedido.devoluciones"),
+            Map.entry("shipping", "categoria.shipping"),
+            Map.entry("orders", "nav.pedidos"),
+            Map.entry("payments", "pedido.pagos"),
+            Map.entry("gift_cards", "categoria.giftCards"),
+            Map.entry("discounts", "categoria.discounts"),
+            Map.entry("loyalty", "categoria.loyalty"),
+            Map.entry("product_ingredients", "categoria.ingredients"),
+            Map.entry("product_safety", "categoria.safety"),
+            Map.entry("product_availability", "categoria.availability"),
+            Map.entry("customer_care", "categoria.care"),
+            Map.entry("privacy", "categoria.privacy"),
+            Map.entry("security", "categoria.security"),
+            Map.entry("terms", "categoria.terms"),
+            Map.entry("accessibility", "categoria.accessibility")
     );
-    public static final Map<String, String> TIPOS = Map.of(
-            "policy", "Política", "terms", "Términos", "promotion", "Promoción", "operational", "Procedimiento operativo"
+    private static final Map<String, String> TIPOS = Map.of(
+            "policy", "campo.politica", "terms", "politica.terminos", "promotion", "pedido.promocion", "operational", "politica.procedimiento"
     );
-    public static final Map<String, String> ESTADOS = Map.of(
-            "active", "Vigente", "under_review", "En revisión", "expired", "Obsoleta",
-            "superseded", "Obsoleta", "archived", "Obsoleta"
+    private static final Map<String, String> ESTADOS = Map.of(
+            "active", "vigencia.activo", "under_review", "vigencia.revision", "expired", "vigencia.obsoleto",
+            "superseded", "vigencia.obsoleto", "archived", "vigencia.obsoleto"
     );
-    public static final Map<String, String> CANALES = Map.of("all", "Todos", "online", "En línea", "store", "Tienda física");
-    public static final Map<String, String> ORIGENES = Map.of(
-            "online", "En línea", "store", "Tienda física", "authorized_seller", "Vendedor autorizado"
+    private static final Map<String, String> CANALES = Map.of("all", "canal.todos", "online", "canal.online", "store", "canal.tienda");
+    private static final Map<String, String> ORIGENES = Map.of(
+            "online", "canal.online", "store", "canal.tienda", "authorized_seller", "canal.vendedor"
     );
 
     private TextosPolitica() {
     }
 
+    public static Map<String, String> categorias() {
+        return TextosFaq.etiquetas(CATEGORIAS);
+    }
+
+    public static Map<String, String> tipos() {
+        return TextosFaq.etiquetas(TIPOS);
+    }
+
+    public static Map<String, String> estados() {
+        return TextosFaq.etiquetas(ESTADOS);
+    }
+
+    public static String categoria(String codigo) {
+        return TextosFaq.etiqueta(CATEGORIAS, codigo);
+    }
+
     public static String categoria(String codigo, String subcategoria) {
-        String etiqueta = codigo == null || codigo.isBlank() ? "" : CATEGORIAS.getOrDefault(codigo, codigo);
+        String etiqueta = codigo == null || codigo.isBlank() ? "" : TextosFaq.etiqueta(CATEGORIAS, codigo);
         String sub = subcategoria == null ? "" : subcategoria.trim();
         if (etiqueta.isEmpty() && sub.isEmpty()) {
             return "";
@@ -48,23 +66,23 @@ public final class TextosPolitica {
     }
 
     public static String tipo(String codigo) {
-        return codigo == null ? "" : TIPOS.getOrDefault(codigo, codigo);
+        return codigo == null ? "" : TextosFaq.etiqueta(TIPOS, codigo);
     }
 
     public static String estado(String codigo) {
         if (codigo == null || codigo.isBlank()) {
             return "";
         }
-        return ESTADOS.getOrDefault(codigo, codigo);
+        return TextosFaq.etiqueta(ESTADOS, codigo);
     }
 
     /** Etiqueta visible: estado documental y fechas inclusivas frente a hoy. */
     public static String etiquetaVigencia(String estado, String desde, String hasta, java.time.LocalDate hoy) {
         if (vigente(estado, desde, hasta, hoy)) {
-            return "Vigente";
+            return Mensajes.texto("vigencia.activo");
         }
         if ("active".equals(estado)) {
-            return "No vigente";
+            return Mensajes.texto("vigencia.noVigente");
         }
         return estado(estado);
     }
@@ -87,15 +105,14 @@ public final class TextosPolitica {
     }
 
     public static String claseEtiqueta(String etiqueta) {
-        return switch (etiqueta == null ? "" : etiqueta) {
-            case "Vigente" -> "badge badge-success";
-            case "En revisión" -> "badge badge-warning";
-            default -> "badge badge-neutral";
-        };
+        if (Mensajes.texto("vigencia.activo").equals(etiqueta)) {
+            return "badge badge-success";
+        }
+        return Mensajes.texto("vigencia.revision").equals(etiqueta) ? "badge badge-warning" : "badge badge-neutral";
     }
 
     public static String canal(String codigo) {
-        return codigo == null || codigo.isBlank() ? null : CANALES.getOrDefault(codigo, codigo);
+        return codigo == null || codigo.isBlank() ? null : TextosFaq.etiqueta(CANALES, codigo);
     }
 
     public static String motivoNoVigente(String estado) {
@@ -103,28 +120,28 @@ public final class TextosPolitica {
             return null;
         }
         String motivo = switch (estado) {
-            case "under_review" -> "está en revisión";
-            case "expired" -> "venció";
-            case "superseded" -> "fue sustituida por otra";
-            case "archived" -> "está archivada";
-            default -> "no está vigente";
+            case "under_review" -> Mensajes.texto("vigencia.enRevision");
+            case "expired" -> Mensajes.texto("vigencia.vencida");
+            case "superseded" -> Mensajes.texto("vigencia.sustituida");
+            case "archived" -> Mensajes.texto("vigencia.archivada");
+            default -> Mensajes.texto("vigencia.inactivo");
         };
-        return "Este documento no está vigente: " + motivo + ". No sirve para responder.";
+        return Mensajes.texto("vigencia.motivo", motivo);
     }
 
     public static String motivoFechas() {
-        return "Este documento no está vigente: está fuera de sus fechas. No sirve para responder.";
+        return Mensajes.texto("vigencia.fechas");
     }
 
-    public static String etiqueta(Map<String, String> mapa, String codigo) {
+    public static String origen(String codigo) {
         if (codigo == null || codigo.isBlank()) {
             return null;
         }
-        return mapa.getOrDefault(codigo, codigo);
+        return TextosFaq.etiqueta(ORIGENES, codigo);
     }
 
     public static String locale(String codigo) {
-        return "es".equals(codigo) ? "Español" : codigo;
+        return TextosFaq.idioma(codigo);
     }
 
     static String normalizar(String valor) {

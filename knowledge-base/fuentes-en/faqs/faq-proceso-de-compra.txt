@@ -1,0 +1,278 @@
+Preguntas frecuentes: purchase process
+Idioma: en
+
+ID: FAQ-COMP-001
+Categoría: purchase
+Subcategoría: checkout
+Intención: customer_account_requirement
+Ámbito: general
+Producto:
+Pregunta: Can I buy at Wellmart as a guest without registering my customer details?
+Preguntas alternativas: Is it mandatory to have an identified customer profile to buy online or in store? | Do you allow anonymous purchases at the counter or in the web store?
+Respuesta: No, every purchase at tienda.wellmart.example or at the five company-owned physical stores must be associated with an identified customer profile with a name, last name, and unique email address.
+Condiciones: There are no anonymous counter sales or guest orders without registration; adding a contact phone number to your profile is optional.
+Palabras clave: mandatory registration, identified customer, purchase without account, customer profile
+Fuente: POL-PEDI-001, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-002
+Categoría: purchase
+Subcategoría: cart
+Intención: order_quantity_limits
+Ámbito: general
+Producto:
+Pregunta: What is the maximum number of units I can include in a single order?
+Preguntas alternativas: Is there a limit of pieces per product or per purchase at Wellmart? | What is the maximum allowed quantity of the same item per order?
+Respuesta: In retail purchases you can buy up to a maximum of 10 units per product identified by its SKU and up to 30 total units adding all items in the same order.
+Condiciones: If you need larger volumes for a corporate purchase, you must request special assistance by writing to soporte@wellmart.example; also, adding products to the cart does not reserve inventory until payment is completed.
+Palabras clave: unit limit, maximum per order, 10 units, 30 units, cart
+Fuente: POL-PEDI-001, sección 2; POL-PEDI-003, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-003
+Categoría: purchase
+Subcategoría: checkout
+Intención: taxes_included_in_prices
+Ámbito: general
+Producto:
+Pregunta: Do product and shipping prices already include taxes?
+Preguntas alternativas: Will additional taxes be added at the end of checkout? | How is the total to pay for my order calculated with taxes?
+Respuesta: Yes, all catalog prices and standard shipping rates published by Wellmart in each country already include the applicable indirect taxes, with no separate tax charges added at payment.
+Condiciones: The total charged on your order equals exactly the subtotal of your items minus line promotional discounts plus the corresponding shipping cost.
+Palabras clave: taxes included, total calculation, final prices, checkout
+Fuente: POL-PEDI-001, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-004
+Categoría: purchase
+Subcategoría: checkout
+Intención: order_confirmation_time
+Ámbito: general
+Producto:
+Pregunta: How long does it take for my online order to be confirmed after completing the purchase?
+Preguntas alternativas: How soon do I receive the confirmation email with my WM-XXXX order number? | What do I do if several minutes pass and my purchase confirmation does not arrive?
+Respuesta: Once the charge and inventory availability are validated, Wellmart confirms your order and sends you the email with your WM-XXXX order number within a maximum of 30 minutes.
+Pasos: If more than 30 minutes pass without receiving the email, first go to the orders section of your account at tienda.wellmart.example to check whether an order number was generated before trying to pay again, and if it appears received with payment pending, check at soporte.wellmart.example.
+Condiciones: The initial registration as a received order or a temporary bank preauthorization do not yet amount to final dispatch confirmation.
+Palabras clave: order confirmation, 30 minutes, WM-XXXX order number, confirmation email
+Fuente: POL-PEDI-001, sección 4; POL-PEDI-003, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-005
+Categoría: purchase
+Subcategoría: payment methods
+Intención: accepted_payment_methods
+Ámbito: general
+Producto:
+Pregunta: What payment methods do you accept in the online store and at physical stores?
+Preguntas alternativas: With which payment options can I settle my order at Wellmart? | Do you accept PayPal or cash on all sales channels?
+Respuesta: At tienda.wellmart.example you can pay with a credit or debit card, PayPal, or a Wellmart gift card, while at the five physical stores a credit or debit card, a Wellmart gift card, and in-store cash are accepted.
+Condiciones: Online, cash and cash on delivery are not accepted, and at physical stores PayPal is not accepted. In Argentina and Portugal there are no physical stores, so cash payment does not apply. Every charge is made in the official currency of the country of purchase.
+Palabras clave: payment methods, credit or debit card, PayPal, gift card, in-store cash
+Fuente: POL-PAGO-001, sección 1; POL-PAGO-001, sección 2; POL-PAGO-001, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-006
+Categoría: purchase
+Subcategoría: payment methods
+Intención: combine_payment_methods
+Ámbito: general
+Producto:
+Pregunta: Can I combine two payment methods on the same order?
+Preguntas alternativas: Is it possible to pay part with a gift card and the rest with a bank card? | Can I split a purchase between two cards or combine PayPal with another means?
+Respuesta: Yes, you can combine payment methods only when you use a Wellmart gift card and cover the remaining balance with a single credit or debit card, or with in-store cash if you buy at a physical branch.
+Condiciones: The system deducts the available gift card balance first. Splitting the payment between two bank cards, applying more than one gift card per order, or combining PayPal with another payment means is not allowed.
+Palabras clave: combine payments, mixed payment, gift card, remaining balance
+Fuente: POL-PAGO-001, sección 3
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-007
+Categoría: purchase
+Subcategoría: gift cards
+Intención: gift_card_purchase_and_use
+Ámbito: general
+Producto:
+Pregunta: Where can I buy and use a Wellmart gift card?
+Preguntas alternativas: On which channels are Wellmart gift cards purchased and redeemed? | How do buying and using physical and digital gift cards work?
+Respuesta: You can buy digital gift cards at tienda.wellmart.example in the seven countries and physical cards at the five company-owned stores, using them exclusively for purchases within the same country and currency in which they were issued.
+Condiciones: Gift cards have no expiration date or fees, are nonrefundable and cannot be redeemed for cash, do not accept discount codes when purchased, and cannot be used to buy another gift card.
+Palabras clave: gift card, purchase and use, local currency, redemption channels
+Fuente: POL-PAGO-001, sección 4; POL-TARJ-001, sección 1; POL-TARJ-001, sección 2; POL-TARJ-001, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-008
+Categoría: purchase
+Subcategoría: gift cards
+Intención: gift_card_lost_or_stolen
+Ámbito: general
+Producto:
+Pregunta: What should I do if I lose my Wellmart gift card or it is stolen?
+Preguntas alternativas: Can you block and restore the balance of a lost or stolen gift card? | How do I protect the remaining balance if I lost my Wellmart gift card?
+Respuesta: You must report it immediately at soporte.wellmart.example or soporte@wellmart.example proving the original purchase WM-XXXX order number so Wellmart blocks the card and reissues only the unused remaining balance.
+Condiciones: Wellmart does not restore amounts already spent before the block, and for security you must never share your card's full PIN code by phone, email, or external messages.
+Palabras clave: loss or theft, lost gift card, balance block, original order number
+Fuente: POL-TARJ-002, sección 2; POL-TARJ-002, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-009
+Categoría: purchase
+Subcategoría: payment methods
+Intención: payment_preauthorization_release
+Ámbito: general
+Producto:
+Pregunta: How long does it take for a preauthorization on my card to be released if my order is canceled before the charge?
+Preguntas alternativas: In how many days does the bank hold disappear from an order canceled in authorized status? | What is the window for my bank to release a preauthorized amount that was not captured?
+Respuesta: If your order is canceled while the credit or debit card payment was only preauthorized in authorized status, Wellmart voids the capture immediately and your issuing bank releases the held balance within 3 to 5 business days.
+Condiciones: If the order was canceled while the payment was still in pending status, no bank hold was generated; if the payment had already been captured, a refund within 1 to 3 calendar days applies.
+Palabras clave: preauthorization, bank release, authorized payment, 3 to 5 business days
+Fuente: POL-PEDI-002, sección 4; POL-PAGO-002, sección 1; POL-PAGO-002, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-010
+Categoría: purchase
+Subcategoría: shipping
+Intención: standard_shipping_costs
+Ámbito: general
+Producto:
+Pregunta: How much does standard home delivery cost in each country where Wellmart operates?
+Preguntas alternativas: What are the standard home delivery rates by country? | What is the home delivery price depending on the country of purchase at Wellmart?
+Respuesta: When your order does not reach the free shipping threshold, the standard shipping rate with taxes included is 99.00 MXN in Mexico, 12000.00 COP in Colombia, 15.00 PEN in Peru, 3990.00 CLP in Chile, and 4500.00 ARS in Argentina; in Spain and Portugal it is 3.95 EUR for lightweight shipments up to 300 g without candles or diffusers and 4.50 EUR for orders over 300 g or that include home candles or room diffusers.
+Condiciones: Only domestic shipments within the same country of purchase are made, both for tienda.wellmart.example orders and for shipments arranged from a physical store. In Spain and Portugal the order weight adds up the net weight of its products: 1 g per milliliter and 90 g for the set of 3 drawer sachets.
+Palabras clave: shipping cost, rates by country, Spain, Portugal, lightweight tier, standard shipping
+Fuente: POL-ENVI-001, sección 1; POL-ENVI-001, sección 3
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-011
+Categoría: purchase
+Subcategoría: shipping
+Intención: free_shipping_thresholds
+Ámbito: general
+Producto:
+Pregunta: From what purchase amount do I get free standard shipping?
+Preguntas alternativas: What is the minimum purchase per country to avoid paying home delivery? | What amount must my order reach to have free standard shipping?
+Respuesta: You get free standard shipping when the net subtotal of your products, after subtracting promotional discounts, equals or exceeds 900.00 MXN in Mexico, 250000.00 COP in Colombia, 180.00 PEN in Peru, 45000.00 CLP in Chile, 65000.00 ARS in Argentina, or 50.00 EUR in Spain and Portugal.
+Condiciones: Buying gift cards does not count toward reaching the free shipping threshold.
+Palabras clave: free shipping, threshold by country, minimum purchase, no-cost shipping
+Fuente: POL-ENVI-001, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-012
+Categoría: purchase
+Subcategoría: shipping
+Intención: standard_shipping_delivery_time
+Ámbito: general
+Producto:
+Pregunta: How long does an order with standard home delivery take to arrive?
+Preguntas alternativas: What is the estimated delivery window for Wellmart home deliveries? | In how many calendar days do I receive my purchase shipped to my home?
+Respuesta: The total estimated delivery window for standard home delivery is 2 to 8 calendar days counted from the purchase date, a range that includes 1 to 2 calendar days of warehouse preparation.
+Condiciones: Dispatch is handled by Centro Envíos in Mexico, Andes Express in Colombia, Peru, and Chile, and Rio Guía in Argentina, Spain, and Portugal, assigning a tracking number when the order moves to shipped order.
+Palabras clave: delivery window, 2 to 8 calendar days, preparation, home delivery
+Fuente: POL-ENVI-001, sección 2; POL-ENVI-002, sección 2
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-013
+Categoría: purchase
+Subcategoría: store pickup
+Intención: store_pickup_process
+Ámbito: general
+Producto:
+Pregunta: How does the buy-online-pickup-in-store service work?
+Preguntas alternativas: What are the conditions and steps to buy online and pick up at a branch? | How does the free pickup option at Wellmart physical stores operate?
+Respuesta: It is a no-cost option for purchases at tienda.wellmart.example in Mexico, Colombia, Peru, Chile, and Spain where your order is ready for pickup between the same day, within a maximum of 4 store-hours, and 2 calendar days, and is kept safe for 7 calendar days.
+Pasos: Wait for the email confirming that your WM-XXXX order is ready for pickup and go Monday through Sunday from 11:00 to 20:00 to the chosen store with your order number and a valid government-issued ID, or previously register an authorized third party at soporte.wellmart.example.
+Condiciones: In Argentina and Portugal there are no physical stores or branch pickup; if an order ready for pickup is not collected within 7 calendar days, it is automatically canceled with a refund within 1 to 3 calendar days.
+Palabras clave: store pickup, 7 calendar days, ready for pickup, ID, no cost
+Fuente: POL-ENVI-005, sección 1; POL-ENVI-005, sección 2; POL-ENVI-005, sección 3; POL-ENVI-005, sección 4
+Sensible al tiempo: sí
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-014
+Categoría: purchase
+Subcategoría: order tracking
+Intención: delayed_order_in_transit
+Ámbito: general
+Producto:
+Pregunta: What should I do if my shipped order is still in transit and its estimated delivery date has already passed?
+Preguntas alternativas: How do I report a package in transit whose promised delivery date has passed? | What is the procedure when my Wellmart shipment is delayed with the carrier?
+Respuesta: You can report the delay at soporte.wellmart.example or soporte@wellmart.example starting 1 calendar day after the estimated delivery date has passed to open an investigation with the carrier, which is answered within a maximum of 5 business days.
+Condiciones: If the tracking accumulates 10 calendar days without movement or the carrier confirms loss, support escalates the case to Operations and Refund Supervisors with resolution within 2 business days to offer you a free reshipment or a full refund including shipping.
+Palabras clave: delayed order, expired estimated date, lost package, 5 business days
+Fuente: POL-ENVI-004, sección 1; POL-ENVI-004, sección 2
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-015
+Categoría: purchase
+Subcategoría: modification or cancellation
+Intención: modify_order_items_or_promo
+Ámbito: general
+Producto:
+Pregunta: Can I add or remove products or apply a forgotten coupon after creating my order?
+Preguntas alternativas: Is it possible to change the quantities or items of an already confirmed order? | Can you apply a discount code to my order after I have paid?
+Respuesta: No, once the order is created with its WM-XXXX order number it is not possible to add or remove items, change quantities, modify the payment means, or apply promotional codes or Bonos Aura retroactively.
+Pasos: If your order is still within the allowed cancellation window before preparation, cancel it at no cost and make a new purchase with the correct items and promotions.
+Condiciones: The only one-off correction allowed before preparation starts is updating errors in the delivery address within the same country through customer support.
+Palabras clave: modify order, forgotten coupon, change products, confirmed order
+Fuente: POL-PEDI-002, sección 1
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-016
+Categoría: purchase
+Subcategoría: modification or cancellation
+Intención: change_shipping_address
+Ámbito: general
+Producto:
+Pregunta: How can I correct the delivery address of an order I just placed?
+Preguntas alternativas: Until when can I change the shipping address of my purchase? | What procedure do I follow to correct the shipping address before my order is prepared?
+Respuesta: Editing your address book does not change orders already created; you can only request that support update the address within the same country while your order is in received or paid status, before moving to preparation.
+Pasos: Contact the chat at soporte.wellmart.example immediately or the line +00-800-000-0100 extension 100 providing your WM-XXXX order number and the new address registered in your customer profile.
+Condiciones: Changing the delivery country, switching from shipping to store pickup, or redirecting packages that are already in preparation or shipped is not allowed.
+Palabras clave: change address, delivery address, historical copy, before preparation
+Fuente: POL-ENVI-003, sección 1; POL-ENVI-003, sección 2; POL-ENVI-003, sección 3; POL-ENVI-003, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo
+
+ID: FAQ-COMP-017
+Categoría: purchase
+Subcategoría: modification or cancellation
+Intención: order_cancellation_rules
+Ámbito: general
+Producto:
+Pregunta: Up to which status can I cancel my order at no cost?
+Preguntas alternativas: When is it still possible to cancel an online or store purchase? | Can I cancel an order that is already ready for pickup or in preparation?
+Respuesta: For home deliveries you can cancel at no cost only while the order is received or paid before preparation; for store pickup you can cancel at any time before collecting it at the branch; and at a physical store counter only before the products are handed to you.
+Condiciones: If the shipped order has already moved to preparation or shipped it does not accept cancellation and you must wait for delivery to return it; for valid cancellations with payment already captured, Wellmart issues the full refund within 1 to 3 calendar days.
+Palabras clave: cancel order, cancellation window, home delivery, store pickup, refund
+Fuente: POL-PEDI-002, sección 2; POL-PEDI-002, sección 3; POL-PEDI-002, sección 4
+Sensible al tiempo: no
+Última verificación: 2026-12-10
+Estado: activo

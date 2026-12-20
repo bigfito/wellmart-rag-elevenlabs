@@ -1,5 +1,6 @@
 package cloud.bigfito.rag.model.copiloto;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
 import cloud.bigfito.rag.model.pedido.ProductoPrecio;
 
@@ -25,7 +26,7 @@ public record FraseRespuesta(String texto, TipoFrase tipo, ResultadoFuente fuent
         if (!("producto:" + producto.sku()).equals(referenciaDato())) {
             throw new IllegalArgumentException("El producto no corresponde a la cita");
         }
-        String ficha = producto.nombre() + " · " + producto.pais() + " · Precio de lista "
+        String ficha = producto.nombre() + " · " + producto.pais() + " · " + Mensajes.texto("dato.precio") + " "
                 + producto.precioLista().toPlainString() + " " + producto.moneda();
         return new FraseRespuesta(texto, tipo, fuente, citaTextual, ficha);
     }

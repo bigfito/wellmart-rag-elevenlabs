@@ -1,0 +1,35 @@
+ID de política: POL-ACCE-001
+Nombre: Accessibility and Assistance Channels
+Tipo: policy
+Categoría: accessibility
+Subcategoría: inclusion and digital assistance
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Digital Experience and Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-ATEN-001, POL-ATEN-002, POL-TERM-001
+Estado: active
+
+Sección 1. Commitment to accessible design on Wellmart portals
+Wellmart designs and maintains its official sites, tienda.wellmart.example and soporte.wellmart.example, so that everyone in Mexico, Colombia, Peru, Chile, Argentina, Spain, and Portugal can browse the catalog, consult policies, manage their Círculo Aura membership, and complete orders independently. The pages incorporate semantic heading structure, descriptive labels on form controls, alternative text on product images, legible visual contrast, and the ability to enlarge text without loss of information.
+
+Sección 2. Compatibility with screen readers and keyboard navigation
+Essential functions of the online purchase process—including country selection, fragrance search, cart editing, promotional code entry, selection of standard shipping or store pickup, and WM-XXXX order lookup—are designed to be operated entirely by keyboard with a logical, visible focus order and compatibility with commonly used screen readers. Likewise, informational policy and FAQ documents maintain a linear, single-column format without complex tables.
+
+Sección 3. Specialized assistance channel and guided purchasing
+If you encounter any difficulty navigating wellmart.example with your assistive technology or need personalized help reviewing featured ingredients, checking an order status, initiating a return, or preparing your cart, you can write directly to accesibilidad@wellmart.example for a response within a maximum of 24 business hours, use the chat at soporte.wellmart.example Monday through Sunday from 08:00 to 22:00 local time, or call +00-800-000-0100, extension 100, Monday through Saturday from 09:00 to 20:00. For security, card details are never requested by phone or chat.
+
+Sección 4. Accessible assistance at branches and reporting known barriers
+At the five company-owned physical stores in Mexico City, Bogotá, Lima, Santiago, and Madrid, counter staff provide in-person assistance Monday through Sunday from 11:00 to 20:00 to locate products, read ingredient labels, and collect orders ready for pickup; in Argentina and Portugal, all accessible assistance is provided through official remote channels. When a user reports a technical incident or barrier at accesibilidad@wellmart.example, the team offers an immediate assistance alternative within 24 business hours and records the issue for priority correction on the portal.

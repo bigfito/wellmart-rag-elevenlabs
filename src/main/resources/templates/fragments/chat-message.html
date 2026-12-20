@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
   <!-- Pregunta del operador, con autor y hora. -->
   <li class="thread-item thread-item-operator chat-mensaje chat-mensaje-operador"
       th:fragment="mensaje-operador(texto, instanteIso, instanteFormateado)">
     <article class="msg-operator chat-burbuja">
       <div class="msg-operator-head">
-        <strong class="chat-autor">Tú</strong>
-        <time th:attr="datetime=${instanteIso}" th:text="${instanteFormateado}">11 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+        <strong class="chat-autor" th:text="#{chat.tu}"></strong>
+        <time th:attr="datetime=${instanteIso}" th:text="${instanteFormateado}"></time>
       </div>
-      <p th:text="${texto}">Consulta del operador</p>
+      <p th:text="${texto}"></p>
     </article>
-    <span class="chat-avatar chat-avatar-operador" aria-hidden="true" th:text="${operadorIniciales}">OP</span>
+    <span class="chat-avatar chat-avatar-operador" aria-hidden="true" th:text="${operadorIniciales}"></span>
   </li>
 
   <!-- Operador dentro de la lista ordenada de turnos (RF-01 y RF-03). -->
@@ -20,13 +20,13 @@
       th:attr="data-turno-numero=${numeroTurno}">
     <article class="msg-operator chat-burbuja">
       <div class="msg-operator-head">
-        <strong class="chat-autor">Tú</strong>
-        <span class="turn-badge" th:text="'Turno ' + ${numeroTurno}">Turno 1</span>
-        <time th:attr="datetime=${instanteIso}" th:text="${instanteFormateado}">11 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+        <strong class="chat-autor" th:text="#{chat.tu}"></strong>
+        <span class="turn-badge" th:text="#{chat.turno(${numeroTurno})}"></span>
+        <time th:attr="datetime=${instanteIso}" th:text="${instanteFormateado}"></time>
       </div>
-      <p th:text="${texto}">Consulta del operador</p>
+      <p th:text="${texto}"></p>
     </article>
-    <span class="chat-avatar chat-avatar-operador" aria-hidden="true" th:text="${operadorIniciales}">OP</span>
+    <span class="chat-avatar chat-avatar-operador" aria-hidden="true" th:text="${operadorIniciales}"></span>
   </li>
 </body>
 </html>

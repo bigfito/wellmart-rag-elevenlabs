@@ -1,0 +1,35 @@
+ID de política: POL-PAGO-001
+Nombre: Accepted Payment Methods and Combinations
+Tipo: policy
+Categoría: payments
+Subcategoría: payment methods
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Finance and Payments Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PAGO-002, POL-TARJ-001, POL-DEVO-008
+Estado: active
+
+Sección 1. Payment methods accepted in the online store
+For purchases made at tienda.wellmart.example in Mexico, Colombia, Peru, Chile, Argentina, Spain, and Portugal, whether with home delivery or store pickup where a branch exists, Wellmart accepts exclusively three payment methods: a credit or debit card enabled for electronic purchases in the currency of the order's country, a PayPal account, and a Wellmart gift card issued in that same country and currency. The online channel does not accept cash, manual bank transfers, deposits at external retailers, or payment on delivery.
+
+Sección 2. Payment methods accepted in physical stores
+At the point of sale of Wellmart's five company-owned physical stores in Mexico City, Bogotá, Lima, Santiago, and Madrid, you can pay for counter purchases or in-store orders with domestic shipping using a credit or debit card, a Wellmart gift card from the same country, or cash in-store in the official local currency. Physical stores do not accept PayPal. There are no physical stores in Argentina or Portugal, so cash payment is unavailable in those two markets and every purchase uses the authorized digital methods.
+
+Sección 3. Rules for combining payment methods on the same order
+Wellmart allows two payment methods to be combined on the same order only when you use a Wellmart gift card whose available balance is less than the order total. In that case, the gift card balance is deducted first and you cover the remaining difference with a single credit or debit card, or with cash in-store if purchasing in person at a physical branch. Splitting an order between two different bank cards, using more than one gift card per order, or combining PayPal with any other payment method is not permitted.
+
+Sección 4. Methods not accepted and mandatory charge currency
+Every charge is processed entirely in the official currency of the country where you make the purchase: MXN in Mexico, COP in Colombia, PEN in Peru, CLP in Chile, ARS in Argentina, and EUR in Spain and Portugal. Wellmart does not offer its own deferred payment plans, third-party installment financing, cryptocurrencies, checks, or digital wallets other than PayPal. Gift cards are valid only in the country and currency in which they were issued and cannot be used to purchase another gift card.

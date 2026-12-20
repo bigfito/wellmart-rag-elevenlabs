@@ -1,6 +1,9 @@
 spring:
   application:
     name: rag-mongodb-atlas-11labs
+  web:
+    # Mantiene ES como fallback también en pruebas MVC que no cargan IdiomaConfig.
+    locale: es
   profiles:
     default: atlas
   config:

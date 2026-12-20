@@ -3,11 +3,12 @@ package cloud.bigfito.rag.controller.historial;
 import java.time.ZoneId;
 
 import cloud.bigfito.rag.controller.cliente.ClienteController;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
+import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
 import cloud.bigfito.rag.model.historial.OrdenHistorial;
 import cloud.bigfito.rag.model.historial.PaginaConversaciones;
 import cloud.bigfito.rag.model.historial.PaginasHistorial;
-import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
 import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.service.historial.HistorialService;
 import com.mongodb.MongoException;
@@ -29,13 +30,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class HistorialController {
 
-    public static final String SIN_CLIENTE = "Identifica al cliente para ver su historial.";
-    public static final String SIN_CONVERSACIONES = "Este cliente no tiene conversaciones.";
-    public static final String SIN_RESULTADOS = "La búsqueda no encontró ninguna conversación.";
-    public static final String NO_ENCONTRADA = "No encontramos esa conversación.";
-    public static final String ERROR_TIPO = "Ese tipo de búsqueda no existe.";
+    public static final String SIN_CLIENTE = Mensajes.es("historial.identificar");
+    public static final String SIN_CONVERSACIONES = Mensajes.es("historial.vacio");
+    public static final String SIN_RESULTADOS = Mensajes.es("historial.sinResultados");
+    public static final String NO_ENCONTRADA = Mensajes.es("historial.ausente");
+    public static final String ERROR_TIPO = Mensajes.es("buscar.tipoInvalido");
     public static final String ERROR_HISTORIAL =
-            "No pudimos consultar el historial en este momento.";
+            Mensajes.es("historial.error");
 
     private static final Logger log = LoggerFactory.getLogger(HistorialController.class);
 
@@ -64,7 +65,7 @@ public class HistorialController {
         int paginaNumero = PaginasHistorial.desdeParametro(pagina);
         Long clienteId = clienteDeLaSesion(session);
         if (clienteId == null) {
-            model.addAttribute("sinCliente", SIN_CLIENTE);
+            model.addAttribute("sinCliente", Mensajes.texto("historial.identificar"));
             return "historial";
         }
         if (model.containsAttribute("errorTipo")) {
@@ -84,7 +85,7 @@ public class HistorialController {
             }
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo consultar el historial: {}", ex.getClass().getSimpleName());
-            model.addAttribute("errorHistorial", ERROR_HISTORIAL);
+            model.addAttribute("errorHistorial", Mensajes.texto("historial.error"));
         }
         return "historial";
     }
@@ -116,7 +117,7 @@ public class HistorialController {
         model.addAttribute("zonaHoraria", zonaHoraria);
         Long clienteId = clienteDeLaSesion(session);
         if (clienteId == null) {
-            model.addAttribute("sinCliente", SIN_CLIENTE);
+            model.addAttribute("sinCliente", Mensajes.texto("historial.identificar"));
             return "historial-detalle";
         }
         model.addAttribute("conversacionId", conversacionId);
@@ -124,7 +125,7 @@ public class HistorialController {
             var lectura = historial.abrir(conversacionId, clienteId);
             if (lectura.isEmpty()) {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-                model.addAttribute("noEncontrada", NO_ENCONTRADA);
+                model.addAttribute("noEncontrada", Mensajes.texto("historial.ausente"));
                 return "historial-detalle";
             }
             model.addAttribute("resumen", lectura.get().resumen());
@@ -132,7 +133,7 @@ public class HistorialController {
             model.addAttribute("rastros", lectura.get().rastros());
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo abrir la conversación del historial: {}", ex.getClass().getSimpleName());
-            model.addAttribute("errorHistorial", ERROR_HISTORIAL);
+            model.addAttribute("errorHistorial", Mensajes.texto("historial.error"));
         }
         return "historial-detalle";
     }
@@ -151,7 +152,7 @@ public class HistorialController {
             model.addAttribute("tipo", TipoBusqueda.desdeCodigo(tipo));
         } catch (IllegalArgumentException ex) {
             model.addAttribute("tipo", TipoBusqueda.porOmision());
-            model.addAttribute("errorTipo", ERROR_TIPO);
+            model.addAttribute("errorTipo", Mensajes.texto("buscar.tipoInvalido"));
         }
     }
 

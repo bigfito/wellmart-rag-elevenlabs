@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
 import cloud.bigfito.rag.model.copiloto.TipoFrase;
@@ -19,9 +20,16 @@ final class OrientacionDevoluciones {
     private static final Pattern REQUISITO = Pattern.compile(
             "(?:^|[.!?]\\s+)(Para iniciar (?:cualquier|una|la) devolución [^.;!?\\r\\n]{1,180})(?:;|\\.(?:\\s|$))");
 
+    private static final Pattern REQUISITO_EN = Pattern.compile(
+            "(?:^|[.!?]\\s+)(To initiate (?:any|a|the) return[^.;!?\\r\\n]{1,180})(?:;|\\.(?:\\s|$))");
+
     private OrientacionDevoluciones() { }
 
     static SalidaModelo completar(SalidaModelo salida, List<ResultadoFuente> fuentes) {
+        boolean ingles = java.util.Locale.ENGLISH.equals(Mensajes.idioma());
+        FraseModelo pregunta = ingles ? new FraseModelo(
+                "What does the customer need to know about the return window, requirements or process?",
+                TipoFrase.ENLACE, "", "") : PREGUNTA;
         List<FraseModelo> directa = salida.respuestaDirecta() == null ? List.of() : salida.respuestaDirecta();
         if (directa.stream().anyMatch(f -> f != null && f.tipo() == TipoFrase.FUENTE)) {
             if (directa.stream().anyMatch(f -> f != null && f.tipo() == TipoFrase.ENLACE
@@ -29,7 +37,7 @@ final class OrientacionDevoluciones {
                 return salida;
             }
             var ampliada = new ArrayList<>(directa);
-            ampliada.add(PREGUNTA);
+            ampliada.add(pregunta);
             return new SalidaModelo(salida.informacionSuficiente(), ampliada, salida.detalles(),
                     salida.condiciones(), salida.explicacion(), salida.propuestaMemoria(), salida.motivoEscalamiento());
         }
@@ -43,11 +51,11 @@ final class OrientacionDevoluciones {
                     || fuente.fragmento() == null) {
                 continue;
             }
-            var coincidencia = REQUISITO.matcher(fuente.fragmento());
+            var coincidencia = (ingles ? REQUISITO_EN : REQUISITO).matcher(fuente.fragmento());
             if (coincidencia.find()) {
                 String cita = coincidencia.group(1);
                 var orientacion = new FraseModelo(cita + ".", TipoFrase.FUENTE, fuente.id(), cita);
-                return new SalidaModelo(true, List.of(orientacion, PREGUNTA), List.of(), List.of(), "",
+                return new SalidaModelo(true, List.of(orientacion, pregunta), List.of(), List.of(), "",
                         null, salida.motivoEscalamiento());
             }
         }

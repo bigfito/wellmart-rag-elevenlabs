@@ -94,7 +94,7 @@ function turno(clave, fragmento, textual) {
   return { fila, frase, cita };
 }
 
-function entorno({ inicial, falta, escritorio = true, conPestanas = false } = {}) {
+function entorno({ idioma, inicial, falta, escritorio = true, conPestanas = false } = {}) {
   const body = new Elemento("body");
   const chat = new Elemento("section", "", "chat-panel");
   const lateral = new Elemento("div", "lateral");
@@ -142,6 +142,10 @@ function entorno({ inicial, falta, escritorio = true, conPestanas = false } = {}
     requestAnimationFrame: () => 1,
     addEventListener() {}
   };
+  if (idioma) {
+    document.documentElement = { lang: idioma };
+    window.WellmartI18n = require("./i18n")(idioma);
+  }
   script.runInNewContext({ document, window, MutationObserver, ResizeObserver: class { observe() {} } });
   return { chat, panel, body, api: window.WellmartEvidencia, observadores, eventos };
 }
@@ -335,3 +339,33 @@ for (const escritorio of [true, false]) {
     }
   });
 }
+
+for (const idioma of ["es", "en"]) {
+  test("evidencia, enlace y coincidencia sin distinguir mayúsculas en " + idioma, () => {
+    const inicial = turno("POL-1", "ÁRBOL <img> Returns", "árbol");
+    const { panel } = entorno({ inicial, idioma });
+    assert.equal(panel.querySelector("mark").textContent, "ÁRBOL");
+    assert.equal(panel.querySelector("img"), null);
+    assert.equal(panel.querySelector("a").textContent, idioma === "en" ? "View full details" : "Ver ficha completa");
+  });
+}
+
+test("EN abre Customer memory sin ID y mantiene el SKU y el precio al recuperar un turno SSE", () => {
+  const inicial = referencia({ memoriaCliente: "true" });
+  const { panel, chat, body, api, eventos } = entorno({ inicial, idioma: "en", conPestanas: true });
+  activar(eventos, inicial.boton, 0);
+  assert.equal(body.querySelector("#panel-memoria").hidden, false);
+  assert.equal(body.querySelector(".sr-only").textContent, "Customer memory opened.");
+  const precio = referencia({
+    producto: "true", cite: "product:WM-CC-2402", citaTextual: "Night Cedar · Mexico · List price 349.00 MXN"
+  });
+  chat.append(precio.fila);
+  api.sincronizar(precio.fila);
+  activar(eventos, precio.boton, 0);
+  assert.equal(panel.hidden, false);
+  assert.match(panel.textContent, /product:WM-CC-2402/);
+  assert.match(panel.textContent, /List price 349\.00 MXN/);
+  assert.doesNotMatch(panel.textContent, /Precio de lista|memoria:M1/);
+  activar(eventos, inicial.boton, 1);
+  assert.equal(body.querySelector("#panel-memoria").hidden, false);
+});

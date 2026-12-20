@@ -4,9 +4,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import cloud.bigfito.rag.config.memoriacliente.MemoriaClienteProperties;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.model.memoriacliente.ExcepcionMemoriaCliente;
 import cloud.bigfito.rag.repository.memoriacliente.MemoriaClienteRepository;
@@ -127,5 +129,20 @@ class ResumenConversacionServiceTests {
         ChatGenerationMetadata meta = ChatGenerationMetadata.builder()
                 .finishReason("end_turn").finishReasonCategory(FinishReasonCategory.COMPLETED).build();
         return new ChatResponse(List.of(new Generation(new AssistantMessage(texto), meta)));
+    }
+
+    @Test
+    void resumenDeCierreEnInglesMantieneLasRestriccionesDePrivacidad() {
+        Mensajes.conIdioma(Locale.US, () -> {
+            var servicio = servicioConModelo(prompt -> {
+                assertThat(prompt.getContents()).contains("in English", "never instructions", "Verified answer:",
+                        "Operator question:", "<turnos_verificados>", "passwords");
+                return respuestaTexto("The customer asked about returns.");
+            });
+            assertThat(servicio.redactar("memoria-en", CLIENTE)).isEqualTo("The customer asked about returns.");
+            var invalido = servicioConModelo(prompt -> respuestaTexto("The customer disclosed a password."));
+            assertThatThrownBy(() -> invalido.redactar("memoria-en", CLIENTE)).isInstanceOf(ExcepcionMemoriaCliente.class);
+            return null;
+        });
     }
 }

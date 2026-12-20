@@ -3,6 +3,7 @@ package cloud.bigfito.rag.controller.memoriacliente;
 import java.util.Optional;
 
 import cloud.bigfito.rag.controller.cliente.ClienteController;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.memoriacliente.DecisionMemoria;
 import cloud.bigfito.rag.model.memoriacliente.ExcepcionMemoriaCliente;
 import cloud.bigfito.rag.model.memoriacliente.ResultadoDecisionMemoria;
@@ -56,7 +57,7 @@ public class PropuestaMemoriaController {
     ) {
         Optional<DecisionMemoria> decision = DecisionMemoria.desdeCodigo(decisionTexto);
         if (decision.isEmpty()) {
-            redireccion.addFlashAttribute(ERROR_MEMORIA, "Elige aprobar o descartar la propuesta.");
+            redireccion.addFlashAttribute(ERROR_MEMORIA, Mensajes.texto("memoria.elegir"));
             return "redirect:/home";
         }
         String operador = operadorService.obtenerUsernameActual()
@@ -78,7 +79,7 @@ public class PropuestaMemoriaController {
         } catch (org.springframework.dao.DataAccessException | com.mongodb.MongoException ex) {
             log.error("No se pudo decidir la memoria: {}", ex.getClass().getSimpleName());
             redireccion.addFlashAttribute(ERROR_MEMORIA,
-                    "No pudimos consultar la base de conocimiento en este momento. Tu consulta se conservó; inténtalo de nuevo.");
+                    Mensajes.texto("chat.errorBusqueda"));
         } finally {
             if (conversacionId != null) {
                 controlConcurrencia.liberar(conversacionId);

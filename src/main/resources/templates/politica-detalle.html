@@ -1,24 +1,25 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Documento completo de una política de Wellmart.">
-  <title th:text="${vista.encontrado() ? vista.id() + ' | Wellmart ROC' : 'Detalle de política | Wellmart ROC'}">Política</title>
+  <meta name="description" th:content="#{meta.politica-detalle}">
+  <title th:text="${vista.encontrado() ? vista.id() + ' | Wellmart ROC' : #messages.msg('politica.detalle')}"></title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
   <link rel="stylesheet" th:href="@{/css/base.css}">
   <link rel="stylesheet" th:href="@{/css/paginas.css}">
   <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/i18n/{idioma}.js(idioma=${#locale.language})}" defer></script>
   <script th:src="@{/js/acceso.js}" defer></script>
   <script th:src="@{/js/interfaz.js}" defer></script>
 </head>
 <body class="app" data-page="politicas">
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <a class="skip-link" href="#contenido" th:text="#{saltar.contenido}"></a>
   <th:block th:replace="~{fragments/navigation :: navegacion-principal('politicas')}"></th:block>
   <main class="page" id="contenido">
-    <a class="btn btn-secondary" id="volver" data-icon="arrow-left" th:href="${vista.hrefVolver()}">Volver a políticas</a>
+    <a class="btn btn-secondary" id="volver" data-icon="arrow-left" th:href="${vista.hrefVolver()}" th:text="#{volver.politicas}"></a>
     <div id="detalle">
-      <h1 th:unless="${vista.encontrado()}" th:text="${vista.titulo()}">Detalle</h1>
+      <h1 th:unless="${vista.encontrado()}" th:text="${vista.titulo()}"></h1>
       <header th:if="${vista.encontrado()}" class="detalle-encabezado">
         <div class="cluster"><span class="mono" th:text="${vista.id()}"></span><span th:class="${vista.estadoClase()}" th:text="${vista.estado()}"></span></div>
         <h1 th:text="${vista.titulo()}"></h1>
@@ -26,27 +27,27 @@
       <div th:if="${vista.aviso() != null}" class="alert alert-warning" role="status"><p th:text="${vista.aviso()}"></p></div>
       <div th:if="${vista.encontrado()}" class="detalle-cuerpo">
         <article class="detalle-principal">
-          <nav class="detalle-indice" aria-label="Secciones de la política">
-            <h2>Secciones</h2>
+          <nav class="detalle-indice" th:aria-label="#{politica.secciones}">
+            <h2 th:text="#{campo.secciones}"></h2>
             <ol>
-              <li th:each="seccion : ${vista.secciones()}"><a th:href="|#seccion-${seccion.numero()}|" th:text="${seccion.titulo()}">Título</a></li>
+              <li th:each="seccion : ${vista.secciones()}"><a th:href="|#seccion-${seccion.numero()}|" th:text="${seccion.titulo()}"></a></li>
             </ol>
           </nav>
           <section th:each="seccion : ${vista.secciones()}" class="detalle-bloque" th:id="|seccion-${seccion.numero()}|">
-            <h2 th:text="${seccion.numero() + '. ' + seccion.titulo()}">Sección</h2>
+            <h2 th:text="${seccion.numero() + '. ' + seccion.titulo()}"></h2>
             <p class="detalle-texto" th:text="${seccion.texto()}"></p>
           </section>
           <section th:if="${!vista.relacionadas().isEmpty()}" class="detalle-bloque">
-            <h2>Políticas relacionadas</h2>
+            <h2 th:text="#{politica.relacionadas}"></h2>
             <ul class="detalle-enlaces"><li th:each="rel : ${vista.relacionadas()}"><a class="mono" th:href="${rel.href()}" th:text="${rel.valor()}"></a></li></ul>
           </section>
           <section th:if="${!vista.faqs().isEmpty()}" class="detalle-bloque">
-            <h2>FAQs relacionadas</h2>
+            <h2 th:text="#{politica.faqs}"></h2>
             <ul class="detalle-enlaces"><li th:each="faq : ${vista.faqs()}"><a class="mono" th:href="${faq.href()}" th:text="${faq.valor()}"></a></li></ul>
           </section>
         </article>
-        <aside class="detalle-lateral" aria-label="Datos del documento">
-          <h2>Datos del documento</h2>
+        <aside class="detalle-lateral" th:aria-label="#{fuente.datos}">
+          <h2 th:text="#{fuente.datos}"></h2>
           <dl class="detalle-ficha">
             <div th:each="dato : ${vista.ficha()}">
               <dt th:text="${dato.etiqueta()}"></dt>

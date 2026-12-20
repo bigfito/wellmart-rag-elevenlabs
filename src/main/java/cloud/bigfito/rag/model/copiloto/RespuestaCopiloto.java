@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
 import cloud.bigfito.rag.model.busqueda.ResultadosBusqueda;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
@@ -154,11 +155,12 @@ public record RespuestaCopiloto(
     public String textoParaCopiar() {
         StringBuilder sb = new StringBuilder();
         agregarSeccion(sb, null, unir(respuestaDirecta));
-        agregarSeccion(sb, "Detalles: ", unir(detalles));
-        agregarSeccion(sb, "Condiciones: ", unir(condiciones));
+        agregarSeccion(sb, Mensajes.texto("chat.detalles") + ": ", unir(detalles));
+        agregarSeccion(sb, Mensajes.texto("fuente.condiciones") + ": ", unir(condiciones));
         if (!citasVerificadas.isEmpty()) {
-            agregarSeccion(sb, "Fuentes: ",
-                    String.join("; ", citasVerificadas.stream().map(ResultadoFuente::etiquetaCita).toList()));
+            agregarSeccion(sb, Mensajes.texto("nav.fuentes") + ": ",
+                    String.join("; ", citasVerificadas.stream().map(ResultadoFuente::etiquetaCita)
+                            .map(cloud.bigfito.rag.model.conversacion.VistaFuente::citaVisible).toList()));
         }
         return sb.toString();
     }

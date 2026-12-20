@@ -1,0 +1,38 @@
+ID de política: POL-DEVO-008
+Nombre: Refunds and Refund Methods
+Tipo: policy
+Categoría: returns
+Subcategoría: refunds
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Customer Support Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-010, POL-PAGO-002, POL-TARJ-003
+Estado: active
+
+Sección 1. Official time frame for resolution and bank posting of refunds
+Once Wellmart receives and approves the inspection of the returned item, or when it confirms the valid cancellation of an order already charged before delivery, Wellmart resolves the request and issues the refund within 1 to 3 calendar days from approval. After Wellmart issues the refund, posting times depend on the financial provider: for payments made by credit or debit card or through a PayPal account, the credit may take an additional 3 to 10 business days to appear, while refunds to a gift card or in cash in person are immediate upon resolution.
+
+Sección 2. Rule for returning funds to the original payment method
+Every refund is issued in the same currency as the order and to the same payment method used for the original purchase. Purchases charged to a credit or debit card are refunded to that same card; purchases paid with PayPal are returned to the same PayPal account; and purchases paid with a gift card are returned as a balance on a Wellmart gift card from the same country. For purchases paid in cash in-store, the refund is provided in cash at the branch in that country or on a gift card if you shipped the return by carrier.
+
+Sección 3. Order of precedence for orders with combined payment
+When you paid for the same order by combining a Wellmart gift card with a credit or debit card, or with cash at a physical store, a full refund returns to each method exactly the amount it contributed to the purchase. If the refund is partial, Wellmart credits the funds first to the credit or debit card, or to cash at the branch, up to the amount charged to that second method, and only if there is a remaining balance in your favor does it return that remainder to the balance of the gift card used.
+
+Sección 4. Relationship between payment status and order status
+The original charge record always retains the amount initially paid and reflects reimbursements through its status. When the full amount charged for the order is refunded, as in a cancellation before delivery or a counter purchase without shipping returned in full, the payment changes to refunded. If the reimbursement is less than the total charged because you returned only some units or because the original shipping cost is not refunded, the payment appears as partially refunded; meanwhile, the order changes to partially returned or returned only when the return is refunded.
+
+Sección 5. Handling refund discrepancies or delays
+If Wellmart's 3 calendar days for internal resolution plus the 10 banking business days have already passed since your return was approved and you still do not see the credit, or if you identify a difference from the net amount of the returned units, you must contact customer support at soporte.wellmart.example or soporte@wellmart.example and provide your WM-XXXX order number. The operator verifies the payment authorization reference and escalates any accounting discrepancy to Operations and Refund Supervisors at supervision@wellmart.example, which issues a formal response within a maximum of 2 business days.

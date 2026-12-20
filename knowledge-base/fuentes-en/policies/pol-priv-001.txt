@@ -1,0 +1,35 @@
+ID de política: POL-PRIV-001
+Nombre: Privacy Notice and Use of Personal Data
+Tipo: terms
+Categoría: privacy
+Subcategoría: data processing
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Privacy and Compliance Office
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PRIV-002, POL-PRIV-003, POL-FIDE-002, POL-SEGU-001
+Estado: active
+
+Sección 1. Privacy commitment and personal data collected
+Wellmart Care Stores protects the personal information of its customers in Mexico, Colombia, Peru, Chile, Argentina, Spain, and Portugal in accordance with its internal commitments to confidentiality and data minimization. To create your mandatory identified customer profile and process your purchases, Wellmart collects your first name, last name, unique email address, optional phone number, delivery addresses in your address book, a historical copy of the address for each shipment, order and return history and, if you participate in Círculo Aura, your optional date of birth and points record.
+
+Sección 2. Financial data Wellmart never stores
+For no purchase made at tienda.wellmart.example or at the five company-owned physical stores does Wellmart collect or retain in its databases your full credit or debit card number, the CVV verification code, the card's expiration date, or the access credentials for your PayPal account. Internal systems record only the type of payment method used, the amount in the order's currency, the charge status, and the alphanumeric authorization reference required for inquiries or refunds.
+
+Sección 3. Operational and commercial purposes of processing
+Wellmart uses your personal data to authenticate your account, confirm and invoice orders, coordinate domestic deliveries with Centro Envíos, Andes Express, or Rio Guía, manage branch pickups where a physical store exists, process returns and refunds, administer earning and redemption in Círculo Aura, and provide customer support. Your preferences and support context are used solely to expedite resolution of your inquiries, and Wellmart never sells or rents personal databases to third parties for external advertising purposes.
+
+Sección 4. Limited sharing with logistics and payment providers
+Wellmart shares only the minimum data required with providers involved in directly fulfilling your order within your own country: name, phone number, and shipping address with the assigned carrier—Centro Envíos, Andes Express, or Rio Guía—to complete home delivery, as well as encrypted transaction identifiers with the corresponding payment gateway. These providers are contractually required to use the information solely to perform that service and to safeguard it under strict security controls.

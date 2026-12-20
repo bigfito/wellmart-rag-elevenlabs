@@ -32,4 +32,8 @@ public record MemoriaCliente(
         Instant caducaEn,
         double puntaje
 ) {
+    public String contenidoParaAgente() {
+        return ClaveMemoria.desdeCodigo(clave).map(c -> c.fraseVisible(contenido)).orElse(contenido);
+    }
+
 }

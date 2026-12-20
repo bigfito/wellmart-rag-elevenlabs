@@ -1,0 +1,42 @@
+ID de política: POL-FIDE-003
+Nombre: Earning Points
+Tipo: policy
+Categoría: loyalty
+Subcategoría: earning
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente: Círculo Aura member
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial and Loyalty Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-001, POL-FIDE-002, POL-FIDE-004, POL-FIDE-005
+Estado: active
+
+Sección 1. Base Puntos Aura earning equivalence by country
+As a Círculo Aura member, you earn Puntos Aura on the net amount actually paid for eligible products in each order, rounded down to the nearest whole number according to your country's official rate:
+Mexico (MXN): 1 Punto Aura per 10.00
+Colombia (COP): 1 Punto Aura per 2500.00
+Peru (PEN): 1 Punto Aura per 2.00
+Chile (CLP): 1 Punto Aura per 500.00
+Argentina (ARS): 1 Punto Aura per 750.00
+Spain (EUR): 1 Punto Aura per 0.50
+Portugal (EUR): 1 Punto Aura per 0.50
+
+Sección 2. Purchases that earn points and excluded items
+All products from Cuidado corporal, Fragancia, and Hogar purchased at tienda.wellmart.example or at the five company-owned physical stores earn Puntos Aura when you identify your account with your registered email address at purchase, including lines paid with a Wellmart gift card. Charges paid for standard home delivery, the purchase or initial reload of physical or digital gift cards, the portion of the order covered with a Bono Aura, and purchases made from authorized external sellers do not earn Puntos Aura.
+
+Sección 3. Crediting time and additional Nivel Esencia bonus
+Puntos Aura are not credited when the order is created or paid, but 24 hours after the order reaches delivered status, for home deliveries, store pickups, and counter purchases alike. If you belong to Nivel Esencia because you accumulated at least 500 base Puntos Aura in the calendar year, you automatically receive an additional 25% on the order's base points, rounded down to the nearest whole number. Points remain valid as long as you register at least one eligible delivered purchase every 12 consecutive months.
+
+Sección 4. Reporting and escalating missing points
+If more than 24 hours have passed since your order appeared as delivered and you do not see the corresponding Puntos Aura in your profile, you have a maximum of 45 calendar days from the delivery date to request a review at soporte.wellmart.example or soporte@wellmart.example, providing your WM-XXXX order number and email address. Since general support cannot query or edit loyalty balances in the order database, the operator escalates your request to Círculo Aura Loyalty Support at aura@wellmart.example for resolution within a maximum of 3 business days.

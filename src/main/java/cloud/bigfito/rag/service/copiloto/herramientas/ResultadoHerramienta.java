@@ -2,6 +2,8 @@ package cloud.bigfito.rag.service.copiloto.herramientas;
 
 import java.time.ZoneId;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /** Respuesta acotada de una herramienta, apta para el modelo y sin datos personales. */
 public record ResultadoHerramienta(
         String estado,
@@ -18,28 +20,28 @@ public record ResultadoHerramienta(
 
     public static ResultadoHerramienta noEncontrado() {
         return new ResultadoHerramienta(
-                "NO_ENCONTRADO", null, null, "No encontrado para el cliente o criterio indicado."
+                "NO_ENCONTRADO", null, null, Mensajes.texto("agente.noEncontrado")
         );
     }
 
     public static ResultadoHerramienta sinCliente() {
         return new ResultadoHerramienta(
                 "SIN_CLIENTE", null, null,
-                "Primero identifica al cliente; una consulta general no permite consultar pedidos."
+                Mensajes.texto("agente.sinCliente")
         );
     }
 
     public static ResultadoHerramienta error() {
         return new ResultadoHerramienta(
                 "ERROR", null, null,
-                "La consulta transaccional no está disponible; continúa solo con las fuentes documentales."
+                Mensajes.texto("agente.errorDatos")
         );
     }
 
     public static ResultadoHerramienta limite(int maximo) {
         return new ResultadoHerramienta(
                 "LIMITE", null, null,
-                "Se alcanzó el máximo de " + maximo + " herramientas en este turno; usa la información ya disponible."
+                Mensajes.texto("agente.tope", maximo)
         );
     }
 }

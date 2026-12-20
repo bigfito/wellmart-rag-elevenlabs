@@ -1,0 +1,35 @@
+ID de política: POL-ENVI-003
+Nombre: Delivery Address Changes
+Tipo: policy
+Categoría: shipping
+Subcategoría: shipping address
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Operations and Logistics Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-ENVI-001, POL-ENVI-002, POL-PEDI-002
+Estado: active
+
+Sección 1. Historical copy of the address on the order at purchase
+Each order with home delivery stores a fixed historical copy of the street, unit, city, region, postal code, and country selected from your address book at the exact moment the purchase is confirmed. If you subsequently add, edit, or mark another address as default in your profile at tienda.wellmart.example, that change applies only to future purchases and does not automatically modify orders already created in Wellmart's system.
+
+Sección 2. Permitted window for requesting an address correction
+If you detect an error in the delivery details of a newly created order, you can request an address update only while the order is received or paid, before it enters preparation. You must immediately contact the chat at soporte.wellmart.example Monday through Sunday from 08:00 to 22:00 local time or call +00-800-000-0100, extension 100, Monday through Saturday from 09:00 to 20:00, providing your WM-XXXX order number and the new address registered under your own customer profile.
+
+Sección 3. Prohibition on changing country or delivery method
+Any address update authorized before preparation must be located within the same country where the original order was registered and charged, because Wellmart's prices, taxes, currencies, and carriers operate by national market. Changing an order's delivery address from one country to another is not permitted, nor is converting an order with home delivery to store pickup or vice versa; if you need to change methods in countries with a physical store, you must cancel the eligible order and make a new purchase.
+
+Sección 4. Orders that have already entered preparation or gone out for delivery
+Once the order changes to preparing or shipped with Centro Envíos, Andes Express, or Rio Guía, neither you nor customer support can modify the delivery address or redirect the package to another address or branch. If the carrier cannot complete delivery because the registered address was incomplete or incorrect and the package returns to Wellmart's warehouse, the shipment is processed as a failed delivery and customer support coordinates a product refund with you, deducting the freight used.

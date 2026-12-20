@@ -1,0 +1,35 @@
+ID de política: POL-PROM-002
+Nombre: Promotional Codes and Coupons
+Tipo: promotion
+Categoría: discounts
+Subcategoría: active codes
+Mercado: global
+Idioma: en
+Canal: online
+Tipo de cliente:
+Origen de la compra: online
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta: 2027-12-31
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 3
+Sensible al tiempo: sí
+Requiere escalamiento: no
+Políticas relacionadas: POL-PROM-001, POL-PROM-004, POL-DEVO-010
+Estado: active
+
+Sección 1. Operation and entry of online promotional codes
+Wellmart official promotional codes are alphanumeric codes that you enter in the promotion field of the cart at tienda.wellmart.example before confirming payment in any of the seven countries where the brand operates. Each order accepts only one registered promotional code. When an active code is validated, the system applies the discount percentage only to product lines that meet the eligible category and leaves the discount at zero for excluded items and the shipping cost.
+
+Sección 2. Rules and validity of the BIENVENIDA promotional code
+The BIENVENIDA promotional code is valid from 2026-01-01 through 2027-12-31 exclusively for online purchases at tienda.wellmart.example. It grants a 10% discount on the list price of products in the Cuidado corporal category, excluding all items in the Fragancia and Hogar categories, gift cards, and shipping costs. It is limited to 1 use per registered customer, without requiring it to be your first Wellmart purchase: you can apply it to any eligible order as long as you have not used it before.
+
+Sección 3. Rules and validity of the NUBES15 promotional code
+The NUBES15 promotional code is valid from 2026-09-01 through 2027-06-30 exclusively for online purchases at tienda.wellmart.example in all seven markets. Although its commercial code retains the numeric ending fifteen from the internal name of the seasonal campaign, its sole official benefit is a 10% discount on the list price of products in the Bruma Perfumada line within the Fragancia category. Products in the Cuidado corporal and Hogar categories, gift cards, and shipping costs are excluded.
+
+Sección 4. Reasons a promotional code does not apply a discount
+If you enter a promotional code at tienda.wellmart.example and see no reduction on a line or the system rejects the code, you must verify four conditions: the current date is within the campaign's validity period; your cart includes at least one item from the code's eligible category or line; you have not previously consumed a single-use code such as BIENVENIDA on your customer profile; and the order does not already have an incompatible automatic promotion such as TRIO3X2 applied.

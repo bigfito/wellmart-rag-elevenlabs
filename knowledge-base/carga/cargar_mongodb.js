@@ -49,6 +49,28 @@ function prepararPolicyBson(raw) {
   };
 }
 
+// Validar el lote completo antes de abrir la transacción o depurar documentos.
+function comprobarCorpus(documentos, coleccion, cantidad) {
+  const ids = new Set();
+  const politicas = new Set();
+  for (const doc of documentos) {
+    const m = doc.metadata;
+    if (!["es", "en"].includes(m.locale)) throw new Error("Idioma inválido en " + doc._id);
+    const id = coleccion === "faq" ? m.faq_id : m.policy_id + "#" + m.section_number;
+    if (doc._id !== id + (m.locale === "en" ? "@en" : "") || ids.has(doc._id)) {
+      throw new Error("ID incompatible o duplicado en " + coleccion + ": " + doc._id);
+    }
+    ids.add(doc._id);
+    if (coleccion === "policy") politicas.add(m.policy_id);
+  }
+  if (ids.size !== cantidad * 2 || (coleccion === "policy" && politicas.size !== 55) ||
+      documentos.some(d => !ids.has(d._id.split("@")[0]) || !ids.has(d._id.split("@")[0] + "@en"))) {
+    throw new Error("Corpus bilingüe incompleto en " + coleccion);
+  }
+}
+
+comprobarCorpus(rawFaqs, "faq", 87);
+comprobarCorpus(rawPolicies, "policy", 227);
 const faqs = rawFaqs.map(prepararFaqBson);
 const policies = rawPolicies.map(prepararPolicyBson);
 
@@ -85,29 +107,29 @@ try {
     coleccionActual = "faq";
     for (const doc of faqs) {
       documentoActual = doc._id;
-      const res = baseSesion.faq.replaceOne({ _id: doc._id }, doc, { upsert: true });
+      const res = baseSesion.faq.replaceOne({ _id: doc._id, "metadata.locale": doc.metadata.locale }, doc, { upsert: true });
       if (res.upsertedCount > 0) {
         faqInsertados += 1;
       } else {
         faqReemplazados += 1;
       }
     }
-    documentoActual = "<depuración de FAQs obsoletas fuera de PDF>";
-    const delFaq = baseSesion.faq.deleteMany({ _id: { $nin: faqIds } });
+    documentoActual = "<depuración de FAQs obsoletas fuera del corpus>";
+    const delFaq = baseSesion.faq.deleteMany({ "metadata.locale": { $in: ["es", "en"] }, _id: { $nin: faqIds } });
     faqEliminados = delFaq.deletedCount;
 
     coleccionActual = "policy";
     for (const doc of policies) {
       documentoActual = doc._id;
-      const res = baseSesion.policy.replaceOne({ _id: doc._id }, doc, { upsert: true });
+      const res = baseSesion.policy.replaceOne({ _id: doc._id, "metadata.locale": doc.metadata.locale }, doc, { upsert: true });
       if (res.upsertedCount > 0) {
         policyInsertados += 1;
       } else {
         policyReemplazados += 1;
       }
     }
-    documentoActual = "<depuración de secciones de política fuera de PDF>";
-    const delPolicy = baseSesion.policy.deleteMany({ _id: { $nin: policyIds } });
+    documentoActual = "<depuración de secciones de política fuera del corpus>";
+    const delPolicy = baseSesion.policy.deleteMany({ "metadata.locale": { $in: ["es", "en"] }, _id: { $nin: policyIds } });
     policyEliminados = delPolicy.deletedCount;
   }
   sesion.commitTransaction();
@@ -132,95 +154,44 @@ sesion.endSession();
 
 const base = db.getSiblingDB(NOMBRE_BASE);
 
-function sondaVectorial(campo, muestra) {
-  return AUTOEMBED_CARGA
-    ? { path: "content", query: { text: "devolución de compras en línea" } }
-    : { path: campo, queryVector: muestra };
+function sincronizada(nombre, documentos, status, locale) {
+  const col = base.getCollection(nombre);
+  const activos = documentos.filter(d => d.metadata.locale === locale && d.metadata.status === status);
+  const filtro = { "metadata.locale": locale, "metadata.status": status };
+  const texto = col.aggregate([
+    { $search: { index: nombre + "_search_index", compound: { filter: [
+      { equals: { path: "metadata.status", value: status } },
+      { equals: { path: "metadata.locale", value: locale } },
+    ] } } },
+    { $count: "n" },
+  ]).toArray();
+  if (!activos.length || texto[0]?.n !== activos.length || col.countDocuments(filtro) !== activos.length) return false;
+  const campo = nombre + "_embedding";
+  const muestra = AUTOEMBED_CARGA
+    ? { path: "content", query: { text: locale === "en" ? "returning an online purchase" : "devolución de compras en línea" } }
+    : { path: campo, queryVector: activos[0][campo] };
+  const resultados = col.aggregate([
+    { $vectorSearch: { index: nombre + "_vector_index", ...muestra, numCandidates: 20, limit: 1, filter: filtro } },
+    { $project: { "metadata.locale": 1 } },
+  ]).toArray();
+  return resultados.length === 1 && resultados[0].metadata.locale === locale;
 }
 
 function esperarIndicesSincronizados(segundosMax) {
-  const esperadosFaqActivos = base.faq.countDocuments({ "metadata.status": "activo" });
-  const esperadosPolicyActivos = base.policy.countDocuments({ "metadata.status": "active" });
-  const vectorMuestraFaq = faqs[0].faq_embedding;
-  const vectorMuestraPolicy = policies[0].policy_embedding;
-
-  // Breve pausa inicial para que mongot consuma el oplog de la transacción recién confirmada.
-  sleep(2000);
-
   for (let intento = 0; intento < segundosMax / 2; intento++) {
-    const idxFaq = base.faq.getSearchIndexes();
-    const idxPol = base.policy.getSearchIndexes();
-    const todos = [...idxFaq, ...idxPol];
-    const indicesListos =
-      todos.length === 4 && todos.every((x) => x.queryable === true && x.status === "READY");
-
-    if (indicesListos) {
-      try {
-        const txtFaq = base.faq
-          .aggregate([
-            {
-              $search: {
-                index: "faq_text_index",
-                equals: { path: "metadata.status", value: "activo" },
-              },
-            },
-            { $count: "n" },
-          ])
-          .toArray();
-        const txtPol = base.policy
-          .aggregate([
-            {
-              $search: {
-                index: "policy_text_index",
-                equals: { path: "metadata.status", value: "active" },
-              },
-            },
-            { $count: "n" },
-          ])
-          .toArray();
-        const vecFaq = base.faq
-          .aggregate([
-            {
-              $vectorSearch: {
-                index: "faq_vector_index",
-                ...sondaVectorial("faq_embedding", vectorMuestraFaq),
-                numCandidates: 20,
-                limit: 1,
-                filter: { "metadata.status": "activo" },
-              },
-            },
-          ])
-          .toArray();
-        const vecPol = base.policy
-          .aggregate([
-            {
-              $vectorSearch: {
-                index: "policy_vector_index",
-                ...sondaVectorial("policy_embedding", vectorMuestraPolicy),
-                numCandidates: 20,
-                limit: 1,
-                filter: { "metadata.status": "active" },
-              },
-            },
-          ])
-          .toArray();
-
-        const nFaq = txtFaq.length > 0 ? txtFaq[0].n : 0;
-        const nPol = txtPol.length > 0 ? txtPol[0].n : 0;
-
-        if (
-          nFaq === esperadosFaqActivos &&
-          nPol === esperadosPolicyActivos &&
-          vecFaq.length >= 1 &&
-          vecPol.length >= 1
-        ) {
-          return true;
-        }
-      } catch (_) {
-        // Si el índice aún se está inicializando en mongot, reintentar.
-      }
-    }
     sleep(2000);
+    const listos = ["faq", "policy"].every(nombre => {
+      const indices = base.getCollection(nombre).getSearchIndexes();
+      return ["search", "vector"].every(tipo =>
+        indices.some(i => i.name === nombre + "_" + tipo + "_index" && i.queryable && i.status === "READY"));
+    });
+    if (!listos) continue;
+    try {
+      if (["es", "en"].every(locale => sincronizada("faq", faqs, "activo", locale) &&
+          sincronizada("policy", policies, "active", locale))) return true;
+    } catch (_) {
+      // mongot puede estar procesando la transacción recién confirmada.
+    }
   }
   return false;
 }

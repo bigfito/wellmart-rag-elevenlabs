@@ -1,0 +1,35 @@
+ID de política: POL-USO-002
+Nombre: Storage and Exposure to Heat or Cold
+Tipo: policy
+Categoría: product_safety
+Subcategoría: thermal storage
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Product Quality and Safety Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-USO-001, POL-INGR-001, POL-DEVO-007, POL-ENVI-004
+Estado: active
+
+Sección 1. Recommended storage conditions between 15 °C and 25 °C
+To preserve the fragrance profile, texture, and safe stability of all Wellmart Cuidado corporal, Fragancia, and Hogar products, you must store them in a cool, dry, ventilated indoor location at a constant temperature between 15 °C and 25 °C. Avoid leaving creams, balms, mists, diffusers, or candles exposed to direct sunlight near windows, inside parked cars, near heaters, or in bathrooms with excessive steam, and always close their lids firmly after each use.
+
+Sección 2. Physical effects of intense heat or extreme cold
+Prolonged exposure above 25 °C can soften or partially melt home candle waxes and balms, alter the citrus or floral notes of scented mists, and separate the emulsion of creams and lotions. Temperatures near or below freezing can thicken or cloud shower gels and room diffusers and cause thermal contraction or cracks in glass containers; never attempt to heat a cold candle or container with boiling water or in an oven.
+
+Sección 3. Products received melted or frozen during shipping
+If, upon opening your home delivery package, you observe that a candle, cream, balm, mist, or diffuser arrived melted, frozen, spilled, or separated into phases due to extreme temperatures during transport by Centro Envíos, Andes Express, or Rio Guía, the incident is covered as damage in transit. You have 30 calendar days from the delivery date to report it with photographs at soporte.wellmart.example, soporte@wellmart.example, or the physical store in your country, receiving a free return label and a net refund or replacement.
+
+Sección 4. Exclusion of damage caused by improper storage after delivery
+Changes in smell, color, consistency, or shape caused after delivery by leaving the item in the sun, inside a closed vehicle, near stoves, or exposed to humidity or domestic freezing outside the recommended range of 15 °C to 25 °C do not qualify as a defective product or damage in transit. Claims are also not accepted for home candles whose containers show soot or overheating caused by failing to trim the wick to 6 mm or exceeding 4 continuous hours of burning.

@@ -1,0 +1,35 @@
+ID de política: POL-PRIV-003
+Nombre: Rights Regarding Personal Data
+Tipo: terms
+Categoría: privacy
+Subcategoría: data subject rights
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Privacy and Compliance Office
+Tipo de fuente: official_policy
+Nivel de autoridad: 2
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PRIV-001, POL-PRIV-002, POL-ATEN-002, POL-FIDE-006
+Estado: active
+
+Sección 1. Rights of access, correction, deletion, and objection
+As a registered Wellmart customer in Mexico, Colombia, Peru, Chile, Argentina, Spain, or Portugal, you have the right at any time to know what personal data the company holds about your profile, request correction of inaccurate or outdated information, request deletion of your digital account and saved preferences, or object to the use of your data for nonessential commercial purposes. Routine updates to your phone number and address book are also immediately available from your profile at tienda.wellmart.example.
+
+Sección 2. Official request channel and response time of 15 business days
+To formally exercise your rights of access, rectification, deletion, or objection, you must send your request from the email address associated with your profile to privacidad@wellmart.example, or ask at soporte.wellmart.example for the operator to route your case to Privacy and Personal Data. To prevent third parties from accessing or deleting your information, the team validates account ownership and issues a formal resolution at no charge within a maximum of 15 business days from complete receipt of the request.
+
+Sección 3. Effects of account deletion and accounting block for 5 years
+When you request deletion of your account and it is confirmed that you have no orders in transit or refunds pending resolution, Wellmart deletes your digital access, stored preferences, active address book, and Círculo Aura membership within a maximum of 15 business days, with definitive loss of points. Historical transactional records of orders, lines, payments, and returns are not destroyed immediately; instead, they remain blocked from commercial use for 5 years exclusively for accounting support, internal audit, and warranty handling.
+
+Sección 4. Immutability of historical addresses on previous orders
+Correcting or deleting an address in your current customer address book updates only the options available for future orders and does not rewrite the historical copy of the address printed on orders already shipped or delivered, since that record certifies the actual destination where dispatch was executed. Once the 5-year blocked accounting retention period following account deletion has elapsed, personal data associated with those historical records is definitively anonymized.

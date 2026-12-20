@@ -1,0 +1,35 @@
+ID de política: POL-PEDI-002
+Nombre: Order Modification and Cancellation
+Tipo: policy
+Categoría: orders
+Subcategoría: changes and cancellations
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Operations and Logistics Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PEDI-001, POL-ENVI-003, POL-ENVI-005, POL-DEVO-008
+Estado: active
+
+Sección 1. Inability to modify items, quantities, or coupons
+Once your order has been created with a WM-XXXX order number, the system does not allow you to add or remove products, alter the requested quantities, change the selected payment method, or retroactively apply a promotional code or Bono Aura that you forgot to enter at checkout. The only specific modification permitted before preparation is correction of errors in the delivery address within the same country through customer support; for any other product or promotion adjustment, you must cancel the order if it is still eligible and create a new one.
+
+Sección 2. Cancellation window for orders with home delivery
+For purchases with standard home delivery, you can request a full cancellation at no cost only while your order is received or paid, before the warehouse begins packing. Once the order changes to preparing or shipped with an assigned carrier, it can no longer be canceled in transit; in that case, you must wait for the package to be delivered to your home and then arrange a return within 30 calendar days following receipt.
+
+Sección 3. Cancellation for store pickup and counter orders
+If you purchased online with store pickup in Mexico, Colombia, Peru, Chile, or Spain, you can cancel the order without penalty at any time before physically collecting it at the branch, even when it already appears as ready for pickup. For in-person counter purchases at a point of sale, cancellation is available only at the same store while the order remains paid and the items have not yet been physically handed to you; once counter delivery is recorded, any withdrawal is processed as an in-store return.
+
+Sección 4. Effects on payment when canceling an eligible order
+When an order is canceled within the permitted window, it permanently changes to canceled with no recorded delivery date. If payment was still pending, the transaction is voided without any charge being made. If card payment was only preauthorized, the issuing bank releases the hold within 3 to 5 business days. If the amount had already been captured by card, PayPal, gift card, or cash in-store, Wellmart issues a refund for the full amount charged within 1 to 3 calendar days.

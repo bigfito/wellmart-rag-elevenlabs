@@ -1,0 +1,35 @@
+ID de política: POL-PAGO-003
+Nombre: Billing and Charge Incidents
+Tipo: policy
+Categoría: payments
+Subcategoría: inquiries and unrecognized charges
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Finance and Payments Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: sí
+Políticas relacionadas: POL-PAGO-002, POL-DEVO-008, POL-SEGU-002, POL-ATEN-002
+Estado: active
+
+Sección 1. Window of 30 calendar days to report errors or duplicate charges
+If you identify a difference on your statement between your WM-XXXX order total and the amount captured, or detect two captured charges with different authorization references for the same purchase, you have 30 calendar days from the transaction date to report it at soporte.wellmart.example or soporte@wellmart.example. You must first determine whether one of the entries is only a temporary hold in authorized status, which is released automatically within 3 to 5 business days and does not constitute a double charge.
+
+Sección 2. Verification and refund of confirmed duplicate charges
+When customer support verifies through the authorization references that two definitive charges were actually captured for a single order, or that a payment associated with a canceled purchase attempt without delivery was captured, the operator escalates the accounting evidence to Operations and Refund Supervisors at supervision@wellmart.example for resolution within a maximum of 2 business days. Once the excess charge is validated, Wellmart issues a full refund of the duplicate charge to the same original payment method within 1 to 3 calendar days.
+
+Sección 3. Purchase receipts and order tax details
+For every order confirmed at tienda.wellmart.example or at the five company-owned physical stores, Wellmart provides a detailed receipt in the country's local currency with prices and shipping costs that already include applicable taxes. If you need your purchase receipt resent or need to correct tax identification information within the same month as the transaction in countries that allow it, you can request this at soporte@wellmart.example by providing your WM-XXXX order number and registered email address; this does not allow the items, amounts, or actual sale dates to be altered.
+
+Sección 4. Mandatory escalation for unrecognized charges or possible fraud
+If you report a charge in Wellmart's name on your credit or debit card or PayPal account that you do not recognize making, neither the copilot nor the frontline operator attempts to resolve the case through the ordinary process. The operator immediately records the date, amount, and currency of the transaction, recommends that you notify your issuing bank or PayPal as a precaution, and must escalate the report to Security and Fraud Prevention at seguridad@wellmart.example, a team that provides an initial response within a maximum of 4 hours and blocks any compromised account.

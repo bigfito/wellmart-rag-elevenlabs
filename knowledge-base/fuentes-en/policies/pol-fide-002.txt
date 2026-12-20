@@ -1,0 +1,35 @@
+ID de política: POL-FIDE-002
+Nombre: Enrollment, Eligibility, and Account Management
+Tipo: policy
+Categoría: loyalty
+Subcategoría: member account
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente: Círculo Aura member
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial and Loyalty Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-FIDE-001, POL-FIDE-003, POL-FIDE-006, POL-PRIV-001
+Estado: active
+
+Sección 1. Eligibility requirements and limit of one account per person
+All individuals aged 18 or older who reside in Mexico, Colombia, Peru, Chile, Argentina, Spain, or Portugal and have an identified Wellmart customer profile can enroll in Círculo Aura at no cost. Legal entities, resellers, and commercial distributors are not eligible. Each person may maintain only 1 active Círculo Aura account linked to a single email address; opening multiple accounts to duplicate vouchers or birthday benefits violates the program rules.
+
+Sección 2. Enrollment channels online and in physical stores
+You can register for Círculo Aura membership at any time from your profile at tienda.wellmart.example in all seven countries, or request free enrollment at the counter of any of the five company-owned physical stores when making a purchase in Mexico City, Bogotá, Lima, Santiago, or Madrid. In Argentina and Portugal, enrollment is completed exclusively at tienda.wellmart.example. Membership takes effect immediately for orders you register from that moment onward and does not credit points for purchases made before your enrollment date.
+
+Sección 3. Membership tiers Nivel Brisa and Nivel Esencia
+When you enroll, you automatically enter Nivel Brisa, which covers 0 to 499 base Puntos Aura accumulated in a calendar year and grants you ordinary earning plus the annual birthday benefit. When you reach 500 base Puntos Aura or more within the same calendar year, you advance to Nivel Esencia, which grants you a permanent additional 25% bonus on the base points for each purchase, 24 hours of early access to seasonal collections, and an enhanced birthday benefit for the rest of the year and the entire following calendar year.
+
+Sección 4. Updating personal information and birthday
+You can update your name, phone number, communication preferences, and address book from your profile at tienda.wellmart.example or by requesting assistance at soporte.wellmart.example. To receive the Círculo Aura annual birthday incentive, you must register your date of birth in your account at least 30 calendar days before the first day of your birthday month; once saved, your date of birth cannot be modified through self-service, and any correction for a data-entry error requires contacting soporte@wellmart.example and presenting government-issued ID.

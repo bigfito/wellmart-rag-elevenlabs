@@ -1,0 +1,35 @@
+ID de política: POL-PAGO-002
+Nombre: Payment Authorization, Decline, and Capture
+Tipo: policy
+Categoría: payments
+Subcategoría: payment processing
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Finance and Payments Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-PAGO-001, POL-PAGO-003, POL-PEDI-001, POL-PEDI-002
+Estado: active
+
+Sección 1. Payment status cycle from pending to captured
+Each payment record associated with an order evolves through defined statuses. It appears as pending when the order has just been created and the payment provider's confirmation has not yet concluded; changes to authorized when the institution issuing your credit or debit card approves and provisionally reserves the amount without transferring it yet; and becomes captured when Wellmart executes the definitive charge with the payment date and time recorded, an essential requirement for the order to advance to preparation and delivery.
+
+Sección 2. Release of bank holds for uncompleted orders
+A preauthorization in authorized status temporarily appears in your credit or debit card activity as a held balance, but it does not constitute a charge captured by Wellmart. If your order is canceled before payment is captured or fails initial validation, Wellmart immediately voids the capture request and your issuing bank automatically releases the held amount within 3 to 5 business days. If the order is canceled while payment remains pending, no hold or charge is generated.
+
+Sección 3. Common reasons for decline and safe purchase retry
+When a credit or debit card or PayPal payment is declined during checkout at tienda.wellmart.example, the order does not advance to preparation or reserve inventory. The decline usually results from insufficient funds, daily limits for electronic purchases set by your financial institution, errors in the validation details entered, or preventive blocks by the issuer; due to banking confidentiality, Wellmart does not receive your bank's internal details, so we recommend checking with your institution or completing a new order with another accepted payment method.
+
+Sección 4. Safeguarding references without storing sensitive card data
+To protect your financial information for online and physical-store purchases, Wellmart's order systems never store your full credit or debit card number, the CVV security code, or the card's expiration date. Charge validation is processed through certified payment gateways, and Wellmart retains only the payment method used, amount, charge status, timestamp of the captured payment, and alphanumeric authorization reference to handle inquiries or process subsequent refunds.

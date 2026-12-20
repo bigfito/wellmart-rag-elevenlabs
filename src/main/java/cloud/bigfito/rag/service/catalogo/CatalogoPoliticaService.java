@@ -7,10 +7,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
 import cloud.bigfito.rag.model.catalogo.CriteriosPolitica;
 import cloud.bigfito.rag.model.catalogo.DireccionCatalogo;
@@ -138,7 +138,7 @@ public class CatalogoPoliticaService {
         if (criterios.orden() == OrdenPolitica.RELEVANCIA) {
             return List.copyOf(filas);
         }
-        Collator collator = Collator.getInstance(Locale.forLanguageTag("es"));
+        Collator collator = Collator.getInstance(Mensajes.idioma());
         List<Hit> copia = new ArrayList<>(filas);
         copia.sort(Comparator.comparing((Hit hit) -> clave(hit, criterios), (a, b) -> comparar(a, b, criterios, collator))
                 .thenComparing(hit -> hit.ficha() == null ? "" : hit.ficha().id()));

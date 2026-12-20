@@ -12,8 +12,8 @@ from migration.inventario import capturar, conciliar
 
 _LOG = logging.getLogger(__name__)
 _INDICES = {
-    "faq": {"faq_text_index", "faq_vector_index"},
-    "policy": {"policy_text_index", "policy_vector_index"},
+    "faq": {"faq_search_index", "faq_vector_index"},
+    "policy": {"policy_search_index", "policy_vector_index"},
     "session": {"session_text_index", "session_vector_index"},
     "customer_memory": {"memory_vector_index"},
 }

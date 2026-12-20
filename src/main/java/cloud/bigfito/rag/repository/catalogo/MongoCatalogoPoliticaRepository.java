@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.catalogo.DireccionCatalogo;
 import cloud.bigfito.rag.model.catalogo.DocumentoPolitica;
 import cloud.bigfito.rag.model.catalogo.FilaPolitica;
@@ -27,9 +28,15 @@ import org.springframework.stereotype.Repository;
 public class MongoCatalogoPoliticaRepository {
 
     static final String COLECCION = "policy";
-    private static final AggregationOptions OPCIONES = AggregationOptions.builder()
-            .collation(Collation.of("es").numericOrdering(true))
-            .build();
+    private static AggregationOptions opciones() {
+        return AggregationOptions.builder()
+                .collation(Collation.of(Mensajes.idioma().getLanguage()).numericOrdering(true)).build();
+    }
+
+    private static Document porIdioma() {
+        return new Document("metadata.locale", Mensajes.idioma().getLanguage());
+    }
+
     private final MongoTemplate mongoTemplate;
 
     public MongoCatalogoPoliticaRepository(MongoTemplate mongoTemplate) {
@@ -37,7 +44,8 @@ public class MongoCatalogoPoliticaRepository {
     }
 
     public PaginaPoliticas listar(OrdenPolitica orden, DireccionCatalogo direccion, int pagina, int tamano, java.time.LocalDate hoy) {
-        List<Document> conteo = agregar(List.of(new Document("$group", new Document("_id", "$metadata.policy_id")),
+        List<Document> conteo = agregar(List.of(new Document("$match", porIdioma()),
+                new Document("$group", new Document("_id", "$metadata.policy_id")),
                 new Document("$count", "n")));
         long total = conteo.isEmpty() ? 0 : numero(conteo.getFirst(), "n");
         if (total == 0) {
@@ -53,7 +61,7 @@ public class MongoCatalogoPoliticaRepository {
 
     public Optional<DocumentoPolitica> buscarPorId(String id) {
         List<Document> secciones = agregar(List.of(
-                new Document("$match", new Document("metadata.policy_id", id)),
+                new Document("$match", porIdioma().append("metadata.policy_id", id)),
                 new Document("$sort", new Document("metadata.section_number", 1).append("_id", 1)),
                 new Document("$project", proyeccionSeccion())
         ));
@@ -68,21 +76,21 @@ public class MongoCatalogoPoliticaRepository {
             return List.of();
         }
         String hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Mexico_City")).toString();
-        List<Document> etapas = new ArrayList<>(etapasGrupo(hoy));
-        etapas.add(new Document("$match", new Document("_id", new Document("$in", List.copyOf(ids)))));
-        return agregar(etapas).stream().map(MongoCatalogoPoliticaRepository::mapearFila).toList();
+        Document filtro = porIdioma().append("metadata.policy_id", new Document("$in", List.copyOf(ids)));
+        return agregar(etapasGrupo(hoy, filtro)).stream().map(MongoCatalogoPoliticaRepository::mapearFila).toList();
     }
 
     List<Document> etapasListado(OrdenPolitica orden, DireccionCatalogo direccion, int salto, int limite, java.time.LocalDate hoy) {
-        List<Document> etapas = new ArrayList<>(etapasGrupo(hoy.toString()));
+        List<Document> etapas = new ArrayList<>(etapasGrupo(hoy.toString(), porIdioma()));
         etapas.add(new Document("$sort", orden(orden, direccion)));
         etapas.add(new Document("$skip", salto));
         etapas.add(new Document("$limit", limite));
         return etapas;
     }
 
-    private List<Document> etapasGrupo(String hoy) {
-        return List.of(new Document("$group", grupo()), new Document("$set", etiquetas(hoy)));
+    private List<Document> etapasGrupo(String hoy, Document filtro) {
+        return List.of(new Document("$match", filtro),
+                new Document("$group", grupo()), new Document("$set", etiquetas(hoy)));
     }
 
     private static Document grupo() {
@@ -109,13 +117,13 @@ public class MongoCatalogoPoliticaRepository {
                 new Document("$eq", List.of("$estado", "active")),
                 new Document("$or", List.of(sinDesde, new Document("$lte", List.of("$desde", hoy)))),
                 new Document("$or", List.of(sinHasta, new Document("$gte", List.of("$hasta", hoy))))));
-        Document ordenEstado = new Document("$cond", List.of(vigente, "Vigente",
-                new Document("$cond", List.of(new Document("$eq", List.of("$estado", "active")), "No vigente",
-                        interruptor("$estado", TextosPolitica.ESTADOS)))));
+        Document ordenEstado = new Document("$cond", List.of(vigente, Mensajes.texto("vigencia.activo"),
+                new Document("$cond", List.of(new Document("$eq", List.of("$estado", "active")), Mensajes.texto("vigencia.noVigente"),
+                        interruptor("$estado", TextosPolitica.estados())))));
         return new Document("ordenCategoria", new Document("$concat", List.of(
-                        interruptor("$categoria", TextosPolitica.CATEGORIAS), " ",
+                        interruptor("$categoria", TextosPolitica.categorias()), " ",
                         new Document("$ifNull", List.of("$subcategoria", "")))))
-                .append("ordenTipo", interruptor("$tipo", TextosPolitica.TIPOS))
+                .append("ordenTipo", interruptor("$tipo", TextosPolitica.tipos()))
                 .append("ordenEstado", ordenEstado)
                 .append("finAusente", new Document("$cond", List.of(sinHasta, 1, 0)));
     }
@@ -161,7 +169,7 @@ public class MongoCatalogoPoliticaRepository {
 
     private List<Document> agregar(List<Document> etapas) {
         List<AggregationOperation> operaciones = etapas.stream().<AggregationOperation>map(etapa -> contexto -> etapa).toList();
-        return mongoTemplate.aggregate(Aggregation.newAggregation(operaciones).withOptions(OPCIONES), COLECCION, Document.class)
+        return mongoTemplate.aggregate(Aggregation.newAggregation(operaciones).withOptions(opciones()), COLECCION, Document.class)
                 .getMappedResults();
     }
 

@@ -7,6 +7,9 @@
 (function () {
   "use strict";
 
+  var t = window.WellmartI18n || ((clave, respaldo, ...valores) =>
+    respaldo.replace(/\{(\d+)\}/g, (_, i) => valores[i]));
+
   var panel = document.getElementById("panel-evidencia");
   var hiloChat = document.getElementById("chat-panel");
   var lateral = document.querySelector(".lateral");
@@ -49,8 +52,8 @@
     // El mismo SKU puede tener otro precio en otro turno o país. No buscarlo en otras tarjetas.
     if (cita.dataset.producto === "true") {
       return {
-        producto: true, identificador: cita.dataset.cite, titulo: "Producto del catálogo",
-        citaTextual: cita.dataset.citaTextual || "Este turno solo conserva la referencia del producto."
+        producto: true, identificador: cita.dataset.cite, titulo: t("evidencia.producto", "Producto del catálogo"),
+        citaTextual: cita.dataset.citaTextual || t("evidencia.referencia", "Este turno solo conserva la referencia del producto.")
       };
     }
     var clave = window.CSS.escape(cita.dataset.cite);
@@ -65,7 +68,7 @@
     var cuerpo = crear("blockquote");
     var fragmento = datos.fragmento || "";
     var textual = datos.citaTextual || "";
-    var inicio = textual ? fragmento.toLocaleLowerCase("es").indexOf(textual.toLocaleLowerCase("es")) : -1;
+    var inicio = textual ? fragmento.toLocaleLowerCase(document.documentElement?.lang || "es").indexOf(textual.toLocaleLowerCase(document.documentElement?.lang || "es")) : -1;
     if (inicio >= 0) {
       cuerpo.append(fragmento.slice(0, inicio), crear("mark", "", fragmento.slice(inicio, inicio + textual.length)),
         fragmento.slice(inicio + textual.length));
@@ -77,7 +80,7 @@
   }
 
   function enlaceFicha(datos) {
-    var enlace = crear("a", "", "Ver ficha completa");
+    var enlace = crear("a", "", t("evidencia.ficha", "Ver ficha completa"));
     enlace.href = "#fuente-" + datos.cite;
     enlace.dataset.cite = datos.cite;
     enlace.dataset.ficha = "";
@@ -89,14 +92,14 @@
     var articulo = crear("article", "pasaje");
     var referencia = crear("p", "pasaje-referencia");
     referencia.append(crear("span", "mono", datos.identificador || ""));
-    if (!datos.producto) { referencia.append(crear("span", "", datos.vigencia || "Vigencia no registrada")); }
-    var titulo = crear("h2", "", (datos.seccion || "").replace(/^Sección \d+: /, "") || datos.titulo || "Detalle de fuente");
+    if (!datos.producto) { referencia.append(crear("span", "", datos.vigencia || t("evidencia.sinVigencia", "Vigencia no registrada"))); }
+    var titulo = crear("h2", "", (datos.seccion || "").replace(/^(?:Sección|Section) \d+: /, "") || datos.titulo || t("fuente.detalle", "Detalle de fuente"));
     articulo.append(referencia, titulo);
     if (datos.seccion && datos.titulo) { articulo.append(crear("p", "pasaje-documento", datos.titulo)); }
     articulo.append(pasajeMarcado(datos));
     if (!datos.producto) {
       var pie = crear("div", "pasaje-pie");
-      pie.append(crear("span", "", "Verificada: " + (datos.verificacion || "No registrado").replace(/ \(.*\)$/, "")), enlaceFicha(datos));
+      pie.append(crear("span", "", t("evidencia.verificada", "Verificada: {0}", (datos.verificacion || t("campo.sinRegistro", "No registrado")).replace(/ \(.*\)$/, ""))), enlaceFicha(datos));
       articulo.append(pie);
     }
     panel.replaceChildren(articulo);
@@ -107,7 +110,7 @@
     var textual = crear("span");
     textual.append(crear("mark", "", datos.citaTextual || datos.fragmento || ""));
     bloque.append(crear("b", "", datos.producto ? datos.identificador :
-      (datos.seccion || "").replace(/^Sección \d+: /, "") || datos.titulo || ""), textual);
+      (datos.seccion || "").replace(/^(?:Sección|Section) \d+: /, "") || datos.titulo || ""), textual);
     if (!datos.producto) { bloque.append(enlaceFicha(datos)); }
     cita.setAttribute("aria-expanded", "true");
     cita.after(bloque);
@@ -154,7 +157,7 @@
     } else if (porOperador) {
       pintarEnLinea(cita, datos);
     }
-    if (porOperador) { anuncio.textContent = "Evidencia: " + (datos.identificador || "") + ". " + (datos.citaTextual || ""); }
+    if (porOperador) { anuncio.textContent = t("evidencia.anuncio", "Evidencia: {0}. {1}", datos.identificador || "", datos.citaTextual || ""); }
     programar();
   }
 
@@ -207,7 +210,7 @@
     var objetivo = confirmada || ultima;
     var primera = objetivo && objetivo.querySelector(".cite-inline[data-cite]");
     if (primera) { seleccionar(primera, false); }
-    else { vacio(ultima ? "El copiloto no citó fuentes en este turno." : "Cuando el copiloto responda, aquí verás el pasaje que respalda cada afirmación."); }
+    else { vacio(ultima ? t("evidencia.sinCitas", "El copiloto no citó fuentes en este turno.") : t("evidencia.vacia", "Cuando el copiloto responda, aquí verás el pasaje que respalda cada afirmación.")); }
   }
 
   /* Fase de captura: llega antes que interfaz.js, que abriría el diálogo. La ficha completa sí lo usa. */
@@ -226,7 +229,7 @@
         pestana.focus();
       }
       lateral.scrollTop = 0;
-      anuncio.textContent = "Memoria del cliente abierta.";
+      anuncio.textContent = t("evidencia.memoria", "Memoria del cliente abierta.");
       return;
     }
     var frase = objetivo.closest(".tiene-prueba");

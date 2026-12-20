@@ -1,0 +1,35 @@
+ID de política: POL-DEVO-010
+Nombre: Discounts, Promotions, and Free Items in a Refund
+Tipo: policy
+Categoría: returns
+Subcategoría: promotions in refunds
+Mercado: global
+Idioma: en
+Canal: all
+Tipo de cliente:
+Origen de la compra:
+Categoría de producto:
+Vigente desde: 2026-01-01
+Vigente hasta:
+Última verificación: 2026-12-10
+Versión: 1
+Sustituye a:
+Fuente: Wellmart Commercial Department
+Tipo de fuente: official_policy
+Nivel de autoridad: 1
+Sensible al tiempo: no
+Requiere escalamiento: no
+Políticas relacionadas: POL-DEVO-001, POL-DEVO-008, POL-PROM-002, POL-PROM-003
+Estado: active
+
+Sección 1. Refund cap based on the net amount actually paid
+When you return one or more units from an order line to which a commercial discount or promotional code was applied, the refund amount is always calculated from the net amount you actually paid after the discount, never from the undiscounted list price. If the line includes several units of the same item, the discount recorded on that line is divided proportionally among the units purchased, so that the sum of refunds for a line never exceeds the net amount originally charged for those products.
+
+Sección 2. Treatment of promotional codes after a return
+Promotional codes subject to a usage limit, such as the BIENVENIDA code for one use per registered customer, are considered used when the original order is confirmed and are not reactivated or reissued when you return the items for change of mind. If you make a new purchase after a voluntary return, you will pay the prices and promotions current on the new order date. Only when an entire order is returned for defective product, wrong product, or damage in transit can you ask support to escalate an equivalent promotional compensation to Operations and Refund Supervisors.
+
+Sección 3. Partial returns for quantity promotions and free items
+For purchases benefiting from automatic quantity promotions such as Trío Aromático 3x2, recorded on the order with the identifier TRIO3X2 when it includes 3 or more eligible units without another code and makes only the lowest-priced unit free per order, no refund can exceed the net amount charged for each line. If you return all eligible units in the order within 30 calendar days from delivery, you receive the total net amount paid. If you return only some units, each paid unit is refunded at its price and the free unit generates no refund. If the return is for change of mind and you keep fewer than 3 eligible units, the price of the free unit is deducted from the refund because the order no longer qualifies for the promotion.
+
+Sección 4. Impact of a return on the free shipping threshold
+If your original order reached your country's free standard shipping threshold thanks to the net subtotal of products purchased and you subsequently return some items for change of mind, Wellmart does not make retroactive shipping charges to your card or deduct additional logistics fees from the net amount of the returned line. Similarly, if you paid for standard shipping on the original order because your purchase did not reach the free threshold, that initial shipping cost is not refunded when you return some or all of the items for change of mind.

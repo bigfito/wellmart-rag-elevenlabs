@@ -3,6 +3,7 @@ package cloud.bigfito.rag.service.copiloto;
 import java.util.List;
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
 import cloud.bigfito.rag.model.copiloto.Escalamiento;
 import cloud.bigfito.rag.model.copiloto.MotivoEscalamiento;
@@ -47,7 +48,7 @@ public class DecisorEscalamiento {
 
         for (ResultadoFuente cita : citasVerificadas) {
             if (cita.requiereEscalamiento()) {
-                return Optional.of(conDestinoVerificado(MOTIVO_REVISION_HUMANA, destinoPorCita(cita.id())));
+                return Optional.of(conDestinoVerificado(Mensajes.texto("motivo.revision"), destinoPorCita(cita.id())));
             }
         }
         return Optional.empty();

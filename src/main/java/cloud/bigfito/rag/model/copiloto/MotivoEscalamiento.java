@@ -2,6 +2,8 @@ package cloud.bigfito.rag.model.copiloto;
 
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /**
  * Lista cerrada de situaciones que el copiloto no resuelve solo (RF-21). Cada motivo fija
  * el destino documentado en {@code POL-ATEN-002}; el destino solo se muestra si la sección
@@ -51,7 +53,8 @@ public enum MotivoEscalamiento {
 
     /** Frase fija del motivo. */
     public String motivo() {
-        return motivo;
+        return Mensajes.etiqueta(motivo, "motivo.fraude", "motivo.cargo", "motivo.cuenta", "motivo.salud",
+                "motivo.producto", "motivo.puntos", "motivo.pedido", "motivo.reembolso", "motivo.excepcion", "motivo.conflicto");
     }
 
     /** Sección que documenta el destino; {@code null} si el motivo no tiene destino. */
@@ -61,7 +64,7 @@ public enum MotivoEscalamiento {
 
     /** Equipo destino; {@code null} si el motivo no tiene destino. */
     public String equipo() {
-        return equipo;
+        return Mensajes.etiqueta(equipo, "motivo.seguridad", "motivo.calidad", "motivo.fidelidad", "motivo.operaciones");
     }
 
     /** Correo del equipo destino; {@code null} si el motivo no tiene destino. */

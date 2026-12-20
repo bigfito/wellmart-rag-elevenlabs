@@ -1,5 +1,7 @@
 package cloud.bigfito.rag.model.memoriacliente;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /**
  * Resultado de la decisión del operador sobre una propuesta de memoria (RF-04).
  *
@@ -15,7 +17,7 @@ public record ResultadoDecisionMemoria(DecisionMemoria decision, boolean yaEstab
             return ExcepcionMemoriaCliente.Codigo.PROPUESTA_YA_DECIDIDA.mensajeOperador();
         }
         return decision == DecisionMemoria.APROBADA
-                ? "Memoria guardada con tu aprobación."
-                : "Propuesta descartada. No se guardó ningún dato en la memoria del cliente.";
+                ? Mensajes.texto("memoria.guardada")
+                : Mensajes.texto("memoria.descartadaAviso");
     }
 }

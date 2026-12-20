@@ -1,5 +1,7 @@
 package cloud.bigfito.rag.service.memoria;
 
+import java.util.Locale;
+import cloud.bigfito.rag.model.Mensajes;
 import java.net.http.HttpTimeoutException;
 import java.time.Clock;
 import java.time.Duration;
@@ -2388,5 +2390,19 @@ class TurnosMemoriaTests {
                 return instancia;
             }
         };
+    }
+
+    @Test
+    void tituloConservaLaPrimeraPreguntaEnInglesAunqueElSiguienteTurnoCambieDeIdioma() {
+        Session sesion = memoriaService.asegurarConversacionActiva(null, "maria.lopez", null);
+        String primera = "Where is my order WM-0010?";
+        Mensajes.conIdioma(Locale.US, () -> {
+            memoriaService.asignarTituloSiFalta(sesion.id(), primera);
+            assertThat(ConversacionMemoriaService.esPreguntaDeSeguimiento("What if it was already opened?")).isTrue();
+            return null;
+        });
+        memoriaService.asignarTituloSiFalta(sesion.id(), "¿Y cuál es la guía?");
+        assertThat(sessionService.findById(sesion.id()).metadata()).containsEntry("title", primera);
+        verify(embeddingsService, times(1)).vectorizarDocumento(primera);
     }
 }

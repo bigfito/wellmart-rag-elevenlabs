@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.service.memoriacliente.FiltroPrivacidadMemoria;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -34,6 +35,12 @@ public class ResumenLocalConversacion implements CompactionSummarizer {
     static final int MAX_PARES_RECIENTES = 8;
     static final int MAX_CARACTERES_POR_TEXTO = 160;
 
+    private static boolean ingles() {
+        return java.util.Locale.ENGLISH.equals(Mensajes.idioma());
+    }
+
+    private static final String PRIMERA_EN = "First operator question: ";
+    private static final String PAR_EN = "- Operator: ";
     private static final String PREFIJO_PRIMERA = "Primera pregunta del operador: ";
     private static final String PREFIJO_PAR = "- Operador: ";
     /**
@@ -144,12 +151,14 @@ public class ResumenLocalConversacion implements CompactionSummarizer {
             pares.removeFirst();
         }
 
-        StringBuilder sb = new StringBuilder(ENCABEZADO);
+        StringBuilder sb = new StringBuilder(ingles()
+                ? "Earlier turns without personal data. Use only current sources and tools to verify rules, time frames, amounts and status."
+                : ENCABEZADO);
         if (primeraLinea != null) {
             sb.append('\n').append(primeraLinea);
         }
         if (!pares.isEmpty()) {
-            sb.append('\n').append("Turnos anteriores:");
+            sb.append('\n').append(ingles() ? "Earlier turns:" : "Turnos anteriores:");
             for (String par : pares) {
                 if (sb.length() + par.length() + 1 > MAX_CARACTERES_RESUMEN) {
                     break;
@@ -162,7 +171,7 @@ public class ResumenLocalConversacion implements CompactionSummarizer {
             texto = texto.substring(0, MAX_CARACTERES_RESUMEN);
         }
         return List.of(
-                new UserMessage("¿Qué se habló en los turnos anteriores de esta conversación?"),
+                new UserMessage(ingles() ? "What was discussed in earlier turns?" : "¿Qué se habló en los turnos anteriores de esta conversación?"),
                 new AssistantMessage(texto));
     }
 
@@ -222,6 +231,7 @@ public class ResumenLocalConversacion implements CompactionSummarizer {
             if (respuesta != null) {
                 return lineaPrimeraPregunta(pregunta, respuesta);
             }
+            if (ingles()) return PRIMERA_EN + "“" + recortar(pregunta) + "”. No verified reply in that turn.";
             return PREFIJO_PRIMERA + "«" + recortar(pregunta) + "». Sin respuesta verificada en ese turno.";
         }
         return null;
@@ -264,7 +274,7 @@ public class ResumenLocalConversacion implements CompactionSummarizer {
 
     private static String primeraLineaPrevia(List<SessionEvent> priorSummary) {
         for (String linea : lineasDelResumenPrevio(priorSummary)) {
-            if (linea.startsWith(PREFIJO_PRIMERA)) {
+            if (linea.startsWith(PREFIJO_PRIMERA) || linea.startsWith(PRIMERA_EN)) {
                 return linea;
             }
         }
@@ -274,7 +284,7 @@ public class ResumenLocalConversacion implements CompactionSummarizer {
     private static List<String> paresPrevios(List<SessionEvent> priorSummary) {
         List<String> pares = new ArrayList<>();
         for (String linea : lineasDelResumenPrevio(priorSummary)) {
-            if (linea.startsWith(PREFIJO_PAR)) {
+            if (linea.startsWith(PREFIJO_PAR) || linea.startsWith(PAR_EN)) {
                 pares.add(linea);
             }
         }
@@ -297,10 +307,12 @@ public class ResumenLocalConversacion implements CompactionSummarizer {
     }
 
     private static String lineaPrimeraPregunta(String pregunta, String respuesta) {
+        if (ingles()) return PRIMERA_EN + "“" + recortar(pregunta) + "”. Copilot reply: “" + recortar(respuesta) + "”.";
         return PREFIJO_PRIMERA + "«" + recortar(pregunta) + "». Respuesta del copiloto: «" + recortar(respuesta) + "».";
     }
 
     private static String lineaPar(String pregunta, String respuesta) {
+        if (ingles()) return PAR_EN + "“" + recortar(pregunta) + "”. Copilot: “" + recortar(respuesta) + "”.";
         return PREFIJO_PAR + "«" + recortar(pregunta) + "». Copiloto: «" + recortar(respuesta) + "».";
     }
 

@@ -3,6 +3,8 @@ package cloud.bigfito.rag.model.conversacion.rastro;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /**
  * Quita del rastro los datos que el operador no debe ver completos (RF-10).
  * El folio queda como {@code WM-••16}. Los teléfonos no se muestran.
@@ -27,7 +29,7 @@ public final class OfuscadorRastro {
         if (texto == null || texto.isBlank()) {
             return texto;
         }
-        String sinTelefono = TELEFONO.matcher(sinCorreos(texto)).replaceAll("teléfono oculto");
+        String sinTelefono = TELEFONO.matcher(sinCorreos(texto)).replaceAll(Mensajes.texto("oculto.telefono"));
         return FOLIO.matcher(sinTelefono).replaceAll("WM-••$2");
     }
 
@@ -36,14 +38,14 @@ public final class OfuscadorRastro {
         if (texto == null || texto.isBlank()) {
             return texto;
         }
-        String sinTelefono = TELEFONO.matcher(sinCorreos(texto)).replaceAll("teléfono oculto");
+        String sinTelefono = TELEFONO.matcher(sinCorreos(texto)).replaceAll(Mensajes.texto("oculto.telefono"));
         return GRUPOS_DIGITOS.matcher(sinTelefono).replaceAll(coincidencia -> ocultarGrupo(coincidencia.group()));
     }
 
     private static String sinCorreos(String texto) {
         return CORREO.matcher(texto).replaceAll(coincidencia -> {
             String correo = coincidencia.group();
-            return correo.endsWith(DOMINIO_EQUIPO) ? correo : "correo oculto";
+            return correo.endsWith(DOMINIO_EQUIPO) ? correo : Mensajes.texto("oculto.correo");
         });
     }
 
@@ -61,16 +63,16 @@ public final class OfuscadorRastro {
         }
         long digitos = grupo.chars().filter(Character::isDigit).count();
         if (digitos >= 8 && digitos <= 13) {
-            return "teléfono oculto";
+            return Mensajes.texto("oculto.telefono");
         }
         if (digitos >= 14 && digitos <= 19) {
-            return "número oculto";
+            return Mensajes.texto("oculto.numero");
         }
         if (digitos >= 20) {
             // Varios teléfonos seguidos se ocultan por separado; un número corrido de 20 dígitos no es teléfono.
             return NUMEROS.matcher(grupo).replaceAll(numero ->
                     numero.group().length() >= 8 && numero.group().length() <= 13
-                            ? "teléfono oculto" : numero.group());
+                            ? Mensajes.texto("oculto.telefono") : numero.group());
         }
         return grupo;
     }

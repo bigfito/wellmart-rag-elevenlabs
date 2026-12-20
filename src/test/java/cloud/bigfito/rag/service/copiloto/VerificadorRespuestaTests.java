@@ -2,9 +2,11 @@ package cloud.bigfito.rag.service.copiloto;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
 import cloud.bigfito.rag.model.conversacion.VistaFrase;
@@ -783,5 +785,71 @@ class VerificadorRespuestaTests {
         var resultado = verificarRecuerdo("qué respondiste", List.of(evento(original, false)), recuerdo(frase));
         assertThat(resultado.tieneRespaldo()).isEqualTo(admitida);
         assertThat(resultado.respuestaDirecta()).hasSize(admitida ? 1 : 0);
+    }
+
+    @Test
+    void rf08EnExigeTresPalabrasCompletasYUnaCitaLiteralDeLaFuenteActiva() {
+        String original = "Customers don’t need a 30-day extension for café orders.";
+        var ingles = new ResultadoFuente(1, 0.8d, "POL-DEVO-008#2", ColeccionConocimiento.POLICY,
+                "POL-DEVO-008", 2, "Returns", "Window", original, null, original,
+                "policy", "returns", 1, "global", "en", "2026-12-10", null, null, "active", 1, false, null);
+        Mensajes.conIdioma(Locale.UK, () -> {
+            var salida = new SalidaModelo(true, List.of(
+                    deFuente(original, "don’t need a 30‑day extension for cafe\u0301 orders"),
+                    deFuente(original, "Customers don't need"),
+                    deFuente(original, "30-day extension"),
+                    deFuente(original, "Customers don’t"),
+                    deFuente(original, "Customers always need a 30-day extension"),
+                    deFuente(original, "day extension for café"),
+                    deFuente(original, "Customers don't need a 60-day extension")), List.of(), List.of(), "");
+            var r = verificador.verificar(salida, "Return window", List.of(ingles), f -> true);
+            assertThat(r.respuestaDirecta()).hasSize(2);
+            assertThat(r.descartes()).hasSize(5);
+            assertThat(verificar("Refunds", deFuente("Refunds", "Los reembolsos se emiten")).tieneRespaldo()).isFalse();
+            assertThat(verificador.verificar(salida, "Returns", List.of(ingles), f -> false).tieneRespaldo()).isFalse();
+            return null;
+        });
+    }
+
+    @Test
+    void recuerdoEnInglesConservaAutorYRechazaUnaAfirmacionInventada() {
+        var eventos = List.of(evento("Where is my package?", true));
+        assertThat(verificarRecuerdo("What did I ask?", eventos, recuerdo("You asked me Where is my package?"))
+                .tieneRespaldo()).isTrue();
+        assertThat(verificarRecuerdo("What did I ask?", eventos, recuerdo("I told you Where is my package?"))
+                .tieneRespaldo()).isFalse();
+        assertThat(verificarRecuerdo("What did I ask?", eventos,
+                recuerdo("You asked me Where is my package? It was delivered.")).tieneRespaldo()).isFalse();
+    }
+
+    @Test
+    void recuerdoDePreferenciaTraducidaSoloAdmiteOpcionesCerradasYReferenciasEntregadas() {
+        var clave = cloud.bigfito.rag.model.memoriacliente.ClaveMemoria.PREFERENCIA_DEVOLUCION;
+        var es = clave.fraseDeOpcion("paqueteria").orElseThrow();
+        var instante = Instant.parse("2026-12-13T18:00:00Z");
+        var memoria = new cloud.bigfito.rag.model.memoriacliente.MemoriaCliente("dato-privado", 1L,
+                cloud.bigfito.rag.model.memoriacliente.TipoMemoria.DATO, clave.codigo(), es,
+                "conv", "operador", instante, instante, instante.plusSeconds(10000), 0.99);
+        String ingles = Mensajes.conIdioma(Locale.US, () -> {
+            String frase = clave.fraseDeOpcion("paqueteria").orElseThrow();
+            assertThat(frase).isEqualTo("The customer prefers to return purchases by carrier.");
+            assertThat(clave.admiteFrase(es)).isTrue();
+            assertThat(clave.fraseDeOpcion("free refund")).isEmpty();
+            var salida = new SalidaModelo(true, List.of(
+                    new SalidaModelo.FraseModelo(frase, TipoFrase.MEMORIA, "memoria:M1", ""),
+                    new SalidaModelo.FraseModelo("Returns are free.", TipoFrase.MEMORIA, "memoria:M2", "")),
+                    List.of(), List.of(), "");
+            var r = verificador.verificar(salida, "Return preference", List.of(), Map.of(),
+                    Map.of("memoria:M1", memoria), f -> true);
+            assertThat(r.respuestaDirecta()).singleElement().satisfies(f -> {
+                assertThat(f.texto()).isEqualTo(frase);
+                assertThat(f.esMemoria()).isTrue();
+            });
+            assertThat(r.descartes()).hasSize(1);
+            return frase;
+        });
+        assertThat(clave.admiteFrase(ingles)).isTrue();
+        assertThat(clave.fraseVisible(ingles)).isEqualTo(es);
+        assertThat(memoria.contenido()).isEqualTo(es);
     }
 }

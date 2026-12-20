@@ -104,7 +104,7 @@ public final class MapeoJdbc {
 
     public static final RowMapper<ProductoCatalogo> PRODUCTO_CATALOGO = (rs, rowNum) -> new ProductoCatalogo(
             rs.getString("sku"), rs.getString("nombre"), rs.getString("linea"), rs.getString("tamano"),
-            rs.getInt("peso_gramos"), rs.getString("categoria"), rs.getString("moneda"),
+            rs.getInt("peso_gramos"), rs.getString("categoria"), rs.getString("pais"), rs.getString("moneda"),
             rs.getBigDecimal("precio_lista"));
 
     private static Long nullableLong(ResultSet rs, String columna) throws SQLException {
