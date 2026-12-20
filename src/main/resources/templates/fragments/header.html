@@ -27,15 +27,15 @@
   <header class="topbar home-topbar" th:fragment="cabecera-home">
     <div class="home-topbar-inner">
       <div class="home-brand-block">
-        <a class="brand home-brand" th:href="@{/login}" aria-label="Wellmart ROC, inicio de sesión">
+        <a class="brand home-brand" th:href="@{/login}" th:aria-label="#{cabecera.login}">
           <span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
         </a>
         <span class="home-brand-sep" aria-hidden="true"></span>
-        <span class="home-product-name">Retail Operations Copilot</span>
+        <span class="home-product-name" th:text="#{cabecera.producto}"></span>
       </div>
       <p class="badge badge-secondary home-internal-badge">
         <span data-icon="shield-check"></span>
-        <span th:text="#{cabecera.herramienta}">Herramienta interna · Atención a clientes</span>
+        <span th:text="#{cabecera.herramienta}"></span>
       </p>
       <div th:replace="~{fragments/header :: selector-idioma}"></div>
     </div>
@@ -72,7 +72,8 @@
         }
       }
     </style>
-    <script th:src="@{/js/acceso.js}" defer></script>
+    <script th:src="@{/js/i18n/{idioma}.js(idioma=${#locale.language})}" defer></script>
+  <script th:src="@{/js/acceso.js}" defer></script>
   </th:block>
 
   <!-- Contenido de la cabecera que navigation.html coloca dentro de .carril. -->
@@ -84,9 +85,9 @@
               aria-expanded="false"
               aria-controls="app-nav"
               data-icon="menu-2">
-        <span>Menú</span>
+        <span th:text="#{cabecera.menu}"></span>
       </button>
-      <a class="brand" th:href="@{/home}" aria-label="Wellmart ROC, espacio de atención">
+      <a class="brand" th:href="@{/home}" th:aria-label="#{cabecera.inicio}">
         <span class="brand-reducida" aria-hidden="true">W</span><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span>
       </a>
     </div>
@@ -94,31 +95,31 @@
     <div th:replace="~{fragments/header :: selector-idioma}"></div>
 
     <details class="cuenta">
-      <summary th:attr="aria-label=${'Cuenta de ' + (operadorNombre != null ? operadorNombre : 'Operador')}">
+      <summary th:attr="aria-label=#{cuenta.nombre(${operadorNombre ?: #messages.msg('cuenta.operador')})}">
         <span class="initials"
               id="agent-initials"
               aria-hidden="true"
-              th:text="${operadorIniciales != null ? operadorIniciales : 'OP'}">ML</span>
+              th:text="${operadorIniciales != null ? operadorIniciales : 'OP'}"></span>
       </summary>
       <div class="cuenta-panel">
         <div class="operator" id="operator" th:fragment="perfil-operador">
           <span class="operator-text">
             <span class="operator-name"
                   id="agent-name"
-                  th:text="${operadorNombre != null ? operadorNombre : 'Operador'}">María López</span>
+                  th:text="${operadorNombre != null ? operadorNombre : #messages.msg('cuenta.operador')}"></span>
             <span class="operator-user mono"
                   id="agent-username"
                   th:if="${operadorUsuario != null}"
-                  th:text="${operadorUsuario}">maria.lopez</span>
+                  th:text="${operadorUsuario}"></span>
           </span>
         </div>
         <p class="session-status" id="session-status">
           <span data-icon="circle-check" aria-hidden="true"></span>
-          <span>Sesión activa</span>
+          <span th:text="#{cuenta.activa}"></span>
         </p>
         <form class="logout-form" method="post" th:action="@{/logout}">
           <button class="btn btn-tertiary" id="logout-submit" type="submit" data-icon="logout">
-            <span>Cerrar sesión</span>
+            <span th:text="#{cuenta.salir}"></span>
           </button>
         </form>
       </div>

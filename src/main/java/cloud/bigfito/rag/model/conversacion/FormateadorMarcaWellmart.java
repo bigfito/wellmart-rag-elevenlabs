@@ -9,6 +9,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /**
  * Formatea fechas, horas y valores ausentes conforme a {@code branding/BRANDING.md}, sección 14.
  */
@@ -18,6 +20,8 @@ public final class FormateadorMarcaWellmart {
             "ene", "feb", "mar", "abr", "may", "jun",
             "jul", "ago", "sep", "oct", "nov", "dic"
     };
+
+    private static final DateTimeFormatter FECHA_EN = DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH);
 
     /** Abreviatura de la zona en el instante concreto, por ejemplo CST o CDT. */
     private static final DateTimeFormatter ABREVIATURA_ZONA =
@@ -35,10 +39,8 @@ public final class FormateadorMarcaWellmart {
         ZonedDateTime zdt = instante.atZone(zonaHoraria);
         return String.format(
                 Locale.ROOT,
-                "%d %s %04d, %02d:%02d:%02d %s",
-                zdt.getDayOfMonth(),
-                MESES[zdt.getMonthValue() - 1],
-                zdt.getYear(),
+                "%s, %02d:%02d:%02d %s",
+                formatearFecha(zdt.toLocalDate()),
                 zdt.getHour(),
                 zdt.getMinute(),
                 zdt.getSecond(),
@@ -66,13 +68,16 @@ public final class FormateadorMarcaWellmart {
 
     /** Sobrecarga para los instantes transaccionales de PostgreSQL. */
     public static String formatearInstante(OffsetDateTime instante, ZoneId zonaHoraria) {
-        return instante == null ? "No registrado" : formatearInstante(instante.toInstant(), zonaHoraria);
+        return instante == null ? Mensajes.texto("campo.sinRegistro") : formatearInstante(instante.toInstant(), zonaHoraria);
     }
 
     /** Fecha de negocio sin conversión de zona y con día sin cero inicial. */
     public static String formatearFecha(LocalDate fecha) {
         if (fecha == null) {
-            return "No registrado";
+            return Mensajes.texto("campo.sinRegistro");
+        }
+        if (Locale.ENGLISH.equals(Mensajes.idioma())) {
+            return FECHA_EN.format(fecha);
         }
         return fecha.getDayOfMonth() + " " + MESES[fecha.getMonthValue() - 1] + " " + fecha.getYear();
     }
@@ -83,13 +88,12 @@ public final class FormateadorMarcaWellmart {
      */
     public static String formatearFechaIso(String fechaIso) {
         if (fechaIso == null || fechaIso.isBlank()) {
-            return "No registrado";
+            return Mensajes.texto("campo.sinRegistro");
         }
         String limpia = fechaIso.trim();
         try {
             LocalDate fecha = LocalDate.parse(limpia);
-            return fecha.getDayOfMonth() + " " + MESES[fecha.getMonthValue() - 1]
-                    + " " + fecha.getYear() + " (" + limpia + ")";
+            return formatearFecha(fecha) + " (" + limpia + ")";
         } catch (DateTimeParseException ex) {
             return limpia;
         }
@@ -97,9 +101,9 @@ public final class FormateadorMarcaWellmart {
 
     public static String valorONoRegistrado(Object valor) {
         if (valor == null) {
-            return "No registrado";
+            return Mensajes.texto("campo.sinRegistro");
         }
         String texto = String.valueOf(valor).trim();
-        return texto.isEmpty() ? "No registrado" : texto;
+        return texto.isEmpty() ? Mensajes.texto("campo.sinRegistro") : texto;
     }
 }

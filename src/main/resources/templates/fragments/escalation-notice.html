@@ -10,22 +10,22 @@
     <span data-icon="arrow-up-right" aria-hidden="true"></span>
     <div class="stack">
       <div>
-        <strong class="alert-title">Este caso debe escalarse</strong>
-        <p th:text="'Motivo: ' + ${aviso.motivo}">Motivo: posible fraude</p>
-        <p th:text="${aviso.canal != null} ? 'Destino: ' + ${aviso.canal} : 'Canal de escalamiento no disponible en las fuentes consultadas'">Destino: Equipo de revisión (revision@wellmart.example)</p>
-        <p>Siguiente paso: copia el resumen y envíalo al equipo. No confirmes al cliente una excepción, plazo o importe que no conste en las fuentes.</p>
+        <strong class="alert-title" th:text="#{escalamiento.titulo}"></strong>
+        <p th:text="#{escalamiento.motivo(${aviso.motivo})}"></p>
+        <p th:text="${aviso.canal != null} ? #{escalamiento.destino(${aviso.canal})} : #{escalamiento.sinCanal}"></p>
+        <p th:text="#{escalamiento.paso}"></p>
       </div>
       <div class="copilot-actions">
-        <label class="sr-only" th:for="${idResumen}">Resumen del caso para escalar</label>
+        <label class="sr-only" th:for="${idResumen}" th:text="#{escalamiento.resumen}"></label>
         <textarea th:id="${idResumen}" class="plain-copy" readonly tabindex="-1" th:text="${aviso.resumen}"></textarea>
         <button class="btn btn-primary"
                 type="button"
                 data-copy="respuesta"
                 th:attr="data-copy-target=${idResumen}"
-                data-copy-success="Resumen copiado."
-                data-copy-error="No se pudo copiar. Selecciona el resumen manualmente."
+                th:data-copy-success="#{escalamiento.copiado}"
+                th:data-copy-error="#{escalamiento.error}"
                 data-icon="copy">
-          <span>Copiar resumen para escalar</span>
+          <span th:text="#{escalamiento.copiar}"></span>
         </button>
       </div>
     </div>

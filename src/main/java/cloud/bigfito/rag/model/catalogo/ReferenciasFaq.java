@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import cloud.bigfito.rag.model.Mensajes;
 import org.springframework.web.util.UriUtils;
 
 /** Convierte {@code source_refs} en enlaces de sección o en texto suelto si es un SKU. */
@@ -32,13 +33,13 @@ public final class ReferenciasFaq {
                 String id = politica.group(1);
                 String seccion = politica.group(2);
                 String ancla = seccion == null ? null : "#seccion-" + seccion;
-                String visible = seccion == null ? id : id + ", sección " + seccion;
+                String visible = seccion == null ? id : Mensajes.texto("fuente.cita", id, seccion);
                 String ruta = "/politicas/" + UriUtils.encodePathSegment(id, StandardCharsets.UTF_8);
                 salida.add(new ReferenciaFuente(visible, null, id, ancla, ancla == null ? ruta : ruta + ancla));
                 continue;
             }
             if (SKU.matcher(limpio).matches()) {
-                String ficha = "Ficha del producto";
+                String ficha = Mensajes.texto("faq.ficha");
                 if (producto != null && !producto.isBlank()) {
                     ficha = ficha + " " + producto.trim();
                 }

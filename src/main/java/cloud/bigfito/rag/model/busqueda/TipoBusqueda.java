@@ -2,14 +2,16 @@ package cloud.bigfito.rag.model.busqueda;
 
 import java.util.Locale;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /**
  * Modalidades de recuperación sobre la base de conocimiento (RF-05 y RF-23).
  */
 public enum TipoBusqueda {
 
-    TEXTO("texto", "Texto", false),
-    SEMANTICA("semantica", "Semántica", true),
-    HIBRIDA("hibrida", "Híbrida", true);
+    TEXTO("texto", "buscar.simple", false),
+    SEMANTICA("semantica", "buscar.semantica", true),
+    HIBRIDA("hibrida", "buscar.hibrida", true);
 
     private final String codigo;
     private final String etiqueta;
@@ -26,7 +28,12 @@ public enum TipoBusqueda {
     }
 
     public String etiqueta() {
-        return etiqueta;
+        return Mensajes.texto(etiqueta);
+    }
+
+    public boolean coincide(String valor) {
+        return codigo.equals(valor) || Mensajes.es(etiqueta).equals(valor)
+                || Mensajes.fuente().getMessage(etiqueta, null, Locale.ENGLISH).equals(valor);
     }
 
     public boolean requiereVector() {

@@ -4,7 +4,7 @@
   <!-- Carril compartido v2. Conserva el parámetro y el ID de la navegación v1. -->
   <div class="carril" th:fragment="navegacion-principal(areaActiva)">
     <th:block th:replace="~{fragments/header :: cabecera-operador-contenido}"></th:block>
-    <nav class="app-nav" id="app-nav" aria-label="Navegación principal">
+    <nav class="app-nav" id="app-nav" th:aria-label="#{nav.principal}">
       <div class="app-nav-inner">
         <div class="app-nav-items">
           <a class="app-nav-item"
@@ -12,7 +12,7 @@
              id="nav-home"
              th:attr="aria-current=${areaActiva == 'conversacion' ? 'page' : null}"
              data-icon="message-circle">
-            <span class="nav-label">Conversación</span>
+            <span class="nav-label" th:text="#{nav.conversacion}"></span>
           </a>
 
           <a class="app-nav-item"
@@ -20,7 +20,7 @@
              id="nav-orders"
              th:attr="aria-current=${areaActiva == 'pedidos' ? 'page' : null}"
              data-icon="package">
-            <span class="nav-label">Pedidos</span>
+            <span class="nav-label" th:text="#{nav.pedidos}"></span>
           </a>
 
           <a class="app-nav-item"
@@ -28,7 +28,7 @@
              id="nav-faqs"
              th:attr="aria-current=${areaActiva == 'faqs' ? 'page' : null}"
              data-icon="help-circle">
-            <span class="nav-label">FAQs</span>
+            <span class="nav-label" th:text="#{nav.faqs}"></span>
           </a>
 
           <a class="app-nav-item"
@@ -36,7 +36,7 @@
              id="nav-policies"
              th:attr="aria-current=${areaActiva == 'politicas' ? 'page' : null}"
              data-icon="book-2">
-            <span class="nav-label">Políticas</span>
+            <span class="nav-label" th:text="#{nav.politicas}"></span>
           </a>
 
           <a class="app-nav-item"
@@ -44,7 +44,7 @@
              id="nav-history"
              th:attr="aria-current=${areaActiva == 'historial' ? 'page' : null}"
              data-icon="clock">
-            <span class="nav-label">Historial</span>
+            <span class="nav-label" th:text="#{nav.historial}"></span>
           </a>
         </div>
       </div>

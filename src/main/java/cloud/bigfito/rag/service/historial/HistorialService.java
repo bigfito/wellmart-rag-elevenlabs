@@ -10,17 +10,18 @@ import java.util.List;
 
 import cloud.bigfito.rag.config.historial.HistorialProperties;
 import cloud.bigfito.rag.config.memoria.MemoriaProperties;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
+import cloud.bigfito.rag.model.conversacion.VistaTurno;
+import cloud.bigfito.rag.model.conversacion.rastro.ConstructorRastro;
+import cloud.bigfito.rag.model.conversacion.rastro.EventoRastro;
+import cloud.bigfito.rag.model.conversacion.rastro.VistaRastro;
 import cloud.bigfito.rag.model.embeddings.ExcepcionEmbeddings;
 import cloud.bigfito.rag.model.historial.FilaHistorial;
 import cloud.bigfito.rag.model.historial.OrdenHistorial;
 import cloud.bigfito.rag.model.historial.PaginaConversaciones;
 import cloud.bigfito.rag.model.historial.PaginaCruda;
 import cloud.bigfito.rag.model.historial.ResumenConversacion;
-import cloud.bigfito.rag.model.conversacion.VistaTurno;
-import cloud.bigfito.rag.model.conversacion.rastro.ConstructorRastro;
-import cloud.bigfito.rag.model.conversacion.rastro.EventoRastro;
-import cloud.bigfito.rag.model.conversacion.rastro.VistaRastro;
 import cloud.bigfito.rag.repository.historial.HistorialRepository;
 import cloud.bigfito.rag.service.embeddings.EmbeddingsService;
 import cloud.bigfito.rag.service.memoria.ConversacionMemoriaService;
@@ -36,9 +37,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class HistorialService {
 
-    public static final String SIN_TITULO = "Conversación sin título";
+    public static final String SIN_TITULO = Mensajes.es("historial.sinTitulo");
     public static final String AVISO_VECTORES =
-            "No pude usar la búsqueda de vectores. La búsqueda de texto sigue disponible. No cambié el tipo que elegiste.";
+            Mensajes.es("fuentes.errorVectores");
 
     private static final Logger log = LoggerFactory.getLogger(HistorialService.class);
     private static final int[] TAMANOS = {50, 75, 100};
@@ -120,7 +121,7 @@ public class HistorialService {
             return new ResultadoBusqueda(paginar(admitidas, pagina, tamanoSeguro, true), null);
         } catch (ExcepcionEmbeddings ex) {
             log.warn("El historial no pudo usar vectores (tipo={}, codigo={}).", modalidad.codigo(), ex.codigo());
-            return new ResultadoBusqueda(vacia(tamanoSeguro, true), AVISO_VECTORES);
+            return new ResultadoBusqueda(vacia(tamanoSeguro, true), Mensajes.texto("fuentes.errorVectores"));
         }
     }
 
@@ -243,7 +244,7 @@ public class HistorialService {
     }
 
     private ResumenConversacion resumir(FilaHistorial fila) {
-        String titulo = fila.titulo() == null || fila.titulo().isBlank() ? SIN_TITULO : fila.titulo().trim();
+        String titulo = fila.titulo() == null || fila.titulo().isBlank() ? Mensajes.texto("historial.sinTitulo") : fila.titulo().trim();
         String operador = fila.operador() == null || fila.operador().isBlank() ? "—" : fila.operador();
         return new ResumenConversacion(fila.id(), titulo, fila.creada(), operador);
     }

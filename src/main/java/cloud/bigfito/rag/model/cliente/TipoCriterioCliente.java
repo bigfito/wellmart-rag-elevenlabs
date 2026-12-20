@@ -2,6 +2,8 @@ package cloud.bigfito.rag.model.cliente;
 
 import java.util.Locale;
 
+import cloud.bigfito.rag.model.Mensajes;
+
 /** Campo elegido explícitamente para identificar a un cliente. */
 public enum TipoCriterioCliente {
     NOMBRE("nombre"),
@@ -28,6 +30,6 @@ public enum TipoCriterioCliente {
             }
         }
         throw new IllegalArgumentException(
-                "Selecciona un campo válido: nombre, correo, numero, telefono o folio.");
+                Mensajes.texto("validar.tipo"));
     }
 }

@@ -29,15 +29,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "wellmart.copiloto")
 public record CopilotoProperties(
-        @Positive(message = "fuentes-por-lista debe ser mayor que cero")
-        @Max(value = 20, message = "fuentes-por-lista no debe exceder 20")
+        @Positive(message = "{fuentes-por-lista.positivo}")
+        @Max(value = 20, message = "{fuentes-por-lista.max20}")
         int fuentesPorLista,
 
-        @NotNull(message = "El tiempo máximo del copiloto es obligatorio")
+        @NotNull(message = "{copiloto.tiempo}")
         Duration tiempoMaximo,
 
         @DefaultValue("medium")
-        @NotBlank(message = "El esfuerzo del copiloto es obligatorio")
+        @NotBlank(message = "{copiloto.esfuerzo}")
         String esfuerzo,
 
         @Valid
@@ -45,7 +45,7 @@ public record CopilotoProperties(
         UmbralRelevancia umbralRelevancia,
 
         @DefaultValue("3")
-        @Positive(message = "palabras-minimas-cita debe ser mayor que cero")
+        @Positive(message = "{palabras-minimas-cita.positivo}")
         int palabrasMinimasCita
 ) {
 
@@ -56,12 +56,12 @@ public record CopilotoProperties(
         return new CopilotoProperties(fuentesPorLista, tiempoMaximo, "medium", UmbralRelevancia.SIN_UMBRAL, 3);
     }
 
-    @AssertTrue(message = "El tiempo máximo del copiloto debe ser estrictamente positivo")
+    @AssertTrue(message = "{copiloto.tiempo.positivo}")
     public boolean isTiempoMaximoPositivo() {
         return tiempoMaximo != null && !tiempoMaximo.isZero() && !tiempoMaximo.isNegative();
     }
 
-    @AssertTrue(message = "esfuerzo debe ser low, medium, high, xhigh o max")
+    @AssertTrue(message = "{copiloto.esfuerzo.valor}")
     public boolean isEsfuerzoValido() {
         return esfuerzo != null && ESFUERZOS_VALIDOS.contains(esfuerzo.trim().toLowerCase(Locale.ROOT));
     }

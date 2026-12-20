@@ -1,6 +1,9 @@
 (function () {
   "use strict";
 
+  var t = window.WellmartI18n || ((clave, respaldo, ...valores) =>
+    respaldo.replace(/\{(\d+)\}/g, (_, i) => valores[i]));
+
   function avisar(mensaje) {
     var estado = document.getElementById("copy-feedback");
     if (estado) {
@@ -24,15 +27,15 @@
     document.querySelectorAll("[data-copy-target]").forEach(function (boton) {
       boton.addEventListener("click", function () {
         var destino = document.getElementById(boton.getAttribute("data-copy-target"));
-        var etiqueta = boton.getAttribute("data-copy-label") || "Dato";
+        var etiqueta = boton.getAttribute("data-copy-label") || t("copia.dato", "Dato");
         var texto = destino ? destino.textContent.trim() : "";
-        if (!texto || texto === "No registrado" || texto === "—") {
-          avisar(etiqueta + " no está disponible para copiar.");
+        if (!texto || texto === t("campo.sinRegistro", "No registrado") || texto === "—") {
+          avisar(t("copia.noDisponible", "{0} no está disponible para copiar.", etiqueta));
           return;
         }
 
         function despues(copiado) {
-          avisar(copiado ? etiqueta + " copiado." : "No se pudo copiar " + etiqueta.toLowerCase() + ".");
+          avisar(copiado ? t("copia.copiado", "{0} copiado.", etiqueta) : t("copia.falla", "No se pudo copiar {0}.", etiqueta.toLocaleLowerCase(document.documentElement?.lang || "es")));
         }
 
         if (navigator.clipboard && navigator.clipboard.writeText) {

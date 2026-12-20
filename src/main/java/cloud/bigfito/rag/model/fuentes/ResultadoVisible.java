@@ -1,7 +1,9 @@
 package cloud.bigfito.rag.model.fuentes;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
+import cloud.bigfito.rag.model.conversacion.VistaFuente;
 
 /**
  * Lo que la página puede mostrar de una fuente. No incluye el texto completo del documento.
@@ -30,7 +32,7 @@ public record ResultadoVisible(
                 fuente.puntaje(),
                 fuente.id(),
                 fuente.claveDom(),
-                fuente.etiquetaCita(),
+                VistaFuente.citaVisible(fuente.etiquetaCita()),
                 tituloVisible(fuente),
                 fuente.fragmento() == null ? "" : fuente.fragmento(),
                 fuente.condiciones(),
@@ -39,7 +41,7 @@ public record ResultadoVisible(
                 fuente.mercado(),
                 fuente.idioma(),
                 fuente.ultimaVerificacion(),
-                "Vigente",
+                Mensajes.texto("vigencia.activo"),
                 describirOrigen(fuente.origen())
         );
     }
@@ -52,21 +54,21 @@ public record ResultadoVisible(
         boolean texto = origen.posicionTexto() > 0;
         boolean semantica = origen.posicionSemantica() > 0;
         if (texto && semantica) {
-            return "Texto y semántica";
+            return Mensajes.texto("origen.ambos");
         }
         if (texto) {
-            return "Solo texto";
+            return Mensajes.texto("origen.texto");
         }
         if (semantica) {
-            return "Solo semántica";
+            return Mensajes.texto("origen.semantica");
         }
-        return "Fusión";
+        return Mensajes.texto("origen.fusion");
     }
 
     private static String tituloVisible(ResultadoFuente fuente) {
         if (fuente.titulo() != null && !fuente.titulo().isBlank()) {
             return fuente.titulo();
         }
-        return fuente.etiquetaCita();
+        return VistaFuente.citaVisible(fuente.etiquetaCita());
     }
 }

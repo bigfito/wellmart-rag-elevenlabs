@@ -11,6 +11,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
+import cloud.bigfito.rag.config.i18n.IdiomaConfig;
 import cloud.bigfito.rag.controller.cliente.ClienteController;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.model.pedido.DevolucionPedido;
@@ -45,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WithMockUser(username = "maria.lopez")
 @WebMvcTest(PedidoController.class)
-@Import(PresentadorEstados.class)
+@Import({PresentadorEstados.class, IdiomaConfig.class})
 class PedidoControllerTests {
 
     @Autowired
@@ -131,6 +132,18 @@ class PedidoControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Este cliente no tiene pedidos registrados.")))
                 .andExpect(content().string(containsString("0 pedidos")));
+    }
+
+    @Test
+    void detalleEnInglesConservaLosDatosDelPedido() throws Exception {
+        when(clienteService.revalidar(1)).thenReturn(Optional.of(cliente()));
+        when(pedidoService.detalleDeCliente("WM-0010", 1)).thenReturn(Optional.of(detalle()));
+        String html = mockMvc.perform(get("/pedidos/WM-0010").session(sesion(1)).header("Accept-Language", "en-US"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(html).contains("<html lang=\"en\">", "Order WM-0010", "Shipped", "Home delivery", "Captured",
+                        "Dec 4, 2026", "Tax included.", "Copy tracking number", "1,250.00 MXN", "SKU-001")
+                .doesNotContain("Enviada", "Copiar guía", "Capturado", "No registrado", "Impuestos incluidos.", "??");
     }
 
     @Test

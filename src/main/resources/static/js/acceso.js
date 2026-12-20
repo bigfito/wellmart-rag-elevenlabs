@@ -4,6 +4,12 @@
 (function () {
   "use strict";
 
+  var textos = window.WellmartMensajes || Object.create(null);
+  function t(clave, respaldo, ...valores) {
+    return (textos[clave] || respaldo).replace(/\{(\d+)\}/g, (_, i) => valores[i]);
+  }
+  window.WellmartI18n = t;
+
   function crearSvgIcono(nombre, claseAdicional) {
     var mapa = window.WM_ICONOS || {};
     var trazos = mapa[nombre];
@@ -66,7 +72,7 @@
         return;
       }
       btnToggle.setAttribute("aria-pressed", "false");
-      btnToggle.setAttribute("aria-label", "Mostrar contraseña");
+      btnToggle.setAttribute("aria-label", t("login.mostrar", "Mostrar contraseña"));
       btnToggle.innerHTML = "";
       var iconoOjo = crearSvgIcono("eye", "");
       if (iconoOjo) {
@@ -109,7 +115,7 @@
         var revelar = campoClave.type === "password";
         campoClave.type = revelar ? "text" : "password";
         btnToggle.setAttribute("aria-pressed", revelar ? "true" : "false");
-        btnToggle.setAttribute("aria-label", revelar ? "Ocultar contraseña" : "Mostrar contraseña");
+        btnToggle.setAttribute("aria-label", revelar ? t("login.ocultar", "Ocultar contraseña") : t("login.mostrar", "Mostrar contraseña"));
         btnToggle.innerHTML = "";
         var svg = crearSvgIcono(revelar ? "eye-off" : "eye", "");
         if (svg) {
@@ -123,7 +129,7 @@
         btnSubmit.disabled = false;
         var etiqueta = document.getElementById("login-submit-label");
         if (etiqueta) {
-          etiqueta.textContent = "Entrar";
+          etiqueta.textContent = t("login.entrar", "Entrar");
         }
       }
     }
@@ -150,12 +156,12 @@
       if (faltaUsuario || faltaClave) {
         ev.preventDefault();
         if (faltaUsuario) {
-          mostrarErrorCampo(campoUsuario, errorUsuario, "Escribe tu nombre de usuario.");
+          mostrarErrorCampo(campoUsuario, errorUsuario, t("login.faltaUsuario", "Escribe tu nombre de usuario."));
         } else {
           limpiarErrorCampo(campoUsuario, errorUsuario);
         }
         if (faltaClave) {
-          mostrarErrorCampo(campoClave, errorClave, "Escribe tu contraseña.");
+          mostrarErrorCampo(campoClave, errorClave, t("login.faltaClave", "Escribe tu contraseña."));
         } else {
           limpiarErrorCampo(campoClave, errorClave);
         }
@@ -165,7 +171,7 @@
 
       // Estado C: verificando credenciales en el servidor, sin duplicar envíos
       enviando = true;
-      campoUsuario.value = campoUsuario.value.trim().toLowerCase();
+      campoUsuario.value = campoUsuario.value.trim().toLocaleLowerCase(document.documentElement?.lang || "es");
       ocultarClave();
       if (btnToggle) {
         btnToggle.disabled = true;
@@ -178,7 +184,7 @@
       }
       var etiqueta = document.createElement("span");
       etiqueta.id = "login-submit-label";
-      etiqueta.textContent = "Verificando credenciales…";
+      etiqueta.textContent = t("login.verificando", "Verificando credenciales…");
       btnSubmit.appendChild(etiqueta);
     });
   }

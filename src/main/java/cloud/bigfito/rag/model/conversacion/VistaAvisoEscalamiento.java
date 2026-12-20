@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.conversacion.rastro.OfuscadorRastro;
 import org.jspecify.annotations.Nullable;
 
@@ -21,17 +22,37 @@ public record VistaAvisoEscalamiento(String motivo, @Nullable String canal, Stri
     private static final String PREFIJO_PEDIDO = "pedido:";
 
     public static VistaAvisoEscalamiento desde(VistaTurno turno, String motivo, @Nullable String canal) {
+        motivo = etiqueta(motivo);
+        canal = etiqueta(canal);
         String destino = canal == null || canal.isBlank() ? null : canal.trim();
         List<String> lineas = new ArrayList<>();
-        agregarLinea(lineas, "Consulta", OfuscadorRastro.sinContacto(turno.consulta()));
-        agregarLinea(lineas, "Pedido relacionado", String.join(", ", folios(turno)));
-        agregarLinea(lineas, "Datos comprobados", datosComprobados(turno));
-        agregarLinea(lineas, "Motivo", motivo);
-        agregarLinea(lineas, "Destino", destino);
-        agregarLinea(lineas, "Fuentes", etiquetas(turno.citas()));
-        agregarLinea(lineas, "Datos que faltan", turno.mensaje());
+        agregarLinea(lineas, Mensajes.texto("buscar.consulta"), OfuscadorRastro.sinContacto(turno.consulta()));
+        agregarLinea(lineas, Mensajes.texto("escalamiento.pedido"), String.join(", ", folios(turno)));
+        agregarLinea(lineas, Mensajes.texto("escalamiento.datos"), datosComprobados(turno));
+        agregarLinea(lineas, Mensajes.texto("campo.motivo"), motivo);
+        agregarLinea(lineas, Mensajes.texto("escalamiento.canal"), destino);
+        agregarLinea(lineas, Mensajes.texto("nav.fuentes"), etiquetas(turno.citas()));
+        agregarLinea(lineas, Mensajes.texto("escalamiento.faltan"), turno.mensajeVisible());
         return new VistaAvisoEscalamiento(motivo, destino, String.join("\n", lineas));
     }
+
+    /** Las etiquetas de escalamiento son fijas. Se preservan el correo y los motivos libres. */
+    public static String etiqueta(String valor) {
+        if (valor != null) {
+            for (String clave : ETIQUETAS) {
+                String es = Mensajes.es(clave);
+                if (valor.equals(es) || valor.startsWith(es + " (")) {
+                    return Mensajes.texto(clave) + valor.substring(es.length());
+                }
+            }
+        }
+        return valor;
+    }
+
+    private static final List<String> ETIQUETAS = List.of(
+            "motivo.fraude", "motivo.seguridad", "motivo.cargo", "motivo.cuenta", "motivo.salud",
+            "motivo.calidad", "motivo.producto", "motivo.puntos", "motivo.fidelidad", "motivo.pedido",
+            "motivo.operaciones", "motivo.reembolso", "motivo.excepcion", "motivo.conflicto");
 
     private static void agregarLinea(List<String> lineas, String rotulo, @Nullable String valor) {
         if (valor == null || valor.isBlank()) {
@@ -96,7 +117,7 @@ public record VistaAvisoEscalamiento(String motivo, @Nullable String canal, Stri
         Set<String> etiquetas = new LinkedHashSet<>();
         for (VistaFuente cita : citas) {
             if (cita.etiquetaCita() != null && !cita.etiquetaCita().isBlank()) {
-                etiquetas.add(cita.etiquetaCita().trim());
+                etiquetas.add(cita.etiquetaVisible().trim());
             }
         }
         return String.join("; ", etiquetas);

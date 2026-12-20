@@ -25,28 +25,28 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "wellmart.memoria-cliente")
 public record MemoriaClienteProperties(
         @DefaultValue("5")
-        @Positive(message = "maximo-resultados debe ser mayor que cero")
-        @Max(value = 5, message = "maximo-resultados no debe exceder 5")
+        @Positive(message = "{maximo-resultados.positivo}")
+        @Max(value = 5, message = "{maximo-resultados.max5}")
         int maximoResultados,
 
         @DefaultValue("0.66")
-        @DecimalMin(value = "0.0", message = "puntaje-minimo no puede ser negativo")
-        @DecimalMax(value = "1.0", message = "puntaje-minimo no puede superar 1")
+        @DecimalMin(value = "0.0", message = "{puntaje-minimo.min}")
+        @DecimalMax(value = "1.0", message = "{puntaje-minimo.max}")
         double puntajeMinimo,
 
         @DefaultValue("12")
-        @Positive(message = "meses-caducidad debe ser mayor que cero")
-        @Max(value = 60, message = "meses-caducidad no debe exceder 60")
+        @Positive(message = "{meses-caducidad.positivo}")
+        @Max(value = 60, message = "{meses-caducidad.max60}")
         int mesesCaducidad,
 
         @DefaultValue("400")
-        @Min(value = 50, message = "longitud-maxima-resumen debe ser al menos 50")
-        @Max(value = 2000, message = "longitud-maxima-resumen no debe exceder 2000")
+        @Min(value = 50, message = "{longitud-maxima-resumen.min50}")
+        @Max(value = 2000, message = "{longitud-maxima-resumen.max2000}")
         int longitudMaximaResumen,
 
         @DefaultValue("200")
-        @Min(value = 20, message = "longitud-maxima-propuesta debe ser al menos 20")
-        @Max(value = 400, message = "longitud-maxima-propuesta no debe exceder 400")
+        @Min(value = 20, message = "{longitud-maxima-propuesta.min20}")
+        @Max(value = 400, message = "{longitud-maxima-propuesta.max400}")
         int longitudMaximaPropuesta,
 
         @DefaultValue("")

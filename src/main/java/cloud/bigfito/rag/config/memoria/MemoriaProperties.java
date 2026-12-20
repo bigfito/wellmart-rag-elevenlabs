@@ -25,22 +25,22 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "wellmart.memoria")
 public record MemoriaProperties(
         @DefaultValue("20")
-        @Positive(message = "compactar-desde-turnos debe ser mayor que cero")
-        @Max(value = 200, message = "compactar-desde-turnos no debe exceder 200")
+        @Positive(message = "{compactar-desde-turnos.positivo}")
+        @Max(value = 200, message = "{compactar-desde-turnos.max200}")
         int compactarDesdeTurnos,
 
         @DefaultValue("10")
-        @Positive(message = "conservar-turnos debe ser mayor que cero")
+        @Positive(message = "{conservar-turnos.positivo}")
         int conservarTurnos,
 
         @DefaultValue("30")
-        @Positive(message = "dias-caducidad debe ser mayor que cero")
-        @Max(value = 365, message = "dias-caducidad no debe exceder 365")
+        @Positive(message = "{dias-caducidad.positivo}")
+        @Max(value = 365, message = "{dias-caducidad.max365}")
         int diasCaducidad,
 
         @DefaultValue("120")
-        @Min(value = 10, message = "longitud-maxima-titulo debe ser al menos 10")
-        @Max(value = 300, message = "longitud-maxima-titulo no debe exceder 300")
+        @Min(value = 10, message = "{longitud-maxima-titulo.min10}")
+        @Max(value = 300, message = "{longitud-maxima-titulo.max300}")
         int longitudMaximaTitulo,
 
         @DefaultValue("local") ModoVector modoVector
@@ -70,7 +70,7 @@ public record MemoriaProperties(
         return Duration.ofDays(diasCaducidad);
     }
 
-    @AssertTrue(message = "conservar-turnos no puede superar a compactar-desde-turnos")
+    @AssertTrue(message = "{conservar-turnos.limite}")
     public boolean isVentanaCoherente() {
         return conservarTurnos > 0 && conservarTurnos <= compactarDesdeTurnos;
     }

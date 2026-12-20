@@ -3,33 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Consulta transaccional de solo lectura de los pedidos del cliente identificado en Wellmart ROC.">
-  <title th:text="${pedidoDetalle != null ? 'Pedido ' + pedidoDetalle.resumen.numeroOrden + ' | Wellmart ROC' : 'Pedidos del cliente | Wellmart ROC'}">Pedidos del cliente | Wellmart ROC</title>
+  <meta name="description" th:content="#{meta.pedidos}">
+  <title th:text="${pedidoDetalle != null} ? #{pedido.titulo(${pedidoDetalle.resumen.numeroOrden})} : #{pedidos.titulo}"></title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
   <link rel="stylesheet" th:href="@{/css/base.css}">
   <link rel="stylesheet" th:href="@{/css/paginas.css}">
   <link rel="stylesheet" th:href="@{/css/pedido.css}">
   <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/i18n/{idioma}.js(idioma=${#locale.language})}" defer></script>
   <script th:src="@{/js/acceso.js}" defer></script>
   <script th:src="@{/js/interfaz.js}" defer></script>
   <script th:src="@{/js/clientes-pedidos.js}" defer></script>
 </head>
 <body class="app" data-page="pedidos">
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <a class="skip-link" href="#contenido" th:text="#{saltar.contenido}"></a>
 
   <th:block th:replace="~{fragments/navigation :: navegacion-principal('pedidos')}"></th:block>
 
   <main class="clientes-pedidos-main" id="contenido">
     <div class="page-actions-top">
-      <a class="btn btn-secondary" th:if="${pedidoDetalle == null}" th:href="@{/home}" data-icon="arrow-left">Volver a la consulta</a>
-      <a class="btn btn-secondary" th:if="${pedidoDetalle != null}" th:href="@{/pedidos}" data-icon="arrow-left">Volver a pedidos</a>
+      <a class="btn btn-secondary" th:if="${pedidoDetalle == null}" th:href="@{/home}" data-icon="arrow-left" th:text="#{volver.consulta}"></a>
+      <a class="btn btn-secondary" th:if="${pedidoDetalle != null}" th:href="@{/pedidos}" data-icon="arrow-left" th:text="#{volver.pedidos}"></a>
     </div>
 
     <header class="page-header">
       <div>
-        <h1 th:text="${pedidoDetalle != null ? 'Pedido ' + pedidoDetalle.resumen.numeroOrden : 'Pedidos del cliente'}">Pedidos del cliente</h1>
+        <h1 th:text="${pedidoDetalle != null} ? #{pedido.encabezado(${pedidoDetalle.resumen.numeroOrden})} : #{pedidos.encabezado}"></h1>
         <p th:if="${clienteSeleccionado != null}"
-           th:text="${clienteSeleccionado.nombreCompleto()} + ' · Cliente ' + ${clienteSeleccionado.clienteId}">Ana Solís · Cliente 1</p>
+           th:text="#{pedidos.cliente(${clienteSeleccionado.nombreCompleto()},${clienteSeleccionado.clienteId.toString()})}"></p>
       </div>
       <th:block th:if="${pedidoDetalle != null}">
         <th:block th:replace="~{fragments/status-badge :: estado(${presentador.pedido(pedidoDetalle.resumen.estado)})}"></th:block>
@@ -39,47 +40,47 @@
     <div class="alert alert-info" role="status" th:if="${avisoSinCliente != null}">
       <span data-icon="info-circle"></span>
       <div>
-        <p th:text="${avisoSinCliente}">Identifica al cliente para consultar sus pedidos.</p>
-        <a class="btn btn-secondary" th:href="@{/home}">Identificar cliente</a>
+        <p th:text="${avisoSinCliente}"></p>
+        <a class="btn btn-secondary" th:href="@{/home}" th:text="#{cliente.identificar}"></a>
       </div>
     </div>
 
     <div class="alert alert-error" role="alert" th:if="${errorPedidos != null}">
       <span data-icon="alert-circle"></span>
-      <p th:text="${errorPedidos}">No pudimos consultar los pedidos.</p>
+      <p th:text="${errorPedidos}"></p>
     </div>
 
     <div class="alert alert-warning" role="status" th:if="${pedidoNoEncontrado != null}">
       <span data-icon="info-circle"></span>
       <div>
-        <strong class="alert-title">Pedido no disponible</strong>
-        <p th:text="${pedidoNoEncontrado}">No encontramos ese pedido para el cliente identificado.</p>
-        <a class="btn btn-secondary" th:href="@{/pedidos}">Volver a la lista</a>
+        <strong class="alert-title" th:text="#{pedido.noDisponible}"></strong>
+        <p th:text="${pedidoNoEncontrado}"></p>
+        <a class="btn btn-secondary" th:href="@{/pedidos}" th:text="#{volver.lista}"></a>
       </div>
     </div>
 
     <section class="order-section" aria-labelledby="orders-list-title" th:if="${pedidos != null}">
       <div class="order-list-caption">
-        <h2 id="orders-list-title">Historial de pedidos</h2>
-        <span class="muted" th:text="${#lists.size(pedidos)} + ' pedidos'">0 pedidos</span>
+        <h2 id="orders-list-title" th:text="#{pedidos.historial}"></h2>
+        <span class="muted" th:text="${#lists.size(pedidos) == 1} ? #{pedidos.uno} : #{pedidos.total(${#lists.size(pedidos)})}"></span>
       </div>
-      <p class="order-empty muted" th:if="${#lists.isEmpty(pedidos)}">Este cliente no tiene pedidos registrados.</p>
+      <p class="order-empty muted" th:if="${#lists.isEmpty(pedidos)}" th:text="#{pedidos.vacio}"></p>
       <div class="table-scroll" th:if="${!#lists.isEmpty(pedidos)}" tabindex="0" role="region" aria-labelledby="orders-list-title">
         <table class="data-table">
-          <caption>Pedidos ordenados del más reciente al más antiguo</caption>
+          <caption th:text="#{pedidos.orden}"></caption>
           <thead>
-            <tr><th scope="col">Folio</th><th scope="col">Estado</th><th scope="col">Fecha</th><th scope="col">Entrega</th><th scope="col" class="der">Total</th></tr>
+            <tr><th scope="col" th:text="#{pedido.folio}"></th><th scope="col" th:text="#{campo.estado}"></th><th scope="col" th:text="#{campo.fecha}"></th><th scope="col" th:text="#{pedido.entrega}"></th><th scope="col" class="der" th:text="#{pedido.total}"></th></tr>
           </thead>
           <tbody>
             <tr th:each="pedido : ${pedidos}">
-              <td><a class="folio-link" th:href="@{/pedidos/{folio}(folio=${pedido.numeroOrden})}" th:text="${pedido.numeroOrden}">WM-0010</a></td>
+              <td><a class="folio-link" th:href="@{/pedidos/{folio}(folio=${pedido.numeroOrden})}" th:text="${pedido.numeroOrden}"></a></td>
               <td th:insert="~{fragments/status-badge :: estado(${presentador.pedido(pedido.estado)})}"></td>
               <td>
                 <time th:datetime="${pedido.fechaOrden}"
-                      th:text="${T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(pedido.fechaOrden, zonaHoraria)}">10 dic 2026, 12:00:00 CST (UTC−06:00)</time>
+                      th:text="${T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(pedido.fechaOrden, zonaHoraria)}"></time>
               </td>
               <td th:insert="~{fragments/status-badge :: estado(${presentador.entrega(pedido.tipoEntrega)})}"></td>
-              <td class="money" th:text="${#numbers.formatDecimal(pedido.total, 1, 'COMMA', 2, 'POINT')} + ' ' + ${pedido.moneda}">1,250.00 MXN</td>
+              <td class="money" th:text="${#numbers.formatDecimal(pedido.total, 1, 'COMMA', 2, 'POINT')} + ' ' + ${pedido.moneda}"></td>
             </tr>
           </tbody>
         </table>

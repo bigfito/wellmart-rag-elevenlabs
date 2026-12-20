@@ -1,8 +1,12 @@
 package cloud.bigfito.rag.model.conversacion;
 
+import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 
+import cloud.bigfito.rag.model.Mensajes;
+import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.copiloto.EstadoRespuestaCopiloto;
 import cloud.bigfito.rag.model.copiloto.FraseRespuesta;
 import cloud.bigfito.rag.model.copiloto.RespuestaCopiloto;
@@ -115,10 +119,10 @@ public record VistaTurno(
     /** Conserva el título genérico para avisos anteriores y consultas sin respaldo documental. */
     public String tituloSinInformacion() {
         return switch (mensaje) {
-            case RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE -> "Identificación del cliente";
-            case RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS -> "Acceso a pedidos";
-            case RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO -> "Consulta de pedido no disponible";
-            case null, default -> "No tengo información suficiente";
+            case RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE -> Mensajes.texto("chat.identificacion");
+            case RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS -> Mensajes.texto("chat.acceso");
+            case RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO -> Mensajes.texto("chat.pedido");
+            case null, default -> Mensajes.texto("chat.insuficiente");
         };
     }
 
@@ -127,6 +131,93 @@ public record VistaTurno(
         return esSinInformacion() && (RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE.equals(mensaje)
                 || RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS.equals(mensaje)
                 || RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO.equals(mensaje));
+    }
+
+    /** Los turnos históricos conservan las etiquetas originales en el JSON de memoria. */
+    private TipoBusqueda modalidad() {
+        for (var tipo : TipoBusqueda.values()) {
+            if (tipo.coincide(modalidadEtiqueta)) {
+                return tipo;
+            }
+        }
+        return TipoBusqueda.TEXTO;
+    }
+
+    public String codigoModalidad() {
+        return modalidad().codigo();
+    }
+
+    public String modalidadVisible() {
+        return modalidad().etiqueta();
+    }
+
+    public boolean cancelada() {
+        return esSinInformacion()
+                && (Mensajes.es("chat.cancelada").equals(mensaje) || "pregunta_cancelada".equals(mensaje));
+    }
+
+    public String mensajeVisible() {
+        if (cancelada()) {
+            return Mensajes.texto("chat.cancelada");
+        }
+        if (Mensajes.es("aviso.sinInformacion").equals(mensaje)) {
+            return Mensajes.texto("aviso.sinInformacion");
+        }
+        return switch (mensaje) {
+            case RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE -> Mensajes.texto("aviso.identificar");
+            case RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS -> Mensajes.texto("aviso.privacidad");
+            case RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO -> Mensajes.texto("aviso.falloPedido");
+            case null, default -> mensaje;
+        };
+    }
+
+    public String falloVisible() {
+        return Mensajes.es("aviso.modelo").equals(avisoFalloModelo) ? Mensajes.texto("aviso.modelo") : avisoFalloModelo;
+    }
+
+    /** En un turno antiguo sin estructura se conserva íntegramente la copia original. */
+    public String copiaVisible() {
+        if (!Locale.ENGLISH.equals(Mensajes.idioma()) || textoParaCopiar == null || textoParaCopiar.isBlank()
+                || respuestaDirecta == null || respuestaDirecta.isEmpty()) {
+            return textoParaCopiar;
+        }
+        var bloques = new java.util.ArrayList<String>();
+        bloques.add(unir(respuestaDirecta));
+        if (detalles != null && !detalles.isEmpty()) {
+            bloques.add(Mensajes.texto("chat.detalles") + ": " + unir(detalles));
+        }
+        if (condiciones != null && !condiciones.isEmpty()) {
+            bloques.add(Mensajes.texto("fuente.condiciones") + ": " + unir(condiciones));
+        }
+        if (citas != null && !citas.isEmpty()) {
+            bloques.add(Mensajes.texto("nav.fuentes") + ": " +
+                    String.join("; ", citas.stream().map(VistaFuente::etiquetaVisible).toList()));
+        }
+        return String.join("\n\n", bloques);
+    }
+
+    private static String unir(List<VistaFrase> frases) {
+        return String.join(" ", frases.stream().map(VistaFrase::texto).map(String::trim).toList());
+    }
+
+    /** La recuperación JSON debe coincidir con el HTML incluso si el turno terminó en otro hilo. */
+    public VistaTurno paraInterfaz(ZoneId zona) {
+        String fecha = instanteIso == null ? instanteFormateado
+                : FormateadorMarcaWellmart.formatearInstante(Instant.parse(instanteIso), zona);
+        return new VistaTurno(estado, consulta, modalidadVisible(), instanteIso, fecha,
+                visibles(respuestaDirecta), visibles(detalles), visibles(condiciones),
+                mensajeVisible(), falloVisible(), copiaVisible(), fuentes(citas), fuentes(fuentesConsultadas),
+                fuentes(politicasRecuperadas), fuentes(faqsRecuperadas), propuestaMemoria, avisoEscalamiento);
+    }
+
+    private static List<VistaFuente> fuentes(List<VistaFuente> lista) {
+        return lista == null ? List.of() : lista.stream().map(VistaFuente::paraInterfaz).toList();
+    }
+
+    private static List<VistaFrase> visibles(List<VistaFrase> lista) {
+        return lista == null ? List.of() : lista.stream().map(frase -> new VistaFrase(
+                frase.texto(), frase.esFuente(), frase.claveDom(), frase.etiquetaVisible(),
+                frase.evidenciaVisible(), frase.esDato(), frase.enlaceDato(), frase.esMemoria())).toList();
     }
 
     public boolean esFalloModelo() {

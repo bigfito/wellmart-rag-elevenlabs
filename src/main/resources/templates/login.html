@@ -3,39 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Inicio de sesión de operadores en Wellmart ROC (Retail Operations Copilot).">
-  <title>Iniciar sesión | Wellmart ROC</title>
+  <meta name="description" th:content="#{meta.login}">
+  <title th:text="#{login.titulo}"></title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
   <link rel="stylesheet" th:href="@{/css/base.css}">
   <link rel="stylesheet" th:href="@{/css/acceso.css}">
   <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/i18n/{idioma}.js(idioma=${#locale.language})}" defer></script>
   <script th:src="@{/js/acceso.js}" defer></script>
 </head>
 <body data-page="login">
-  <a class="skip-link" href="#login-form">Saltar al formulario</a>
+  <a class="skip-link" href="#login-form" th:text="#{login.saltar}"></a>
   <main class="acceso" id="contenido">
     <section class="acceso-idea" aria-labelledby="home-title">
       <div>
-        <h1 id="home-title">Tu copiloto de operaciones de atención</h1>
-        <p class="home-lead">Consulta políticas y preguntas frecuentes vigentes, verifica pedidos en modo de solo lectura y conserva el contexto de cada cliente. Cada respuesta llega con el pasaje que la respalda.</p>
+        <h1 id="home-title" th:text="#{login.encabezado}"></h1>
+        <p class="home-lead" th:text="#{login.descripcion}"></p>
       </div>
       <figure class="muestra">
-        <p class="muestra-afirmacion">Sí, aún estás dentro del plazo: son 30 días naturales desde la entrega y han pasado 21.</p>
+        <p class="muestra-afirmacion" th:text="#{login.respuesta}"></p>
         <div class="muestra-pasaje">
-          <blockquote><mark>Dispones de un plazo único de 30 días naturales contados a partir de la fecha de entrega registrada del pedido</mark> para solicitar la devolución de uno o varios artículos elegibles.</blockquote>
-          <figcaption><span class="mono">POL-DEVO-001, sección 2</span></figcaption>
+          <blockquote><mark th:text="#{login.plazo}"></mark> [[#{login.devolucion}]]</blockquote>
+          <figcaption><span class="mono" th:text="#{login.cita}"></span></figcaption>
         </div>
       </figure>
     </section>
 
     <div class="acceso-entrada">
       <header class="home-topbar">
-        <a class="brand home-brand" th:href="@{/login}" aria-label="Wellmart ROC, inicio de sesión"><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span></a>
+        <a class="brand home-brand" th:href="@{/login}" th:aria-label="#{cabecera.login}"><span class="brand-word">Wellmart</span><span class="brand-roc">ROC</span></a>
         <div th:replace="~{fragments/header :: selector-idioma}"></div>
       </header>
       <section class="login-card" aria-labelledby="login-title">
-        <h2 id="login-title">Acceso de operadores</h2>
-        <p class="muted">Ingresa con tus credenciales asignadas de Wellmart ROC.</p>
+        <h2 id="login-title" th:text="#{login.acceso}"></h2>
+        <p class="muted" th:text="#{login.credenciales}"></p>
 
         <!-- Estados D, E, F y G resueltos en el servidor por LoginController -->
         <div class="login-alerts" id="login-alerts">
@@ -46,8 +47,8 @@
                th:if="${estadoError}">
             <span data-icon="alert-circle" aria-hidden="true"></span>
             <div>
-              <strong class="alert-title">Credenciales incorrectas.</strong>
-              <p>Revisa tu nombre de usuario y contraseña e inténtalo de nuevo.</p>
+              <strong class="alert-title" th:text="#{login.error}"></strong>
+              <p th:text="#{login.revisar}"></p>
             </div>
           </div>
 
@@ -58,8 +59,8 @@
                th:if="${estadoBloqueado}">
             <span data-icon="alert-circle" aria-hidden="true"></span>
             <div>
-              <strong class="alert-title">Demasiados intentos.</strong>
-              <p>Espera 15 minutos y vuelve a intentarlo.</p>
+              <strong class="alert-title" th:text="#{login.intentos}"></strong>
+              <p th:text="#{login.espera}"></p>
             </div>
           </div>
 
@@ -70,8 +71,8 @@
                th:if="${estadoCerrada}">
             <span data-icon="circle-check" aria-hidden="true"></span>
             <div>
-              <strong class="alert-title">Cerraste sesión.</strong>
-              <p>Tu sesión finalizó correctamente. Puedes iniciar una nueva sesión.</p>
+              <strong class="alert-title" th:text="#{login.salida}"></strong>
+              <p th:text="#{login.finalizo}"></p>
             </div>
           </div>
 
@@ -82,8 +83,8 @@
                th:if="${estadoExpirada}">
             <span data-icon="clock" aria-hidden="true"></span>
             <div>
-              <strong class="alert-title">Tu sesión caducó por inactividad.</strong>
-              <p>Es necesario autenticarte nuevamente para continuar con la atención.</p>
+              <strong class="alert-title" th:text="#{login.caduco}"></strong>
+              <p th:text="#{login.renovar}"></p>
             </div>
           </div>
         </div>
@@ -95,7 +96,7 @@
               th:action="@{/login}"
               novalidate>
           <div class="field">
-            <label for="login-user">Usuario</label>
+            <label for="login-user" th:text="#{login.usuario}"></label>
             <input id="login-user"
                    name="username"
                    type="text"
@@ -112,12 +113,12 @@
                th:attr="role=${estadoIncompleto ? 'alert' : null}"
                th:hidden="${!estadoIncompleto}">
               <span data-icon="alert-circle" th:if="${estadoIncompleto}"></span>
-              <span th:text="${estadoIncompleto ? 'Escribe tu nombre de usuario.' : ''}"></span>
+              <span th:text="${estadoIncompleto ? #messages.msg('login.faltaUsuario') : ''}"></span>
             </p>
           </div>
 
           <div class="field">
-            <label for="login-password">Contraseña</label>
+            <label for="login-password" th:text="#{login.clave}"></label>
             <div class="password-wrap">
               <input id="login-password"
                      name="password"
@@ -130,7 +131,7 @@
               <button class="btn btn-tertiary btn-icon password-toggle"
                       id="toggle-password"
                       type="button"
-                      aria-label="Mostrar contraseña"
+                      th:aria-label="#{login.mostrar}"
                       aria-pressed="false"
                       data-icon="eye"></button>
             </div>
@@ -139,7 +140,7 @@
                th:attr="role=${estadoIncompleto ? 'alert' : null}"
                th:hidden="${!estadoIncompleto}">
               <span data-icon="alert-circle" th:if="${estadoIncompleto}"></span>
-              <span th:text="${estadoIncompleto ? 'Escribe tu contraseña.' : ''}"></span>
+              <span th:text="${estadoIncompleto ? #messages.msg('login.faltaClave') : ''}"></span>
             </p>
           </div>
 
@@ -149,12 +150,12 @@
                   th:disabled="${estadoBloqueado}"
                   th:attr="data-icon=${estadoBloqueado ? 'lock' : 'login'}">
             <span id="login-submit-label"
-                  th:text="${estadoBloqueado ? 'Cuenta bloqueada temporalmente' : 'Entrar'}">Entrar</span>
+                  th:text="${estadoBloqueado ? #messages.msg('login.bloqueada') : #messages.msg('login.entrar')}"></span>
           </button>
         </form>
-        <p class="home-security-note">Uso exclusivo para operadores autorizados. Por seguridad, la sesión caduca tras 8 horas de inactividad.</p>
+        <p class="home-security-note" th:text="#{login.aviso}"></p>
       </section>
-      <footer class="home-footer"><p>Wellmart Care Stores. Sistema interno de atención, <span th:text="${anioActual != null ? anioActual : 2026}">2026</span>.</p></footer>
+      <footer class="home-footer"><p>[[#{login.pie}]] <span th:text="${anioActual != null ? anioActual : 2026}"></span>.</p></footer>
     </div>
   </main>
 </body>

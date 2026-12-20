@@ -3,57 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Lectura de una conversación anterior en Wellmart ROC con su evidencia.">
-  <title>Conversación anterior | Wellmart ROC</title>
+  <meta name="description" th:content="#{meta.historial-detalle}">
+  <title th:text="#{historial.detalle}"></title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
   <link rel="stylesheet" th:href="@{/css/base.css}">
   <link rel="stylesheet" th:href="@{/css/conversacion.css}">
   <link rel="stylesheet" th:href="@{/css/paginas.css}">
   <script th:src="@{/js/iconos.js}" defer></script>
+  <script th:src="@{/js/i18n/{idioma}.js(idioma=${#locale.language})}" defer></script>
   <script th:src="@{/js/acceso.js}" defer></script>
   <script th:src="@{/js/interfaz.js}" defer></script>
   <script th:src="@{/js/evidencia.js}" defer></script>
 </head>
 <body class="app app-chat app-lectura" data-page="historial">
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <a class="skip-link" href="#contenido" th:text="#{saltar.contenido}"></a>
   <th:block th:replace="~{fragments/navigation :: navegacion-principal('historial')}"></th:block>
 
   <main class="phase1-main" id="contenido">
     <div class="cabecera-lectura">
       <div class="page-actions-top">
-        <a class="btn btn-secondary" th:href="@{/historial}" data-icon="arrow-left">Volver al historial</a>
+        <a class="btn btn-secondary" th:href="@{/historial}" data-icon="arrow-left" th:text="#{volver.historial}"></a>
       </div>
       <div class="alert alert-info" role="status" th:if="${sinCliente != null}">
         <span data-icon="info-circle"></span>
         <div>
-          <p th:text="${sinCliente}">Identifica al cliente para ver su historial.</p>
-          <a class="btn btn-secondary" th:href="@{/home}">Identificar cliente</a>
+          <p th:text="${sinCliente}"></p>
+          <a class="btn btn-secondary" th:href="@{/home}" th:text="#{cliente.identificar}"></a>
         </div>
       </div>
       <div class="alert alert-error" role="alert" th:if="${errorHistorial != null}">
         <span data-icon="alert-circle"></span>
         <div>
-          <p th:text="${errorHistorial}">No pudimos consultar el historial en este momento.</p>
-          <a class="btn btn-secondary" th:href="@{/historial/{id}(id=${conversacionId})}">Reintentar</a>
+          <p th:text="${errorHistorial}"></p>
+          <a class="btn btn-secondary" th:href="@{/historial/{id}(id=${conversacionId})}" th:text="#{accion.reintentar}"></a>
         </div>
       </div>
       <div class="alert alert-error" role="alert" th:if="${noEncontrada != null}">
         <span data-icon="alert-circle"></span>
-        <p th:text="${noEncontrada}">No encontramos esa conversación.</p>
+        <p th:text="${noEncontrada}"></p>
       </div>
       <header class="page-header" th:if="${resumen != null}">
-        <h1 th:text="${resumen.titulo}">Conversación</h1>
+        <h1 th:text="${resumen.titulo}"></h1>
         <p>
           <time th:datetime="${resumen.creada}"
-                th:text="${resumen.creada != null ? T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(resumen.creada, zonaHoraria) : 'No registrado'}">11 dic 2026</time>
-          <span th:text="${resumen.operador}">operador</span>
-          <span>Solo lectura</span>
+                th:text="${resumen.creada != null ? T(cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart).formatearInstante(resumen.creada, zonaHoraria) : #messages.msg('campo.sinRegistro')}"></time>
+          <span th:text="${resumen.operador}"></span>
+          <span th:text="#{historial.lectura}"></span>
         </p>
       </header>
     </div>
 
-    <section class="chat-panel" id="chat-panel" aria-label="Conversación anterior" th:if="${turnos != null}">
-      <div class="chat-historial" id="chat-historial" tabindex="0" role="region" aria-label="Mensajes de la conversación">
+    <section class="chat-panel" id="chat-panel" th:aria-label="#{historial.anterior}" th:if="${turnos != null}">
+      <div class="chat-historial" id="chat-historial" tabindex="0" role="region" th:aria-label="#{historial.mensajes}">
         <ol class="thread-list chat-mensajes" th:with="soloLectura=${true}">
           <th:block th:each="turno, stat : ${turnos}">
             <li th:replace="~{fragments/chat-message :: mensaje-operador-turno(${turno.consulta}, ${turno.instanteIso}, ${turno.instanteFormateado}, ${stat.count})}"></li>
@@ -62,8 +63,8 @@
                 <div class="alert alert-error" role="alert">
                   <span data-icon="alert-circle"></span>
                   <div>
-                    <strong class="alert-title">No pudimos generar la respuesta</strong>
-                    <p th:text="${turno.avisoFalloModelo}">No pudimos generar la respuesta.</p>
+                    <strong class="alert-title" th:text="#{chat.error}"></strong>
+                    <p th:text="${turno.falloVisible()}"></p>
                   </div>
                 </div>
               </li>
@@ -72,8 +73,8 @@
               <div class="alert alert-warning" role="status">
                 <span data-icon="info-circle"></span>
                 <div>
-                  <strong class="alert-title" th:text="${turno.tituloSinInformacion()}">No tengo información suficiente</strong>
-                  <p th:text="${turno.mensaje}"></p>
+                  <strong class="alert-title" th:text="${turno.tituloSinInformacion()}"></strong>
+                  <p th:text="${turno.mensajeVisible()}"></p>
                   <th:block th:if="${turno.tieneAvisoEscalamiento()}">
                     <div th:replace="~{fragments/escalation-notice :: aviso(${turno.avisoEscalamiento}, ${stat.count})}"></div>
                   </th:block>
@@ -90,11 +91,11 @@
         </ol>
       </div>
     </section>
-    <aside class="lateral" aria-label="Evidencia de la respuesta" th:if="${turnos != null}">
-      <div id="panel-evidencia" role="region" aria-label="Pasaje citado"></div>
+    <aside class="lateral" th:aria-label="#{chat.evidencia}" th:if="${turnos != null}">
+      <div id="panel-evidencia" role="region" th:aria-label="#{chat.pasaje}"></div>
     </aside>
   </main>
-  <div th:replace="~{fragments/source-detail :: detalle-fuente('Volver a la conversación')}"></div>
+  <div th:replace="~{fragments/source-detail :: detalle-fuente(#{volver.conversacion})}"></div>
   <div id="toast" class="toast" hidden role="status"></div>
 </body>
 </html>

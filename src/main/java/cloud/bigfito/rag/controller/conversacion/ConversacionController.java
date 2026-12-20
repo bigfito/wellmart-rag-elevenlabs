@@ -13,38 +13,39 @@ import java.util.Optional;
 import java.util.UUID;
 
 import cloud.bigfito.rag.controller.cliente.ClienteController;
-import cloud.bigfito.rag.controller.memoriacliente.PropuestaMemoriaController;
 import cloud.bigfito.rag.controller.fuentes.FuentesController;
+import cloud.bigfito.rag.controller.memoriacliente.PropuestaMemoriaController;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
 import cloud.bigfito.rag.model.conversacion.FormularioConsulta;
 import cloud.bigfito.rag.model.conversacion.VistaTurno;
-import cloud.bigfito.rag.model.embeddings.ExcepcionEmbeddings;
 import cloud.bigfito.rag.model.copiloto.EstadoRespuestaCopiloto;
 import cloud.bigfito.rag.model.copiloto.RespuestaCopiloto;
+import cloud.bigfito.rag.model.embeddings.ExcepcionEmbeddings;
 import cloud.bigfito.rag.model.memoria.ExcepcionTurnoEnCurso;
 import cloud.bigfito.rag.model.memoriacliente.CierrePendiente;
 import cloud.bigfito.rag.model.memoriacliente.ExcepcionMemoriaCliente;
 import cloud.bigfito.rag.model.memoriacliente.VistaCierreConversacion;
 import cloud.bigfito.rag.model.memoriacliente.VistaPanelMemorias;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
-import cloud.bigfito.rag.service.cliente.ClienteService;
-import cloud.bigfito.rag.service.actividad.ServicioEjecucionAgente;
 import cloud.bigfito.rag.service.actividad.ServicioEjecucionAgente.Referencia;
+import cloud.bigfito.rag.service.actividad.ServicioEjecucionAgente;
+import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.service.copiloto.CopilotoService;
+import cloud.bigfito.rag.service.historial.HistorialService;
 import cloud.bigfito.rag.service.memoria.ControlConcurrenciaConversacion;
 import cloud.bigfito.rag.service.memoria.ConversacionMemoriaService;
-import cloud.bigfito.rag.service.historial.HistorialService;
 import cloud.bigfito.rag.service.memoriacliente.CierreConversacionService;
 import cloud.bigfito.rag.service.memoriacliente.MemoriaClienteService;
 import cloud.bigfito.rag.service.pedido.PresentadorEstados;
+import com.mongodb.MongoException;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.mongodb.MongoException;
 import org.springframework.ai.session.Session;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,26 +85,24 @@ public class ConversacionController {
     private static final int MAX_ENVIOS_RECIENTES = 20;
 
     static final String ERROR_CONEXION = "errorConexion";
-    static final String AVISO_DESCONECTADO = "Conecta al agente para escribir o desconectar.";
+    static final String AVISO_DESCONECTADO = Mensajes.es("chat.avisoDesconectado");
     static final String AVISO_CONTEXTO_DESACTUALIZADO =
-            "Esta pestaña muestra una conversación que ya no está activa. "
-            + "Tu consulta se conservó; recarga la página para continuar.";
+            Mensajes.es("chat.desactualizada");
 
     static final String ERROR_CONSULTA_VACIA =
-            "Escribe la consulta del cliente en lenguaje natural antes de enviar.";
+            Mensajes.es("chat.vacia");
 
     static final String ERROR_BUSQUEDA_NO_DISPONIBLE =
-            "No pudimos consultar la base de conocimiento en este momento. "
-            + "Tu consulta se conservó; inténtalo de nuevo.";
+            Mensajes.es("chat.errorBusqueda");
 
     static final String AVISO_CLIENTE =
-            "No pudimos consultar los datos del cliente en este momento. La selección se conserva.";
+            Mensajes.es("cliente.errorConsulta");
 
     static final String ERROR_CONVERSACION_NO_DISPONIBLE =
-            "No pudimos consultar la conversación en este momento. Inténtalo de nuevo.";
+            Mensajes.es("chat.errorConsulta");
 
     static final String ERROR_TERMINAR =
-            "No pudimos terminar la conversación en este momento. Inténtalo de nuevo.";
+            Mensajes.es("chat.errorTerminar");
 
     private static final Logger log = LoggerFactory.getLogger(ConversacionController.class);
     static final String ERROR_CIERRE = "cierreError";
@@ -230,7 +229,7 @@ public class ConversacionController {
             HttpSession session
     ) {
         prepararCatalogos(model);
-        if (ERROR_TERMINAR.equals(model.getAttribute("errorSistema"))) {
+        if (Mensajes.texto("chat.errorTerminar").equals(model.getAttribute("errorSistema"))) {
             prepararCliente(model, session);
             String id = session.getAttribute(CONVERSACION_SESION) instanceof String valor ? valor : null;
             publicarTurnosEnModelo(model, leerTurnosSiSePuede(id), null, id);
@@ -283,10 +282,10 @@ public class ConversacionController {
                 if (cerrarDefinitivamente(session, conversacionId, CopilotoService.DESPEDIDA_FIJA)) {
                     limpiarResumenGuardado(session, conversacionId);
                     redireccion.addFlashAttribute(PropuestaMemoriaController.AVISO_MEMORIA,
-                            "Resumen guardado en la memoria del cliente. La conversación terminó.");
+                            Mensajes.texto("cierre.guardado"));
                 } else {
                     // Si vuelve a fallar, conservar el marcador y avisar; se podrá reintentar.
-                    redireccion.addFlashAttribute(ERROR_CONEXION, "No se pudo cerrar la conversación. Inténtalo de nuevo.");
+                    redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 }
                 return "redirect:/home";
             }
@@ -304,7 +303,7 @@ public class ConversacionController {
             redireccion.addFlashAttribute(REINTENTAR_CIERRE, permiteReintentarResumen(ex.codigo()));
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo terminar la conversación: {}", ex.getClass().getSimpleName());
-            redireccion.addFlashAttribute("errorSistema", ERROR_TERMINAR);
+            redireccion.addFlashAttribute("errorSistema", Mensajes.texto("chat.errorTerminar"));
             return "redirect:/home";
         } finally {
             controlConcurrencia.liberar(conversacionId);
@@ -339,12 +338,12 @@ public class ConversacionController {
             retirarPropuestaProcesada(session, idCerrar);
             if (!cerrarDefinitivamente(session, idCerrar, CopilotoService.DESPEDIDA_FIJA)) {
                 redireccion.addFlashAttribute(ERROR_CONEXION,
-                        "Resumen guardado, pero no se pudo cerrar la conversación. Inténtalo de nuevo.");
+                        Mensajes.texto("cierre.errorTrasGuardar"));
                 return "redirect:/home";
             }
             limpiarResumenGuardado(session, idCerrar);
             redireccion.addFlashAttribute(PropuestaMemoriaController.AVISO_MEMORIA,
-                    "Resumen guardado en la memoria del cliente. La conversación terminó: la siguiente consulta empieza una nueva.");
+                    Mensajes.texto("cierre.guardadoNuevo"));
             return "redirect:/home";
         } catch (ExcepcionMemoriaCliente ex) {
             log.warn("No se guardó el resumen de la conversación ({}): {}", ex.codigo(), ex.getMessage());
@@ -356,7 +355,7 @@ public class ConversacionController {
             return "redirect:/home";
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo guardar el resumen de la conversación: {}", ex.getClass().getSimpleName());
-            redireccion.addFlashAttribute("errorSistema", ERROR_TERMINAR);
+            redireccion.addFlashAttribute("errorSistema", Mensajes.texto("chat.errorTerminar"));
             return "redirect:/home";
         } finally {
             if (conversacionId != null) {
@@ -379,12 +378,12 @@ public class ConversacionController {
         }
         try {
             if (!cerrarDefinitivamente(session, conversacionId, CopilotoService.DESPEDIDA_FIJA)) {
-                redireccion.addFlashAttribute(ERROR_CONEXION, "No se pudo cerrar la conversación. Inténtalo de nuevo.");
+                redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 return "redirect:/home";
             }
             log.info("Conversación terminada por el operador sin guardar resumen.");
             redireccion.addFlashAttribute(PropuestaMemoriaController.AVISO_MEMORIA,
-                    "Conversación terminada. No se guardó ningún resumen; la siguiente consulta empieza una nueva.");
+                    Mensajes.texto("cierre.sinResumenNuevo"));
         } finally {
             if (conversacionId != null && controlConcurrencia != null) {
                 controlConcurrencia.liberar(conversacionId);
@@ -429,7 +428,7 @@ public class ConversacionController {
         } catch (RuntimeException ex) {
             log.warn("Fallo el saludo del agente al conectar ({}). Se sigue desconectado.", ex.getClass().getSimpleName());
             liberarReserva(session, mutex, reservada);
-            return vistaDesconectado(model, "No se pudo conectar al agente. Inténtalo de nuevo.");
+            return vistaDesconectado(model, Mensajes.texto("chat.errorConexion"));
         }
         // No revivir el contexto si cambió el cliente o la reserva mientras se esperaba al modelo.
         synchronized (mutex) {
@@ -446,7 +445,7 @@ public class ConversacionController {
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo crear la conversación al conectar: {}", ex.getClass().getSimpleName());
             liberarReserva(session, mutex, reservada);
-            return vistaDesconectado(model, ERROR_CONVERSACION_NO_DISPONIBLE);
+            return vistaDesconectado(model, Mensajes.texto("chat.errorConsulta"));
         }
         try {
             memoriaService.registrarEventoConexionAgente(
@@ -455,7 +454,7 @@ public class ConversacionController {
             // No confirmar éxito si no se pudo guardar el saludo: se libera la reserva y se permite reintentar.
             log.warn("No se pudo guardar el saludo del agente: {}", ex.getClass().getSimpleName());
             liberarReserva(session, mutex, reservada);
-            return vistaDesconectado(model, "No se pudo conectar al agente. Inténtalo de nuevo.");
+            return vistaDesconectado(model, Mensajes.texto("chat.errorConexion"));
         }
         synchronized (mutex) {
             Long clienteActual = session.getAttribute(ClienteController.CLIENTE_SESION) instanceof Long c ? c : null;
@@ -556,7 +555,7 @@ public class ConversacionController {
             }
         }
         if (conversacionId == null) {
-            redireccion.addFlashAttribute(ERROR_CONEXION, AVISO_DESCONECTADO);
+            redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("chat.avisoDesconectado"));
             return "redirect:/home";
         }
         if (controlConcurrencia != null && !controlConcurrencia.intentarAdquirir(conversacionId)) {
@@ -581,7 +580,7 @@ public class ConversacionController {
             long versionAntes = memoriaService != null ? memoriaService.versionDeEventos(conversacionId) : 0L;
             String despedida = yaCerrada ? CopilotoService.DESPEDIDA_FIJA : copilotoService.generarDespedida();
             if (!cerrarDefinitivamente(session, conversacionId, despedida)) {
-                redireccion.addFlashAttribute(ERROR_CONEXION, "No se pudo cerrar la conversación. Inténtalo de nuevo.");
+                redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 return "redirect:/home";
             }
             boolean conResumen = false;
@@ -662,12 +661,12 @@ public class ConversacionController {
             retirarPropuestaProcesada(session, conversacionId);
             if (!cerrarDefinitivamente(session, conversacionId, CopilotoService.DESPEDIDA_FIJA)) {
                 redireccion.addFlashAttribute(ERROR_CONEXION,
-                        "Resumen guardado, pero no se pudo cerrar la conversación. Inténtalo de nuevo.");
+                        Mensajes.texto("cierre.errorTrasGuardar"));
                 return "redirect:/home";
             }
             limpiarResumenGuardado(session, conversacionId);
             redireccion.addFlashAttribute(PropuestaMemoriaController.AVISO_MEMORIA,
-                    "Resumen guardado en la memoria del cliente. La conversación terminó.");
+                    Mensajes.texto("cierre.guardado"));
             return "redirect:/home";
         } catch (ExcepcionMemoriaCliente ex) {
             log.warn("No se guardó el resumen tras desconectar ({}): {}", ex.codigo(), ex.getMessage());
@@ -676,7 +675,7 @@ public class ConversacionController {
             return "redirect:/home";
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo guardar el resumen tras desconectar: {}", ex.getClass().getSimpleName());
-            redireccion.addFlashAttribute("errorSistema", ERROR_TERMINAR);
+            redireccion.addFlashAttribute("errorSistema", Mensajes.texto("chat.errorTerminar"));
             return "redirect:/home";
         } finally {
             if (controlConcurrencia != null) {
@@ -704,11 +703,11 @@ public class ConversacionController {
             }
             // Consumir la propuesta válida aunque la conversación ya esté cerrada; el evento es idempotente.
             if (!cerrarDefinitivamente(session, conversacionIdParam, CopilotoService.DESPEDIDA_FIJA)) {
-                redireccion.addFlashAttribute(ERROR_CONEXION, "No se pudo cerrar la conversación. Inténtalo de nuevo.");
+                redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 return "redirect:/home";
             }
             redireccion.addFlashAttribute(PropuestaMemoriaController.AVISO_MEMORIA,
-                    "No se guardó ningún resumen. La conversación terminó.");
+                    Mensajes.texto("cierre.finalizado"));
             return "redirect:/home";
         } finally {
             if (controlConcurrencia != null) {
@@ -817,7 +816,7 @@ public class ConversacionController {
             if (!abierta) {
                 cargarTurnosConversacionActiva(model, session, clienteId);
                 model.addAttribute("formulario", new FormularioConsulta(consulta == null ? "" : consulta, modalidad.codigo()));
-                model.addAttribute(ERROR_CONEXION, AVISO_DESCONECTADO);
+                model.addAttribute(ERROR_CONEXION, Mensajes.texto("chat.avisoDesconectado"));
                 model.addAttribute("conexionEstado", "desconectado");
                 return "home";
             }
@@ -825,7 +824,7 @@ public class ConversacionController {
         if (consulta == null || consulta.isBlank()) {
             cargarTurnosConversacionActiva(model, session, clienteId);
             model.addAttribute("formulario", new FormularioConsulta(consulta == null ? "" : consulta, modalidad.codigo()));
-            model.addAttribute("errorValidacion", ERROR_CONSULTA_VACIA);
+            model.addAttribute("errorValidacion", Mensajes.texto("chat.vacia"));
             return "home";
         }
 
@@ -847,7 +846,7 @@ public class ConversacionController {
             publicarTurnosEnModelo(model, turnosPrevios, null, conversacionId);
             publicarRastroGuardado(model, conversacionId, turnosPrevios.size());
             publicarConexionAgente(model, conversacionId);
-            model.addAttribute("avisoConcurrencia", ExcepcionTurnoEnCurso.MENSAJE_OPERADOR);
+            model.addAttribute("avisoConcurrencia", Mensajes.texto("chat.concurrente"));
             model.addAttribute("formulario", new FormularioConsulta(consulta, modalidad.codigo()));
             return "home";
         }
@@ -887,7 +886,7 @@ public class ConversacionController {
                 }
                 if (envioPrevio == null) {
                     response.setStatus(HttpStatus.CONFLICT.value());
-                    model.addAttribute("avisoConcurrencia", ExcepcionTurnoEnCurso.MENSAJE_OPERADOR);
+                    model.addAttribute("avisoConcurrencia", Mensajes.texto("chat.concurrente"));
                     model.addAttribute("formulario", new FormularioConsulta(consulta, modalidad.codigo()));
                     return "home";
                 }
@@ -992,7 +991,7 @@ public class ConversacionController {
         if (!controlConcurrencia.intentarAdquirir(capturada)) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                     "error", "turno_en_curso",
-                    "mensaje", ExcepcionTurnoEnCurso.MENSAJE_OPERADOR));
+                    "mensaje", Mensajes.texto("chat.concurrente")));
         }
         synchronized (WebUtils.getSessionMutex(session)) {
             if (!capturada.equals(conversacionDeSesion(session))
@@ -1017,7 +1016,7 @@ public class ConversacionController {
         if ("turno_en_curso".equals(arranque.error())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                     "error", "turno_en_curso",
-                    "mensaje", ExcepcionTurnoEnCurso.MENSAJE_OPERADOR));
+                    "mensaje", Mensajes.texto("chat.concurrente")));
         }
         guardarEnvio(session, clave, new EnvioReciente(null, arranque.referencia(), null));
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(Map.of(
@@ -1118,7 +1117,7 @@ public class ConversacionController {
         cuerpo.put("estado", ejecucion.estado());
         if (ejecucion.falloDeVectores()) {
             cuerpo.put("motivo", "VECTORES_NO_DISPONIBLES");
-            cuerpo.put("mensaje", FuentesController.AVISO_VECTORES);
+            cuerpo.put("mensaje", Mensajes.texto("fuentes.errorVectores"));
             return ResponseEntity.ok(cuerpo);
         }
         VistaTurno guardada = turnoGuardado(ejecucion);
@@ -1126,14 +1125,14 @@ public class ConversacionController {
             cuerpo.put("marca", ServicioEjecucionAgente.MARCA);
             if (guardada != null) {
                 cuerpo.put("consulta", guardada.consulta());
-                cuerpo.put("mensaje", guardada.mensaje());
+                cuerpo.put("mensaje", guardada.mensajeVisible());
             }
             return ResponseEntity.ok(cuerpo);
         }
         if (ejecucion.resultado() != null) {
-            cuerpo.put("turno", ejecucion.resultado());
+            cuerpo.put("turno", ejecucion.resultado().paraInterfaz(zonaHoraria));
         } else if (guardada != null) {
-            cuerpo.put("turno", guardada);
+            cuerpo.put("turno", guardada.paraInterfaz(zonaHoraria));
         }
         return ResponseEntity.ok(cuerpo);
     }
@@ -1340,7 +1339,7 @@ public class ConversacionController {
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudieron leer los turnos de la conversación activa: {}", ex.getClass().getSimpleName());
             publicarTurnosEnModelo(model, List.of(), null, conversacionId);
-            model.addAttribute("errorSistema", ERROR_CONVERSACION_NO_DISPONIBLE);
+            model.addAttribute("errorSistema", Mensajes.texto("chat.errorConsulta"));
         }
     }
 
@@ -1418,12 +1417,12 @@ public class ConversacionController {
         if (vectores != null) {
             publicarRastroGuardado(model, conversacionId, turnos.size());
             log.warn("No se pudieron usar vectores (tipo={}, codigo={}).", modalidad.codigo(), vectores.codigo());
-            model.addAttribute("avisoVectores", FuentesController.AVISO_VECTORES);
+            model.addAttribute("avisoVectores", Mensajes.texto("fuentes.errorVectores"));
             return;
         }
         log.error("Fallo al ejecutar la búsqueda de conocimiento (modalidad={}): {}",
                 modalidad.codigo(), ex.getClass().getSimpleName());
-        model.addAttribute("errorSistema", ERROR_BUSQUEDA_NO_DISPONIBLE);
+        model.addAttribute("errorSistema", Mensajes.texto("chat.errorBusqueda"));
     }
 
     private static @Nullable ExcepcionEmbeddings embeddingsDe(Throwable ex) {
@@ -1509,7 +1508,7 @@ public class ConversacionController {
             model.addAttribute("memoriasCliente", panelDeMemorias(revalidado.get().clienteId()));
             return revalidado.get().clienteId();
         } catch (ExcepcionDatosCliente ex) {
-            model.addAttribute("avisoCliente", AVISO_CLIENTE);
+            model.addAttribute("avisoCliente", Mensajes.texto("cliente.errorConsulta"));
             model.addAttribute("memoriasCliente", panelDeMemorias(clienteId));
             return clienteId;
         }
@@ -1604,7 +1603,7 @@ public class ConversacionController {
             }
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo abrir el cierre de la conversación: {}", ex.getClass().getSimpleName());
-            model.addAttribute("errorSistema", ERROR_BUSQUEDA_NO_DISPONIBLE);
+            model.addAttribute("errorSistema", Mensajes.texto("chat.errorBusqueda"));
         }
     }
 
@@ -1640,7 +1639,7 @@ public class ConversacionController {
                 continue;
             }
             if (turnId.equals(envio.turnId()) && envio.vista() != null) {
-                model.addAttribute("fuentesRecarga", envio.vista());
+                model.addAttribute("fuentesRecarga", envio.vista().paraInterfaz(zonaHoraria));
                 return;
             }
             if (envio.referencia() != null && ejecuciones != null && envio.vista() == null) {
@@ -1648,7 +1647,7 @@ public class ConversacionController {
                 if (ejecucion != null && turnId.equals(ejecucion.turnId())
                         && conversacionId.equals(ejecucion.conversationId()) && operador.equals(ejecucion.operador())
                         && Objects.equals(clienteId, ejecucion.clienteId())) {
-                    model.addAttribute("fuentesRecarga", ejecucion.resultado());
+                    model.addAttribute("fuentesRecarga", ejecucion.resultado().paraInterfaz(zonaHoraria));
                     return;
                 }
             }
@@ -1713,7 +1712,7 @@ public class ConversacionController {
             publicarConexionAgente(model, conversacionVisible);
         }
         model.addAttribute("formulario", new FormularioConsulta(consulta == null ? "" : consulta, modalidad.codigo()));
-        model.addAttribute(ERROR_CONEXION, AVISO_CONTEXTO_DESACTUALIZADO);
+        model.addAttribute(ERROR_CONEXION, Mensajes.texto("chat.desactualizada"));
         model.addAttribute("conexionEstado", "desactualizado");
         return "home";
     }
@@ -1724,7 +1723,7 @@ public class ConversacionController {
         prepararCatalogos(model);
         Long clienteId = prepararCliente(model, session);
         cargarTurnosConversacionActiva(model, session, clienteId);
-        model.addAttribute("avisoConcurrencia", ExcepcionTurnoEnCurso.MENSAJE_OPERADOR);
+        model.addAttribute("avisoConcurrencia", Mensajes.texto("chat.concurrente"));
         model.addAttribute("formulario", FormularioConsulta.vacio());
         return "home";
     }

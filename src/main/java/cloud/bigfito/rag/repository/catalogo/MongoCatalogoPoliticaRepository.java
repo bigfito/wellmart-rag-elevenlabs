@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.catalogo.DireccionCatalogo;
 import cloud.bigfito.rag.model.catalogo.DocumentoPolitica;
 import cloud.bigfito.rag.model.catalogo.FilaPolitica;
@@ -109,13 +110,13 @@ public class MongoCatalogoPoliticaRepository {
                 new Document("$eq", List.of("$estado", "active")),
                 new Document("$or", List.of(sinDesde, new Document("$lte", List.of("$desde", hoy)))),
                 new Document("$or", List.of(sinHasta, new Document("$gte", List.of("$hasta", hoy))))));
-        Document ordenEstado = new Document("$cond", List.of(vigente, "Vigente",
-                new Document("$cond", List.of(new Document("$eq", List.of("$estado", "active")), "No vigente",
-                        interruptor("$estado", TextosPolitica.ESTADOS)))));
+        Document ordenEstado = new Document("$cond", List.of(vigente, Mensajes.texto("vigencia.activo"),
+                new Document("$cond", List.of(new Document("$eq", List.of("$estado", "active")), Mensajes.texto("vigencia.noVigente"),
+                        interruptor("$estado", TextosPolitica.estados())))));
         return new Document("ordenCategoria", new Document("$concat", List.of(
-                        interruptor("$categoria", TextosPolitica.CATEGORIAS), " ",
+                        interruptor("$categoria", TextosPolitica.categorias()), " ",
                         new Document("$ifNull", List.of("$subcategoria", "")))))
-                .append("ordenTipo", interruptor("$tipo", TextosPolitica.TIPOS))
+                .append("ordenTipo", interruptor("$tipo", TextosPolitica.tipos()))
                 .append("ordenEstado", ordenEstado)
                 .append("finAusente", new Document("$cond", List.of(sinHasta, 1, 0)));
     }

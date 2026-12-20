@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+  var t = window.WellmartI18n || ((clave, respaldo) => respaldo);
+
   var acciones = document.querySelector(".cliente-acciones");
   if (acciones) {
     function cerrarAlSalir(evento) {
@@ -24,34 +26,34 @@
   var digitos = function (valor) { return valor.replace(/\D/g, ""); };
   var campos = {
     nombre: {
-      etiqueta: "Nombre del cliente", ejemplo: "Ejemplo: Ana Solís", teclado: "text",
-      ayuda: "Escribe el nombre, el apellido o una parte. Respeta los acentos.",
+      etiqueta: t("cliente.nombre", "Nombre del cliente"), ejemplo: t("cliente.ejemplo.nombre", "Ejemplo: Ana Solís"), teclado: "text",
+      ayuda: t("cliente.ayuda.nombre", "Escribe el nombre, el apellido o una parte. Respeta los acentos."),
       valido: function (v) { return /\p{L}/u.test(v) && !/[\p{Nd}@]/u.test(v); },
-      error: "Escribe un nombre parcial, con letras y acentos, sin dígitos ni @."
+      error: t("validar.nombre", "Escribe un nombre parcial, con letras y acentos, sin dígitos ni @.")
     },
     correo: {
-      etiqueta: "Correo electrónico", ejemplo: "Ejemplo: ana.solis@correo.demo", teclado: "email",
-      ayuda: "Escribe el correo completo.",
+      etiqueta: t("cliente.correo", "Correo electrónico"), ejemplo: t("cliente.ejemplo.correo", "Ejemplo: ana.solis@correo.demo"), teclado: "email",
+      ayuda: t("cliente.ayuda.correo", "Escribe el correo completo."),
       valido: function (v) { return /^\S+@\S+\.\S+$/.test(v); },
-      error: "Escribe un correo completo, por ejemplo, nombre@dominio.com."
+      error: t("validar.correo", "Escribe un correo completo, por ejemplo, nombre@dominio.com.")
     },
     numero: {
-      etiqueta: "Número de cliente", ejemplo: "Ejemplo: 1", teclado: "numeric",
-      ayuda: "Escribe solo el número, sin prefijo.",
+      etiqueta: t("cliente.numero", "Número de cliente"), ejemplo: t("cliente.ejemplo.numero", "Ejemplo: 1"), teclado: "numeric",
+      ayuda: t("cliente.ayuda.numero", "Escribe solo el número, sin prefijo."),
       valido: function (v) { return /^\d+$/.test(v) && /[1-9]/.test(v); },
-      error: "El número de cliente debe ser un entero mayor que cero."
+      error: t("validar.numero", "El número de cliente debe ser un entero mayor que cero.")
     },
     telefono: {
-      etiqueta: "Teléfono celular", ejemplo: "Ejemplo: +52 55 0001 0001", teclado: "tel",
-      ayuda: "Escribe al menos ocho dígitos. El código del país es opcional.",
+      etiqueta: t("cliente.telefono", "Teléfono celular"), ejemplo: t("cliente.ejemplo.telefono", "Ejemplo: +52 55 0001 0001"), teclado: "tel",
+      ayuda: t("cliente.ayuda.telefono", "Escribe al menos ocho dígitos. El código del país es opcional."),
       valido: function (v) { return /^\+?[\d\s().-]+$/.test(v) && digitos(v).length >= 8; },
-      error: "Escribe un teléfono con al menos ocho dígitos y, opcionalmente, el prefijo internacional con +."
+      error: t("validar.telefono", "Escribe un teléfono con al menos ocho dígitos y, opcionalmente, el prefijo internacional con +.")
     },
     folio: {
-      etiqueta: "Folio de pedido", ejemplo: "Ejemplo: WM-0010", teclado: "text",
-      ayuda: "Escribe el folio completo. Se identifica al titular del pedido.",
+      etiqueta: t("cliente.folio", "Folio de pedido"), ejemplo: t("cliente.ejemplo.folio", "Ejemplo: WM-0010"), teclado: "text",
+      ayuda: t("cliente.ayuda.folio", "Escribe el folio completo. Se identifica al titular del pedido."),
       valido: function (v) { return /^WM-\d+$/i.test(v); },
-      error: "Escribe un folio con el formato WM- seguido de dígitos."
+      error: t("validar.folio", "Escribe un folio con el formato WM- seguido de dígitos.")
     }
   };
 

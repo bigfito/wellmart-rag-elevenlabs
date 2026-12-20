@@ -21,19 +21,19 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "wellmart.busqueda")
 public record BusquedaProperties(
-        @Positive(message = "candidatos-vector debe ser mayor que cero")
-        @Max(value = 10000, message = "candidatos-vector no debe exceder 10000")
+        @Positive(message = "{candidatos-vector.positivo}")
+        @Max(value = 10000, message = "{candidatos-vector.max10000}")
         int candidatosVector,
 
-        @Positive(message = "por-busqueda-hibrida debe ser mayor que cero")
-        @Max(value = 200, message = "por-busqueda-hibrida no debe exceder 200")
+        @Positive(message = "{por-busqueda-hibrida.positivo}")
+        @Max(value = 200, message = "{por-busqueda-hibrida.max200}")
         int porBusquedaHibrida,
 
-        @Positive(message = "limite-por-omision debe ser mayor que cero")
+        @Positive(message = "{limite-por-omision.positivo}")
         int limitePorOmision,
 
-        @Positive(message = "limite-maximo debe ser mayor que cero")
-        @Max(value = 200, message = "limite-maximo no debe exceder 200")
+        @Positive(message = "{limite-maximo.positivo}")
+        @Max(value = 200, message = "{limite-maximo.max200}")
         int limiteMaximo,
 
         @DefaultValue("local") ModoVector modoVector
@@ -50,12 +50,12 @@ public record BusquedaProperties(
         this(candidatosVector, porBusquedaHibrida, limitePorOmision, limiteMaximo, ModoVector.LOCAL);
     }
 
-    @AssertTrue(message = "limite-por-omision no puede superar a limite-maximo")
+    @AssertTrue(message = "{limite-por-omision.limite}")
     public boolean isLimiteCoherente() {
         return limitePorOmision <= limiteMaximo;
     }
 
-    @AssertTrue(message = "candidatos-vector debe ser al menos igual a por-busqueda-hibrida y a limite-por-omision")
+    @AssertTrue(message = "{candidatos-vector.min}")
     public boolean isCandidatosSuficientes() {
         return candidatosVector >= porBusquedaHibrida && candidatosVector >= limitePorOmision;
     }

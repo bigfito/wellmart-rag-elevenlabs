@@ -4,36 +4,35 @@
   <!-- RF-53: decisión de cierre dentro del chat (resumen con aprobación). Única vía de cierre. -->
   <div th:fragment="cierre-inline" class="cierre-inline stack" id="cierre-inline" th:if="${cierreInline != null}">
     <th:block th:if="${cierreInline.conResumen()}">
-      <p>Resumen propuesto para
-        <strong th:if="${clienteSeleccionado != null}" th:text="${clienteSeleccionado.nombreCompleto()}">Bruno Keller</strong>.
-        Nada se guarda en su memoria sin tu aprobación.</p>
-      <blockquote class="source-fragment" th:text="${cierreInline.resumen}">Preguntó por el plazo de devolución.</blockquote>
-      <p class="help">Revisa que el resumen no incluya datos de contacto, de pago ni de salud.</p>
+      <p>[[#{cierre.propuesta}]]
+        <strong th:if="${clienteSeleccionado != null}" th:text="${clienteSeleccionado.nombreCompleto()}"></strong>[[#{cierre.aviso}]]</p>
+      <blockquote class="source-fragment" th:text="${cierreInline.resumen}"></blockquote>
+      <p class="help" th:text="#{cierre.privacidad}"></p>
     </th:block>
     <th:block th:if="${cierreInline.conError()}">
-      <p>No se guardó nada en la memoria del cliente.</p>
+      <p th:text="#{cierre.sinGuardar}"></p>
       <div class="alert alert-error" role="alert">
         <span data-icon="alert-circle"></span>
         <div>
-          <strong class="alert-title">No hay resumen para guardar</strong>
-          <p th:text="${cierreInline.mensaje}">No pudimos redactar el resumen en este momento.</p>
+          <strong class="alert-title" th:text="#{cierre.sinResumen}"></strong>
+          <p th:text="${cierreInline.mensaje}"></p>
         </div>
       </div>
     </th:block>
-    <p th:if="${cierreInline.esConsultaGeneral()}">Esta es una consulta general sin cliente identificado: no se propone un resumen.</p>
+    <p th:if="${cierreInline.esConsultaGeneral()}" th:text="#{cierre.general}"></p>
     <div class="composer-bar cluster">
       <form method="post" th:action="@{/home/desconectar/guardar}" th:if="${cierreInline.conResumen()}">
         <input type="hidden" name="conversacionId" th:value="${cierreConversacionId}">
         <input type="hidden" name="version" th:value="${cierreVersion}">
-        <button class="btn btn-primary" type="submit" id="cierre-inline-save" data-icon="circle-check"><span>Guardar resumen</span></button>
+        <button class="btn btn-primary" type="submit" id="cierre-inline-save" data-icon="circle-check"><span th:text="#{cierre.guardar}"></span></button>
       </form>
       <form method="post" th:action="@{/home/terminar}" th:if="${cierreInline.puedeReintentar()}">
-        <button class="btn btn-primary" type="submit" id="cierre-inline-retry" data-icon="refresh"><span>Reintentar resumen</span></button>
+        <button class="btn btn-primary" type="submit" id="cierre-inline-retry" data-icon="refresh"><span th:text="#{cierre.reintentar}"></span></button>
       </form>
       <form method="post" th:action="@{/home/desconectar/sin-guardar}">
         <input type="hidden" name="conversacionId" th:value="${cierreConversacionId}">
         <input type="hidden" name="version" th:value="${cierreVersion}">
-        <button class="btn btn-secondary" type="submit" id="cierre-inline-drop"><span>No guardar</span></button>
+        <button class="btn btn-secondary" type="submit" id="cierre-inline-drop"><span th:text="#{cierre.descartar}"></span></button>
       </form>
     </div>
   </div>
@@ -44,46 +43,46 @@
        th:if="${cierre != null}" data-abierto="true">
     <div class="source-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="end-dialog-title" aria-describedby="end-lead">
       <div class="source-dialog-top">
-        <h2 id="end-dialog-title" tabindex="-1">Terminar conversación</h2>
-        <a class="btn btn-tertiary btn-icon" id="end-close" th:href="@{/home}" aria-label="Cerrar diálogo y seguir conversando">
+        <h2 id="end-dialog-title" tabindex="-1" th:text="#{cierre.terminar}"></h2>
+        <a class="btn btn-tertiary btn-icon" id="end-close" th:href="@{/home}" th:aria-label="#{cierre.cerrar}">
           <span data-icon="x"></span>
         </a>
       </div>
       <div class="source-dialog-body">
         <th:block th:if="${cierre.conResumen()}">
           <p id="end-lead">
-            <span>Resumen propuesto para</span>
-            <strong th:if="${clienteSeleccionado != null}" th:text="${clienteSeleccionado.nombreCompleto()}">Bruno Keller</strong>
-            <span class="mono" th:if="${clienteSeleccionado != null}" th:text="'(Cliente ' + ${clienteSeleccionado.clienteId} + ').'">(Cliente 12).</span>
-            <span>Nada se guarda en su memoria sin tu aprobación.</span>
+            <span th:text="#{cierre.propuesta}"></span>
+            <strong th:if="${clienteSeleccionado != null}" th:text="${clienteSeleccionado.nombreCompleto()}"></strong>
+            <span class="mono" th:if="${clienteSeleccionado != null}" th:text="#{cierre.cliente(${clienteSeleccionado.clienteId.toString()})}"></span>
+            <span th:text="#{cierre.aprobacion}"></span>
           </p>
-          <blockquote class="source-fragment" id="end-summary" th:text="${cierre.resumen}">Preguntó por el plazo de devolución.</blockquote>
-          <p class="help">Revisa que el resumen no incluya datos de contacto, de pago ni de salud.</p>
+          <blockquote class="source-fragment" id="end-summary" th:text="${cierre.resumen}"></blockquote>
+          <p class="help" th:text="#{cierre.privacidad}"></p>
         </th:block>
         <th:block th:if="${cierre.conError()}">
-          <p id="end-lead">No se guardó nada en la memoria del cliente.</p>
+          <p id="end-lead" th:text="#{cierre.sinGuardar}"></p>
           <div class="alert alert-error" role="alert">
             <span data-icon="alert-circle"></span>
             <div>
-              <strong class="alert-title">No hay resumen para guardar</strong>
-              <p th:text="${cierre.mensaje}">No pudimos redactar el resumen en este momento. Puedes reintentar o terminar sin guardarlo.</p>
+              <strong class="alert-title" th:text="#{cierre.sinResumen}"></strong>
+              <p th:text="${cierre.mensaje}"></p>
             </div>
           </div>
         </th:block>
-        <p id="end-lead" th:if="${cierre.esConsultaGeneral()}">Esta es una consulta general sin cliente identificado: no se propone un resumen. ¿Confirmas que deseas terminar la conversación?</p>
+        <p id="end-lead" th:if="${cierre.esConsultaGeneral()}" th:text="#{cierre.confirmar}"></p>
       </div>
       <div class="source-actions end-actions">
         <form method="post" th:action="@{/home/terminar/guardar}" th:if="${cierre.conResumen()}">
-          <button class="btn btn-primary" type="submit" id="end-save" data-icon="circle-check"><span>Guardar resumen</span></button>
+          <button class="btn btn-primary" type="submit" id="end-save" data-icon="circle-check"><span th:text="#{cierre.guardar}"></span></button>
         </form>
         <form method="post" th:action="@{/home/terminar}" th:if="${cierre.puedeReintentar()}">
-          <button class="btn btn-primary" type="submit" id="end-retry" data-icon="refresh"><span>Reintentar resumen</span></button>
+          <button class="btn btn-primary" type="submit" id="end-retry" data-icon="refresh"><span th:text="#{cierre.reintentar}"></span></button>
         </form>
         <form method="post" th:action="@{/home/terminar/sin-guardar}">
           <button class="btn btn-secondary" type="submit" id="end-drop"
-                  th:text="${cierre.esConsultaGeneral()} ? 'Terminar conversación' : 'Terminar sin guardar'">Terminar sin guardar</button>
+                  th:text="${cierre.esConsultaGeneral()} ? #{cierre.terminar} : #{cierre.terminarSinGuardar}"></button>
         </form>
-        <a class="btn btn-tertiary" id="end-stay" th:href="@{/home}">Continuar conversando</a>
+        <a class="btn btn-tertiary" id="end-stay" th:href="@{/home}" th:text="#{cierre.continuar}"></a>
       </div>
     </div>
   </div>

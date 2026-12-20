@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -132,7 +133,7 @@ public final class PresentadorCatalogo {
         if (resultado.fallo() == ResultadoCatalogo.Fallo.VECTORES) {
             return new VistaListado(
                     criterios(criterios),
-                    "Búsqueda no disponible",
+                    Mensajes.texto("buscar.noDisponible"),
                     avisoVectores(criterios),
                     false,
                     false,
@@ -144,7 +145,7 @@ public final class PresentadorCatalogo {
         if (resultado.fallo() == ResultadoCatalogo.Fallo.DATOS) {
             return new VistaListado(
                     criterios(criterios),
-                    "Sin datos",
+                    Mensajes.texto("catalogo.sinDatos"),
                     avisoDatos(criterios),
                     false,
                     false,
@@ -162,11 +163,11 @@ public final class PresentadorCatalogo {
     public static VistaDetalle detalle(CriteriosCatalogo criterios, LecturaFaq lectura, String id) {
         CriteriosVista vista = criterios(criterios);
         return switch (lectura) {
-            case LecturaFaq.Invalido() -> error(vista, "Identificador no válido",
-                    avisoInfo(TextosFaq.ERROR_ID, "Revisa el enlace o vuelve a la lista."), null, false);
-            case LecturaFaq.Ausente() -> error(vista, "Documento no encontrado",
-                    avisoInfo(TextosFaq.ERROR_AUSENTE, "Revisa el identificador o vuelve a la lista."), null, false);
-            case LecturaFaq.Fallo() -> error(vista, "Detalle del documento", avisoFalloDetalle(criterios, id),
+            case LecturaFaq.Invalido() -> error(vista, Mensajes.texto("catalogo.idInvalido"),
+                    avisoInfo(Mensajes.texto("catalogo.errorId"), Mensajes.texto("catalogo.revisarEnlace")), null, false);
+            case LecturaFaq.Ausente() -> error(vista, Mensajes.texto("catalogo.ausente"),
+                    avisoInfo(Mensajes.texto("catalogo.errorAusente"), Mensajes.texto("catalogo.revisarId")), null, false);
+            case LecturaFaq.Fallo() -> error(vista, Mensajes.texto("catalogo.detalle"), avisoFalloDetalle(criterios, id),
                     IdentificadorFaq.esValido(id) ? id : null, true);
             case LecturaFaq.Ok(var documento) -> encontrado(vista, documento);
         };
@@ -174,7 +175,7 @@ public final class PresentadorCatalogo {
 
     private static VistaListado deCatalogo(CriteriosCatalogo criterios, PaginaFaqs pagina) {
         long total = pagina.total();
-        String resumen = total + (total == 1 ? " FAQ" : " FAQs");
+        String resumen = Mensajes.texto(total == 1 ? "faq.una" : "faq.varias", total);
         List<FilaVisible> filas = pagina.filas().stream()
                 .map(fila -> filaDe(criterios, pagina.pagina(), fila, null, null, null))
                 .toList();
@@ -195,7 +196,7 @@ public final class PresentadorCatalogo {
         if (total == 0) {
             return new VistaListado(
                     criterios(criterios),
-                    "0 resultados",
+                    Mensajes.texto("buscar.cero"),
                     avisoSinResultados(criterios.consulta()),
                     false,
                     false,
@@ -208,10 +209,10 @@ public final class PresentadorCatalogo {
         int actual = Math.min(Math.max(criterios.pagina(), 1), paginas);
         int desde = (actual - 1) * criterios.tamano();
         List<FilaVisible> filas = todas.subList(desde, Math.min(total, desde + criterios.tamano())).stream()
-                .map(fila -> filaDe(criterios, actual, fila.ficha(), fila.lugar() + ".º", fila.fragmento(), fila.origen()))
+                .map(fila -> filaDe(criterios, actual, fila.ficha(), Mensajes.texto("pagina.lugar", fila.lugar()), fila.fragmento(), fila.origen()))
                 .toList();
-        String resumen = total + (total == 1 ? " resultado" : " resultados")
-                + " de la búsqueda " + TextosFaq.nombreBusqueda(criterios.tipo());
+        String resumen = Mensajes.texto(total == 1 ? "buscar.uno" : "buscar.varios", total,
+                TextosFaq.nombreBusqueda(criterios.tipo()));
         return new VistaListado(
                 criterios(criterios, actual),
                 resumen,
@@ -227,7 +228,7 @@ public final class PresentadorCatalogo {
     private static FilaVisible filaDe(
             CriteriosCatalogo criterios, int pagina, FilaFaq fila, String lugar, String fragmento, String origen
     ) {
-        String nota = lugar == null && Boolean.TRUE.equals(fila.sensibleAlTiempo()) ? TextosFaq.NOTA_TIEMPO : null;
+        String nota = lugar == null && Boolean.TRUE.equals(fila.sensibleAlTiempo()) ? Mensajes.texto("faq.nota") : null;
         String href = url("/faqs/" + fila.id(), criterios, criterios.tipo(), criterios.orden(),
                 criterios.direccion(), criterios.tamano(), pagina);
         return new FilaVisible(
@@ -262,7 +263,7 @@ public final class PresentadorCatalogo {
             }
         }
         return new Paginacion(
-                desde + "–" + hasta + " de " + total,
+                Mensajes.texto("pagina.resumen", desde, hasta, total),
                 actual > 1 ? actual - 1 : null,
                 actual < paginas ? actual + 1 : null,
                 actual > 1 ? urlLista(criterios, criterios.tipo(), actual - 1) : null,
@@ -276,15 +277,15 @@ public final class PresentadorCatalogo {
     private static List<Columna> columnas(CriteriosCatalogo criterios, boolean conLugar) {
         List<Columna> columnas = new ArrayList<>();
         if (conLugar) {
-            columnas.add(new Columna("Lugar", "num", null, null, false, null, null, null, null));
+            columnas.add(new Columna(Mensajes.texto("campo.lugar"), "num", null, null, false, null, null, null, null));
         }
-        columnas.add(ordenable(criterios, "id", "Identificador", null));
-        columnas.add(ordenable(criterios, "titulo", "Pregunta", null));
-        columnas.add(ordenable(criterios, "categoria", "Categoría", null));
-        columnas.add(new Columna("Alcance", null, null, null, false, null, null, null, null));
-        columnas.add(ordenable(criterios, "verificacion", "Verificada", null));
-        columnas.add(ordenable(criterios, "tamano", "Tamaño", "num"));
-        columnas.add(ordenable(criterios, "estado", "Estado", null));
+        columnas.add(ordenable(criterios, "id", Mensajes.texto("campo.id"), null));
+        columnas.add(ordenable(criterios, "titulo", Mensajes.texto("campo.pregunta"), null));
+        columnas.add(ordenable(criterios, "categoria", Mensajes.texto("campo.categoria"), null));
+        columnas.add(new Columna(Mensajes.texto("campo.alcance"), null, null, null, false, null, null, null, null));
+        columnas.add(ordenable(criterios, "verificacion", Mensajes.texto("campo.verificada"), null));
+        columnas.add(ordenable(criterios, "tamano", Mensajes.texto("campo.tamano"), "num"));
+        columnas.add(ordenable(criterios, "estado", Mensajes.texto("campo.estado"), null));
         return List.copyOf(columnas);
     }
 
@@ -294,19 +295,18 @@ public final class PresentadorCatalogo {
         String siguiente = activa && ascendente ? "desc" : "asc";
         String aria = activa ? (ascendente ? "ascending" : "descending") : null;
         String icono = activa ? (ascendente ? "chevron-up" : "chevron-down") : null;
-        String sentido = "asc".equals(siguiente) ? "ascendente" : "descendente";
         String href = url("/faqs", criterios, criterios.tipo(),
                 OrdenCatalogo.interpretar(codigo, true), DireccionCatalogo.interpretar(siguiente),
                 criterios.tamano(), null);
         return new Columna(titulo, clase, codigo, siguiente, activa, aria, icono,
-                titulo + ". Ordenar de forma " + sentido, href);
+                Mensajes.texto("ordenar.por." + siguiente, titulo), href);
     }
 
     private static VistaDetalle encontrado(CriteriosVista criterios, DocumentoFaq documento) {
         String motivo = TextosFaq.motivoNoVigente(documento.estado());
         Aviso aviso = motivo == null ? null : new Aviso(
                 "alert alert-warning", "status", "alert-triangle",
-                "Este documento no está vigente", motivo, null, null, null
+                Mensajes.texto("catalogo.noVigente"), motivo, null, null, null
         );
         return new VistaDetalle(
                 criterios,
@@ -329,16 +329,16 @@ public final class PresentadorCatalogo {
 
     private static List<Dato> ficha(DocumentoFaq documento) {
         List<Dato> datos = new ArrayList<>();
-        agregar(datos, "Categoría", TextosFaq.categoria(documento.categoria()), false);
-        agregar(datos, "Subcategoría", TextosFaq.texto(documento.subcategoria()), false);
-        agregar(datos, "Alcance", TextosFaq.alcance(documento.alcance(), documento.producto()), false);
-        agregar(datos, "Producto", TextosFaq.texto(documento.producto()), false);
-        agregar(datos, "Intención", TextosFaq.texto(documento.intencion()), true);
-        agregar(datos, "Idioma", TextosFaq.idioma(documento.idioma()), false);
-        agregar(datos, "Cambia con el tiempo", TextosFaq.siNo(documento.sensibleAlTiempo()), false);
-        agregar(datos, "Última verificación", TextosFaq.fecha(documento.verificacion()), false);
-        agregar(datos, "Estado en la base", TextosFaq.texto(documento.estado()), true);
-        agregar(datos, "Tamaño", TextosFaq.caracteres(documento.tamano()) + " caracteres", false);
+        agregar(datos, Mensajes.texto("campo.categoria"), TextosFaq.categoria(documento.categoria()), false);
+        agregar(datos, Mensajes.texto("campo.subcategoria"), TextosFaq.texto(documento.subcategoria()), false);
+        agregar(datos, Mensajes.texto("campo.alcance"), TextosFaq.alcance(documento.alcance(), documento.producto()), false);
+        agregar(datos, Mensajes.texto("campo.producto"), TextosFaq.texto(documento.producto()), false);
+        agregar(datos, Mensajes.texto("campo.intencion"), TextosFaq.texto(documento.intencion()), true);
+        agregar(datos, Mensajes.texto("campo.idioma"), TextosFaq.idioma(documento.idioma()), false);
+        agregar(datos, Mensajes.texto("campo.cambia"), TextosFaq.siNo(documento.sensibleAlTiempo()), false);
+        agregar(datos, Mensajes.texto("campo.ultimaVerificacion"), TextosFaq.fecha(documento.verificacion()), false);
+        agregar(datos, Mensajes.texto("campo.estadoBase"), TextosFaq.texto(documento.estado()), true);
+        agregar(datos, Mensajes.texto("campo.tamano"), TextosFaq.caracteres(documento.tamano()) + " " + Mensajes.texto("campo.caracteres"), false);
         return List.copyOf(datos);
     }
 
@@ -350,7 +350,7 @@ public final class PresentadorCatalogo {
 
     private static VistaDetalle error(CriteriosVista criterios, String titulo, Aviso aviso, String id, boolean reintentar) {
         return new VistaDetalle(
-                criterios, false, titulo, "Detalle de FAQ | Wellmart ROC", aviso, id, null,
+                criterios, false, titulo, Mensajes.texto("faq.detalle"), aviso, id, null,
                 null, null, null, List.of(), List.of(), List.of(), List.of(), reintentar
         );
     }
@@ -380,28 +380,28 @@ public final class PresentadorCatalogo {
     private static Aviso avisoVectores(CriteriosCatalogo criterios) {
         return new Aviso(
                 "alert alert-warning", "status", "alert-triangle",
-                "No pude usar la búsqueda de vectores", TextosFaq.AVISO_VECTORES,
-                urlLista(criterios, TipoBusqueda.TEXTO, null), "Buscar en texto completo", "search"
+                Mensajes.texto("buscar.sinVectores"), Mensajes.texto("faq.errorVectores"),
+                urlLista(criterios, TipoBusqueda.TEXTO, null), Mensajes.texto("buscar.usarTexto"), "search"
         );
     }
 
     private static Aviso avisoDatos(CriteriosCatalogo criterios) {
         String texto = criterios.buscando()
-                ? "Inténtalo de nuevo. Tu consulta se conservó."
-                : "Inténtalo de nuevo.";
+                ? Mensajes.texto("catalogo.reintentar")
+                : Mensajes.texto("accion.repetir");
         return new Aviso(
                 "alert alert-error", "alert", "alert-circle",
-                "No pudimos consultar los documentos", texto,
-                urlLista(criterios, criterios.tipo(), criterios.pagina()), "Reintentar", "refresh"
+                Mensajes.texto("catalogo.error"), texto,
+                urlLista(criterios, criterios.tipo(), criterios.pagina()), Mensajes.texto("accion.reintentar"), "refresh"
         );
     }
 
     private static Aviso avisoSinResultados(String consulta) {
         return new Aviso(
                 "alert alert-info", "status", "info-circle",
-                "No encontramos preguntas frecuentes vigentes para «" + consulta + "»",
-                "Prueba con otras palabras o con otro tipo de búsqueda.",
-                "/faqs", "Ver todas las FAQs", null
+                Mensajes.texto("faq.sinResultados", consulta),
+                Mensajes.texto("buscar.sugerencia"),
+                "/faqs", Mensajes.texto("faq.todas"), null
         );
     }
 
@@ -413,8 +413,8 @@ public final class PresentadorCatalogo {
         String enlace = IdentificadorFaq.esValido(id) ? urlDetalle(criterios, id) : urlLista(criterios, criterios.tipo(), criterios.pagina());
         return new Aviso(
                 "alert alert-error", "alert", "alert-circle",
-                "No pudimos consultar el documento", "Inténtalo de nuevo.",
-                enlace, "Reintentar", "refresh"
+                Mensajes.texto("catalogo.errorDocumento"), Mensajes.texto("accion.repetir"),
+                enlace, Mensajes.texto("accion.reintentar"), "refresh"
         );
     }
 

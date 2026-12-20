@@ -1,6 +1,9 @@
 /* RF-66. Mejoras progresivas para el HTML de /home y los turnos confirmados por RF-63. */
 (function () {
   "use strict";
+
+  var t = window.WellmartI18n || ((clave, respaldo, ...valores) =>
+    respaldo.replace(/\{(\d+)\}/g, (_, i) => valores[i]));
   var observador;
 
   function elemento(tipo, clase, texto) {
@@ -12,7 +15,7 @@
 
   function contexto(seccion, turno) {
     var cabecera = elemento("div", "fuentes-cabecera");
-    var titulo = elemento("h2", "", "Fuentes de la consulta");
+    var titulo = elemento("h2", "", t("fuentes.consulta", "Fuentes de la consulta"));
     titulo.id = "retrieved-sources-title";
     cabecera.append(titulo);
     var total = seccion.querySelectorAll(".fuentes-citada").length;
@@ -21,7 +24,7 @@
       var control = elemento("input", "");
       control.type = "checkbox";
       control.setAttribute("role", "switch");
-      filtro.append(control, "Solo las citadas (" + total + ")");
+      filtro.append(control, t("fuentes.soloCitadas", "Solo las citadas ({0})", total));
       cabecera.append(filtro);
     }
     var bloque = elemento("div", "fuentes-contexto");
@@ -29,25 +32,25 @@
     imagen.src = document.getElementById("fuentes-js").dataset.imagen;
     imagen.alt = "";
     var texto = elemento("div", "");
-    var hibrida = turno.modalidadEtiqueta === "Híbrida";
+    var hibrida = ["hibrida", "Híbrida", "Hybrid"].includes(turno.modalidadEtiqueta);
     var explicacion = hibrida
-      ? "La búsqueda híbrida comparó las palabras y el sentido de tu consulta con políticas y preguntas frecuentes vigentes."
-      : turno.modalidadEtiqueta === "Semántica"
-        ? "La búsqueda semántica encontró políticas y preguntas frecuentes vigentes con un significado similar al de tu consulta."
-        : "La búsqueda por texto encontró políticas y preguntas frecuentes vigentes que coinciden con las palabras de tu consulta.";
-    texto.append(elemento("p", "fuentes-rotulo", "Consulta del operador"),
+      ? t("fuentes.hibrida", "La búsqueda híbrida comparó las palabras y el sentido de tu consulta con políticas y preguntas frecuentes vigentes.")
+      : ["semantica", "Semántica", "Semantic"].includes(turno.modalidadEtiqueta)
+        ? t("fuentes.semantica", "La búsqueda semántica encontró políticas y preguntas frecuentes vigentes con un significado similar al de tu consulta.")
+        : t("fuentes.texto", "La búsqueda por texto encontró políticas y preguntas frecuentes vigentes que coinciden con las palabras de tu consulta.");
+    texto.append(elemento("p", "fuentes-rotulo", t("fuentes.operador", "Consulta del operador")),
       elemento("p", "fuentes-pregunta", turno.consulta),
-      elemento("p", "", explicacion + " Revisa los fragmentos para comprobar qué información se aplica a tu caso."),
+      elemento("p", "", explicacion + " " + t("fuentes.revisar", "Revisa los fragmentos para comprobar qué información se aplica a tu caso.")),
       elemento("p", "fuentes-guia", total
-        ? "Las fuentes citadas respaldan la respuesta. Las demás aportan contexto."
-        : "Estas coincidencias aportan contexto. El agente no citó ninguna en este turno."));
+        ? t("fuentes.guia", "Las fuentes citadas respaldan la respuesta. Las demás aportan contexto.")
+        : t("fuentes.contexto", "Estas coincidencias aportan contexto. El agente no citó ninguna en este turno.")));
     bloque.append(imagen, texto);
     seccion.prepend(cabecera, bloque);
     var ayuda = elemento("details", "fuentes-metodo");
-    ayuda.append(elemento("summary", "", "¿Cómo se ordenan los resultados?"),
-      elemento("p", "", "Fuentes vigentes recuperadas por relevancia en dos listas independientes. Cada modalidad usa su propia escala. El puntaje indica relevancia y la marca «Citada» indica respaldo."));
+    ayuda.append(elemento("summary", "", t("fuentes.orden", "¿Cómo se ordenan los resultados?")),
+      elemento("p", "", t("fuentes.metodo", "Fuentes vigentes recuperadas por relevancia en dos listas independientes. Cada modalidad usa su propia escala. El puntaje indica relevancia y la marca «Citada» indica respaldo.")));
     if (hibrida) {
-      ayuda.append(elemento("p", "", "La búsqueda híbrida combina las posiciones por texto y por significado mediante la fusión de rangos recíprocos (RRF)."));
+      ayuda.append(elemento("p", "", t("fuentes.rrf", "La búsqueda híbrida combina las posiciones por texto y por significado mediante la fusión de rangos recíprocos (RRF).")));
     }
     seccion.append(ayuda);
   }
@@ -56,7 +59,7 @@
     var partes = extracto.textContent.split(/([\p{L}\p{N}]+)/u);
     var fragmento = document.createDocumentFragment();
     partes.forEach(function (parte) {
-      if (palabras.has(parte.toLocaleLowerCase("es"))) {
+      if (palabras.has(parte.toLocaleLowerCase(document.documentElement?.lang || "es"))) {
         fragmento.append(elemento("mark", "", parte));
       } else {
         fragmento.append(parte);
@@ -72,7 +75,8 @@
     function flecha(sentido) {
       var boton = elemento("button", "", sentido < 0 ? "⌃" : "⌄");
       boton.type = "button";
-      boton.setAttribute("aria-label", (sentido < 0 ? "Subir en " : "Bajar en ") + titulo.toLowerCase());
+      var nombre = titulo.toLocaleLowerCase(document.documentElement?.lang || "es");
+      boton.setAttribute("aria-label", sentido < 0 ? t("fuentes.subir", "Subir en {0}", nombre) : t("fuentes.bajar", "Bajar en {0}", nombre));
       boton.addEventListener("click", function () {
         lista.scrollBy({ top: sentido * Math.max(60, lista.clientHeight - 50) });
       });
@@ -106,7 +110,7 @@
       }).filter(Boolean);
       var inicio = visibles[0] || 1;
       var fin = visibles.at(-1) || inicio;
-      rango.textContent = (inicio === fin ? inicio : inicio + "–" + fin) + " de " + filas.length;
+      rango.textContent = t("fuentes.rango", "{0} de {1}", inicio === fin ? inicio : inicio + "–" + fin, filas.length);
       subir.disabled = lista.scrollTop <= 1;
       bajar.disabled = lista.scrollTop + alto >= lista.scrollHeight - 1;
     }
@@ -127,13 +131,13 @@
     var seccion = document.getElementById("retrieved-sources");
     if (!seccion || seccion.classList.contains("fuentes-activas")) { return; }
     var palabras = new Set(seccion.querySelector(".fuentes-pregunta").textContent
-      .toLocaleLowerCase("es").match(/[\p{L}\p{N}]{4,}/gu) || []);
+      .toLocaleLowerCase(document.documentElement?.lang || "es").match(/[\p{L}\p{N}]{4,}/gu) || []);
     seccion.querySelectorAll(".fuentes-extracto").forEach(function (el) { resaltar(el, palabras); });
 
     var filtro = seccion.querySelector(".fuentes-filtro input");
     var grupo = elemento("div", "fuentes-pestanas");
     grupo.setAttribute("role", "group");
-    grupo.setAttribute("aria-label", "Tipo de fuente");
+    grupo.setAttribute("aria-label", t("fuentes.tipo", "Tipo de fuente"));
     seccion.querySelector(".fuentes-columnas").before(grupo);
     var paneles = Array.from(seccion.querySelectorAll(".fuentes-panel"));
     observador = new ResizeObserver(function (cambios) {
@@ -168,8 +172,9 @@
           lista.hidden = cantidad === 0;
           panel.classList.toggle("fuentes-sin-citas", cantidad === 0);
         }
-        var unidad = i ? (cantidad === 1 ? " pregunta" : " preguntas") : (cantidad === 1 ? " sección" : " secciones");
-        panel.querySelector(".fuentes-cuenta").textContent = cantidad + unidad;
+        panel.querySelector(".fuentes-cuenta").textContent = i
+          ? (cantidad === 1 ? t("fuentes.pregunta", "{0} pregunta", cantidad) : t("fuentes.preguntas", "{0} preguntas", cantidad))
+          : (cantidad === 1 ? t("fuentes.seccion", "{0} sección", cantidad) : t("fuentes.secciones", "{0} secciones", cantidad));
         boton.textContent = titulo + " (" + cantidad + ")";
         medir();
       };

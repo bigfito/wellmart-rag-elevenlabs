@@ -1,5 +1,6 @@
 package cloud.bigfito.rag.model.memoriacliente;
 
+import cloud.bigfito.rag.model.Mensajes;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,8 +22,9 @@ public record VistaPropuestaMemoria(
 
     public static VistaPropuestaMemoria desde(PropuestaRegistrada propuesta) {
         String etiqueta = ClaveMemoria.desdeCodigo(propuesta.clave())
-                .map(ClaveMemoria::descripcion)
-                .orElse("Preferencia del cliente");
+                .map(clave -> Mensajes.texto(clave == ClaveMemoria.PREFERENCIA_DEVOLUCION
+                        ? "memoria.devolucion" : "memoria.entrega"))
+                .orElse(Mensajes.texto("memoria.tipoPreferencia"));
         return new VistaPropuestaMemoria(
                 propuesta.turnId(), propuesta.clave(), etiqueta, propuesta.contenido(), propuesta.decision());
     }

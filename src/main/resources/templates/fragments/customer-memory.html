@@ -6,26 +6,26 @@
            th:fragment="memorias-cliente"
            th:if="${memoriasCliente != null and memoriasCliente.conCliente()}">
     <div class="memorias-cliente-cabecera">
-      <h2 id="memorias-cliente-titulo"><span data-icon="brain"></span><span>Memoria del cliente</span></h2>
-      <p class="retention">Vigencia de 12 meses desde su último uso. Solo se guardan con aprobación del operador; sin datos de pago ni de salud.</p>
+      <h2 id="memorias-cliente-titulo"><span data-icon="brain"></span><span th:text="#{memoria.titulo}"></span></h2>
+      <p class="retention" th:text="#{memoria.vigencia}"></p>
     </div>
-    <p class="muted" th:if="${memoriasCliente.vacio()}">Este cliente no tiene preferencias ni resúmenes vigentes guardados.</p>
-    <p class="field-error" role="status" th:if="${memoriasCliente.esError()}">No pudimos consultar la memoria del cliente en este momento. La conversación sigue disponible.</p>
+    <p class="muted" th:if="${memoriasCliente.vacio()}" th:text="#{memoria.vacia}"></p>
+    <p class="field-error" role="status" th:if="${memoriasCliente.esError()}" th:text="#{memoria.error}"></p>
     <ul class="memory-list" th:if="${memoriasCliente.conMemorias()}">
       <li class="memory-item" th:each="m : ${memoriasCliente.memorias}">
         <div class="cluster">
           <span class="badge" th:classappend="${m.esResumen()} ? 'badge-info' : 'badge-secondary'">
             <span th:attr="data-icon=${m.esResumen()} ? 'message-circle' : 'user'"></span>
-            <span th:text="${m.tipoEtiqueta}">Dato o preferencia</span>
+            <span th:text="${m.tipoEtiqueta}"></span>
           </span>
         </div>
-        <p class="memory-content" th:text="${m.contenido}">Prefiere devolver en la tienda.</p>
+        <p class="memory-content" th:text="${m.contenido}"></p>
         <p class="meta small muted">
-          <span>Aprobó <span class="mono" th:text="${m.aprobadaPor}">maria.lopez</span></span>
+          <span>[[#{memoria.aprobo}]] <span class="mono" th:text="${m.aprobadaPor}"></span></span>
           <span aria-hidden="true">·</span>
-          <time th:attr="datetime=${m.aprobadaIso}" th:text="${m.aprobadaFormateada}">10 dic 2026, 17:44:52 CST (UTC−06:00)</time>
+          <time th:attr="datetime=${m.aprobadaIso}" th:text="${m.aprobadaFormateada}"></time>
           <span aria-hidden="true">·</span>
-          <span>Vigente hasta <time th:attr="datetime=${m.caducaIso}" th:text="${m.caducaFormateada}">10 dic 2027</time></span>
+          <span>[[#{memoria.hasta}]] <time th:attr="datetime=${m.caducaIso}" th:text="${m.caducaFormateada}"></time></span>
         </p>
       </li>
     </ul>
@@ -39,37 +39,37 @@
     <div class="alert alert-info" role="status" th:if="${propuesta.esPendiente() and soloLectura == true}">
       <span data-icon="info-circle"></span>
       <div>
-        <strong class="alert-title" th:id="'propuesta-memoria-' + ${numeroTurno}">Propuesta de memoria sin decisión</strong>
-        <p th:text="${propuesta.contenido}">Prefiere devolver en la tienda.</p>
+        <strong class="alert-title" th:id="'propuesta-memoria-' + ${numeroTurno}" th:text="#{memoria.pendiente}"></strong>
+        <p th:text="${propuesta.contenido}"></p>
       </div>
     </div>
     <th:block th:if="${propuesta.esPendiente() and soloLectura != true}">
-      <div class="cluster"><span class="badge badge-secondary"><span data-icon="brain"></span><span>Propuesta de memoria</span></span></div>
-      <h3 th:id="'propuesta-memoria-' + ${numeroTurno}">¿Recordar esta preferencia para futuras conversaciones?</h3>
-      <p><strong>Dato propuesto:</strong> <span class="memory-proposal-content" th:text="${propuesta.contenido}">Prefiere devolver en la tienda.</span></p>
-      <p class="small muted" th:text="${propuesta.claveEtiqueta}">Cómo prefiere devolver.</p>
+      <div class="cluster"><span class="badge badge-secondary"><span data-icon="brain"></span><span th:text="#{memoria.propuesta}"></span></span></div>
+      <h3 th:id="'propuesta-memoria-' + ${numeroTurno}" th:text="#{memoria.recordar}"></h3>
+      <p><strong th:text="#{memoria.dato}"></strong> <span class="memory-proposal-content" th:text="${propuesta.contenido}"></span></p>
+      <p class="small muted" th:text="${propuesta.claveEtiqueta}"></p>
       <form class="cluster memory-proposal-form" method="post" th:action="@{/memoria-cliente/decision}">
         <input type="hidden" name="turnId" th:value="${propuesta.turnId}">
         <button class="btn btn-secondary" type="submit" name="decision" value="approved" data-open-memory-dialog data-icon="circle-check">
-          <span>Revisar y aprobar</span>
+          <span th:text="#{memoria.revisar}"></span>
         </button>
         <button class="btn btn-tertiary" type="submit" name="decision" value="discarded" data-icon="x">
-          <span>Descartar</span>
+          <span th:text="#{memoria.descartar}"></span>
         </button>
       </form>
     </th:block>
     <div class="alert alert-success" role="status" th:if="${propuesta.esAprobada()}">
       <span data-icon="circle-check"></span>
       <div>
-        <strong class="alert-title" th:id="'propuesta-memoria-' + ${numeroTurno}">Memoria aprobada</strong>
-        <p th:text="${propuesta.contenido}">Prefiere devolver en la tienda.</p>
+        <strong class="alert-title" th:id="'propuesta-memoria-' + ${numeroTurno}" th:text="#{memoria.aprobada}"></strong>
+        <p th:text="${propuesta.contenido}"></p>
       </div>
     </div>
     <div class="alert alert-info" role="status" th:if="${propuesta.esDescartada()}">
       <span data-icon="info-circle"></span>
       <div>
-        <strong class="alert-title" th:id="'propuesta-memoria-' + ${numeroTurno}">Propuesta descartada</strong>
-        <p>No se guardó ningún dato en la memoria del cliente.</p>
+        <strong class="alert-title" th:id="'propuesta-memoria-' + ${numeroTurno}" th:text="#{memoria.descartada}"></strong>
+        <p th:text="#{memoria.sinGuardar}"></p>
       </div>
     </div>
   </section>
@@ -78,26 +78,26 @@
   <div id="memory-dialog" class="source-dialog" hidden th:fragment="propuesta-memoria">
     <div class="source-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="memory-dialog-title">
       <div class="source-dialog-top">
-        <h2 id="memory-dialog-title" tabindex="-1">Confirmar memoria del cliente</h2>
-        <button class="btn btn-tertiary btn-icon" type="button" id="memory-dialog-close" aria-label="Cerrar propuesta de memoria">
+        <h2 id="memory-dialog-title" tabindex="-1" th:text="#{memoria.confirmar}"></h2>
+        <button class="btn btn-tertiary btn-icon" type="button" id="memory-dialog-close" th:aria-label="#{memoria.cerrar}">
           <span data-icon="x"></span>
         </button>
       </div>
       <div class="source-dialog-body">
-        <p class="muted">Nada se almacena automáticamente en la memoria persistente sin tu aprobación explícita.</p>
+        <p class="muted" th:text="#{memoria.aviso}"></p>
         <dl class="source-meta" id="memory-dialog-meta">
-          <div th:if="${clienteSeleccionado != null}"><dt>Cliente</dt><dd><span th:text="${clienteSeleccionado.nombreCompleto()}">Bruno Keller</span> <span class="mono" th:text="'Cliente ' + ${clienteSeleccionado.clienteId}">Cliente 12</span></dd></div>
-          <div><dt>Tipo de memoria</dt><dd>Dato o preferencia del cliente</dd></div>
-          <div><dt>Vigencia</dt><dd>12 meses desde su último uso</dd></div>
-          <div th:if="${operadorUsuario != null}"><dt>Operador que aprueba</dt><dd><span th:text="${operadorNombre}">Operador</span> (<span class="mono" th:text="${operadorUsuario}">prueba.it.mem</span>)</dd></div>
+          <div th:if="${clienteSeleccionado != null}"><dt th:text="#{cliente.titulo}"></dt><dd><span th:text="${clienteSeleccionado.nombreCompleto()}"></span> <span class="mono" th:text="#{cliente.id(${clienteSeleccionado.clienteId.toString()})}"></span></dd></div>
+          <div><dt th:text="#{memoria.tipo}"></dt><dd th:text="#{memoria.preferencia}"></dd></div>
+          <div><dt th:text="#{campo.vigencia}"></dt><dd th:text="#{memoria.plazo}"></dd></div>
+          <div th:if="${operadorUsuario != null}"><dt th:text="#{memoria.operador}"></dt><dd><span th:text="${operadorNombre}"></span> (<span class="mono" th:text="${operadorUsuario}"></span>)</dd></div>
         </dl>
         <blockquote class="source-fragment" id="memory-dialog-content"></blockquote>
-        <p class="help">Por privacidad (RF-28), verifica que el texto no incluya datos de pago, contraseñas ni información médica.</p>
+        <p class="help" th:text="#{memoria.privacidad}"></p>
       </div>
       <div class="source-actions end-actions">
-        <button class="btn btn-primary" type="button" id="memory-dialog-approve" data-icon="circle-check"><span>Aprobar y guardar memoria</span></button>
-        <button class="btn btn-secondary" type="button" id="memory-dialog-discard" data-icon="x"><span>Descartar propuesta</span></button>
-        <button class="btn btn-tertiary" type="button" id="memory-dialog-cancel"><span>Volver a la conversación</span></button>
+        <button class="btn btn-primary" type="button" id="memory-dialog-approve" data-icon="circle-check"><span th:text="#{memoria.aprobar}"></span></button>
+        <button class="btn btn-secondary" type="button" id="memory-dialog-discard" data-icon="x"><span th:text="#{memoria.descartarPropuesta}"></span></button>
+        <button class="btn btn-tertiary" type="button" id="memory-dialog-cancel"><span th:text="#{volver.conversacion}"></span></button>
       </div>
     </div>
   </div>

@@ -8,6 +8,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import cloud.bigfito.rag.config.i18n.IdiomaConfig;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
@@ -51,7 +52,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(ConversacionController.class)
 @WithMockUser(username = "maria.lopez")
-@Import(PresentadorEstados.class)
+@Import({PresentadorEstados.class, IdiomaConfig.class})
 class ConversacionControllerTests {
 
     private static final Pattern COLOR_LITERAL_EN_VALOR_CSS =
@@ -108,6 +109,29 @@ class ConversacionControllerTests {
                 .andExpect(content().string(containsString("No incluyas contraseñas, CVV ni números completos de tarjeta.")))
                 .andExpect(content().string(containsString("name=\"modo\" value=\"hibrida\"")))
                 .andExpect(content().string(containsString("Enviar mensaje")));
+    }
+
+    @Test
+    void turnoEnInglesConservaElPasajeYLocalizaLaCitaYElTextoCopiable() throws Exception {
+        var fuente = new ResultadoFuente(1, 0.0328d, "POL-DEVO-002#5", ColeccionConocimiento.POLICY,
+                "POL-DEVO-002", 5, "Texto original", "Plazos", "Treinta días.", null, "Treinta días.",
+                "policy", "returns", 1, "global", "es", "2026-12-10", "2026-01-01", null,
+                "active", 1, false, new OrigenHibrido(1, 1));
+        var respuesta = new RespuestaCopiloto(EstadoRespuestaCopiloto.CON_FUENTES, "Returns", TipoBusqueda.HIBRIDA,
+                Instant.parse("2026-12-11T20:15:08Z"),
+                List.of(new FraseRespuesta("Treinta días.", TipoFrase.FUENTE, fuente, "Treinta días.")),
+                List.of(), List.of(), null, null, List.of(fuente), List.of(fuente),
+                new ResultadosBusqueda("Returns", TipoBusqueda.HIBRIDA, List.of(), List.of(fuente)));
+        when(copilotoService.responder("Returns", TipoBusqueda.HIBRIDA)).thenReturn(respuesta);
+
+        String html = mockMvc.perform(post("/home").with(csrf()).header("Accept-Language", "en-US")
+                        .param("consulta", "Returns").param("modo", "hibrida"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(html).contains("Treinta días.", "Sources: POL-DEVO-002, section 5", "Copy response",
+                        "Sources for this query", "Search type: Hybrid", "Official policy (level 1)",
+                        "Dec 11, 2026", "Combined RRF score: 0.0328", "Cited only (1)")
+                .doesNotContain("Copiar respuesta", "Ver fuente", "sección 5", "Vigente desde", "??");
     }
 
     @Test

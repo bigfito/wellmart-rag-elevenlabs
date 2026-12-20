@@ -7,8 +7,13 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 
+import cloud.bigfito.rag.model.catalogo.TextosFaq;
+import cloud.bigfito.rag.model.catalogo.TextosPolitica;
+import cloud.bigfito.rag.service.pedido.PresentadorEstados;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -60,6 +65,34 @@ class FormateadorMarcaWellmartTests {
         assertThat(FormateadorMarcaWellmart.formatearInstante(
                 Instant.parse("2026-12-11T18:00:00Z"), ZoneId.of("America/New_York")
         )).isEqualTo("11 dic 2026, 13:00:00 EST (UTC\u221205:00)");
+    }
+
+    @Test
+    void idiomaActivoCambiaFechaYEstadosSinCambiarZonaNiContaminarOtraPeticion() {
+        var anterior = LocaleContextHolder.getLocaleContext();
+        var presentador = new PresentadorEstados();
+        try {
+            LocaleContextHolder.setLocale(Locale.US);
+            assertThat(FormateadorMarcaWellmart.formatearInstante(
+                    Instant.parse("2026-12-11T01:30:00Z"), MEXICO))
+                    .isEqualTo("Dec 10, 2026, 19:30:00 CST (UTC−06:00)");
+            assertThat(FormateadorMarcaWellmart.formatearFechaIso("2026-12-11"))
+                    .isEqualTo("Dec 11, 2026 (2026-12-11)");
+            assertThat(FormateadorMarcaWellmart.formatearFecha(null)).isEqualTo("Not recorded");
+            assertThat(presentador.pedido("lista_para_recoger").texto()).isEqualTo("Ready for pickup");
+            assertThat(presentador.pago("capturado").texto()).isEqualTo("Captured");
+            assertThat(presentador.entrega("envio").texto()).isEqualTo("Home delivery");
+            assertThat(presentador.devolucion("rechazada").texto()).isEqualTo("Rejected");
+            assertThat(TextosFaq.categoria("purchase")).isEqualTo("Purchases and payments");
+            assertThat(TextosFaq.estado("revisión").texto()).isEqualTo("Under review");
+            assertThat(TextosPolitica.etiquetaVigencia("active", null, "2025-01-01", LocalDate.of(2026, 2, 1)))
+                    .isEqualTo("Not current");
+            LocaleContextHolder.setLocale(Locale.forLanguageTag("es"));
+            assertThat(presentador.pedido("lista_para_recoger").texto()).isEqualTo("Lista para recoger");
+            assertThat(TextosFaq.estado("revisión").texto()).isEqualTo("En revisión");
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
     }
 
     private static String mes(ZonedDateTime fecha) {

@@ -94,7 +94,7 @@ function turno(clave, fragmento, textual) {
   return { fila, frase, cita };
 }
 
-function entorno({ inicial, falta, escritorio = true, conPestanas = false } = {}) {
+function entorno({ idioma, inicial, falta, escritorio = true, conPestanas = false } = {}) {
   const body = new Elemento("body");
   const chat = new Elemento("section", "", "chat-panel");
   const lateral = new Elemento("div", "lateral");
@@ -142,6 +142,10 @@ function entorno({ inicial, falta, escritorio = true, conPestanas = false } = {}
     requestAnimationFrame: () => 1,
     addEventListener() {}
   };
+  if (idioma) {
+    document.documentElement = { lang: idioma };
+    window.WellmartI18n = require("./i18n")(idioma);
+  }
   script.runInNewContext({ document, window, MutationObserver, ResizeObserver: class { observe() {} } });
   return { chat, panel, body, api: window.WellmartEvidencia, observadores, eventos };
 }
@@ -333,5 +337,15 @@ for (const escritorio of [true, false]) {
         assert.equal(body.querySelector("#abrir-lateral").getAttribute("aria-expanded"), "false");
       }
     }
+  });
+}
+
+for (const idioma of ["es", "en"]) {
+  test("evidencia, enlace y coincidencia sin distinguir mayúsculas en " + idioma, () => {
+    const inicial = turno("POL-1", "ÁRBOL <img> Returns", "árbol");
+    const { panel } = entorno({ inicial, idioma });
+    assert.equal(panel.querySelector("mark").textContent, "ÁRBOL");
+    assert.equal(panel.querySelector("img"), null);
+    assert.equal(panel.querySelector("a").textContent, idioma === "en" ? "View full details" : "Ver ficha completa");
   });
 }

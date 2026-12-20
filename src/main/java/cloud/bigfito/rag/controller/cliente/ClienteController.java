@@ -2,6 +2,7 @@ package cloud.bigfito.rag.controller.cliente;
 
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.model.cliente.EstadoIdentificacionCliente;
 import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
@@ -23,7 +24,7 @@ public class ClienteController {
     public static final String CLIENTE_SESION = "wellmart.clienteId";
     public static final String CONVERSACION_FINALIZADA_SESION = "wellmart.conversacionFinalizadaId";
     public static final String ERROR_SELECCION =
-            "No pudimos confirmar ese cliente. Vuelve a identificarlo.";
+            Mensajes.es("cliente.errorSeleccion");
 
     private final ClienteService clienteService;
 
@@ -63,7 +64,7 @@ public class ClienteController {
         Long numero = numeroValido(clienteId);
         if (numero == null) {
             reiniciarContextoClienteYConversacion(session);
-            redirectAttributes.addFlashAttribute("errorIdentificacion", ERROR_SELECCION);
+            redirectAttributes.addFlashAttribute("errorIdentificacion", Mensajes.texto("cliente.errorSeleccion"));
             return "redirect:/home";
         }
         try {
@@ -72,10 +73,10 @@ public class ClienteController {
             if (cliente.isPresent()) {
                 session.setAttribute(CLIENTE_SESION, cliente.get().clienteId());
             } else {
-                redirectAttributes.addFlashAttribute("errorIdentificacion", ERROR_SELECCION);
+                redirectAttributes.addFlashAttribute("errorIdentificacion", Mensajes.texto("cliente.errorSeleccion"));
             }
         } catch (ExcepcionDatosCliente ex) {
-            redirectAttributes.addFlashAttribute("errorIdentificacion", ERROR_SELECCION);
+            redirectAttributes.addFlashAttribute("errorIdentificacion", Mensajes.texto("cliente.errorSeleccion"));
         }
         return "redirect:/home";
     }

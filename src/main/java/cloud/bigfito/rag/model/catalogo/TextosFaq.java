@@ -6,35 +6,34 @@ import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.Map;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
+import cloud.bigfito.rag.model.conversacion.FormateadorMarcaWellmart;
 
 /** Textos visibles del catálogo de FAQs. No inventa datos que el documento no trae. */
 public final class TextosFaq {
 
-    public static final String AVISO_CONSULTA_VACIA = "Escribe una consulta para buscar.";
+    public static final String AVISO_CONSULTA_VACIA = Mensajes.es("buscar.requerida");
     public static final String AVISO_VECTORES =
-            "No pude usar la búsqueda de vectores. La búsqueda de texto completo sigue disponible. No cambié el tipo que elegiste.";
-    public static final String ERROR_LISTA = "No pudimos consultar las preguntas frecuentes. Inténtalo de nuevo.";
-    public static final String ERROR_DETALLE = "No pudimos consultar el documento. Inténtalo de nuevo.";
-    public static final String ERROR_ID = "El identificador no es válido.";
-    public static final String ERROR_AUSENTE = "No encontramos ese documento.";
-    public static final String NOTA_TIEMPO = "Información que cambia con el tiempo";
+            Mensajes.es("faq.errorVectores");
+    public static final String ERROR_LISTA = Mensajes.es("faq.error");
+    public static final String ERROR_DETALLE = Mensajes.es("catalogo.errorDetalle");
+    public static final String ERROR_ID = Mensajes.es("catalogo.errorId");
+    public static final String ERROR_AUSENTE = Mensajes.es("catalogo.errorAusente");
+    public static final String NOTA_TIEMPO = Mensajes.es("faq.nota");
 
-    private static final String[] MESES = {
-            "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"
-    };
     private static final Map<String, String> CATEGORIAS = Map.of(
-            "product", "Productos",
-            "purchase", "Compras y pagos",
-            "returns", "Devoluciones",
-            "discounts", "Descuentos y promociones",
-            "loyalty", "Círculo Aura"
+            "product", "pedido.productos",
+            "purchase", "categoria.purchase",
+            "returns", "pedido.devoluciones",
+            "discounts", "categoria.discounts",
+            "loyalty", "categoria.loyalty"
     );
     private static final Map<String, String> ESTADOS = Map.of(
-            "activo", "Vigente",
-            "revisión", "En revisión",
-            "obsoleto", "Obsoleta"
+            "activo", "vigencia.activo",
+            "revisión", "vigencia.revision",
+            "obsoleto", "vigencia.obsoleto"
     );
 
     private TextosFaq() {
@@ -44,7 +43,7 @@ public final class TextosFaq {
     }
 
     public static Estado estado(String codigo) {
-        String visible = ESTADOS.get(codigo);
+        String visible = codigo != null && ESTADOS.containsKey(codigo) ? etiqueta(ESTADOS, codigo) : null;
         if (visible != null) {
             return switch (codigo) {
                 case "activo" -> new Estado(visible, "badge badge-success", "circle-check");
@@ -53,20 +52,31 @@ public final class TextosFaq {
                 default -> new Estado(visible, "badge badge-neutral", "info-circle");
             };
         }
-        return new Estado(codigo == null || codigo.isBlank() ? "Sin estado" : codigo, "badge badge-neutral", "info-circle");
+        return new Estado(codigo == null || codigo.isBlank() ? Mensajes.texto("vigencia.sinEstado") : codigo, "badge badge-neutral", "info-circle");
+    }
+
+    static String etiqueta(Map<String, String> claves, String codigo) {
+        String clave = codigo == null ? null : claves.get(codigo);
+        return clave == null ? codigo : Mensajes.texto(clave);
+    }
+
+    static Map<String, String> etiquetas(Map<String, String> claves) {
+        var resultado = new java.util.LinkedHashMap<String, String>();
+        claves.forEach((codigo, clave) -> resultado.put(codigo, Mensajes.texto(clave)));
+        return java.util.Collections.unmodifiableMap(resultado);
     }
 
     public static Map<String, String> categorias() {
-        return CATEGORIAS;
+        return etiquetas(CATEGORIAS);
     }
 
     public static Map<String, String> estadosVisibles() {
-        return ESTADOS;
+        return etiquetas(ESTADOS);
     }
 
     /** Etiqueta visible más subcategoría, como ordena la maqueta. Vacío si no hay ninguna. */
     public static String claveCategoria(String codigo, String subcategoria) {
-        String etiqueta = codigo == null || codigo.isBlank() ? "" : CATEGORIAS.getOrDefault(codigo, codigo);
+        String etiqueta = codigo == null || codigo.isBlank() ? "" : etiqueta(CATEGORIAS, codigo);
         String sub = subcategoria == null ? "" : subcategoria.trim();
         if (etiqueta.isEmpty() && sub.isEmpty()) {
             return "";
@@ -80,29 +90,29 @@ public final class TextosFaq {
             return null;
         }
         String motivo = switch (estado == null ? "" : estado) {
-            case "revisión" -> "está en revisión";
-            case "obsoleto" -> "está obsoleto";
-            default -> "no está vigente";
+            case "revisión" -> Mensajes.texto("vigencia.enRevision");
+            case "obsoleto" -> Mensajes.texto("vigencia.estaObsoleto");
+            default -> Mensajes.texto("vigencia.inactivo");
         };
-        return "Este documento no está vigente: " + motivo + ". No sirve para responder.";
+        return Mensajes.texto("vigencia.motivo", motivo);
     }
 
     public static String categoria(String codigo) {
         if (codigo == null || codigo.isBlank()) {
             return null;
         }
-        return CATEGORIAS.getOrDefault(codigo, codigo);
+        return etiqueta(CATEGORIAS, codigo);
     }
 
     public static String alcance(String scope, String producto) {
         if (producto != null && !producto.isBlank()) {
-            return "Producto";
+            return Mensajes.texto("campo.producto");
         }
         if ("general".equals(scope)) {
-            return "General";
+            return Mensajes.texto("campo.general");
         }
         if ("categoría".equals(scope)) {
-            return "Categoría";
+            return Mensajes.texto("campo.categoria");
         }
         return texto(scope);
     }
@@ -113,7 +123,7 @@ public final class TextosFaq {
         }
         try {
             LocalDate fecha = LocalDate.parse(iso.trim());
-            return fecha.getDayOfMonth() + " " + MESES[fecha.getMonthValue() - 1] + " " + fecha.getYear();
+            return FormateadorMarcaWellmart.formatearFecha(fecha);
         } catch (DateTimeParseException ex) {
             return iso.trim();
         }
@@ -133,31 +143,24 @@ public final class TextosFaq {
         }
         boolean texto = origen.posicionTexto() > 0;
         boolean semantica = origen.posicionSemantica() > 0;
-        if (texto && semantica) {
-            return "Texto: " + origen.posicionTexto() + ".º · Semántica: " + origen.posicionSemantica() + ".º";
-        }
-        if (texto) {
-            return "Texto: " + origen.posicionTexto() + ".º";
-        }
-        if (semantica) {
-            return "Semántica: " + origen.posicionSemantica() + ".º";
-        }
-        return null;
+        String literal = texto ? Mensajes.texto("origen.textoPos", origen.posicionTexto()) : null;
+        String vector = semantica ? Mensajes.texto("origen.semanticaPos", origen.posicionSemantica()) : null;
+        return texto && semantica ? literal + " · " + vector : texto ? literal : vector;
     }
 
     public static String ayuda(TipoBusqueda tipo) {
         return switch (tipo) {
-            case TEXTO -> "Busca las palabras que escribes. Es la mejor para códigos e identificadores, como BIENVENIDA.";
-            case SEMANTICA -> "Busca por significado, aunque el documento use otras palabras.";
-            case HIBRIDA -> "Combina las dos: palabras y significado.";
+            case TEXTO -> Mensajes.texto("buscar.texto.ayuda");
+            case SEMANTICA -> Mensajes.texto("buscar.semantica.ayuda");
+            case HIBRIDA -> Mensajes.texto("buscar.hibrida.ayuda");
         };
     }
 
     public static String nombreBusqueda(TipoBusqueda tipo) {
         return switch (tipo) {
-            case TEXTO -> "texto completo";
-            case SEMANTICA -> "semántica";
-            case HIBRIDA -> "híbrida";
+            case TEXTO -> Mensajes.texto("buscar.nombre.texto");
+            case SEMANTICA -> Mensajes.texto("buscar.nombre.semantica");
+            case HIBRIDA -> Mensajes.texto("buscar.nombre.hibrida");
         };
     }
 
@@ -165,14 +168,14 @@ public final class TextosFaq {
         if (locale == null || locale.isBlank()) {
             return null;
         }
-        return "es".equals(locale) ? "Español" : locale;
+        return "es".equals(locale) ? Mensajes.texto("idioma.es") : "en".equals(locale) ? Mensajes.texto("idioma.en") : locale;
     }
 
     public static String siNo(Boolean valor) {
         if (valor == null) {
             return null;
         }
-        return valor ? "Sí" : "No";
+        return valor ? Mensajes.texto("campo.si") : Mensajes.texto("campo.no");
     }
 
     public static String texto(String valor) {

@@ -3,11 +3,12 @@ package cloud.bigfito.rag.service.cliente;
 import java.util.List;
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
-import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
 import cloud.bigfito.rag.model.cliente.ClientePorFolio;
 import cloud.bigfito.rag.model.cliente.CriterioBusquedaCliente;
 import cloud.bigfito.rag.model.cliente.EstadoIdentificacionCliente;
+import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
 import cloud.bigfito.rag.model.cliente.ResultadoIdentificacionCliente;
 import cloud.bigfito.rag.model.cliente.TipoCriterioCliente;
 import cloud.bigfito.rag.repository.cliente.PantallaClienteRepository;
@@ -21,15 +22,15 @@ import org.springframework.stereotype.Service;
 public class ClienteService {
 
     public static final String MENSAJE_VACIO =
-            "Escribe un nombre, correo, teléfono, número de cliente o folio de pedido.";
+            Mensajes.es("cliente.vacio");
     public static final String MENSAJE_NINGUNO =
-            "No encontramos clientes con ese dato. Revisa la información e inténtalo de nuevo.";
+            Mensajes.es("cliente.ninguno");
     public static final String MENSAJE_VARIOS =
-            "Encontramos varias coincidencias. Selecciona el cliente correcto.";
+            Mensajes.es("cliente.varios");
     public static final String MENSAJE_NUMERO_INVALIDO =
-            "El número de cliente debe ser un entero mayor que cero.";
+            Mensajes.es("validar.numero");
     public static final String MENSAJE_ERROR =
-            "No pudimos consultar los clientes en este momento. Inténtalo de nuevo.";
+            Mensajes.es("cliente.error");
 
     private static final Logger log = LoggerFactory.getLogger(ClienteService.class);
 
@@ -43,7 +44,7 @@ public class ClienteService {
         try {
             TipoCriterioCliente tipo = TipoCriterioCliente.desde(campo);
             if (entrada == null || entrada.isBlank()) {
-                return resultado(EstadoIdentificacionCliente.INVALIDO, List.of(), MENSAJE_VACIO);
+                return resultado(EstadoIdentificacionCliente.INVALIDO, List.of(), Mensajes.texto("cliente.vacio"));
             }
             CriterioBusquedaCliente criterio = CriterioBusquedaCliente.crear(tipo, entrada);
             List<ClientePerfil> coincidencias = buscar(criterio);
@@ -52,7 +53,7 @@ public class ClienteService {
             return resultado(EstadoIdentificacionCliente.INVALIDO, List.of(), ex.getMessage());
         } catch (DataAccessException ex) {
             log.error("Fallo controlado al identificar un cliente: {}", ex.getClass().getSimpleName());
-            return resultado(EstadoIdentificacionCliente.ERROR, List.of(), MENSAJE_ERROR);
+            return resultado(EstadoIdentificacionCliente.ERROR, List.of(), Mensajes.texto("cliente.error"));
         }
     }
 
@@ -90,12 +91,12 @@ public class ClienteService {
 
     private ResultadoIdentificacionCliente clasificar(List<ClientePerfil> coincidencias) {
         if (coincidencias.isEmpty()) {
-            return resultado(EstadoIdentificacionCliente.NINGUNO, coincidencias, MENSAJE_NINGUNO);
+            return resultado(EstadoIdentificacionCliente.NINGUNO, coincidencias, Mensajes.texto("cliente.ninguno"));
         }
         if (coincidencias.size() == 1) {
             return resultado(EstadoIdentificacionCliente.UNICO, coincidencias, null);
         }
-        return resultado(EstadoIdentificacionCliente.VARIOS, coincidencias, MENSAJE_VARIOS);
+        return resultado(EstadoIdentificacionCliente.VARIOS, coincidencias, Mensajes.texto("cliente.varios"));
     }
 
     private ResultadoIdentificacionCliente resultado(

@@ -122,7 +122,7 @@ class Documento {
   }
 }
 
-function entorno() {
+function entorno(idioma) {
   const panel = new Elemento("section", "chat-panel");
   panel.dataset.conversacionId = "conv-A";
   panel.dataset.clienteId = "7";
@@ -213,6 +213,10 @@ function entorno() {
     }),
     console
   };
+  if (idioma) {
+    document.documentElement = { lang: idioma };
+    contexto.window.WellmartI18n = require("./i18n")(idioma);
+  }
   vm.createContext(contexto);
   vm.runInContext(fs.readFileSync("src/main/resources/static/js/chat.js", "utf8"), contexto);
   return {
@@ -1062,3 +1066,16 @@ test("INC-006 la red, una ejecución fallida genérica y el fallo de modelo no o
     assert.equal(env.boton.disabled, false);
   }
 });
+
+for (const idioma of ["es", "en"]) {
+  test("actividad y anuncio accesible en " + idioma, async () => {
+    const env = entorno(idioma);
+    const canal = await iniciar(env);
+    canal.emitir(evento("AGENT_ACTIVITY", 1, { activityId: "paso", activityType: "knowledge_search",
+      status: "RUNNING", message: "Consultando políticas y preguntas frecuentes" }));
+    await asentar();
+    const paso = idioma === "en" ? "Searching policies and FAQs" : "Consultando políticas y preguntas frecuentes";
+    assert.equal(env.titulo.textContent, paso);
+    assert.equal(env.anuncio.textContent, paso + (idioma === "en" ? ". In progress." : ". En curso."));
+  });
+}

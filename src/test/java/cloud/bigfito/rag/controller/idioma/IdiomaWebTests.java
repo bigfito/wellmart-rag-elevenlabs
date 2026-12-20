@@ -1,7 +1,9 @@
 package cloud.bigfito.rag.controller.idioma;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 
 import cloud.bigfito.rag.config.acceso.SeguridadConfig;
@@ -9,21 +11,34 @@ import cloud.bigfito.rag.config.i18n.IdiomaConfig;
 import cloud.bigfito.rag.config.i18n.IdiomaLocaleResolver;
 import cloud.bigfito.rag.controller.acceso.LoginController;
 import cloud.bigfito.rag.controller.acceso.OperadorVistaAdvice;
+import cloud.bigfito.rag.controller.catalogo.FaqsController;
+import cloud.bigfito.rag.controller.catalogo.PoliticasController;
 import cloud.bigfito.rag.controller.cliente.ClienteController;
 import cloud.bigfito.rag.controller.conversacion.ConversacionController;
+import cloud.bigfito.rag.controller.historial.HistorialController;
+import cloud.bigfito.rag.controller.pedido.PedidoController;
 import cloud.bigfito.rag.model.acceso.OperadorRegistrado;
+import cloud.bigfito.rag.model.catalogo.PaginaFaqs;
+import cloud.bigfito.rag.model.catalogo.PaginaPoliticas;
+import cloud.bigfito.rag.model.catalogo.ResultadoCatalogo;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.repository.acceso.OperadorLecturaRepository;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
 import cloud.bigfito.rag.service.acceso.OperadorUserDetailsService;
+import cloud.bigfito.rag.service.catalogo.CatalogoFaqService;
+import cloud.bigfito.rag.service.catalogo.CatalogoPoliticaService;
 import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.service.copiloto.CopilotoService;
+import cloud.bigfito.rag.service.historial.HistorialService;
+import cloud.bigfito.rag.service.pedido.PedidoService;
 import cloud.bigfito.rag.service.pedido.PresentadorEstados;
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.Cookie;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -39,6 +54,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -50,6 +66,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({
+        MensajesCliente.class,
+        FaqsController.class,
+        PoliticasController.class,
+        HistorialController.class,
+        PedidoController.class,
         LoginController.class,
         ConversacionController.class,
         IdiomaController.class,
@@ -85,8 +106,25 @@ class IdiomaWebTests {
     @MockitoBean
     private ClienteService clienteService;
 
+    @MockitoBean
+    private CatalogoFaqService faqs;
+
+    @MockitoBean
+    private CatalogoPoliticaService politicas;
+
+    @MockitoBean
+    private HistorialService historial;
+
+    @MockitoBean
+    private PedidoService pedidos;
+
     @TestConfiguration
     static class ZonaTestConfig {
+        @Bean
+        Clock reloj(ZoneId zona) {
+            return Clock.system(zona);
+        }
+
         @Bean
         ZoneId wellmartZoneId() {
             return ZoneId.of("America/Mexico_City");
@@ -159,7 +197,7 @@ class IdiomaWebTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"https://evil.example", "//evil.example"})
+    @ValueSource(strings = {"https://evil.example", "//evil.example", "/\\evil.example", "/home\r\nLocation: https://evil.example"})
     void openRedirectSeIgnoraYUsaLoginParaAnonimo(String destinoExterno) throws Exception {
         mockMvc.perform(post("/idioma")
                         .with(csrf())
@@ -269,6 +307,58 @@ class IdiomaWebTests {
         assertThat(homeEs.selectFirst("html").attr("lang")).isEqualTo("es");
         assertThat(homeEs.text()).contains("María López", "Ana Solís");
         comprobarContextoConservado(sesion);
+    }
+
+    @ParameterizedTest
+    @WithMockUser
+    @CsvSource({
+            "/home,Ask the copilot,Consulta al copiloto",
+            "/pedidos,Customer orders,Pedidos del cliente",
+            "/faqs,Search FAQs,Buscar en FAQs",
+            "/politicas,Search policies,Buscar en Políticas",
+            "/historial,Identify the customer to view their history.,Identifica al cliente"
+    })
+    void interfazEnIngles(String ruta, String esperado, String residual) throws Exception {
+        when(faqs.consultar(any())).thenReturn(ResultadoCatalogo.catalogo(new PaginaFaqs(List.of(), 87, 1, 25)));
+        when(politicas.consultar(any())).thenReturn(CatalogoPoliticaService.Resultado.catalogo(
+                new PaginaPoliticas(List.of(), 55, 1, 25)));
+        Document pagina = renderizar(get(ruta).header(HttpHeaders.ACCEPT_LANGUAGE, "en-US"));
+        comprobarIngles(pagina);
+        assertThat(pagina.text() + pagina.select("[role=search]").attr("aria-label")).contains(esperado, "Orders", "Policies", "Sign out").doesNotContain(residual);
+    }
+
+    @Test
+    void loginLocalizaCredencialesYDiccionario() throws Exception {
+        Document pagina = renderizar(get("/login").param("error", "").cookie(new Cookie("wellmart_lang", "en")));
+        comprobarIngles(pagina);
+        assertThat(pagina.text()).contains("Operator sign-in", "Incorrect credentials.", "Username", "Password")
+                .doesNotContain("Acceso de operadores", "Credenciales incorrectas");
+        assertThat(pagina.select("script[src=/js/i18n/en.js]")).hasSize(1);
+        var js = mockMvc.perform(get("/js/i18n/en.js")).andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(js.getContentAsString(StandardCharsets.UTF_8))
+                .contains("Show password", "Checking credentials…").doesNotContain("Mostrar contraseña");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {404, 500})
+    void errorEnIngles(int estado) throws Exception {
+        var respuesta = mockMvc.perform(get("/error").header(HttpHeaders.ACCEPT_LANGUAGE, "en-US")
+                        .header(HttpHeaders.ACCEPT, "text/html")
+                        .with(request -> {
+                            request.setDispatcherType(jakarta.servlet.DispatcherType.ERROR);
+                            return request;
+                        })
+                        .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, estado))
+                .andExpect(status().is(estado)).andReturn().getResponse();
+        Document pagina = Jsoup.parse(respuesta.getContentAsString(StandardCharsets.UTF_8));
+        comprobarIngles(pagina);
+        assertThat(pagina.text()).contains("Something went wrong").doesNotContain("Ocurrió un problema");
+    }
+
+    private static void comprobarIngles(Document pagina) {
+        assertThat(pagina.expectFirst("html").attr("lang")).isEqualTo("en");
+        assertThat(pagina.outerHtml()).doesNotContain("??", "Cerrar sesión", "Saltar al contenido",
+                "Navegación principal", "Cambiar a inglés", "Iniciar sesión", "Mostrar contraseña");
     }
 
     private Document renderizar(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder peticion)

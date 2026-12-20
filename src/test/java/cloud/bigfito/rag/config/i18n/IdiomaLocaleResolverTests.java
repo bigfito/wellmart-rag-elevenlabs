@@ -1,16 +1,20 @@
 package cloud.bigfito.rag.config.i18n;
 
 import java.util.Locale;
+import java.util.Properties;
 
+import cloud.bigfito.rag.model.conversacion.FormularioConsulta;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -98,5 +102,40 @@ class IdiomaLocaleResolverTests {
                 .isEqualTo("Cambiar a inglés");
         assertThat(mensajes.getMessage("cabecera.herramienta", null, Locale.ENGLISH))
                 .isEqualTo("Internal tool · Customer support");
+    }
+    @Test
+    void catalogosTienenLasMismasClavesYSeDecodificanComoUtf8() throws Exception {
+        for (String base : new String[]{"messages", "ValidationMessages"}) {
+            Properties es = catalogo(base, "es");
+            Properties en = catalogo(base, "en");
+            assertThat(en.keySet()).isNotEmpty().isEqualTo(es.keySet());
+            en.forEach((clave, valor) -> assertThat(valor.toString()).as(clave.toString()).isNotBlank());
+        }
+    }
+
+    private Properties catalogo(String base, String idioma) throws Exception {
+        Properties propiedades = new Properties();
+        try (var lector = new java.io.InputStreamReader(
+                getClass().getResourceAsStream("/" + base + "_" + idioma + ".properties"),
+                java.nio.charset.StandardCharsets.UTF_8)) {
+            propiedades.load(lector);
+        }
+        return propiedades;
+    }
+
+    @Test
+    void validacionDeConsultaRespetaLaPeticion() {
+        var anterior = LocaleContextHolder.getLocaleContext();
+        try (var validador = new LocalValidatorFactoryBean()) {
+            validador.afterPropertiesSet();
+            LocaleContextHolder.setLocale(Locale.US);
+            assertThat(validador.validate(FormularioConsulta.vacio())).singleElement()
+                    .satisfies(error -> assertThat(error.getMessage()).isEqualTo("Enter the customer’s question in your own words before sending."));
+            LocaleContextHolder.setLocale(IdiomaLocaleResolver.ESPANOL);
+            assertThat(validador.validate(FormularioConsulta.vacio())).singleElement()
+                    .satisfies(error -> assertThat(error.getMessage()).isEqualTo("Escribe la consulta del cliente en lenguaje natural antes de enviar."));
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
     }
 }

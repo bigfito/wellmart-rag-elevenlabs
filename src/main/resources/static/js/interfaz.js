@@ -6,6 +6,8 @@
 (function () {
   "use strict";
 
+  var t = window.WellmartI18n || ((clave, respaldo) => respaldo);
+
   function insertarIconos(raiz) {
     var mapa = window.WM_ICONOS || {};
     var nodos = (raiz || document).querySelectorAll("[data-icon]");
@@ -78,9 +80,9 @@
       if (!texto) {
         return;
       }
-      var mensajeExito = botonCopiar.getAttribute("data-copy-success") || "Respuesta copiada.";
+      var mensajeExito = botonCopiar.getAttribute("data-copy-success") || t("copia.exito", "Respuesta copiada.");
       var mensajeFallo = botonCopiar.getAttribute("data-copy-error")
-        || "No se pudo copiar automáticamente. Selecciona el texto manualmente.";
+        || t("copia.error", "No se pudo copiar automáticamente. Selecciona el texto manualmente.");
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(texto).then(function () {
           mostrarAvisoEmergente(mensajeExito);
@@ -139,7 +141,7 @@
       var dt = document.createElement("dt");
       dt.textContent = termino;
       var dd = document.createElement("dd");
-      dd.textContent = valor || "No registrado";
+      dd.textContent = valor || t("campo.sinRegistro", "No registrado");
       fila.appendChild(dt);
       fila.appendChild(dd);
       metaEl.appendChild(fila);
@@ -150,7 +152,7 @@
         return;
       }
       disparadorActivo = disparador || null;
-      tituloEl.textContent = tarjeta.getAttribute("data-titulo") || "Detalle de fuente";
+      tituloEl.textContent = tarjeta.getAttribute("data-titulo") || t("fuente.detalle", "Detalle de fuente");
       idEl.textContent = tarjeta.getAttribute("data-identificador") || "";
       idEl.className = "mono";
 
@@ -170,7 +172,7 @@
       if (citaTextual) {
         var etiquetaCita = document.createElement("p");
         etiquetaCita.className = "source-quote-label";
-        etiquetaCita.textContent = "Frase que respalda la respuesta:";
+        etiquetaCita.textContent = t("evidencia.frase", "Frase que respalda la respuesta:");
         fragEl.appendChild(etiquetaCita);
         var bloqueCita = document.createElement("blockquote");
         bloqueCita.className = "source-quote";
@@ -194,15 +196,15 @@
       }
 
       metaEl.innerHTML = "";
-      agregarMeta("Tipo:", tarjeta.getAttribute("data-tipo"));
-      agregarMeta("Versión:", tarjeta.getAttribute("data-version"));
-      agregarMeta("Mercado:", tarjeta.getAttribute("data-mercado"));
-      agregarMeta("Idioma:", tarjeta.getAttribute("data-idioma"));
-      agregarMeta("Última verificación:", tarjeta.getAttribute("data-verificacion"));
-      agregarMeta("Vigencia:", tarjeta.getAttribute("data-vigencia"));
+      agregarMeta(t("meta.tipo", "Tipo:"), tarjeta.getAttribute("data-tipo"));
+      agregarMeta(t("meta.version", "Versión:"), tarjeta.getAttribute("data-version"));
+      agregarMeta(t("meta.mercado", "Mercado:"), tarjeta.getAttribute("data-mercado"));
+      agregarMeta(t("meta.idioma", "Idioma:"), tarjeta.getAttribute("data-idioma"));
+      agregarMeta(t("meta.verificacion", "Última verificación:"), tarjeta.getAttribute("data-verificacion"));
+      agregarMeta(t("meta.vigencia", "Vigencia:"), tarjeta.getAttribute("data-vigencia"));
       // RF-66. Solo la fuente abierta aporta sus propios datos de recuperación.
-      [["Sección:", "seccion"], ["Categoría:", "categoria"], ["Relevancia:", "puntaje"],
-        ["Origen:", "origen"]].forEach(function (campo) {
+      [[t("meta.seccion", "Sección:"), "seccion"], [t("meta.categoria", "Categoría:"), "categoria"], [t("meta.relevancia", "Relevancia:"), "puntaje"],
+        [t("meta.origen", "Origen:"), "origen"]].forEach(function (campo) {
         var valor = tarjeta.getAttribute("data-" + campo[1]);
         if (valor) { agregarMeta(campo[0], valor); }
       });
@@ -309,10 +311,10 @@
         boton.disabled = true;
         var etiqueta = boton.querySelector("span:last-child");
         if (etiqueta) {
-          etiqueta.textContent = "Consultando fuentes…";
+          etiqueta.textContent = t("fuentes.consultando", "Consultando fuentes…");
         }
         if (estado) {
-          estado.textContent = "Consultando políticas y preguntas frecuentes…";
+          estado.textContent = t("fuentes.buscando", "Consultando políticas y preguntas frecuentes…");
         }
       }
     });

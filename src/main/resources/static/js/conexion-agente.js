@@ -3,6 +3,8 @@
 (function () {
   "use strict";
 
+  var t = window.WellmartI18n || ((clave, respaldo) => respaldo);
+
   function fijarEstado(conexion) {
     var conectado = conexion === "conectado";
     var texto = document.getElementById("customer-query");
@@ -13,13 +15,13 @@
     if (texto) {
       texto.disabled = !conectado;
       texto.placeholder = conectado
-        ? "Escribe la consulta del cliente…"
-        : "Conecta al agente para escribir";
+        ? t("chat.placeholder", "Escribe la consulta del cliente…")
+        : t("chat.conectarParaEscribir", "Conecta al agente para escribir");
     }
     if (enviar) { enviar.disabled = !conectado; }
     if (conectar) { conectar.disabled = conectado; }
     if (desconectar) { desconectar.disabled = !conectado; }
-    if (etiqueta) { etiqueta.textContent = conectado ? "Agente conectado" : "Agente desconectado"; }
+    if (etiqueta) { etiqueta.textContent = conectado ? t("chat.conectado", "Agente conectado") : t("chat.desconectado", "Agente desconectado"); }
   }
 
   function configurar() {

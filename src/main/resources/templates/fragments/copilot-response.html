@@ -15,31 +15,31 @@
     <span class="chat-avatar chat-avatar-agente" data-icon="sparkles" aria-hidden="true"></span>
     <article class="copilot-card chat-burbuja" data-turn="done">
       <header class="copilot-head">
-        <strong class="chat-autor">Copiloto ROC</strong>
-        <h2>Respuesta del copiloto</h2>
-        <span th:if="${!#lists.isEmpty(vista.citas)}">Respuesta generada con fuentes</span>
-        <time th:attr="datetime=${vista.instanteIso}" th:text="${vista.instanteFormateado}">11 dic 2026, 12:00:05 CST (UTC−06:00)</time>
+        <strong class="chat-autor" th:text="#{chat.copiloto}"></strong>
+        <h2 th:text="#{chat.respuesta}"></h2>
+        <span th:if="${!#lists.isEmpty(vista.citas)}" th:text="#{chat.conFuentes}"></span>
+        <time th:attr="datetime=${vista.instanteIso}" th:text="${vista.instanteFormateado}"></time>
       </header>
       <div class="copilot-direct">
         <p><th:block th:each="fr : ${vista.respuestaDirecta}"><th:block th:replace="~{fragments/copilot-response :: frase(${fr})}"></th:block> </th:block></p>
       </div>
       <section th:if="${!#lists.isEmpty(vista.detalles)}">
-        <h3>Detalles</h3>
+        <h3 th:text="#{chat.detalles}"></h3>
         <p><th:block th:each="fr : ${vista.detalles}"><th:block th:replace="~{fragments/copilot-response :: frase(${fr})}"></th:block> </th:block></p>
       </section>
       <section th:if="${!#lists.isEmpty(vista.condiciones)}">
-        <h3>Condiciones</h3>
+        <h3 th:text="#{fuente.condiciones}"></h3>
         <p><th:block th:each="fr : ${vista.condiciones}"><th:block th:replace="~{fragments/copilot-response :: frase(${fr})}"></th:block> </th:block></p>
       </section>
       <section th:if="${!#lists.isEmpty(vista.citas)}">
-        <h3>Fuentes</h3>
+        <h3 th:text="#{nav.fuentes}"></h3>
         <div class="source-list">
           <a class="cite"
-             th:each="f : ${vista.citas}"
+             th:each="fuente : ${vista.citas}" th:with="f=${fuente.paraInterfaz()}"
              th:href="'#fuente-' + ${f.claveDom}"
              th:attr="data-cite=${f.claveDom},
                       data-titulo=${f.titulo},
-                      data-identificador=${f.etiquetaCita},
+                      data-identificador=${f.etiquetaVisible()},
                       data-fragmento=${f.fragmento},
                       data-condiciones=${f.condiciones},
                       data-tipo=${f.tipoLegible},
@@ -49,7 +49,7 @@
                       data-verificacion=${f.ultimaVerificacion},
                       data-vigencia=${f.vigenciaTexto}">
             <span data-icon="book-2" aria-hidden="true"></span>
-            <span th:text="${f.etiquetaCita}">POL-DEVO-002, sección 5</span>
+            <span th:text="${f.etiquetaVisible()}"></span>
           </a>
         </div>
       </section>
@@ -62,14 +62,14 @@
         <section th:replace="~{fragments/customer-memory :: propuesta-turno(${vista.propuestaMemoria}, ${numeroTurno})}"></section>
       </th:block>
       <div class="copilot-actions">
-        <label class="sr-only" th:for="${idCopia}">Texto completo de la respuesta para copiar</label>
-        <textarea th:id="${idCopia}" class="plain-copy" data-copia-respuesta readonly tabindex="-1" th:text="${vista.textoParaCopiar}"></textarea>
+        <label class="sr-only" th:for="${idCopia}" th:text="#{chat.textoCopia}"></label>
+        <textarea th:id="${idCopia}" class="plain-copy" data-copia-respuesta readonly tabindex="-1" th:text="${vista.copiaVisible()}"></textarea>
         <button class="btn btn-secondary"
                 type="button"
                 data-copy="respuesta"
                 th:attr="data-copy-target=${idCopia}"
                 data-icon="copy">
-          <span>Copiar respuesta</span>
+          <span th:text="#{chat.copiar}"></span>
         </button>
       </div>
     </article>
@@ -77,33 +77,33 @@
 
   <!-- Una frase de la respuesta. El enlace sigue al span que evidencia.js asocia con el pasaje.
        La de memoria del cliente se distingue con el texto «Memoria del cliente» (RF-04). -->
-  <th:block th:fragment="frase(fr)"><span th:text="${fr.texto}">Frase de la respuesta.</span><button
+  <th:block th:fragment="frase(fr)"><span th:text="${fr.texto}"></span><button
       th:if="${fr.esMemoria and soloLectura != true}"
       type="button" class="cite cite-inline cite-memoria"
-      aria-label="Ver Memoria del cliente" aria-controls="panel-memoria"
-      data-memoria-cliente="true"><span data-icon="brain"></span><span th:text="${fr.etiquetaCita}">Memoria del cliente</span></button><span
+      th:aria-label="#{memoria.ver}" aria-controls="panel-memoria"
+      data-memoria-cliente="true"><span data-icon="brain"></span><span th:text="${fr.etiquetaVisible()}"></span></button><span
       th:if="${fr.esMemoria and soloLectura == true}"
       class="cite cite-inline cite-memoria"
-      data-memoria-cliente="true"><span data-icon="brain"></span><span th:text="${fr.etiquetaCita}">Memoria del cliente</span></span><span
-      th:if="${!fr.esFuente and !fr.esDato and !fr.esMemoria and fr.etiquetaCita == 'De esta conversación'}"
+      data-memoria-cliente="true"><span data-icon="brain"></span><span th:text="${fr.etiquetaVisible()}"></span></span><span
+      th:if="${fr.esConversacion()}"
       class="cite cite-inline cite-recuerdo"
-      th:text="${fr.etiquetaCita}">De esta conversación</span><a
+      th:text="${fr.etiquetaVisible()}"></span><a
       th:if="${fr.esFuente}"
       class="cite cite-inline"
       th:href="'#fuente-' + ${fr.claveDom}"
-      th:attr="data-cite=${fr.claveDom},data-cita-textual=${fr.citaTextual},aria-label='Ver fuente ' + ${fr.etiquetaCita}"
-      th:text="${fr.etiquetaCita}">POL-DEVO-002, sección 5</a><a
+      th:attr="data-cite=${fr.claveDom},data-cita-textual=${fr.citaTextual},aria-label=#{chat.verFuente(${fr.etiquetaVisible()})}"
+      th:text="${fr.etiquetaVisible()}"></a><a
       th:if="${fr.esDato and fr.enlaceDato != null}"
       class="cite cite-inline"
       th:href="${fr.enlaceDato}"
-      th:attr="aria-label='Ver ' + ${fr.etiquetaCita}"
-      th:text="${fr.etiquetaCita}">pedido:WM-0010</a><button
+      th:attr="aria-label=#{chat.ver(${fr.etiquetaVisible()})}"
+      th:text="${fr.etiquetaVisible()}"></a><button
       th:if="${fr.esProducto()}"
       type="button" class="cite cite-inline" data-producto="true"
-      th:attr="data-cite=${fr.etiquetaCita},data-cita-textual=${fr.citaTextual},aria-label='Ver evidencia de ' + ${fr.etiquetaCita}"
-      th:text="${fr.etiquetaCita}">producto:SKU-001</button><span
+      th:attr="data-cite=${fr.etiquetaVisible()},data-cita-textual=${fr.evidenciaVisible()},aria-label=#{chat.verEvidencia(${fr.etiquetaVisible()})}"
+      th:text="${fr.etiquetaVisible()}"></button><span
       th:if="${fr.esDato and fr.enlaceDato == null and !fr.esProducto()}"
       class="cite cite-inline"
-      th:text="${fr.etiquetaCita}">producto:SKU-001</span></th:block>
+      th:text="${fr.etiquetaVisible()}"></span></th:block>
 </body>
 </html>
