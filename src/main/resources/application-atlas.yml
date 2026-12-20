@@ -6,6 +6,11 @@ spring:
     ssl:
       enabled: true
 
+logging:
+  level:
+    # DefaultServerMonitor vuelca la traza en INFO. DiagnosticoEsperasAtlas resume el fallo.
+    org.mongodb.driver.cluster: WARN
+
 wellmart:
   acceso:
     alta:
