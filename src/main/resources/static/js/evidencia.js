@@ -46,6 +46,13 @@
 
   /* La tarjeta recuperada aporta la sección. Si no existe, bastan los datos de la lista del turno. */
   function datosDe(cita) {
+    // El mismo SKU puede tener otro precio en otro turno o país. No buscarlo en otras tarjetas.
+    if (cita.dataset.producto === "true") {
+      return {
+        producto: true, identificador: cita.dataset.cite, titulo: "Producto del catálogo",
+        citaTextual: cita.dataset.citaTextual || "Este turno solo conserva la referencia del producto."
+      };
+    }
     var clave = window.CSS.escape(cita.dataset.cite);
     var turno = cita.closest(".copilot-card");
     var ficha = document.getElementById("fuente-" + cita.dataset.cite);
@@ -81,14 +88,17 @@
   function pintarPasaje(datos) {
     var articulo = crear("article", "pasaje");
     var referencia = crear("p", "pasaje-referencia");
-    referencia.append(crear("span", "mono", datos.identificador || ""), crear("span", "", datos.vigencia || "Vigencia no registrada"));
+    referencia.append(crear("span", "mono", datos.identificador || ""));
+    if (!datos.producto) { referencia.append(crear("span", "", datos.vigencia || "Vigencia no registrada")); }
     var titulo = crear("h2", "", (datos.seccion || "").replace(/^Sección \d+: /, "") || datos.titulo || "Detalle de fuente");
     articulo.append(referencia, titulo);
     if (datos.seccion && datos.titulo) { articulo.append(crear("p", "pasaje-documento", datos.titulo)); }
     articulo.append(pasajeMarcado(datos));
-    var pie = crear("div", "pasaje-pie");
-    pie.append(crear("span", "", "Verificada: " + (datos.verificacion || "No registrado").replace(/ \(.*\)$/, "")), enlaceFicha(datos));
-    articulo.append(pie);
+    if (!datos.producto) {
+      var pie = crear("div", "pasaje-pie");
+      pie.append(crear("span", "", "Verificada: " + (datos.verificacion || "No registrado").replace(/ \(.*\)$/, "")), enlaceFicha(datos));
+      articulo.append(pie);
+    }
     panel.replaceChildren(articulo);
   }
 
@@ -96,7 +106,10 @@
     var bloque = crear("span", "evidencia-linea");
     var textual = crear("span");
     textual.append(crear("mark", "", datos.citaTextual || datos.fragmento || ""));
-    bloque.append(crear("b", "", (datos.seccion || "").replace(/^Sección \d+: /, "") || datos.titulo || ""), textual, enlaceFicha(datos));
+    bloque.append(crear("b", "", datos.producto ? datos.identificador :
+      (datos.seccion || "").replace(/^Sección \d+: /, "") || datos.titulo || ""), textual);
+    if (!datos.producto) { bloque.append(enlaceFicha(datos)); }
+    cita.setAttribute("aria-expanded", "true");
     cita.after(bloque);
   }
 
@@ -106,6 +119,7 @@
     var frase = fraseDe(activa);
     activa.classList.remove("es-activa");
     activa.removeAttribute("aria-current");
+    activa.removeAttribute("aria-expanded");
     if (frase) { frase.classList.remove("es-activa"); }
     activa = null;
   }
@@ -199,6 +213,22 @@
   /* Fase de captura: llega antes que interfaz.js, que abriría el diálogo. La ficha completa sí lo usa. */
   document.addEventListener("click", function (evento) {
     var objetivo = evento.target;
+    var memoria = objetivo.closest('#chat-panel button[data-memoria-cliente="true"]');
+    if (memoria) {
+      var pestana = document.getElementById("tab-memoria");
+      if (!pestana || !document.getElementById("panel-memoria")) { return; }
+      if (!escritorio.matches && !abrir) { return; }
+      pestana.click();
+      if (!escritorio.matches) {
+        retorno = memoria;
+        mostrarLateral(true, false);
+      } else {
+        pestana.focus();
+      }
+      lateral.scrollTop = 0;
+      anuncio.textContent = "Memoria del cliente abierta.";
+      return;
+    }
     var frase = objetivo.closest(".tiene-prueba");
     var cita = frase ? frase.nextElementSibling : objetivo.closest("#chat-panel .cite-inline[data-cite]");
     if (!cita) { return; }
@@ -210,14 +240,20 @@
   }, true);
 
   var abrir = document.getElementById("abrir-lateral");
+  var retorno = null;
   function mostrarLateral(abierto, devolverFoco) {
     lateral.classList.toggle("is-open", abierto);
     abrir.setAttribute("aria-expanded", String(abierto));
     if (abierto) { lateral.querySelector('[role="tab"][aria-selected="true"]').focus(); }
-    else if (devolverFoco) { abrir.focus(); }
+    else {
+      if (devolverFoco) { (retorno && retorno.isConnected ? retorno : abrir).focus(); }
+      retorno = null;
+    }
   }
   if (abrir) {
     abrir.addEventListener("click", function () { mostrarLateral(!lateral.classList.contains("is-open"), true); });
+    var cerrar = document.getElementById("cerrar-lateral");
+    if (cerrar) { cerrar.addEventListener("click", function () { mostrarLateral(false, true); }); }
     document.addEventListener("keydown", function (evento) {
       if (evento.key === "Escape" && lateral.classList.contains("is-open") && !document.body.classList.contains("dialog-open")) {
         mostrarLateral(false, true);

@@ -41,7 +41,7 @@ public record VistaFrase(
         if (frase.esDato()) {
             String referencia = frase.referenciaDato();
             return new VistaFrase(
-                    frase.texto(), false, null, referencia, null, true, enlace(referencia), false
+                    frase.texto(), false, null, referencia, frase.evidenciaProducto(), true, enlace(referencia), false
             );
         }
         if (frase.esMemoria()) {
@@ -57,6 +57,11 @@ public record VistaFrase(
                 frase.texto(), true, frase.fuente().claveDom(), frase.fuente().etiquetaCita(),
                 frase.citaTextual(), false, null, false
         );
+    }
+
+    /** Los turnos antiguos conservan la referencia aunque no tengan ficha en citaTextual. */
+    public boolean esProducto() {
+        return esDato && etiquetaCita != null && etiquetaCita.startsWith("producto:");
     }
 
     private static String enlace(String referencia) {

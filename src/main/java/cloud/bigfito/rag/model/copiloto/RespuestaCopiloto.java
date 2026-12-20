@@ -53,6 +53,8 @@ public record RespuestaCopiloto(
         List<String> descartes
 ) {
 
+    public static final String AVISO_IDENTIFICAR_CLIENTE =
+            "Primero identifica al cliente para consultar sus pedidos o los datos de su cuenta.";
     public static final String AVISO_PRIVACIDAD_PEDIDOS =
             "Solo puedo mostrar pedidos del cliente identificado. El chat no permite cambiar de cliente. "
             + "Verifica el folio y el cliente seleccionado.";

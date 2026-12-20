@@ -263,6 +263,13 @@
     if (estadoHttp === 200 && errorGeneral) { mostrarErrorGeneral(errorGeneral); }
     panel.dataset.conversacionId = nuevoPanel.dataset.conversacionId || "";
     panel.dataset.clienteId = nuevoPanel.dataset.clienteId || "";
+    // El HTML confirmado trae las citas del turno y las memorias vigentes de la misma sesión.
+    var memorias = document.getElementById("panel-memoria");
+    var nuevasMemorias = documento.getElementById("panel-memoria");
+    if (memorias && nuevasMemorias) {
+      nuevasMemorias.hidden = memorias.hidden;
+      memorias.replaceWith(nuevasMemorias);
+    }
     actualizarFuentes(documento, ejecucionFinal && ejecucionFinal.turno);
     // Otra pestaña pudo añadir un turno mientras se recuperaba el HTML de esta ejecución.
     if (ejecucionFinal && window.WellmartEvidencia && window.WellmartEvidencia.sincronizar) {
@@ -956,14 +963,6 @@
     if (evento.target.closest("#actividad-recuperar")) { recuperarEjecucion(); }
   });
 
-  // En móvil el panel cubre el botón de apertura. Reutiliza su gestión del foco.
-  var cerrarLateral = document.getElementById("cerrar-lateral");
-  var abrirLateral = document.getElementById("abrir-lateral");
-  if (cerrarLateral && abrirLateral) {
-    cerrarLateral.addEventListener("click", function () {
-      abrirLateral.click();
-    });
-  }
   texto.addEventListener("input", function () {
     if (ejecucion) { ejecucion.editado = true; }
     dimensionar();

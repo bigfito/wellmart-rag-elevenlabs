@@ -79,6 +79,8 @@ body.app-chat .phase1-main { grid-template-rows: auto minmax(0, 1fr); height: ca
 .copilot-direct > p > span:not(.cite, .evidencia-linea), .copilot-card > section:not(.memory-proposal) > p > span:not(.cite, .evidencia-linea) { grid-column: 1; padding: var(--wm-espacio-2) max(var(--wm-espacio-3), 100% - 72ch) var(--wm-espacio-2) var(--wm-espacio-3); border-radius: var(--wm-radio-md); text-wrap: pretty; }
 .cite-inline { grid-column: 2; display: inline-flex; align-items: center; justify-content: flex-end; min-height: var(--wm-toque-min); padding-inline: var(--wm-espacio-3); border-radius: var(--wm-radio-md); font: var(--wm-peso-medio) var(--wm-tamano-codigo)/var(--wm-interlineado-codigo) var(--wm-fuente-mono); white-space: nowrap; text-underline-offset: 0.25em; text-decoration-color: var(--wm-color-primario-300); }
 span.cite-inline { color: var(--wm-color-texto-secundario); }
+button.cite-inline { border: 0; background: transparent; color: var(--wm-color-enlace); cursor: pointer; gap: var(--wm-espacio-1); text-decoration-line: underline; }
+@media (hover: hover) { button.cite-inline:hover { text-decoration-color: currentColor; } }
 .tiene-prueba { cursor: pointer; transition: background-color var(--wm-duracion-base) var(--wm-curva-estandar); }
 @media (hover: hover) { .tiene-prueba:hover { background: var(--wm-color-neutro-50); } }
 .tiene-prueba.es-activa { background: var(--wm-color-primario-100); border-radius: var(--wm-radio-md) 0 0 var(--wm-radio-md) !important; }

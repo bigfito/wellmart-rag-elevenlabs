@@ -40,7 +40,7 @@ public class PedidoHerramientas {
     ) {
         Long clienteId = ejecutor.clienteId(contexto);
         if (clienteId == null) {
-            return ResultadoHerramienta.sinCliente();
+            return ejecutor.pedidoSinCliente(contexto);
         }
         String folioNormalizado = normalizar(folio);
         return ejecutor.ejecutar(contexto, DETALLE_PEDIDO, () -> {
@@ -58,7 +58,7 @@ public class PedidoHerramientas {
     public ResultadoHerramienta pedidosCliente(ToolContext contexto) {
         Long clienteId = ejecutor.clienteId(contexto);
         if (clienteId == null) {
-            return ResultadoHerramienta.sinCliente();
+            return ejecutor.pedidoSinCliente(contexto);
         }
         return ejecutor.ejecutar(contexto, "pedidos_cliente", () -> {
             List<PedidoClienteLista> pedidos = repository.pedidosDeCliente(clienteId);

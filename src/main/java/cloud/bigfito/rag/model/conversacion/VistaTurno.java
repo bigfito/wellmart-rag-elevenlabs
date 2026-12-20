@@ -115,6 +115,7 @@ public record VistaTurno(
     /** Conserva el título genérico para avisos anteriores y consultas sin respaldo documental. */
     public String tituloSinInformacion() {
         return switch (mensaje) {
+            case RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE -> "Identificación del cliente";
             case RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS -> "Acceso a pedidos";
             case RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO -> "Consulta de pedido no disponible";
             case null, default -> "No tengo información suficiente";
@@ -123,7 +124,8 @@ public record VistaTurno(
 
     /** Los avisos de pedido ya incluyen el siguiente paso para el operador. */
     public boolean esAvisoPedido() {
-        return esSinInformacion() && (RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS.equals(mensaje)
+        return esSinInformacion() && (RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE.equals(mensaje)
+                || RespuestaCopiloto.AVISO_PRIVACIDAD_PEDIDOS.equals(mensaje)
                 || RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO.equals(mensaje));
     }
 

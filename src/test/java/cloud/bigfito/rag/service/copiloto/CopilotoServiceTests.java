@@ -44,6 +44,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -828,12 +829,30 @@ class CopilotoServiceTests {
         });
     }
 
-    @Test
-    void consultaDeEstadoDePedidoSinClienteRecibeLaAclaracionGeneral() {
+    @ParameterizedTest
+    @ValueSource(strings = {"Quiero consultar el estado de mi pedido", "¿Dónde está el pedido WM-0016?",
+            "¿Dónde está WM-0010?", "Muéstrame el pedido WM-0002", "Ver mis pedidos",
+            "¿Cómo va mi pedido?", "¿Y cuál es la guía?", "¿Qué saldo hay en mi cuenta?", "Dame los datos del cliente"})
+    void unaConsultaPrivadaSinClientePideIdentificarSinModeloNiFuentes(String consulta) {
         RespuestaCopiloto respuesta = crearServicio(modeloQueFallaSiSeLlama(), true)
-                .responder("Quiero consultar el estado de mi pedido", TipoBusqueda.HIBRIDA);
-        assertThat(respuesta.respuestaDirecta()).singleElement()
-                .extracting(FraseRespuesta::texto).isEqualTo(CopilotoService.RESPUESTA_ACLARACION);
+                .responder(consulta, TipoBusqueda.HIBRIDA);
+        assertThat(respuesta.estado()).isEqualTo(EstadoRespuestaCopiloto.SIN_INFORMACION);
+        assertThat(respuesta.mensaje()).contains("identifica al cliente").doesNotContainPattern("\\d|WM-|existe|reformula");
+        assertThat(respuesta.citasVerificadas()).isEmpty();
+        assertThat(respuesta.fuentesEnviadas()).isEmpty();
+        assertThat(respuesta.textoParaCopiar()).isEmpty();
+        verifyNoInteractions(busquedaService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"¿Qué ingredientes tiene Cedro Nocturno WM-CC-2402?",
+            "¿Quién ganó anoche la final del campeonato de fútbol?", "¿Cómo recupero mi cuenta?"})
+    void unaConsultaPublicaSinRespaldoNoSeConfundeConUnaPeticionDeDatosPrivados(String consulta) {
+        buscarDevuelve(List.of(), List.of());
+        var respuesta = crearServicio(modeloQueFallaSiSeLlama(), true).responder(consulta, TipoBusqueda.HIBRIDA);
+        assertThat(respuesta.estado()).isEqualTo(EstadoRespuestaCopiloto.SIN_INFORMACION);
+        assertThat(respuesta.mensaje()).isNotEqualTo(RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE);
+        assertThat(respuesta.citasVerificadas()).isEmpty();
     }
 
     @Test

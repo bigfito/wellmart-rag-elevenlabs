@@ -58,9 +58,10 @@ public class ProductoHerramientas {
         String paisNormalizado = normalizar(pais);
         return ejecutor.ejecutar(contexto, "catalogo_productos", () -> {
             List<ProductoCatalogo> productos = repository.catalogoPorPais(paisNormalizado);
-            productos.forEach(producto -> ejecutor.registrar(
-                    contexto, "producto:" + producto.sku(), producto
-            ));
+            // El catálogo se filtra por país en SQL, aunque cada fila no repita ese campo.
+            productos.forEach(p -> ejecutor.registrar(contexto, "producto:" + p.sku(),
+                    new ProductoPrecio(p.sku(), p.nombre(), p.linea(), p.tamano(), p.pesoGramos(),
+                            p.categoria(), paisNormalizado, p.moneda(), p.precioLista())));
             return ResultadoHerramienta.encontrado(null, productos, zonaHoraria);
         });
     }

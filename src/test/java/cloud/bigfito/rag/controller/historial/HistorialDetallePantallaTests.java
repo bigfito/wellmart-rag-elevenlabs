@@ -1,5 +1,6 @@
 package cloud.bigfito.rag.controller.historial;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import cloud.bigfito.rag.model.historial.ResumenConversacion;
 import cloud.bigfito.rag.model.memoriacliente.VistaPropuestaMemoria;
 import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.service.historial.HistorialService;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.when;
@@ -72,6 +75,25 @@ class HistorialDetallePantallaTests {
             .andExpect(content().string(not(containsString("data-turno-respuesta=\"1\""))))
             .andExpect(content().string(containsString("data-turno-respuesta=\"2\"")))
             .andExpect(content().string(containsString("Respuesta fundamentada del primer turno")));
+  }
+
+  @Test
+  void unTurnoAntiguoConservaElSkuYLaAtribucionSinAbrirMemorias() throws Exception {
+    var turno = new VistaTurno(EstadoRespuestaCopiloto.CON_FUENTES, "Consulta", "Híbrida",
+            "2026-12-10T18:01:00Z", "10 dic 2026",
+            List.of(new VistaFrase("Precio", false, null, "producto:WM-CC-2402", null, true, null),
+                    new VistaFrase("Preferencia", false, null, "Memoria del cliente", null, false, null, true)),
+            List.of(), List.of(), null, null, "Precio. Preferencia.", List.of(), List.of(), List.of(), List.of());
+    when(historial.abrir("hist-detalle", CLIENTE)).thenReturn(Optional.of(
+            new HistorialService.LecturaConversacion(
+                    new ResumenConversacion("hist-detalle", "Prueba", Instant.now(), "ana.operadora"),
+                    List.of(turno), rastrosVacios(1))));
+    var html = mockMvc.perform(get("/historial/hist-detalle").session(sesion()))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+    var doc = Jsoup.parse(html);
+    assertThat(doc.select("button[data-cite]").attr("data-cite")).isEqualTo("producto:WM-CC-2402");
+    assertThat(doc.select("span[data-memoria-cliente]").text()).isEqualTo("Memoria del cliente");
+    assertThat(doc.select("button[data-memoria-cliente], #tab-memoria")).isEmpty();
   }
 
   @Test

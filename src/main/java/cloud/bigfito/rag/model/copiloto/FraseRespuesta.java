@@ -1,6 +1,7 @@
 package cloud.bigfito.rag.model.copiloto;
 
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
+import cloud.bigfito.rag.model.pedido.ProductoPrecio;
 
 /**
  * Una frase de la respuesta que ya pasó la comprobación de RF-08.
@@ -11,8 +12,23 @@ import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
  * @param fuente      la fuente que la respalda; {@code null} en una frase de enlace, dato, memoria o recuerdo
  * @param citaTextual la frase exacta de la fuente; en DATO la referencia y en MEMORIA el
  *                    identificador real de la memoria, que nunca se muestra ni se envía al modelo
+ * @param evidenciaProducto ficha pública verificada del turno, solo para datos de producto
  */
-public record FraseRespuesta(String texto, TipoFrase tipo, ResultadoFuente fuente, String citaTextual) {
+public record FraseRespuesta(String texto, TipoFrase tipo, ResultadoFuente fuente, String citaTextual,
+                             String evidenciaProducto) {
+
+    public FraseRespuesta(String texto, TipoFrase tipo, ResultadoFuente fuente, String citaTextual) {
+        this(texto, tipo, fuente, citaTextual, null);
+    }
+
+    public FraseRespuesta conProducto(ProductoPrecio producto) {
+        if (!("producto:" + producto.sku()).equals(referenciaDato())) {
+            throw new IllegalArgumentException("El producto no corresponde a la cita");
+        }
+        String ficha = producto.nombre() + " · " + producto.pais() + " · Precio de lista "
+                + producto.precioLista().toPlainString() + " " + producto.moneda();
+        return new FraseRespuesta(texto, tipo, fuente, citaTextual, ficha);
+    }
 
     public static FraseRespuesta enlace(String texto) {
         return new FraseRespuesta(texto, TipoFrase.ENLACE, null, null);

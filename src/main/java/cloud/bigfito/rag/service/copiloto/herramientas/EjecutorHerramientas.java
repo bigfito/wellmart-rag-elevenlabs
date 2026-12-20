@@ -47,6 +47,11 @@ public class EjecutorHerramientas {
         return contexto.getContext().get(CLIENTE_ID) instanceof Long id ? id : null;
     }
 
+    ResultadoHerramienta pedidoSinCliente(ToolContext contexto) {
+        registro(contexto).marcarSinCliente();
+        return ResultadoHerramienta.sinCliente();
+    }
+
     public ResultadoHerramienta ejecutar(
             ToolContext contexto,
             String nombre,

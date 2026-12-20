@@ -59,6 +59,15 @@ public enum IntencionConversacion {
             + "|\\bdonde\\s+(?:esta|se\\s+encuentra)\\s+(?:mi|el|tu)\\s+(?:pedido|orden|compra|paquete)\\b");
     private static final Pattern FOLIO_EN_CONSULTA = Pattern.compile(
             "\\bwm-\\d{2,}\\b|\\bfolio\\s*:?\\s*(?:numero\\s+|no\\.?\\s*)?\\d{2,}\\b");
+    // Distinguir la consulta de datos concretos de las instrucciones generales de compra o acceso.
+    private static final Pattern DATOS_PRIVADOS = Pattern.compile(
+            "\\b(?:pedido|orden)\\s+(?:numero\\s+|#)?\\d+\\b"
+            + "|\\b(?:mis|sus) (?:pedidos|compras|ordenes|datos de cuenta)\\b"
+            + "|\\b(?:pedidos|compras|cuenta|datos|saldo|direccion|correo|telefono) (?:del cliente|de la clienta|de mi cuenta|de su cuenta)\\b"
+            + "|\\b(?:mi|su) (?:saldo|ultimo pedido|ultima compra|numero de cuenta)\\b"
+            + "|\\b(?:muestrame|consulta|ver|dame|revisa|busca|localiza|como va|cuando llega|cuanto pague por"
+            + "|estado de|datos de|guia de|detalle de|saldo (?:hay )?(?:de|en)|movimientos de)"
+            + " (?:el|la|mi|su|este|ese) (?:pedido|envio|paquete|orden|compra|cuenta)\\b");
     private static final Pattern PATRON_TEMA_AJENO = Pattern.compile(
             "\\b(?:mundial|futbol|capital de|receta|clima|bitcoin|criptomoneda|pelicula|ajedrez|vuelo|relatividad"
             + "|horoscopo|zodiaco|videojuego|minecraft|pokemon|presidente|elecciones|coche|automovil|motocicleta"
@@ -88,6 +97,12 @@ public enum IntencionConversacion {
 
     static boolean pideGuiaDelPedidoAnterior(String consulta) {
         return GUIA.matcher(normalizar(consulta)).matches();
+    }
+
+    static boolean requiereCliente(String consulta) {
+        String texto = normalizar(consulta);
+        return FOLIO_EN_CONSULTA.matcher(texto).find() || DATOS_PRIVADOS.matcher(texto).find()
+                || PATRON_ESTADO_PEDIDO.matcher(texto).find() || GUIA.matcher(texto).matches();
     }
 
     static boolean pideOrientacionDevoluciones(String consulta) {

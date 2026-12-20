@@ -77,8 +77,12 @@
 
   <!-- Una frase de la respuesta. El enlace sigue al span que evidencia.js asocia con el pasaje.
        La de memoria del cliente se distingue con el texto «Memoria del cliente» (RF-04). -->
-  <th:block th:fragment="frase(fr)"><span th:text="${fr.texto}">Frase de la respuesta.</span><span
-      th:if="${fr.esMemoria}"
+  <th:block th:fragment="frase(fr)"><span th:text="${fr.texto}">Frase de la respuesta.</span><button
+      th:if="${fr.esMemoria and soloLectura != true}"
+      type="button" class="cite cite-inline cite-memoria"
+      aria-label="Ver Memoria del cliente" aria-controls="panel-memoria"
+      data-memoria-cliente="true"><span data-icon="brain"></span><span th:text="${fr.etiquetaCita}">Memoria del cliente</span></button><span
+      th:if="${fr.esMemoria and soloLectura == true}"
       class="cite cite-inline cite-memoria"
       data-memoria-cliente="true"><span data-icon="brain"></span><span th:text="${fr.etiquetaCita}">Memoria del cliente</span></span><span
       th:if="${!fr.esFuente and !fr.esDato and !fr.esMemoria and fr.etiquetaCita == 'De esta conversación'}"
@@ -93,8 +97,12 @@
       class="cite cite-inline"
       th:href="${fr.enlaceDato}"
       th:attr="aria-label='Ver ' + ${fr.etiquetaCita}"
-      th:text="${fr.etiquetaCita}">pedido:WM-0010</a><span
-      th:if="${fr.esDato and fr.enlaceDato == null}"
+      th:text="${fr.etiquetaCita}">pedido:WM-0010</a><button
+      th:if="${fr.esProducto()}"
+      type="button" class="cite cite-inline" data-producto="true"
+      th:attr="data-cite=${fr.etiquetaCita},data-cita-textual=${fr.citaTextual},aria-label='Ver evidencia de ' + ${fr.etiquetaCita}"
+      th:text="${fr.etiquetaCita}">producto:SKU-001</button><span
+      th:if="${fr.esDato and fr.enlaceDato == null and !fr.esProducto()}"
       class="cite cite-inline"
       th:text="${fr.etiquetaCita}">producto:SKU-001</span></th:block>
 </body>

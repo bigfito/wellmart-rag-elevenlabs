@@ -412,13 +412,18 @@ public class CopilotoService {
         // RF-56 y RF-66. Un turno local no necesita recuperar políticas ni presentar
         // coincidencias ajenas a su respuesta. Las consultas mixtas siguen la búsqueda normal.
         IntencionConversacion intencion = IntencionConversacion.clasificar(consulta);
-        if (intencion == IntencionConversacion.CORTESIA
+        // El aviso local no depende de que el modelo omita el folio en una frase ENLACE.
+        boolean faltaCliente = clienteId == null && intencion != IntencionConversacion.TEMA_AJENO
+                && IntencionConversacion.requiereCliente(consulta);
+        if (faltaCliente || intencion == IntencionConversacion.CORTESIA
                 || intencion == IntencionConversacion.CAPACIDADES
                 || intencion == IntencionConversacion.ACLARACION
                 || (intencion == IntencionConversacion.RECUERDO && usarMemoria && mensajesPrevios == 0)) {
             var resultados = new ResultadosBusqueda(consulta, modalidad, List.of(), List.of());
-            RespuestaCopiloto resp = respuestaConversacionLocal(
-                    intencion, consulta, clienteId, modalidad, resultados, memorias);
+            RespuestaCopiloto resp = faltaCliente
+                    ? sinInformacion(consulta, modalidad, RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE,
+                            List.of(), resultados, memorias)
+                    : respuestaConversacionLocal(intencion, consulta, clienteId, modalidad, resultados, memorias);
             RespuestaCopiloto cortada = cancelacionSiProcede(
                     consulta, modalidad, List.of(), resultados, memorias,
                     usarMemoria, conversacionId, turnId, false, inicioTurno);
@@ -684,14 +689,16 @@ public class CopilotoService {
             salida = OrientacionDevoluciones.completar(salida, fuentesEnviadas);
         }
         // En consultas mixtas los resultados disponibles aún deben pasar el verificador.
-        boolean detalleSinDatos = registroHerramientas.pedidoSinCoincidencia() || registroHerramientas.falloDetallePedido();
+        boolean detalleSinDatos = registroHerramientas.sinCliente()
+                || registroHerramientas.pedidoSinCoincidencia() || registroHerramientas.falloDetallePedido();
         String motivoSinDatos = salida.motivoEscalamiento();
         // La ausencia de un resultado del servidor no acredita un pedido extraviado.
         if (detalleSinDatos && motivoSinDatos != null
                 && MotivoEscalamiento.PEDIDO_NO_LOCALIZADO.codigo().equals(motivoSinDatos.trim())) {
             motivoSinDatos = null;
         }
-        if (!salida.informacionSuficiente() || (detalleSinDatos && registroHerramientas.resultados().isEmpty())) {
+        if (!salida.informacionSuficiente() || registroHerramientas.sinCliente()
+                || (detalleSinDatos && registroHerramientas.resultados().isEmpty())) {
             RespuestaCopiloto resp = sinInformacion(
                     consulta, modalidad, avisoSinDatos(registroHerramientas, salida.explicacion()),
                     fuentesEnviadas, resultados, memorias);
@@ -762,9 +769,9 @@ public class CopilotoService {
                 consulta,
                 modalidad,
                 Instant.now(clock),
-                verificacion.respuestaDirecta(),
-                verificacion.detalles(),
-                verificacion.condiciones(),
+                registroHerramientas.conEvidenciaProductos(verificacion.respuestaDirecta()),
+                registroHerramientas.conEvidenciaProductos(verificacion.detalles()),
+                registroHerramientas.conEvidenciaProductos(verificacion.condiciones()),
                 null,
                 null,
                 verificacion.citas(),
@@ -993,6 +1000,9 @@ public class CopilotoService {
 
     /** El resultado filtrado del servidor prevalece sobre cualquier explicación generada. */
     private static String avisoSinDatos(RegistroHerramientas registro, @Nullable String explicacion) {
+        if (registro.sinCliente()) {
+            return RespuestaCopiloto.AVISO_IDENTIFICAR_CLIENTE;
+        }
         if (registro.falloDetallePedido()) {
             return RespuestaCopiloto.AVISO_FALLO_CONSULTA_PEDIDO;
         }

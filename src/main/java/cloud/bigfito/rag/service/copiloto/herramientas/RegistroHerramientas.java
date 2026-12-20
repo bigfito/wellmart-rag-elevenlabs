@@ -6,12 +6,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import cloud.bigfito.rag.model.copiloto.FraseRespuesta;
+import cloud.bigfito.rag.model.pedido.ProductoPrecio;
+
 /** Resultados realmente obtenidos en el turno para validar citas DATO en RF-08. */
 public final class RegistroHerramientas {
 
     private final ZoneId zonaHoraria;
     private final Map<String, String> resultados = new LinkedHashMap<>();
+    private final Map<String, ProductoPrecio> productos = new LinkedHashMap<>();
     private final List<String> llamadas = new ArrayList<>();
+    private boolean sinCliente;
     private boolean pedidoSinCoincidencia;
     private boolean falloDetallePedido;
 
@@ -27,7 +32,29 @@ public final class RegistroHerramientas {
     public void registrar(String referencia, Object datos) {
         if (referencia != null && datos != null) {
             resultados.put(referencia, String.valueOf(FormateadorDatosHerramienta.paraModelo(datos, zonaHoraria)));
+            if (datos instanceof ProductoPrecio producto && referencia.equals("producto:" + producto.sku())) {
+                productos.put(referencia, producto);
+            }
         }
+    }
+
+    /** Solo se proyectan campos públicos del mismo resultado que respaldó el DATO en RF-08. */
+    public List<FraseRespuesta> conEvidenciaProductos(List<FraseRespuesta> frases) {
+        if (productos.isEmpty()) {
+            return frases;
+        }
+        return frases.stream().map(frase -> {
+            ProductoPrecio producto = productos.get(frase.referenciaDato());
+            return producto == null ? frase : frase.conProducto(producto);
+        }).toList();
+    }
+
+    void marcarSinCliente() {
+        sinCliente = true;
+    }
+
+    public boolean sinCliente() {
+        return sinCliente;
     }
 
     void registrarLlamada(String nombre, ResultadoHerramienta resultado) {

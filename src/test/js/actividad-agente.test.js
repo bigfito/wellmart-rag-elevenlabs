@@ -678,6 +678,38 @@ test("contexto_desactualizado en el canal no entra en ciclo de reconexión", asy
 });
 
 
+test("tras SSE se sincronizan los botones del turno y la memoria autorizada sin cambiar la pestaña", async () => {
+  const env = entorno();
+  const doc = env.contexto.document;
+  const anterior = doc.getElementById("context-panel").appendChild(new Elemento("div", "panel-memoria"));
+  anterior.hidden = false;
+  let confirmada;
+  env.contexto.window.WellmartEvidencia = { sincronizar(respuesta) { confirmada = respuesta; } };
+  const canal = await iniciar(env);
+  canal.emitir(evento("RESPONSE_COMPLETED", 1));
+  canal.emitir(evento("AGENT_COMPLETED", 2));
+  await asentar();
+  respuestaJson(env, 2, 200, estadoEjecucion("COMPLETADA", { turno: turnoEjecutado() }));
+  await asentar();
+  const html = documentoHome();
+  const turno = html.getElementById("thread-list").querySelector(".thread-item-copilot");
+  const producto = turno.appendChild(new Elemento("button"));
+  producto.dataset = { producto: "true", cite: "producto:WM-CC-2402", citaTextual: "349.00 MXN" };
+  const memoria = turno.appendChild(new Elemento("button"));
+  memoria.dataset.memoriaCliente = "true";
+  const panel = new Elemento("div", "panel-memoria");
+  panel.hidden = true;
+  panel.textContent = "Prefiere devolver en tienda.";
+  html.raices.push(panel);
+  env.contexto.siguienteHtml = html;
+  env.peticiones[3].resolve({ ok: true, status: 200, text: () => Promise.resolve("html") });
+  await asentar();
+  assert.equal(confirmada.querySelector("[data-producto]"), producto);
+  assert.equal(confirmada.querySelector("[data-memoria-cliente]"), memoria);
+  assert.equal(doc.getElementById("panel-memoria"), panel);
+  assert.equal(panel.hidden, false);
+});
+
 test("A y B juntas conservan turnos separados y muestran solo las fuentes de A", async () => {
   const env = entorno();
   let evidencia;
