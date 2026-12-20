@@ -15,7 +15,7 @@ Volver a ejecutar `01-esquema.sql` borra el esquema `retail`, incluidas las vist
 ## Decisiones tomadas
 
 - **Dirección histórica.** `orden` copia `envio_*` al vender. La libreta `direccion` sigue siendo editable. `direccion_id` junto con `cliente_id` obliga a que esa fila sea del mismo cliente.
-- **País y moneda.** Catálogo `pais` (código ISO 3166-1 alfa-2, nombre, moneda ISO 4217) con México, Colombia, Perú, Chile, Argentina, España y Portugal. España y Portugal comparten EUR. `orden` referencia el par `(pais, moneda)`. `tienda` y `direccion` referencian `pais`. `envio_pais` también: `'mexico'` no es un código del catálogo.
+- **País y moneda.** Catálogo `pais` (código ISO 3166-1 alfa-2, nombre, `nombre_en`, moneda ISO 4217) con México, Colombia, Perú, Chile, Argentina, España y Portugal. España y Portugal comparten EUR. `orden` referencia el par `(pais, moneda)`. `tienda` y `direccion` referencian `pais`. `envio_pais` también: `'mexico'` no es un código del catálogo.
 - **Tienda de la orden.** Si se especifica `tienda_id`, la orden es del país de esa tienda: clave foránea `(tienda_id, pais)` → `tienda (tienda_id, pais)`.
 - **Envío de comercio electrónico sin sucursal.** `tienda_id` es NULL cuando `canal = 'ecommerce'` y `tipo_entrega = 'envio'`.
 - **Tres formas de entrega.** `envio` a domicilio. `recogida` es un pedido de comercio electrónico que se entrega en tienda. `mostrador` es la venta POS: exige `canal = 'pos'` y tienda, y prohíbe dirección, paquetería, guía y costo.
@@ -58,7 +58,7 @@ detalle_orden 1──< devolucion
 
 ### `pais`
 
-`codigo` (PK), `nombre`, `moneda`. `UNIQUE (codigo, moneda)` es la clave a la que hace referencia la orden.
+`codigo` (PK), `nombre`, `nombre_en`, `moneda`. `UNIQUE (codigo, moneda)` es la clave a la que hace referencia la orden. `nombre_en` es obligatorio y único en la práctica de los siete países.
 
 ### `tienda`
 
@@ -66,7 +66,7 @@ Sucursal. `pais` → `pais`. `UNIQUE (tienda_id, pais)` es la clave a la que hac
 
 ### `categoria` / `producto`
 
-`producto.sku` único. `tamano` es la presentación que ve el cliente y `peso_gramos`, el peso neto para el envío. El precio se almacena por separado.
+`producto.sku` único. `tamano` es la presentación que ve el cliente y `peso_gramos`, el peso neto para el envío. El precio se almacena por separado. `categoria.nombre_en` y `producto.nombre_en`, `linea_en` y `tamano_en` son obligatorios. Los identificadores, SKU, precios y nombres de cliente no se traducen.
 
 ### `precio_producto`
 
@@ -425,11 +425,13 @@ Sort
 `security_invoker = false`: el dueño de la vista lee las tablas; el copiloto no tiene `SELECT` sobre ellas.
 
 - `v_cliente` — nombre, apellido, correo, teléfono.
-- `v_orden_resumen` — una fila por pedido, con totales, guía, tienda y pagos resumidos. `unidades_devueltas` cuenta solo devoluciones reembolsadas; las solicitadas o aprobadas van en `unidades_en_devolucion`.
-- `v_detalle_orden` — cliente, precio, descuento e importe de cada línea.
+- `v_orden_resumen` — una fila por pedido, con totales, guía, tienda y pagos resumidos. `unidades_devueltas` cuenta solo devoluciones reembolsadas; las solicitadas o aprobadas van en `unidades_en_devolucion`. Expone `pais_en` y `envio_pais_en`.
+- `v_detalle_orden` — cliente, precio, descuento e importe de cada línea. Expone `nombre_en`, `linea_en` y `tamano_en`.
 - `v_pago` — forma, estado, monto y folio de autorización.
-- `v_devolucion` — motivo, estado, unidades y monto reembolsado.
-- `v_precio_producto` — SKU, nombre, línea, tamaño, peso, categoría, país, moneda y precio de lista, solo productos activos.
+- `v_devolucion` — motivo, estado, unidades y monto reembolsado. Expone `producto_en`.
+- `v_precio_producto` — SKU, nombre, línea, tamaño, peso, categoría, país, moneda y precio de lista, solo productos activos. Expone `categoria_en`, `pais_en`, `nombre_en`, `linea_en` y `tamano_en`.
+
+Las seis vistas de solo lectura exponen **11 columnas `_en`**: 2 en `v_orden_resumen`, 3 en `v_detalle_orden`, 1 en `v_devolucion` y 5 en `v_precio_producto`. `v_cliente` y `v_pago` no añaden columnas de idioma. La aplicación elige la columna española o inglesa según el idioma activo; el filtro SQL de país sigue usando el código ISO.
 
 ## Seguridad y datos personales
 
@@ -455,9 +457,12 @@ psql -v copilot_password='(fuera del repo)' -f 03-rol-solo-lectura.sql
 psql -f 04-consultas-copiloto.sql
 psql -f 05-verificar-datos.sql
 psql -f 06-actualizar-fechas.sql
+psql -f 07-agregar-columnas-en.sql
 ```
 
-`01` se puede ejecutar más de una vez (si ya hay pedidos cargados exige `-v recrear_esquema=si`) y después exige repetir `03`. `02` vacía las tablas, vuelve a cargar catálogos y casos curados y deja `control_fechas.fecha_referencia` en el día de la carga (crea la tabla si la base es anterior a ese cambio). `02b` borra solo el volumen (`WM-0036` en adelante y los clientes `vol####@correo.demo`) y lo regenera. `03` crea el rol o le actualiza contraseña y parámetros. `05` lista 50 reglas de coherencia; cada una debe devolver 0 violaciones. `06` adelanta al día actual los pedidos recientes y lo ejecuta el servicio `fechas` de Compose al iniciar los servicios y después cada hora.
+`01` se puede ejecutar más de una vez (si ya hay pedidos cargados exige `-v recrear_esquema=si`) y después exige repetir `03`. `02` vacía las tablas, vuelve a cargar catálogos y casos curados y deja `control_fechas.fecha_referencia` en el día de la carga (crea la tabla si la base es anterior a ese cambio). `02b` borra solo el volumen (`WM-0036` en adelante y los clientes `vol####@correo.demo`) y lo regenera. `03` crea el rol o le actualiza contraseña y parámetros. `05` lista 56 reglas de coherencia (50 de pedidos y 6 de cobertura bilingüe); cada una debe devolver 0 violaciones. `06` adelanta al día actual los pedidos recientes y lo ejecuta el servicio `fechas` de Compose al iniciar los servicios y después cada hora.
+
+`07-agregar-columnas-en.sql` es idempotente. En una base ya poblada añade `nombre_en` a `pais` y `categoria`, y `nombre_en`, `linea_en` y `tamano_en` a `producto`, rellena las traducciones y recrea las vistas con las 11 columnas `_en`. No borra pedidos, clientes ni folios. Después hay que volver a ejecutar `03` para renovar los `GRANT` de las vistas. No vuelvas a ejecutar las semillas ni recrees el esquema sobre datos existentes.
 
 ### Actualización automática de fechas
 

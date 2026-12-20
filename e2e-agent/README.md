@@ -7,7 +7,7 @@ La misma corrida puede dirigirla Google Antigravity, Codex, Claude Code, Kimi Co
 Trabajar desde la raíz del repositorio. Usar una instancia de pruebas con la [semilla SQL](../data-models/postgresql-model/02-datos-sinteticos.sql), catálogos e índices cargados, títulos de historial con citas y acceso seguro de operador. Consultar el [arranque del proyecto](../README.es.md). La URL habitual es `http://127.0.0.1:8081/login`. Indicar al agente el origen autorizado si es distinto. No reinicializar datos compartidos.
 
 1. Dar al agente la [skill portátil](../.agents/skills/wellmart-e2e-browser/SKILL.md) y el [contrato](AGENTS.md). Si su entorno no descubre skills automáticamente, pedirle que lea ambos archivos por ruta desde la raíz. Elegir una corrida nueva, modo y módulos.
-2. Ejecutar estos comandos una sola vez para la corrida. Omitir los códigos de módulo para incluir los siete.
+2. Ejecutar estos comandos una sola vez para la corrida. Omitir los códigos de módulo para incluir los ocho.
 
 ```sh
 node e2e-agent/scripts/extraer-datos.mjs
@@ -37,7 +37,7 @@ El nombre de corrida admite letras ASCII, números, guiones y guiones bajos. Deb
 | [M5 · Políticas](suites/M5-politicas.md) | 96 | Tres tipos, doce órdenes, vigencia y anclas |
 | [M6 · Historial](suites/M6-historial-fuentes.md) | 39 | Dos superficies, 36 combinaciones, lectura y evidencia |
 | [M7 · Conversación](suites/M7-conversacion-ia.md) | 8 o 23 | Dos viewports y, en completo, 14 envíos y cierre |
-| [M8 · Internacionalización](#internacionalización) | 21 o 26 | Detección, selector, persistencia, catálogos, pedidos y conversación ES ↔ EN |
+| [M8 · Internacionalización](suites/M8-internacionalizacion.md) | 21 o 26 | Detección, selector, persistencia, catálogos, pedidos y conversación ES ↔ EN |
 
 El [preparador](scripts/preparar-corrida.mjs) expande 249 casos en `--sin-llm` o 269 en `--completo`. El segundo modo requiere autorización explícita para usar Claude y persistir decisiones en el laboratorio. Usar una instancia con el proveedor real configurado de forma segura. Los turnos, los saludos y las despedidas pueden generar cargos. Para limitar la corrida de pago al módulo conversacional, usar `node e2e-agent/scripts/preparar-corrida.mjs conversacion-v2 --completo M7`.
 

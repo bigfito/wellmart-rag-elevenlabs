@@ -2,7 +2,7 @@
 
 [English](contratos-aplicacion.md) · **Español (México)**
 
-Esta guía describe las 30 rutas MVC de Wellmart ROC y los dos envíos que
+Esta guía describe las 32 rutas MVC de Wellmart ROC y los dos envíos que
 gestiona Spring Security. El navegador usa formularios y vistas HTML de Thymeleaf,
 con JSON y eventos del servidor (SSE) para seguir un turno. Las entradas de las tablas
 son parámetros de formulario o de consulta, excepto los segmentos entre llaves y las
@@ -22,6 +22,9 @@ El resto de las pantallas requiere autenticación. Los formularios POST incluyen
 token CSRF. La sesión local viaja en la cookie `JSESSIONID` con `HttpOnly` y
 `SameSite=Lax`. Su identificador cambia al entrar y vence tras ocho horas de inactividad.
 El atributo `Secure` depende de la configuración y está desactivado por omisión en HTTP local.
+La cookie `wellmart_lang` guarda `es` o `en` durante 30 días (`Path=/`, `HttpOnly`,
+`SameSite=Lax`; `Secure` depende de `wellmart.acceso.cookie-segura`) y tiene prioridad
+sobre `Accept-Language`, también en `/login`.
 
 | Solicitud | Entradas | Resultado habitual |
 |---|---|---|
@@ -29,6 +32,8 @@ El atributo `Secure` depende de la configuración y está desactivado por omisi�
 | `POST /login` | `username`, `password` | Redirige a `/home` o vuelve al acceso con `error` o `locked`. |
 | `POST /logout` | Sesión | Invalida la sesión, elimina la cookie y redirige a `/login?logout`. |
 | `GET /` | Ninguna | Redirige a `/home`. |
+| `POST /idioma` | `lang` (`es` o `en`), `redirect` opcional | Público. Exige CSRF, escribe `wellmart_lang` y responde `303` a una ruta interna segura, o a `/home` o `/login`. |
+| `GET /js/i18n/{idioma}.js` | `idioma` en `es` o `en` | Diccionario JavaScript público de la interfaz. |
 
 Ante falta de autenticación, el navegador se dirige al acceso. Si la sesión caducó, la
 redirección incluye `expired`. Las peticiones de fondo identificadas por
@@ -37,6 +42,10 @@ autenticación. Un envío sin protección CSRF puede devolver 403. Un 401 o una 
 al acceso no equivale a un turno completado. Véanse
 [SeguridadBaseTests](../src/test/java/cloud/bigfito/rag/config/acceso/SeguridadBaseTests.java) y
 [SesionSeguridadTests](../src/test/java/cloud/bigfito/rag/config/acceso/SesionSeguridadTests.java).
+El cambio de idioma y el diccionario están en
+[IdiomaController](../src/main/java/cloud/bigfito/rag/controller/idioma/IdiomaController.java),
+[MensajesCliente](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java) e
+[IdiomaWebTests](../src/test/java/cloud/bigfito/rag/controller/idioma/IdiomaWebTests.java).
 
 ## Cliente y pedidos
 

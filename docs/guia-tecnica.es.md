@@ -321,7 +321,7 @@ Este recorrido de 32 pasos describe cómo preparar la instalación de prueba sin
 
 8. Aísla proyecto Compose, puertos y almacenamiento local vacío. Comprueba cero contenedores previos. Ejecuta `docker compose up -d --wait postgres` y valida el montaje y una sola fila para el destino SQL esperado. Exige también que `SELECT to_regnamespace('retail') IS NULL` devuelva verdadero.
 9. Sigue [Datos de pedidos](#-datos-de-pedidos-en-postgresql) sin recreación. Aplica en orden `01-esquema.sql`, `02-datos-sinteticos.sql` y `02b-datos-volumen.sql`. Detente al primer error y exige código 0 en cada proceso.
-10. Crea `wellmart_copilot` con `03-rol-solo-lectura.sql` para las 6 vistas SQL. Ejecuta `05-verificar-datos.sql`. Exige código 0 en ambos y 50 filas válidas de 50, sin duplicados, inválidas, faltantes, imprevistas ni infracciones. Solo entonces ejecuta `docker compose up -d --wait --no-deps fechas` y comprueba su salud.
+10. Crea `wellmart_copilot` con `03-rol-solo-lectura.sql` para las 6 vistas SQL. Ejecuta `05-verificar-datos.sql`. Exige código 0 en ambos y 56 filas válidas de 56 (50 de pedidos y 6 de cobertura bilingüe), sin duplicados, inválidas, faltantes, imprevistas ni infracciones. Solo entonces ejecuta `docker compose up -d --wait --no-deps fechas` y comprueba su salud.
 
 #### Colecciones, índices y corpus
 
@@ -332,8 +332,8 @@ Este recorrido de 32 pasos describe cómo preparar la instalación de prueba sin
 15. Aplica [08](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js) y comprueba `USUARIO` sin operadores.
 16. Ejecuta `python knowledge-base\verificar_corpus.py`. Exige código 0. El rango de secciones por política no prueba el total cargado.
 17. Confirma las seis colecciones vacías y contrasta host, base, identidad y modo de carga. Configura `CARGA_MONGODB_URI` en el proceso y `CARGA_EMBEDDINGS=atlas_autoembed` independientemente de Spring. Ejecuta una sola vez `python knowledge-base\carga\cargar_base_conocimiento.py`. Detente si la salida externa no es 0.
-18. Renueva las comprobaciones de destino e identidad, ahora con 87 FAQ y 227 secciones. Ejecuta `python knowledge-base\carga\verificar_mongodb.py --skip-repeat`. Exige salida completa en 0, retirada de temporales, 85 FAQ activas y 2 no vigentes, 215 secciones activas y 12 no vigentes de 55 políticas.
-19. Cierra el inventario con seis colecciones y validadores, 14 índices regulares, tres TTL y siete Search o Vector Search en estado `READY` y `queryable`. Verifica origen y modelo, texto y vector en FAQ, políticas y títulos, vector en memoria y ninguno de búsqueda en eventos ni en `USUARIO`. Retira el acceso de preparación del proceso.
+18. Renueva las comprobaciones de destino e identidad, ahora con 174 FAQ y 454 secciones (87 FAQ y 227 secciones por idioma). Ejecuta `python knowledge-base\carga\verificar_mongodb.py --skip-repeat`. Exige salida completa en 0, retirada de temporales, y en cada idioma 85 FAQ activas y 2 no vigentes, 215 secciones activas y 12 no vigentes de 55 políticas.
+19. Cierra el inventario con seis colecciones y validadores, 15 índices regulares (incluidos los tres TTL) y siete Search o Vector Search en estado `READY` y `queryable`. Verifica origen y modelo, texto y vector en FAQ, políticas y títulos, vector en memoria y ninguno de búsqueda en eventos ni en `USUARIO`. Retira el acceso de preparación del proceso.
 
 #### Alta, sesión y retirada
 
@@ -366,10 +366,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verificar-ento
 ```
 
 El script lee el archivo de entorno sin imprimir secretos y revisa, en este orden: variables obligatorias,
-los cinco servicios sanos, colecciones y conteos (87 FAQs y 227 secciones), validadores,
+los cinco servicios sanos, colecciones y conteos (174 FAQs y 454 secciones, 87 y 227 por idioma), validadores,
 índices normales y de búsqueda `READY`, usuarios y roles, pruebas de humo 03/06/09 en
 `wellmart_prueba`, esquema y vistas de PostgreSQL, privilegios de `wellmart_copilot`, las 50
-reglas, fechas al día y embeddings con 2048 dimensiones. Las pruebas de humo y las reglas usan
+reglas de pedidos que el script aún exige, fechas al día y embeddings con 2048 dimensiones.
+`05-verificar-datos.sql` emite 56 reglas; las 6 adicionales cubren las columnas `_en`. Las pruebas de humo y las reglas usan
 copias temporales de los archivos actuales del repositorio, eliminadas al terminar incluso si
 una etapa falla. El script termina con código 0 solo si todo pasa; si algo falla, indica etapa
 y corrección y termina con código distinto de cero.
@@ -699,7 +700,7 @@ las capturas y los registros. Antes de ejecutar cada paso confirma el destino.
    }
    ```
 
-6. Verifica los datos. Las 50 reglas deben dar `0`:
+6. Verifica los datos. Las 56 reglas deben dar `0`:
 
    ```powershell
    docker compose exec postgres psql -v ON_ERROR_STOP=1 -U wellmart -d wellmart -f /tmp/modelo/05-verificar-datos.sql
@@ -744,7 +745,7 @@ y la aplicación envía el vector de la consulta en `queryVector`.
 
 Los catálogos ofrecen tres tipos de búsqueda.
 
-1. 🔤 **Texto**, con `$search` y un analizador en español: encuentra palabras y códigos exactos.
+1. 🔤 **Texto**, con `$search` en `faq_search_index` y `policy_search_index`: `lucene.spanish` por defecto y `multi.en` con `lucene.english`. Toda consulta filtra `metadata.locale`.
 2. 🧭 **Semántica**, con `$vectorSearch`: encuentra por significado, aunque cambien las palabras.
 3. 🔀 **Híbrida**, con `$rankFusion`: combina las dos. Es la opción predeterminada.
 
@@ -845,8 +846,8 @@ Cada script informa su propio total. Continúa solo si termina con el mensaje
    del corpus. Para verificar una carga existente sin repetirla, consulta la
    [guía del verificador](../knowledge-base/README.es.md) y utiliza `--skip-repeat`.
 
-   Carga la base de conocimiento: 87 FAQs y 227 secciones de políticas, con sus vectores.
-   Necesita el servicio `embeddings` levantado y tarda cerca de un minuto:
+   Carga la base de conocimiento: 174 FAQs y 454 secciones de políticas, con sus vectores
+   (87 FAQs y 227 secciones por idioma). Necesita el servicio `embeddings` levantado:
 
    ```powershell
    python knowledge-base\carga\cargar_base_conocimiento.py
@@ -869,7 +870,8 @@ PostgreSQL: tarifas de envío, umbrales, plazos y promociones coinciden en los d
 |:-:|---|---|---|
 | 📜 | Políticas | 55 PDF: 52 vigentes y 3 de prueba (sustituida, en revisión y vencida) | [`src/main/resources/policies/`](../src/main/resources/policies/) |
 | ❓ | Preguntas frecuentes | 5 PDF con 87 preguntas | [`src/main/resources/faqs/`](../src/main/resources/faqs/) |
-| 🧾 | Textos fuente | 60 archivos de texto editables | [`knowledge-base/fuentes/`](../knowledge-base/fuentes/) |
+| 🧾 | Textos fuente en español | 60 archivos de texto editables | [`knowledge-base/fuentes/`](../knowledge-base/fuentes/) |
+| 🌐 | Textos fuente en inglés | 60 archivos homólogos: 87 FAQs y 55 políticas / 227 secciones | [`knowledge-base/fuentes-en/`](../knowledge-base/fuentes-en/) |
 
 Cada política lleva un encabezado con 23 metadatos y secciones numeradas; cada FAQ es un
 bloque con una sola intención y la política que la respalda. La carga guarda cada sección y
@@ -877,7 +879,7 @@ cada FAQ como un documento independiente en MongoDB.
 
 Para cambiar el corpus se edita el texto fuente, nunca el PDF. Con Java 25 y Python 3.13:
 
-1. Edita el archivo en `knowledge-base/fuentes/`.
+1. Edita el archivo en `knowledge-base/fuentes/` y su homólogo en `knowledge-base/fuentes-en/`. Comprueba la paridad con `python knowledge-base\verificar_paridad_en.py`.
 2. Regenera los PDF:
 
    ```powershell
@@ -1287,7 +1289,9 @@ Todas las pantallas y rutas de la aplicación, salvo `/login` y los recursos est
   de lectura sobre la colección `USUARIO`. El servidor quita espacios al inicio y al final
   del nombre y lo convierte a minúsculas. El carril de escritorio, o la barra de 56 px por debajo
   de 1024 px, muestra el `displayName` del operador, la navegación de las cinco áreas y el cierre
-  de sesión (`POST /logout` con CSRF).
+  de sesión (`POST /logout` con CSRF). El selector `ES | EN` aparece en `.home-topbar` de `/login`,
+  en `.app-topbar` por debajo de `64rem` y en el carril `.carril` desde `64rem`, sin tapar
+  `.app-nav` ni `.cuenta`. `POST /idioma` guarda la cookie `wellmart_lang`.
 - 🍪 **Sesión y bloqueo temporal.** Al iniciar sesión rota el identificador `JSESSIONID`
   (`HttpOnly`, `SameSite=Lax`, y `Secure` con `wellmart.acceso.cookie-segura=true`) con
   vencimiento tras **8 horas** de inactividad (`server.servlet.session.timeout: 8h`). El control

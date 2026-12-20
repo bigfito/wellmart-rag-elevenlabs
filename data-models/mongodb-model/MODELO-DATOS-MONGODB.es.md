@@ -20,12 +20,12 @@ operadores que inician sesión, en [MODELO-OPERADORES-MONGODB.md](MODELO-OPERADO
 | Tema | Decisión |
 |---|---|
 | Colecciones | `faq` y `policy`. Las fichas de producto no se cargan: las FAQs de producto ya contienen su información. |
-| Un documento de `faq` | Una pregunta frecuente. Hoy son 87. |
-| Un documento de `policy` | Una sección de una política. Hoy son 227, de 55 políticas. |
-| Forma del documento | La [carga](../../knowledge-base/carga/cargar_mongodb.js) crea un documento por identificador según el modo seleccionado. |
+| Un documento de `faq` | Una pregunta frecuente en un idioma. Hoy son 174: 87 en `es` y 87 en `en`. |
+| Un documento de `policy` | Una sección de una política en un idioma. Hoy son 454: 227 en `es` y 227 en `en`, de 55 políticas por idioma. |
+| Forma del documento | La [carga](../../knowledge-base/carga/cargar_mongodb.js) crea un documento por identificador e idioma según el modo seleccionado. |
 | Vector | En Atlas lo administra el índice. El laboratorio lo guarda en el documento. |
 | Similitud | En el laboratorio se usa coseno sin cuantización. En Atlas la definición de `autoEmbed` especifica texto, campo y modelo. |
-| Filtros | Estado, categoría, producto, categoría de producto, canal y origen de la compra. Idioma y mercado no son filtros: tienen un solo valor (`es` y `global`). |
+| Filtros | Estado, idioma (`metadata.locale` en `es` o `en`), categoría, producto, categoría de producto, canal y origen de la compra. El mercado sigue siendo `global`. Toda búsqueda, catálogo y detalle filtra por el idioma activo. |
 | Búsqueda | Texto, semántica e híbrida con fusión de resultados por posición. Los resultados se presentan en dos listas, una por colección. |
 | Documentos no vigentes | Se cargan y el filtro de estado los excluye de toda búsqueda. |
 | Tipos de datos | Fechas en formato de texto `AAAA-MM-DD`. Los campos sí/no, como booleanos. |
@@ -77,7 +77,7 @@ Para cambiar el modelo local, su cuantización, prefijo o dimensión, trabajar p
 1. Actualizar el modelo del servicio `embeddings` (y, si cambia la dimensión, la constante de
    `01-colecciones-e-indices.js` y `04-memoria-colecciones-e-indices.js`).
 2. Solo en Community, regenerar `faq` y `policy` ejecutando `python knowledge-base\carga\cargar_base_conocimiento.py`,
-   que vuelve a vectorizar el corpus desde los PDF y reemplaza cada documento por `_id`.
+   que vuelve a vectorizar el corpus bilingüe desde `knowledge-base/fuentes/` y `knowledge-base/fuentes-en/` y reemplaza cada documento por `_id`.
 3. Solo en el laboratorio, volver a vectorizar `customer_memory` leyendo `content` de cada memoria vigente con el prefijo de
    documento (`Represent the document for retrieval: `) y actualizando `memory_embedding` antes
    de habilitar consultas con el modelo nuevo.
@@ -85,28 +85,27 @@ Para cambiar el modelo local, su cuantización, prefijo o dimensión, trabajar p
 
 ## Colección `faq`
 
-Un documento por FAQ. El `_id` es el identificador de la FAQ, así que repetir la carga
-reemplaza el documento y no lo duplica.
+Un documento por FAQ e idioma. En español el `_id` conserva el identificador (`FAQ-DEVO-009`). En inglés el `_id` añade el sufijo `@en` (`FAQ-DEVO-009@en`). `metadata.faq_id` permanece igual en ambos idiomas. Repetir la carga reemplaza el documento y no lo duplica.
 
-| Campo | Campo en el PDF | Tipo | Oblig. | Notas |
+| Campo | Campo en el TXT | Tipo | Oblig. | Notas |
 |---|---|---|:-:|---|
-| `_id` | ID | texto | sí | `FAQ-DEVO-009` |
+| `_id` | ID | texto | sí | `FAQ-DEVO-009` en `es`; `FAQ-DEVO-009@en` en `en` |
 | `content` | — | texto | sí | Pregunta, preguntas alternativas y respuesta, una por línea |
 | `faq_embedding` | — | arreglo de 1024 números | solo local | Vector de `content`. Se omite en Atlas. |
-| `metadata.faq_id` | ID | texto | sí | Igual que `_id` |
+| `metadata.faq_id` | ID | texto | sí | Identificador de negocio, sin sufijo `@en` |
 | `metadata.category` | Categoría | texto | sí | `product`, `purchase`, `returns`, `discounts`, `loyalty` |
 | `metadata.subcategory` | Subcategoría | texto | sí | |
 | `metadata.intent` | Intención | texto | sí | Una por FAQ |
 | `metadata.scope` | Ámbito | texto | sí | `general`, `categoría`, `producto` |
 | `metadata.product_name` | Producto | texto | no | Solo si el ámbito es `producto` |
 | `metadata.question` | Pregunta | texto | sí | |
-| `metadata.alt_questions` | Preguntas alternativas | arreglo de cadenas | no | Separadas por ` \| ` en el PDF |
+| `metadata.alt_questions` | Preguntas alternativas | arreglo de cadenas | no | Separadas por ` \| ` en el TXT |
 | `metadata.answer` | Respuesta | texto | sí | Incluye los campos propios de la categoría (Detalles, Pasos, Excepciones y demás), cada uno en su línea con su etiqueta |
 | `metadata.conditions` | Condiciones | texto | no | Se excluye del vector, pero se incluye en la búsqueda de texto y se envía al modelo |
 | `metadata.keywords` | Palabras clave | arreglo de cadenas | sí | |
-| `metadata.source` | Fuente | texto | sí | Tal como está en el PDF |
-| `metadata.source_refs` | — | arreglo de cadenas | no | **Derivado.** Cada fuente como `_id` de `policy` (`POL-DEVO-002#5`) o como SKU de la ficha (`WM-CC-2401`) |
-| `metadata.locale` | Idioma (del documento) | texto | sí | `es` |
+| `metadata.source` | Fuente | texto | sí | Tal como está en el TXT |
+| `metadata.source_refs` | — | arreglo de cadenas | no | **Derivado.** Cada fuente como identificador de sección (`POL-DEVO-002#5`) o como SKU de la ficha (`WM-CC-2401`). El sufijo `@en` no entra en esta lista. |
+| `metadata.locale` | Idioma (del documento) | texto | sí | `es` o `en` |
 | `metadata.is_time_sensitive` | Sensible al tiempo | booleano | sí | |
 | `metadata.last_verified` | Última verificación | texto, fecha | sí | |
 | `metadata.status` | Estado | texto | sí | `activo`, `revisión`, `obsoleto` |
@@ -154,13 +153,13 @@ Ejemplo, con contenido real del corpus. El vector se muestra abreviado:
 
 ## Colección `policy`
 
-Un documento por sección. Cada uno repite los metadatos del encabezado de su política y
-agrega el número y el título de la sección. El `_id` une el identificador de la política y
-el número de sección: `POL-DEVO-002#5`.
+Un documento por sección e idioma. Cada uno repite los metadatos del encabezado de su política y
+agrega el número y el título de la sección. En español el `_id` une el identificador de la política y
+el número de sección: `POL-DEVO-002#5`. En inglés añade `@en`: `POL-DEVO-002#5@en`.
 
-| Campo | Campo en el PDF | Tipo | Oblig. | Notas |
+| Campo | Campo en el TXT | Tipo | Oblig. | Notas |
 |---|---|---|:-:|---|
-| `_id` | — | texto | sí | `policy_id`, `#` y número de sección |
+| `_id` | — | texto | sí | `policy_id`, `#` y número de sección; sufijo `@en` solo en inglés |
 | `content` | — | texto | sí | Nombre de la política, título de la sección y texto de la sección, uno por línea |
 | `policy_embedding` | — | arreglo de 1024 números | solo local | Vector de `content`. Se omite en Atlas. |
 | `metadata.policy_id` | ID de política | texto | sí | |
@@ -169,7 +168,7 @@ el número de sección: `POL-DEVO-002#5`.
 | `metadata.category` | Categoría | texto | sí | 15 valores, uno por prefijo del catálogo. El validador solo acepta esos 15 |
 | `metadata.subcategory` | Subcategoría | texto | no | |
 | `metadata.market` | Mercado | texto | sí | `global` |
-| `metadata.locale` | Idioma | texto | sí | `es` |
+| `metadata.locale` | Idioma | texto | sí | `es` o `en` |
 | `metadata.channel` | Canal | texto | no | `online`, `store`, `all`. Si se omite, equivale a `all` |
 | `metadata.customer_type` | Tipo de cliente | texto | no | |
 | `metadata.purchase_origin` | Origen de la compra | texto | no | `online`, `store`, `authorized_seller` |
@@ -236,10 +235,10 @@ Ejemplo, con contenido real del corpus. El vector se muestra abreviado:
 No hay claves foráneas. La relación se guarda en los dos sentidos, como listas de
 identificadores:
 
-- De la FAQ a sus fuentes: `faq.metadata.source_refs` contiene valores de `policy._id`.
-- De la sección a sus FAQs: `policy.metadata.related_faq_ids` contiene valores de `faq._id`.
+- De la FAQ a sus fuentes: `faq.metadata.source_refs` contiene identificadores de sección (`POL-DEVO-002#5`) o SKU. En inglés el `_id` físico añade `@en`, pero la referencia de negocio no.
+- De la sección a sus FAQs: `policy.metadata.related_faq_ids` contiene `metadata.faq_id`, sin sufijo `@en`.
 
-Hoy 122 de las 227 secciones están citadas por alguna FAQ. Las 20 FAQs de producto citan
+Hoy 122 de las 227 secciones de cada idioma están citadas por alguna FAQ. Las 20 FAQs de producto citan
 una ficha y su `source_refs` lleva el SKU, que no existe como documento en MongoDB.
 
 ## Vigencia
@@ -252,8 +251,8 @@ búsquedas:
 | `faq` | `activo` | `revisión`, `obsoleto` |
 | `policy` | `active` | `under_review`, `expired`, `superseded`, `archived` |
 
-Las tres búsquedas aplican ese filtro siempre, sin que el operador lo pida. El corpus incluye
-14 documentos no vigentes a propósito, para probarlo: 2 FAQs y las 12 secciones de 3
+Las tres búsquedas aplican ese filtro siempre, sin que el operador lo pida, y además exigen `metadata.locale` igual al idioma activo. El corpus incluye
+14 documentos no vigentes por idioma, para probarlo: 2 FAQs y las 12 secciones de 3
 políticas (una sustituida, una en revisión y una vencida).
 
 ## Escalamiento
@@ -281,7 +280,8 @@ Los crea [01-colecciones-e-indices.js](01-colecciones-e-indices.js).
 
 | Colección | Índice | Para qué |
 |---|---|---|
-| `policy` | `policy_seccion_unica`: `policy_id` + `section_number`, único | Impide dos documentos para la misma sección |
+| `faq` | `faq_id_idioma`: `metadata.faq_id` + `metadata.locale`, único | Impide dos documentos para la misma FAQ e idioma |
+| `policy` | `policy_seccion_idioma`: `policy_id` + `section_number` + `locale`, único | Impide dos documentos para la misma sección e idioma |
 | `policy` | `policy_estado_categoria` | Listar políticas vigentes por categoría sin buscar |
 | `faq` | `faq_estado_categoria` | Listar FAQs vigentes por categoría sin buscar |
 | `faq` | `faq_fuentes`: `source_refs` | Encontrar las FAQs que citan una sección |
@@ -290,18 +290,18 @@ Los crea [01-colecciones-e-indices.js](01-colecciones-e-indices.js).
 
 | Índice | Vector | Campos de filtro |
 |---|---|---|
-| `faq_vector_index` | Atlas usa `content` con `autoEmbed`. Local usa `faq_embedding`, 1024 dimensiones, coseno. | `status`, `category`, `product_name` |
-| `policy_vector_index` | Atlas usa `content` con `autoEmbed`. Local usa `policy_embedding`, 1024 dimensiones, coseno. | `status`, `category`, `product_category`, `channel`, `purchase_origin` |
+| `faq_vector_index` | Atlas usa `content` con `autoEmbed`. Local usa `faq_embedding`, 1024 dimensiones, coseno. | `status`, `locale`, `category`, `product_name` |
+| `policy_vector_index` | Atlas usa `content` con `autoEmbed`. Local usa `policy_embedding`, 1024 dimensiones, coseno. | `status`, `locale`, `category`, `product_category`, `channel`, `purchase_origin` |
 
-**Índices de texto** (`search`), con el analizador `lucene.spanish`
+**Índices de texto** (`search`), con analizador `lucene.spanish` por defecto y subcampo `multi.en` con `lucene.english`
 
 | Índice | Campos de texto | Campos exactos |
 |---|---|---|
-| `faq_text_index` | `content`, `keywords`, `conditions` | `faq_id`, `status`, `category`, `product_name` |
-| `policy_text_index` | `content` | `policy_id`, `section_number` (número), `status`, `category`, `product_category`, `channel`, `purchase_origin` |
+| `faq_search_index` | `content`, `question`, `alt_questions`, `answer`, `keywords`, `conditions` | `locale`, `faq_id`, `status`, `category`, `product_name` |
+| `policy_search_index` | `content`, `policy_name`, `section_title` | `locale`, `policy_id`, `section_number` (número), `status`, `category`, `product_category`, `channel`, `purchase_origin` |
 
-El analizador en español hace que "devoluciones" encuentre "devolución". Los campos exactos
-sirven para filtrar y para encontrar un documento por su identificador completo.
+Las consultas en español usan `lucene.spanish`. Las consultas en inglés usan `{ value: ruta, multi: "en" }` y `lucene.english`. Los campos exactos
+sirven para filtrar y para encontrar un documento por su identificador completo. Toda consulta de texto o vectorial incluye el filtro `metadata.locale`.
 
 **Validadores.** Cada colección tiene un validador `$jsonSchema` en modo estricto.
 Rechaza un documento sin sus campos obligatorios, con un valor fuera de su lista, con un
@@ -342,6 +342,7 @@ expresar «el campo no existe», que los filtros de `policy` necesitan.
 | Filtro | Colección | Regla |
 |---|---|---|
 | Estado | las dos | Siempre: solo el valor vigente |
+| Idioma | las dos | Siempre: `metadata.locale` igual al idioma activo (`es` o `en`) |
 | Categoría | las dos | Igualdad |
 | Producto | `faq` | Igualdad con `product_name` |
 | Categoría de producto | `policy` | El valor pedido, o políticas sin ese campo |
@@ -362,7 +363,7 @@ repetibilidad requiere una copia aislada. En Atlas la carga inicial de `wellmart
 
 | Archivo | Qué hace |
 |---|---|
-| [01-colecciones-e-indices.js](01-colecciones-e-indices.js) | Crea las colecciones con sus validadores, los cuatro índices normales y los cuatro de búsqueda. Se puede repetir: no borra documentos |
+| [01-colecciones-e-indices.js](01-colecciones-e-indices.js) | Crea las colecciones con sus validadores, los cinco índices normales y los cuatro de búsqueda. Se puede repetir: no borra documentos |
 | [02-consultas-busqueda.js](02-consultas-busqueda.js) | Define las tres búsquedas como funciones. No ejecuta nada |
 | [03-prueba-indices.js](03-prueba-indices.js) | Prueba validadores, índices, filtros y las tres búsquedas en la base desechable `wellmart_prueba`, y la borra |
 | [07-usuarios-y-roles.js](07-usuarios-y-roles.js) | Crea el usuario de la aplicación (`wellmart_app`), el de las pruebas (`wellmart_pruebas`) y el del alta de operadores (`wellmart_alta`), con privilegios mínimos |
@@ -372,16 +373,16 @@ Los scripts de laboratorio se ejecutan con las identidades separadas del [proced
 
 ## Qué está comprobado y qué no
 
-En Atlas, el [informe de 8H](../../migration/8H-VERIFICACION.es.md) verifica los 314 documentos de conocimiento y la recuperación por las tres modalidades.
+En Atlas, el [informe de 8H](../../migration/8H-VERIFICACION.es.md) documenta la carga histórica de 314 documentos en español. El corpus bilingüe vigente deja 174 FAQs y 454 secciones. La reindexación local y de Atlas se describe en [knowledge-base/README.es.md](../../knowledge-base/README.es.md).
 
 Comprobado en MongoDB Community 9.0.8 con mongot 1.79.1:
 
 - `01` se ejecuta dos veces sin error y deja los cuatro índices de búsqueda consultables.
-- `03` pasa sus 36 comprobaciones: los validadores rechazan lo inválido, los tres tipos de
+- `03` pasa sus 52 comprobaciones en `local` y 50 en `atlas_autoembed`: los validadores rechazan lo inválido, los tres tipos de
   búsqueda responden, los filtros incluyen y excluyen lo esperado y ningún documento no
   vigente aparece. Pasa igual con el usuario `wellmart_pruebas`.
-- La carga (`knowledge-base/carga/cargar_base_conocimiento.py`) deja 87 FAQs y 227
-  secciones con estos validadores, y su verificación pasa completa. Con `voyage-4-nano` y
+- La carga (`knowledge-base/carga/cargar_base_conocimiento.py`) deja 174 FAQs y 454
+  secciones (87 y 227 por idioma) con estos validadores, y su verificación bilingüe pasa completa. Con `voyage-4-nano` y
   diez preguntas escritas con otras palabras, el documento esperado quedó entre los tres
   primeros en 10 de 10 con la búsqueda semántica y en 9 de 10 con la híbrida.
 - El vector se guarda como arreglo de números de doble precisión, como exige el validador.
