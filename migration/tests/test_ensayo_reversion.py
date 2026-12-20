@@ -44,7 +44,7 @@ class RetornoTests(unittest.TestCase):
         base = _destino()
         base["faq"].list_search_indexes.return_value = [
             {"name": nombre, "status": "READY", "queryable": False}
-            for nombre in ("faq_text_index", "faq_vector_index")
+            for nombre in ("faq_search_index", "faq_vector_index")
         ]
         with self.assertRaises(ValueError):
             comprobar_indices(base)

@@ -4,6 +4,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicReference;
 
 import cloud.bigfito.rag.config.copiloto.CopilotoProperties;
 import cloud.bigfito.rag.model.busqueda.ResultadosBusqueda;
@@ -13,6 +16,7 @@ import cloud.bigfito.rag.service.copiloto.CopilotoService;
 import cloud.bigfito.rag.service.memoria.ControlConcurrenciaConversacion;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.ClassPathResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,13 +49,38 @@ class ActividadBusquedaTests {
                 .extracting(EventoAgente::status).containsExactly("RUNNING", "COMPLETED");
     }
 
+    @Test
+    void laBusquedaHeredaElIdiomaDeLaPeticionYElEjecutorRecuperaSuContexto() {
+        var observado = new AtomicReference<Locale>();
+        when(busqueda.buscar(anyString(), any(), anyInt())).thenAnswer(invocacion -> {
+            observado.set(LocaleContextHolder.getLocale());
+            return new ResultadosBusqueda("consulta", TipoBusqueda.HIBRIDA, List.of(), List.of());
+        });
+        var anterior = LocaleContextHolder.getLocaleContext();
+        try {
+            LocaleContextHolder.setLocale(Locale.US);
+            ejecutar("¿Cuál es el plazo de devolución?", tarea -> {
+                LocaleContextHolder.setLocale(Locale.forLanguageTag("es-MX"));
+                tarea.run();
+                assertThat(LocaleContextHolder.getLocale()).isEqualTo(Locale.forLanguageTag("es-MX"));
+            });
+            assertThat(observado.get()).isEqualTo(Locale.ENGLISH);
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
+    }
+
     private List<EventoAgente> ejecutar(String consulta) {
+        return ejecutar(consulta, Runnable::run);
+    }
+
+    private List<EventoAgente> ejecutar(String consulta, Executor ejecutor) {
         Clock reloj = Clock.systemUTC();
         var copiloto = new CopilotoService(busqueda, mock(ChatClient.class),
                 CopilotoProperties.basicas(5, Duration.ofSeconds(30)), reloj, () -> false,
                 new ClassPathResource("prompts/instrucciones-sistema.txt"));
         var servicio = new ServicioEjecucionAgente(copiloto, new ControlConcurrenciaConversacion(),
-                reloj, ZoneId.of("America/Mexico_City"), Runnable::run);
+                reloj, ZoneId.of("America/Mexico_City"), ejecutor);
         String id = servicio.iniciar("ana", null, "conv", "envio", consulta, TipoBusqueda.HIBRIDA).executionId();
         var eventos = servicio.buscar(id).desde(0);
         assertThat(eventos).extracting(EventoAgente::eventType).endsWith("AGENT_COMPLETED");

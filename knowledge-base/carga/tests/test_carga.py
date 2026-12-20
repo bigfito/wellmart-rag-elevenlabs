@@ -31,17 +31,9 @@ class PruebasCarga(unittest.TestCase):
         self.carpeta = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(preparar, "INTERMEDIATE_DIR", self.carpeta))
         self.enterContext(patch.object(carga, "INTERMEDIATE_DIR", self.carpeta))
-        self.enterContext(patch.object(preparar, "extract_all_corpus_from_pdfs", return_value=(
-            [{"_id": "F", "content": "FAQ"}], [{"_id": "P", "content": "Política"}], {"F": 1}, {"P": 1}
-        )))
 
     def test_carga_atlas_sin_vectores_y_con_destino_explicito(self):
         os.environ.update(ATLAS, WELLMART_DB="wellmart_prueba")
-        preparar.extract_all_corpus_from_pdfs.return_value = (
-            [{"_id": str(i), "content": "FAQ"} for i in range(87)],
-            [{"_id": str(i), "content": "Política"} for i in range(227)],
-            dict.fromkeys(range(5)), dict.fromkeys(range(55)),
-        )
         with patch.object(runner, "_run", return_value="OK") as run:
             resultado = carga.ejecutar_carga_completa(verbose=False)
         self.assertEqual(run.call_count, 2)
@@ -60,19 +52,95 @@ class PruebasCarga(unittest.TestCase):
 
     def test_no_escribe_corpus_incompleto(self):
         os.environ.update(ATLAS)
-        with patch.object(carga, "ejecutar_mongosh") as ejecutar:
-            with self.assertRaisesRegex(RuntimeError, "60 PDF"):
+        with patch.object(carga, "ejecutar_mongosh") as ejecutar, \
+                patch.object(preparar, "extraer_fuentes", return_value=([], [], {}, {})):
+            with self.assertRaisesRegex(RuntimeError, "incompleto"):
                 carga.ejecutar_carga_completa(False)
-            ejecutar.assert_called_once()
-            self.assertEqual(ejecutar.call_args.args[1], carga.SCRIPT_INDICES.name)
+            ejecutar.assert_not_called()
+
+    def test_paridad_y_relaciones_del_corpus_real(self):
+        faqs, secciones, conteos = preparar.corpus_bilingue()
+        self.assertEqual((len(faqs), len(secciones)), (174, 454))
+        for idioma in ("es", "en"):
+            self.assertEqual(conteos[idioma], {"faq": 87, "policy": 227, "politicas": 55})
+            def indexar(documentos):
+                return verificar.por_id_publico([d for d in documentos if d["metadata"]["locale"] == idioma], idioma)
+            f, p = indexar(faqs), indexar(secciones)
+            self.assertEqual((len(f), len(p)), (87, 227))
+            self.assertEqual(sum(d["metadata"]["status"] == "activo" for d in f.values()), 85)
+            self.assertEqual(sum(d["metadata"]["status"] == "active" for d in p.values()), 215)
+            for identificador, doc in p.items():
+                self.assertNotIn("@", identificador)
+                for ref in doc["metadata"].get("related_faq_ids", []):
+                    self.assertIn(ref, f)
+            entrada, _ = verificar.preparar_sondas(f, list(p.values()), True, idioma)
+            self.assertEqual(entrada["locale"], idioma)
+            if idioma == "es":
+                es = f, p, entrada
+            else:
+                for originales, traducciones in zip(es[:2], [f, p], strict=True):
+                    self.assertEqual(originales.keys(), traducciones.keys())
+                    for clave, doc in traducciones.items():
+                        self.assertEqual(doc["_id"], clave + "@en")
+                        self.assertEqual(originales[clave]["_id"], clave)
+                self.assertNotEqual(entrada["preguntas"][0]["pregunta"], es[2]["preguntas"][0]["pregunta"])
+                self.assertNotEqual(f["FAQ-DEVO-001"]["content"], es[0]["FAQ-DEVO-001"]["content"])
+                with self.assertRaises(ValueError):
+                    verificar.por_id_publico(faqs, idioma)
+
+    def test_todos_los_documentos_respetan_los_campos_cerrados_del_modelo(self):
+        # Obtener los esquemas del propio 01 en una base vacía en memoria.
+        programa = """
+            const vm = require("node:vm"), esquemas = {}, indices = {faq: [], policy: []};
+            const base = {
+              getCollectionInfos: () => [], getCollectionNames: () => Object.keys(esquemas),
+              createCollection: (nombre, opciones) => { esquemas[nombre] = opciones.validator.$jsonSchema; },
+              getCollection: nombre => ({
+                createIndex() {},
+                createSearchIndex: (name, type, latestDefinition) =>
+                  indices[nombre].push({ name, type, latestDefinition, status: "READY", queryable: true }),
+                getSearchIndexes: () => indices[nombre],
+              }),
+            };
+            const env = { WELLMART_DB: "wellmart_prueba", WELLMART_VECTOR_MODE: process.argv[1] };
+            vm.runInNewContext(require("node:fs").readFileSync(0, "utf8"), {
+              process: { env }, db: { getSiblingDB: () => base }, print() {},
+            });
+            console.log(JSON.stringify(esquemas));
+        """
+        faqs, secciones, _ = preparar.corpus_bilingue()
+        for modo in ("atlas_autoembed", "local"):
+            salida = subprocess.run(["node", "-e", programa, modo], encoding="utf-8", check=True,
+                                    input=carga.SCRIPT_INDICES.read_text(encoding="utf-8"), stdout=subprocess.PIPE)
+            esquemas = json.loads(salida.stdout)
+            for nombre, docs in (("faq", faqs), ("policy", secciones)):
+                raiz = esquemas[nombre]
+                meta = raiz["properties"]["metadata"]
+                self.assertFalse(raiz["additionalProperties"])
+                self.assertFalse(meta["additionalProperties"])
+                self.assertEqual(meta["properties"]["locale"]["enum"], ["es", "en"])
+                for doc in docs:
+                    claves = set(doc)
+                    if modo == "local":
+                        claves.add(nombre + "_embedding")
+                    self.assertLessEqual(set(raiz["required"]), claves)
+                    self.assertLessEqual(claves, raiz["properties"].keys())
+                    self.assertRegex(doc["_id"], raiz["properties"]["_id"]["pattern"])
+                    self.assertLessEqual(set(meta["required"]), doc["metadata"].keys())
+                    for clave, valor in doc["metadata"].items():
+                        campo = meta["properties"][clave]
+                        if "enum" in campo:
+                            self.assertIn(valor, campo["enum"])
+                        if "pattern" in campo:
+                            self.assertRegex(valor, campo["pattern"])
 
     def test_documentos_manuales(self):
         for modo, funcion in [("local", "embed_texts"), ("voyage", "embed_texts_voyage")]:
             os.environ["CARGA_EMBEDDINGS"] = modo
-            with patch.object(preparar, funcion, return_value=([[1], [2]], 1.0)) as simulado:
-                self.assertEqual(preparar.preparar_documentos()["total_documents_embedded"], 2)
+            with patch.object(preparar, funcion, return_value=([[i] for i in range(1, 629)], 1.0)) as simulado:
+                self.assertEqual(preparar.preparar_documentos()["total_documents_embedded"], 628)
                 simulado.assert_called_once()
-            for archivo, campo, valor in [("faqs", "faq", 1), ("policies", "policy", 2)]:
+            for archivo, campo, valor in [("faqs", "faq", 1), ("policies", "policy", 175)]:
                 contenido = (self.carpeta / f"{archivo}.json").read_text(encoding="utf-8")
                 self.assertEqual(json.loads(contenido)[0][campo + "_embedding"], [valor])
 
@@ -134,7 +202,7 @@ class PruebasCarga(unittest.TestCase):
 
     def test_repeticion_rechazada_antes_de_extraer(self):
         os.environ.update(ATLAS)
-        with patch.object(sys, "argv", ["verificar"]), patch.object(verificar, "extract_all_corpus_from_pdfs") as pdf:
+        with patch.object(sys, "argv", ["verificar"]), patch.object(verificar, "extraer_fuentes") as pdf:
             with redirect_stderr(io.StringIO()) as mensaje, self.assertRaises(SystemExit):
                 verificar.main()
             self.assertIn("--skip-repeat", mensaje.getvalue())
@@ -162,7 +230,8 @@ class PruebasCarga(unittest.TestCase):
             estado["indices"].append({
                 "name": col + "_vector_index", "type": "vectorSearch", "collection": col,
                 "status": "READY", "queryable": True,
-                "fields": [{"type": "autoEmbed", "modality": "text", "path": "content", "model": "voyage-4"}],
+                "fields": [{"type": "autoEmbed", "modality": "text", "path": "content", "model": "voyage-4"},
+                           {"type": "filter", "path": "metadata.locale"}],
             })
         with redirect_stdout(io.StringIO()):
             self.assertFalse(verificar.auditar_vectores(estado, True))

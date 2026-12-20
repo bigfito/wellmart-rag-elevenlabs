@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import cloud.bigfito.rag.config.busqueda.BusquedaProperties;
@@ -17,6 +18,7 @@ import cloud.bigfito.rag.repository.busqueda.ConocimientoBusquedaRepository;
 import cloud.bigfito.rag.service.embeddings.EmbeddingsService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -150,11 +152,38 @@ class BusquedaConocimientoServiceTests {
         assertThat(servicio.politicaVigente("POL-ATEN-002#3")).isPresent();
     }
 
+    @Test
+    void descartaResultadosSinIdiomaODeOtroIdiomaInclusoAlLeerUnaSeccion() {
+        var servicio = new BusquedaConocimientoService(repository, embeddingsService, properties, Clock.system(ZONA_MEXICO));
+        when(repository.buscarPorTexto(eq(ColeccionConocimiento.FAQ), eq("returns"), any(), anyInt()))
+                .thenReturn(List.of(crearFaq("FAQ-DEVO-001", "activo"), crearFaq("FAQ-DEVO-002", "activo", "en"),
+                        crearFaq("FAQ-DEVO-003", "activo", null)));
+        when(repository.buscarPoliticaPorId("POL-DEVO-001#1"))
+                .thenReturn(Optional.of(crearPolitica("POL-DEVO-001#1", "active", null, null)));
+        var anterior = LocaleContextHolder.getLocaleContext();
+        try {
+            LocaleContextHolder.setLocale(Locale.US);
+            assertThat(servicio.buscar("returns", TipoBusqueda.TEXTO, 3).faqs())
+                    .extracting(ResultadoFuente::id).containsExactly("FAQ-DEVO-002");
+            assertThat(servicio.politicaVigente("POL-DEVO-001#1")).isEmpty();
+            LocaleContextHolder.setLocale(Locale.forLanguageTag("es-MX"));
+            assertThat(servicio.buscar("returns", TipoBusqueda.TEXTO, 3).faqs())
+                    .extracting(ResultadoFuente::id).containsExactly("FAQ-DEVO-001");
+            assertThat(servicio.politicaVigente("POL-DEVO-001#1")).isPresent();
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
+    }
+
     private static ResultadoFuente crearFaq(String id, String estado) {
+        return crearFaq(id, estado, "es");
+    }
+
+    private static ResultadoFuente crearFaq(String id, String estado, String idioma) {
         return new ResultadoFuente(
                 1, 0.9d, id, ColeccionConocimiento.FAQ, id, null,
                 "Pregunta " + id, null, "Respuesta " + id, null, "Contenido " + id,
-                "faq", "discounts", null, null, "es", "2026-12-10", null, null,
+                "faq", "discounts", null, null, idioma, "2026-12-10", null, null,
                 estado, 5, false, new OrigenHibrido(1, 1)
         );
     }

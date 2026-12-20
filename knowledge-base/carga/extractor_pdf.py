@@ -3,8 +3,8 @@
 Extracción y parseo de los PDF de FAQs y de políticas de Wellmart ROC usando Apache PDFBox.
 
 IMPORTANTE:
-- Lee exclusivamente los PDF de src/main/resources/faqs/ y src/main/resources/policies/.
-- Nunca lee knowledge-base/fuentes/.
+- Los parsers de campos se comparten con los TXT bilingües de fuentes/ y fuentes-en/.
+- La extracción histórica de PDF sigue disponible para contrastar los originales ES.
 - Une todas las páginas de cada PDF antes de separar bloques o secciones.
 - Une valores multilínea con un solo espacio y elimina espacios sobrantes.
 """
@@ -221,6 +221,20 @@ def _match_tag(line: str, candidate_tags: list[str]) -> str | None:
     return None
 
 
+ETIQUETAS_EN = {
+    "Detalles": "Details", "Pasos": "Steps", "Elegibilidad": "Eligibility",
+    "Exclusiones": "Exclusions", "Vigencia": "Validity", "Requisitos": "Requirements",
+    "Funcionamiento": "How it works", "Procedimiento": "Procedure",
+    "Restricciones": "Restrictions", "Excepciones": "Exceptions",
+}
+
+
+def id_fisico(identificador: str, idioma: str) -> str:
+    if idioma not in ("es", "en"):
+        raise ValueError(f"Idioma no admitido: {idioma}")
+    return identificador + ("@en" if idioma == "en" else "")
+
+
 def parse_faq_pdf(pdf_path: Path, full_text: str) -> tuple[list[dict], int]:
     """
     Parsea un PDF completo de FAQs (con páginas ya unidas) y devuelve:
@@ -292,7 +306,8 @@ def parse_faq_pdf(pdf_path: Path, full_text: str) -> tuple[list[dict], int]:
         propios_lines: list[str] = []
         for tag, val in entries:
             if tag in FAQ_CATEGORY_PROPIOS_TAGS and val:
-                propios_lines.append(f"{tag}: {val}")
+                etiqueta = ETIQUETAS_EN[tag] if locale == "en" else tag
+                propios_lines.append(f"{etiqueta}: {val}")
 
         full_answer = "\n".join([base_answer] + propios_lines)
 
@@ -347,7 +362,7 @@ def parse_faq_pdf(pdf_path: Path, full_text: str) -> tuple[list[dict], int]:
 
         docs.append(
             {
-                "_id": faq_id,
+                "_id": id_fisico(faq_id, locale),
                 "content": content,
                 "metadata": metadata,
             }
@@ -502,7 +517,7 @@ def parse_policy_pdf(pdf_path: Path, full_text: str) -> tuple[list[dict], str, i
 
         docs.append(
             {
-                "_id": sec_id,
+                "_id": id_fisico(sec_id, fields["Idioma"]),
                 "content": content,
                 "metadata": metadata,
             }
@@ -529,7 +544,19 @@ def extract_all_corpus_from_pdfs() -> tuple[list[dict], list[dict], dict[str, in
     if not policy_pdfs:
         raise RuntimeError(f"No se encontró ningún PDF de políticas en {OUT_POLICIES_DIR}.")
 
-    extracted = extract_pdf_texts(faq_pdfs + policy_pdfs)
+    return _parsear_corpus(faq_pdfs, policy_pdfs, extract_pdf_texts(faq_pdfs + policy_pdfs), "es")
+
+
+def extraer_fuentes(idioma: str) -> tuple[list[dict], list[dict], dict[str, int], dict[str, int]]:
+    """Lee el corpus editorial de un idioma sin depender de PDF generados previamente."""
+    raiz = KB_DIR / {"es": "fuentes", "en": "fuentes-en"}[idioma]
+    faqs = sorted((raiz / "faqs").glob("*.txt"))
+    politicas = sorted((raiz / "policies").glob("*.txt"))
+    textos = {p: p.read_text(encoding="utf-8") for p in faqs + politicas}
+    return _parsear_corpus(faqs, politicas, textos, idioma)
+
+
+def _parsear_corpus(faq_pdfs, policy_pdfs, extracted, idioma):
 
     faq_docs: list[dict] = []
     faq_counts_by_pdf: dict[str, int] = {}
@@ -537,7 +564,7 @@ def extract_all_corpus_from_pdfs() -> tuple[list[dict], list[dict], dict[str, in
     for pdf in faq_pdfs:
         raw_text = extracted.get(pdf, "")
         if not raw_text.strip():
-            raise ValueError(f"[{pdf.name}] Apache PDFBox no extrajo texto del PDF.")
+            raise ValueError(f"[{pdf.name}] El documento está vacío.")
         docs, count = parse_faq_pdf(pdf, raw_text)
         for d in docs:
             fid = str(d["_id"])
@@ -553,7 +580,7 @@ def extract_all_corpus_from_pdfs() -> tuple[list[dict], list[dict], dict[str, in
     for pdf in policy_pdfs:
         raw_text = extracted.get(pdf, "")
         if not raw_text.strip():
-            raise ValueError(f"[{pdf.name}] Apache PDFBox no extrajo texto del PDF.")
+            raise ValueError(f"[{pdf.name}] El documento está vacío.")
         docs, pol_id, count = parse_policy_pdf(pdf, raw_text)
         if pol_id in policy_counts_by_id:
             raise ValueError(f"[{pdf.name}] ID de política duplicado en el corpus: '{pol_id}'.")
@@ -565,18 +592,24 @@ def extract_all_corpus_from_pdfs() -> tuple[list[dict], list[dict], dict[str, in
         policy_docs.extend(docs)
         policy_counts_by_id[pol_id] = count
 
+    if any(d["metadata"]["locale"] != idioma for d in faq_docs + policy_docs):
+        raise ValueError(f"Hay documentos con idioma distinto de {idioma} en el corpus.")
     # Calcular related_faq_ids después de leer todas las FAQs (vigentes o no).
     citations_by_section: dict[str, list[str]] = {}
     for fdoc in faq_docs:
-        fid = str(fdoc["_id"])
+        fid = fdoc["metadata"]["faq_id"]
         for ref in fdoc["metadata"].get("source_refs", []):
             if "#" in ref:
                 citations_by_section.setdefault(ref, []).append(fid)
 
     for pdoc in policy_docs:
-        sec_id = str(pdoc["_id"])
+        meta = pdoc["metadata"]
+        sec_id = f"{meta['policy_id']}#{meta['section_number']}"
         citing_faqs = sorted(set(citations_by_section.get(sec_id, [])))
         if citing_faqs:
             pdoc["metadata"]["related_faq_ids"] = citing_faqs
 
+    faltantes = {id_fisico(ref, idioma) for ref in citations_by_section} - seen_section_ids
+    if faltantes:
+        raise ValueError(f"Secciones citadas inexistentes: {sorted(faltantes)}")
     return faq_docs, policy_docs, faq_counts_by_pdf, policy_counts_by_id

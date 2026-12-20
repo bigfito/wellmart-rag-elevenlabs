@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Extrae los PDF de FAQs y políticas con Apache PDFBox, calcula los vectores y
+Lee las fuentes ES y EN de FAQs y políticas, calcula los vectores y
 escribe los archivos intermedios en knowledge-base/.carga/.
 
 CARGA_EMBEDDINGS selecciona cómo se generarán los vectores:
@@ -28,7 +28,7 @@ import urllib.request
 import os
 from pathlib import Path
 
-from extractor_pdf import KB_DIR, extract_all_corpus_from_pdfs
+from extractor_pdf import KB_DIR, extraer_fuentes
 
 # El puerto es el de EMBEDDINGS_PORT en .env. Si no es 8082, se indica aquí la URL
 # completa. Solo se admite el servicio local: 127.0.0.1.
@@ -199,13 +199,32 @@ def embed_queries(queries: list[str], endpoint: str = EMBEDDINGS_URL) -> tuple[l
     return embed_texts(queries, prefix=QUERY_PREFIX, endpoint=endpoint, batch_size=MAX_BATCH_SIZE)
 
 
+def corpus_bilingue() -> tuple[list[dict], list[dict], dict]:
+    """Rechaza corpus parciales o desalineados antes de vectorizar o reemplazar datos."""
+    faqs, secciones, conteos = [], [], {}
+    ids_es = None
+    for idioma in ("es", "en"):
+        docs_f, docs_p, archivos, politicas = extraer_fuentes(idioma)
+        if (len(archivos), len(politicas), len(docs_f), len(docs_p)) != (5, 55, 87, 227):
+            raise RuntimeError(f"Corpus {idioma} incompleto: se requieren 5 archivos de FAQs y 55 políticas, "
+                               "con 87 preguntas y 227 secciones.")
+        ids = {d["_id"].removesuffix("@en") for d in docs_f + docs_p}
+        if len(ids) != 314 or (ids_es is not None and ids != ids_es):
+            raise RuntimeError("Las FAQs y secciones de ambos idiomas deben coincidir 1:1.")
+        ids_es = ids
+        faqs.extend(docs_f)
+        secciones.extend(docs_p)
+        conteos[idioma] = {"faq": len(docs_f), "policy": len(docs_p), "politicas": len(politicas)}
+    return faqs, secciones, conteos
+
+
 def preparar_documentos() -> dict[str, object]:
     """
-    Extrae los PDF de FAQs y de políticas, calcula los vectores de
+    Lee ambos corpus de FAQs y políticas, calcula los vectores de
     content y guarda los archivos intermedios en knowledge-base/.carga/.
     """
     t_extract_start = time.perf_counter()
-    faq_docs, policy_docs, faq_counts_by_pdf, policy_counts_by_id = extract_all_corpus_from_pdfs()
+    faq_docs, policy_docs, conteos = corpus_bilingue()
     extract_seconds = time.perf_counter() - t_extract_start
 
     documentos = faq_docs + policy_docs
@@ -224,22 +243,21 @@ def preparar_documentos() -> dict[str, object]:
     policies_out = INTERMEDIATE_DIR / "policies.json"
     metrics_out = INTERMEDIATE_DIR / "metricas_carga.json"
 
-    faqs_out.write_text(json.dumps(faq_docs, ensure_ascii=False, indent=2), encoding="utf-8")
-    policies_out.write_text(json.dumps(policy_docs, ensure_ascii=False, indent=2), encoding="utf-8")
+    faqs_out.write_text(json.dumps(faq_docs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    policies_out.write_text(json.dumps(policy_docs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     num_batches = math.ceil(total_vectorizados / MAX_BATCH_SIZE)
     metrics = {
         "faq_count": len(faq_docs),
         "policy_section_count": len(policy_docs),
-        "policy_pdf_count": len(policy_counts_by_id),
-        "faq_pdf_count": len(faq_counts_by_pdf),
+        "por_idioma": conteos,
         "total_documents_embedded": total_vectorizados,
         "embedding_batches": num_batches,
         "max_batch_size": MAX_BATCH_SIZE,
         "extract_seconds": round(extract_seconds, 3),
         "vector_seconds": round(vector_seconds, 3),
     }
-    metrics_out.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    metrics_out.write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     return metrics
 
 
@@ -250,7 +268,7 @@ def main() -> int:
         f"{metrics['faq_count']} FAQs y {metrics['policy_section_count']} secciones de política."
     )
     print(
-        f"Tiempo de extracción PDFBox: {metrics['extract_seconds']:.2f} s | "
+        f"Tiempo de lectura: {metrics['extract_seconds']:.2f} s | "
         f"Tiempo de cálculo de vectores ({metrics['total_documents_embedded']} docs en "
         f"{metrics['embedding_batches']} peticiones): {metrics['vector_seconds']:.2f} s"
     )

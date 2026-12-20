@@ -10,6 +10,7 @@
 // existe" ($exists), que los filtros de policy necesitan: se comprobó en el JAR.
 //
 // filtros (todos opcionales):
+//   locale           faq y policy   "es" (por omisión) o "en"
 //   category         faq y policy   categoría exacta
 //   productName      faq            nombre del producto
 //   productCategory  policy         categoría de producto
@@ -21,13 +22,14 @@ const CONFIG = {
     vigente: "activo",
     idCampo: "metadata.faq_id",
     vector: { indice: "faq_vector_index", ruta: "faq_embedding" },
-    texto: { indice: "faq_text_index", rutas: ["content", "metadata.keywords", "metadata.conditions"] },
+    texto: { indice: "faq_search_index", rutas: ["content", "metadata.keywords", "metadata.conditions",
+      "metadata.question", "metadata.alt_questions", "metadata.answer"] },
   },
   policy: {
     vigente: "active",
     idCampo: "metadata.policy_id",
     vector: { indice: "policy_vector_index", ruta: "policy_embedding" },
-    texto: { indice: "policy_text_index", rutas: ["content"] },
+    texto: { indice: "policy_search_index", rutas: ["content", "metadata.policy_name", "metadata.section_title"] },
   },
 };
 
@@ -42,9 +44,15 @@ const POR_BUSQUEDA = 20;
 //   origen de compra   el campo ausente
 //   categoría de producto   el campo ausente
 
+function idiomaConsulta(filtros) {
+  const idioma = filtros?.locale ?? "es";
+  if (!["es", "en"].includes(idioma)) throw new Error("locale debe ser es o en.");
+  return idioma;
+}
+
 function filtroVectorial(coleccion, filtros) {
   const f = filtros || {};
-  const y = [{ "metadata.status": CONFIG[coleccion].vigente }];
+  const y = [{ "metadata.status": CONFIG[coleccion].vigente }, { "metadata.locale": idiomaConsulta(f) }];
   if (f.category) y.push({ "metadata.category": f.category });
   if (coleccion === "faq" && f.productName) y.push({ "metadata.product_name": f.productName });
   if (coleccion === "policy") {
@@ -58,7 +66,7 @@ function filtroVectorial(coleccion, filtros) {
       y.push({ $or: [{ "metadata.purchase_origin": f.purchaseOrigin }, { "metadata.purchase_origin": { $exists: false } }] });
     }
   }
-  return y.length === 1 ? y[0] : { $and: y };
+  return { $and: y };
 }
 
 function valorOAusente(ruta, valor) {
@@ -73,6 +81,7 @@ function valorOAusente(ruta, valor) {
 function filtroDeTexto(coleccion, filtros) {
   const f = filtros || {};
   const y = [{ equals: { path: "metadata.status", value: CONFIG[coleccion].vigente } }];
+  y.push({ equals: { path: "metadata.locale", value: idiomaConsulta(f) } });
   if (f.category) y.push({ equals: { path: "metadata.category", value: f.category } });
   if (coleccion === "faq" && f.productName) y.push({ equals: { path: "metadata.product_name", value: f.productName } });
   if (coleccion === "policy") {
@@ -98,6 +107,8 @@ function filtroDeTexto(coleccion, filtros) {
 // (todas sus secciones) o "POL-DEVO-002#5" (esa sección, primero).
 function etapaTexto(coleccion, consulta, filtros) {
   const c = CONFIG[coleccion];
+  const rutas = idiomaConsulta(filtros) === "en"
+    ? c.texto.rutas.map((value) => ({ value, multi: "en" })) : c.texto.rutas;
   const escrito = consulta.trim().toUpperCase();
   const seccion = coleccion === "policy" ? /^(POL-[A-Z]{3,4}-[0-9]{3})#([0-9]+)$/.exec(escrito) : null;
   const porIdentificador = [
@@ -118,7 +129,7 @@ function etapaTexto(coleccion, consulta, filtros) {
     $search: {
       index: c.texto.indice,
       compound: {
-        should: [{ text: { query: consulta, path: c.texto.rutas } }].concat(porIdentificador),
+        should: [{ text: { query: consulta, path: rutas } }].concat(porIdentificador),
         minimumShouldMatch: 1,
         filter: filtroDeTexto(coleccion, filtros),
       },

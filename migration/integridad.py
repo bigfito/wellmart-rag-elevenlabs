@@ -63,14 +63,18 @@ def _conocimiento(datos: dict[str, list[dict]]) -> None:
         for doc in datos[nombre]:
             meta = doc["metadata"]
             _texto(doc["content"])
+            idioma = meta.get("locale")
+            _exigir(idioma in ("es", "en"), "Idioma de conocimiento inválido.")
+            sufijo = "@en" if idioma == "en" else ""
             if nombre == "faq":
-                _exigir(doc["_id"] == meta["faq_id"], "Identidad de FAQ inconsistente.")
+                _exigir("@" not in meta["faq_id"] and doc["_id"] == meta["faq_id"] + sufijo, "Identidad de FAQ inconsistente.")
             else:
                 numero = meta["section_number"]
                 version = meta["version"]
                 _exigir(type(numero) is int and numero >= 1, "Sección inválida.")
                 _exigir(type(version) is int and version >= 1, "Versión de política inválida.")
-                _exigir(doc["_id"] == f"{meta['policy_id']}#{numero}", "Identidad de sección inconsistente.")
+                _exigir("@" not in meta["policy_id"] and doc["_id"] == f"{meta['policy_id']}#{numero}{sufijo}",
+                        "Identidad de sección inconsistente.")
             _exigir(vector_valido(doc[f"{nombre}_embedding"]), "Vector de conocimiento inválido.")
 
 

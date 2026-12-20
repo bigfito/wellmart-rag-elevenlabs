@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.catalogo.DireccionCatalogo;
 import cloud.bigfito.rag.model.catalogo.DocumentoFaq;
 import cloud.bigfito.rag.model.catalogo.FilaFaq;
@@ -19,13 +20,13 @@ import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationOperation;
 import org.springframework.data.mongodb.core.aggregation.AggregationOptions;
 import org.springframework.data.mongodb.core.query.Collation;
-import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.BasicQuery;
 import org.springframework.stereotype.Repository;
 
 /**
  * Catálogo de FAQs sobre la colección {@code faq}.
  * El tamaño es {@code $strLenCP} de {@code content}. La proyección de inclusión deja fuera
- * {@code faq_embedding}. No hace falta otro índice: son 87 documentos, {@code _id} ya ordena
+ * {@code faq_embedding}. No hace falta otro índice: son 87 documentos por idioma, {@code metadata.faq_id} identifica
  * el identificador y el tamaño se calcula en la agregación.
  */
 @Repository
@@ -33,9 +34,14 @@ public class MongoCatalogoFaqRepository implements CatalogoFaqRepository {
 
     static final String COLECCION = "faq";
 
-    private static final AggregationOptions OPCIONES = AggregationOptions.builder()
-            .collation(Collation.of("es").numericOrdering(true))
-            .build();
+    private static AggregationOptions opciones() {
+        return AggregationOptions.builder()
+                .collation(Collation.of(Mensajes.idioma().getLanguage()).numericOrdering(true)).build();
+    }
+
+    private static Document porIdioma() {
+        return new Document("metadata.locale", Mensajes.idioma().getLanguage());
+    }
 
     private final MongoTemplate mongoTemplate;
 
@@ -45,7 +51,7 @@ public class MongoCatalogoFaqRepository implements CatalogoFaqRepository {
 
     @Override
     public PaginaFaqs listar(OrdenCatalogo orden, DireccionCatalogo direccion, int pagina, int tamano) {
-        long total = mongoTemplate.count(new Query(), COLECCION);
+        long total = mongoTemplate.count(new BasicQuery(porIdioma()), COLECCION);
         if (total == 0) {
             return new PaginaFaqs(List.of(), 0, 1, tamano);
         }
@@ -79,6 +85,7 @@ public class MongoCatalogoFaqRepository implements CatalogoFaqRepository {
 
     List<Document> etapasListado(OrdenCatalogo orden, DireccionCatalogo direccion, int salto, int limite) {
         return List.of(
+                new Document("$match", porIdioma()),
                 new Document("$project", proyeccionFila()),
                 new Document("$sort", orden(orden, direccion)),
                 new Document("$skip", salto),
@@ -88,7 +95,7 @@ public class MongoCatalogoFaqRepository implements CatalogoFaqRepository {
 
     List<Document> etapasDetalle(String id) {
         return List.of(
-                new Document("$match", new Document("_id", id)),
+                new Document("$match", porIdioma().append("metadata.faq_id", id)),
                 new Document("$limit", 1),
                 new Document("$project", proyeccionDetalle())
         );
@@ -96,7 +103,7 @@ public class MongoCatalogoFaqRepository implements CatalogoFaqRepository {
 
     List<Document> etapasPorIds(Collection<String> ids) {
         return List.of(
-                new Document("$match", new Document("_id", new Document("$in", List.copyOf(ids)))),
+                new Document("$match", porIdioma().append("metadata.faq_id", new Document("$in", List.copyOf(ids)))),
                 new Document("$project", proyeccionFila())
         );
     }
@@ -105,12 +112,12 @@ public class MongoCatalogoFaqRepository implements CatalogoFaqRepository {
         List<AggregationOperation> operaciones = etapas.stream()
                 .<AggregationOperation>map(etapa -> contexto -> etapa)
                 .toList();
-        Aggregation agregacion = Aggregation.newAggregation(operaciones).withOptions(OPCIONES);
+        Aggregation agregacion = Aggregation.newAggregation(operaciones).withOptions(opciones());
         return mongoTemplate.aggregate(agregacion, COLECCION, Document.class).getMappedResults();
     }
 
     private static Document proyeccionFila() {
-        return new Document()
+        return new Document("_id", "$metadata.faq_id")
                 .append("pregunta", "$metadata.question")
                 .append("ordenTitulo", tituloOrdenable())
                 .append("ordenCategoria", claveCategoria())

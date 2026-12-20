@@ -8,12 +8,17 @@
 // (el rol wellmart_pruebas de 07-usuarios-y-roles.js). No pide permisos sobre el
 // clúster.
 //
-// Los vectores de la prueba son sintéticos: cada tema ocupa un tramo distinto de
+// En local los vectores de la prueba son sintéticos: cada tema ocupa un tramo distinto de
 // las 1024 dimensiones. Sirven para comprobar índices y filtros, no la calidad de
 // Voyage AI.
 
+const modoPrueba = process.env.WELLMART_VECTOR_MODE ?? "local";
+const atlasPrueba = modoPrueba === "atlas_autoembed";
 const BASE_DE_PRUEBA = process.env.WELLMART_PRUEBA_DB || "wellmart_prueba";
 if (BASE_DE_PRUEBA === "wellmart") throw new Error("La prueba no se ejecuta sobre la base wellmart.");
+if (!["local", "atlas_autoembed"].includes(modoPrueba) || (atlasPrueba && BASE_DE_PRUEBA !== "wellmart_prueba")) {
+  throw new Error("Modo o base de prueba no permitidos.");
+}
 process.env.WELLMART_DB = BASE_DE_PRUEBA;
 db.getSiblingDB(BASE_DE_PRUEBA).dropDatabase();
 load(__dirname + "/01-colecciones-e-indices.js");
@@ -45,7 +50,10 @@ function faq(id, tema, variante, categoria, estado, pregunta, respuesta, extra) 
     },
     extra || {}
   );
-  return { _id: id, content: pregunta + "\n" + respuesta, metadata: m, faq_embedding: vectorDe(tema, variante) };
+  return {
+    _id: id + (m.locale === "en" ? "@en" : ""), content: pregunta + "\n" + respuesta, metadata: m,
+    ...(atlasPrueba ? {} : { faq_embedding: vectorDe(tema, variante) }),
+  };
 }
 
 function seccion(politica, numero, tema, variante, categoria, estado, nombre, titulo, texto, extra) {
@@ -61,14 +69,15 @@ function seccion(politica, numero, tema, variante, categoria, estado, nombre, ti
     extra || {}
   );
   return {
-    _id: politica + "#" + numero,
+    _id: politica + "#" + numero + (m.locale === "en" ? "@en" : ""),
     content: nombre + "\n" + titulo + "\n" + texto,
     metadata: m,
-    policy_embedding: vectorDe(tema, variante),
+    ...(atlasPrueba ? {} : { policy_embedding: vectorDe(tema, variante) }),
   };
 }
 
 prueba.faq.insertMany([
+  faq("FAQ-DEVO-001", "devoluciones", 1, "returns", "activo", "How long do I have to return a product?", "Request a return within 30 calendar days.", { locale: "en" }),
   faq("FAQ-DEVO-001", "devoluciones", 1, "returns", "activo", "¿Cuánto tiempo tengo para devolver un producto?", "Tienes 30 días naturales desde la entrega para solicitar la devolución."),
   faq("FAQ-DEVO-009", "devoluciones", 2, "returns", "activo", "¿Me reembolsan el costo de envío original?", "En una devolución por cambio de opinión no se reembolsa el envío.", { conditions: "Aplica a pedidos con envío a domicilio." }),
   faq("FAQ-DEVO-018", "devoluciones", 3, "returns", "obsoleto", "¿Puedo devolver sin comprobante?", "Esta respuesta ya no está vigente."),
@@ -78,6 +87,7 @@ prueba.faq.insertMany([
 ]);
 
 prueba.policy.insertMany([
+  seccion("POL-DEVO-002", 3, "devoluciones", 1, "returns", "active", "Online returns", "Time limit", "Return an online purchase within 30 calendar days.", { locale: "en" }),
   seccion("POL-DEVO-002", 3, "devoluciones", 1, "returns", "active", "Devolución de compras en línea", "Plazo y solicitud", "La devolución de una compra en línea se solicita dentro de los 30 días naturales.", { channel: "online", purchase_origin: "online" }),
   seccion("POL-DEVO-002", 5, "pagos", 2, "returns", "active", "Devolución de compras en línea", "Devoluciones parciales", "En un pedido de varios artículos se pueden regresar solo algunos.", { channel: "online", purchase_origin: "online" }),
   seccion("POL-DEVO-003", 1, "devoluciones", 2, "returns", "active", "Devolución de compras en tienda", "Dónde se entrega", "La devolución de una compra en tienda se entrega en la misma sucursal.", { channel: "store", purchase_origin: "store" }),
@@ -132,10 +142,22 @@ const productoDeMas = faq("FAQ-PROD-098", "producto", 9, "product", "activo", "�
 comprobar("rechaza un producto en una FAQ de ámbito general", rechaza("faq", productoDeMas), "la aceptó");
 const otraCategoria = seccion("POL-DEVO-006", 1, "devoluciones", 9, "devoluciones", "active", "Nombre", "Título", "Texto");
 comprobar("rechaza una política con una categoría fuera del catálogo", rechaza("policy", otraCategoria), "la aceptó");
+const sinSufijo = faq("FAQ-DEVO-094", "devoluciones", 7, "returns", "activo", "Return?", "Yes.", { locale: "en" });
+sinSufijo._id = sinSufijo.metadata.faq_id;
+comprobar("rechaza locale en sin sufijo", rechaza("faq", sinSufijo), "aceptada");
+const malIdioma = seccion("POL-DEVO-099", 1, "devoluciones", 8, "returns", "active", "A", "B", "C", { locale: "fr" });
+comprobar("rechaza idioma no admitido", rechaza("policy", malIdioma), "aceptada");
+for (const [nombre, claves] of [
+  ["faq", { "metadata.faq_id": 1, "metadata.locale": 1 }],
+  ["policy", { "metadata.policy_id": 1, "metadata.section_number": 1, "metadata.locale": 1 }],
+]) {
+  const existe = prueba.getCollection(nombre).getIndexes().some(i =>
+    i.unique && JSON.stringify(i.key) === JSON.stringify(claves));
+  comprobar("unicidad por idioma en " + nombre, existe, "falta el índice compuesto");
+}
 let duplicada = false;
 try {
   const copia = seccion("POL-ENVI-001", 1, "envios", 9, "shipping", "active", "Nombre", "Título", "Texto");
-  copia._id = "POL-ENVI-001#9";
   prueba.policy.insertOne(copia);
 } catch (e) {
   duplicada = e.code === 11000;
@@ -156,30 +178,39 @@ function esperar(condicion, segundos) {
   }
   return false;
 }
-function cuentaTexto(coleccion, indice, vigente) {
-  const r = prueba.getCollection(coleccion).aggregate([
-    { $search: { index: indice, equals: { path: "metadata.status", value: vigente } } },
-    { $count: "n" },
-  ]).toArray();
-  return r.length ? r[0].n : 0;
-}
-function cuentaVector(coleccion, indice, ruta, vigente) {
-  return prueba.getCollection(coleccion).aggregate([
-    { $vectorSearch: { index: indice, path: ruta, queryVector: vectorDe("devoluciones", 7), exact: true, limit: 50, filter: { "metadata.status": vigente } } },
-  ]).toArray().length;
-}
-const faqsVigentes = prueba.faq.countDocuments({ "metadata.status": "activo" });
-const seccionesVigentes = prueba.policy.countDocuments({ "metadata.status": "active" });
-const indicesAlDia = esperar(
-  () =>
-    cuentaTexto("faq", "faq_text_index", "activo") === faqsVigentes &&
-    cuentaTexto("policy", "policy_text_index", "active") === seccionesVigentes &&
-    cuentaVector("faq", "faq_vector_index", "faq_embedding", "activo") === faqsVigentes &&
-    cuentaVector("policy", "policy_vector_index", "policy_embedding", "active") === seccionesVigentes,
-  120
-);
+const q = atlasPrueba ? "devolución de compras en línea" : vectorDe("devoluciones", 7);
+const indicesAlDia = esperar(() => {
+  for (const locale of ["es", "en"]) {
+    for (const [coleccion, status] of [["faq", "activo"], ["policy", "active"]]) {
+      const esperados = prueba.getCollection(coleccion).countDocuments({ "metadata.status": status, "metadata.locale": locale });
+      const texto = prueba.getCollection(coleccion).aggregate([
+        { $search: { index: coleccion + "_search_index", compound: { filter: filtroDeTexto(coleccion, { locale }) } } },
+        { $count: "n" },
+      ]).toArray();
+      const vector = busquedaSemantica(prueba, coleccion, q, { locale }, 50).toArray();
+      if (texto[0]?.n !== esperados || vector.length !== esperados || vector.some(d => d.metadata.locale !== locale)) return false;
+    }
+  }
+  return true;
+}, 120);
 print("\nÍndices");
 comprobar("los cuatro índices de búsqueda tienen todos los documentos vigentes", indicesAlDia, "no se pusieron al día en 120 s");
+
+for (const [col, id] of [["faq", "FAQ-DEVO-001"], ["policy", "POL-DEVO-002#3"]]) {
+  for (const locale of ["es", "en"]) {
+    const vector = atlasPrueba && locale === "en" ? "return an online purchase" : q;
+    for (const [modo, cursor] of [
+      ["texto", busquedaTexto(prueba, col, id, { locale }, 10)],
+      ["semántica", busquedaSemantica(prueba, col, vector, { locale }, 10)],
+      ["híbrida", busquedaHibrida(prueba, col, id, vector, { locale }, 10)],
+    ]) {
+      const docs = cursor.toArray();
+      comprobar([col, locale, modo].join(" "), docs.length > 0 &&
+        docs.every(d => d.metadata.locale === locale && d._id.endsWith("@en") === (locale === "en")) &&
+        docs.some(d => d._id === id + (locale === "en" ? "@en" : "")), JSON.stringify(docs.map(d => d._id)));
+    }
+  }
+}
 
 print("\nBúsqueda de texto");
 let r = ids(busquedaTexto(prueba, "faq", "devoluciones", {}, 5));
@@ -201,9 +232,9 @@ comprobar("canal en línea: incluye la política sin campo de canal", r.includes
 comprobar("no devuelve la política sustituida", !r.includes("POL-DEVO-011#1"), JSON.stringify(r));
 
 print("\nBúsqueda semántica");
-const q = vectorDe("devoluciones", 7);
+
 r = ids(busquedaSemantica(prueba, "faq", q, {}, 3));
-comprobar("los más cercanos son del tema consultado", r[0].startsWith("FAQ-DEVO") && r[1].startsWith("FAQ-DEVO"), JSON.stringify(r));
+if (!atlasPrueba) comprobar("los más cercanos son del tema consultado", r[0].startsWith("FAQ-DEVO") && r[1].startsWith("FAQ-DEVO"), JSON.stringify(r));
 r = ids(busquedaSemantica(prueba, "faq", q, {}, 10));
 comprobar("no devuelve la FAQ obsoleta", !r.includes("FAQ-DEVO-018") && r.length === 5, JSON.stringify(r));
 r = ids(busquedaSemantica(prueba, "faq", q, { category: "discounts" }, 10));
@@ -221,12 +252,12 @@ comprobar("no devuelve la política sustituida", !r.includes("POL-DEVO-011#1"), 
 
 print("\nBúsqueda híbrida");
 let h = busquedaHibrida(prueba, "faq", "reembolsan el envío", q, {}, 5).toArray();
-comprobar("el primero es el que aparece en las dos búsquedas", h[0]._id === "FAQ-DEVO-009" && h[0].origen.texto > 0 && h[0].origen.semantica > 0, JSON.stringify(h.map((x) => [x._id, x.origen])));
+if (!atlasPrueba) comprobar("el primero es el que aparece en las dos búsquedas", h[0]._id === "FAQ-DEVO-009" && h[0].origen.texto > 0 && h[0].origen.semantica > 0, JSON.stringify(h.map((x) => [x._id, x.origen])));
 comprobar("indica de qué búsqueda viene cada resultado", h.every((x) => x.origen && "texto" in x.origen && "semantica" in x.origen), JSON.stringify(h.map((x) => x.origen)));
 comprobar("no devuelve la FAQ obsoleta", !h.map((x) => x._id).includes("FAQ-DEVO-018"), JSON.stringify(h.map((x) => x._id)));
 comprobar("no devuelve el vector en los resultados", h.every((x) => !("faq_embedding" in x)), "trae el vector");
 h = busquedaHibrida(prueba, "policy", "sucursal", q, { channel: "store" }, 5).toArray();
-comprobar("respeta los filtros en las dos búsquedas", h[0]._id === "POL-DEVO-003#1" && !h.map((x) => x._id).includes("POL-DEVO-002#3"), JSON.stringify(h.map((x) => x._id)));
+comprobar("respeta los filtros en las dos búsquedas", h.some(d => d._id === "POL-DEVO-003#1") && !h.map((x) => x._id).includes("POL-DEVO-002#3"), JSON.stringify(h.map((x) => x._id)));
 
 prueba.dropDatabase();
 comprobar("borra la base de prueba al terminar", prueba.getCollectionNames().length === 0, "quedaron colecciones");

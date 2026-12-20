@@ -2,6 +2,7 @@ package cloud.bigfito.rag.repository.busqueda;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Locale;
 
 import cloud.bigfito.rag.config.busqueda.BusquedaProperties;
 import cloud.bigfito.rag.config.busqueda.BusquedaProperties.ModoVector;
@@ -19,6 +20,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationResults;
@@ -104,7 +106,9 @@ class BusquedaAtlasTests {
         Document vectorial = primera.get("$vectorSearch", Document.class);
         assertThat(vectorial).containsEntry("index", coleccion.indiceVectorial())
                 .containsEntry("limit", limite).containsEntry("numCandidates", Math.max(200, limite))
-                .containsEntry("filter", new Document("metadata.status", coleccion.estadoVigente()));
+                .containsEntry("filter", new Document("$and", List.of(
+                        new Document("metadata.status", coleccion.estadoVigente()),
+                        new Document("metadata.locale", "es"))));
         if (modo == ModoVector.ATLAS_AUTO_EMBED) {
             assertThat(vectorial).containsEntry("path", "content")
                     .containsEntry("query", new Document("text", "devolución")).doesNotContainKey("queryVector");
@@ -189,5 +193,54 @@ class BusquedaAtlasTests {
         assertThatThrownBy(() -> atlas.buscar(CONSULTA, TipoBusqueda.HIBRIDA)).isSameAs(red);
         assertThatThrownBy(() -> atlas.buscar(CONSULTA, TipoBusqueda.TEXTO)).isSameAs(cuota);
         verifyNoInteractions(embeddings);
+    }
+
+    @ParameterizedTest
+    @EnumSource(ModoVector.class)
+    void inglesUsaMultiYFiltraTodasLasRamasEnAmbasColecciones(ModoVector modo) {
+        var anterior = LocaleContextHolder.getLocaleContext();
+        try {
+            LocaleContextHolder.setLocale(Locale.US);
+            when(embeddings.vectorizarPregunta(any())).thenReturn(VECTOR);
+            when(mongo.aggregate(any(Aggregation.class), any(String.class), eq(Document.class)))
+                    .thenReturn(new AggregationResults<>(List.of(), new Document()));
+            var servicio = servicio(modo);
+            for (var tipo : TipoBusqueda.values()) {
+                servicio.buscar("returns", tipo);
+                servicio.buscarFaqs("returns", tipo, 5);
+                servicio.buscarPoliticasCatalogo("returns", tipo);
+            }
+            for (var coleccion : ColeccionConocimiento.values()) {
+                var captor = ArgumentCaptor.forClass(Aggregation.class);
+                verify(mongo, times(6)).aggregate(captor.capture(), eq(coleccion.nombreColeccion()), eq(Document.class));
+                for (var agregacion : captor.getAllValues()) {
+                    var etapa = agregacion.toPipeline(Aggregation.DEFAULT_CONTEXT).getFirst();
+                    if (etapa.containsKey("$rankFusion")) {
+                        var ramas = etapa.get("$rankFusion", Document.class).get("input", Document.class)
+                                .get("pipelines", Document.class);
+                        comprobarIngles(ramas.getList("texto", Document.class).getFirst(), coleccion);
+                        comprobarIngles(ramas.getList("semantica", Document.class).getFirst(), coleccion);
+                    } else {
+                        comprobarIngles(etapa, coleccion);
+                    }
+                }
+            }
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
+    }
+
+    private void comprobarIngles(Document etapa, ColeccionConocimiento coleccion) {
+        if (etapa.containsKey("$search")) {
+            var compound = etapa.get("$search", Document.class).get("compound", Document.class);
+            assertThat(compound.getList("filter", Document.class)).contains(
+                    new Document("equals", new Document("path", "metadata.locale").append("value", "en")));
+            var texto = compound.getList("should", Document.class).getFirst().get("text", Document.class);
+            assertThat(texto.getList("path", Document.class)).containsExactlyElementsOf(coleccion.rutasTexto().stream()
+                    .map(ruta -> new Document("value", ruta).append("multi", "en")).toList());
+        } else {
+            var filtro = etapa.get("$vectorSearch", Document.class).get("filter", Document.class);
+            assertThat(filtro.getList("$and", Document.class)).contains(new Document("metadata.locale", "en"));
+        }
     }
 }

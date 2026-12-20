@@ -16,6 +16,19 @@ const base = db.getSiblingDB(NOMBRE_BASE);
 
 const entrada = JSON.parse(fs.readFileSync("/tmp/wellmart_verif/entrada_verificacion.json", "utf8"));
 
+const locale = idiomaConsulta(entrada);
+const filtroIdioma = { "metadata.locale": locale };
+
+// La verificación comprueba el resultado real sin ocultar cruces con un filtro posterior.
+function comprobarResultados(docs) {
+  for (const d of docs) {
+    if (d.metadata.locale !== locale || d._id.endsWith("@en") !== (locale === "en")) {
+      throw new Error("Resultado de otro idioma en " + locale + ": " + d._id);
+    }
+  }
+  return docs;
+}
+
 function aVectorDoble(arr) {
   return arr.map((v) => new Double(Number(v)));
 }
@@ -23,31 +36,31 @@ function aVectorDoble(arr) {
 // ------------------------------------------------------------------
 // a) Conteos y estados en MongoDB
 // ------------------------------------------------------------------
-const totalFaq = base.faq.countDocuments({});
-const totalPolicy = base.policy.countDocuments({});
+const totalFaq = base.faq.countDocuments(filtroIdioma);
+const totalPolicy = base.policy.countDocuments(filtroIdioma);
 
 const estadosFaq = base.faq
-  .aggregate([{ $group: { _id: "$metadata.status", count: { $sum: 1 } } }])
+  .aggregate([{ $match: filtroIdioma }, { $group: { _id: "$metadata.status", count: { $sum: 1 } } }])
   .toArray();
 const mapaEstadosFaq = {};
 for (const r of estadosFaq) mapaEstadosFaq[r._id] = r.count;
 
 const estadosPolicy = base.policy
-  .aggregate([{ $group: { _id: "$metadata.status", count: { $sum: 1 } } }])
+  .aggregate([{ $match: filtroIdioma }, { $group: { _id: "$metadata.status", count: { $sum: 1 } } }])
   .toArray();
 const mapaEstadosPolicy = {};
 for (const r of estadosPolicy) mapaEstadosPolicy[r._id] = r.count;
 
 const conteoFaqPorCategoria = {};
 for (const r of base.faq
-  .aggregate([{ $group: { _id: "$metadata.category", count: { $sum: 1 } } }])
+  .aggregate([{ $match: filtroIdioma }, { $group: { _id: "$metadata.category", count: { $sum: 1 } } }])
   .toArray()) {
   conteoFaqPorCategoria[r._id] = r.count;
 }
 
 const conteoSeccionesPorPolitica = {};
 for (const r of base.policy
-  .aggregate([{ $group: { _id: "$metadata.policy_id", count: { $sum: 1 } } }])
+  .aggregate([{ $match: filtroIdioma }, { $group: { _id: "$metadata.policy_id", count: { $sum: 1 } } }])
   .toArray()) {
   conteoSeccionesPorPolitica[r._id] = r.count;
 }
@@ -58,6 +71,7 @@ for (const r of base.policy
 function auditarVectores(nombreCol, campoVec) {
   if (AUTOEMBED_CARGA) {
     const obsoletos = base.getCollection(nombreCol).countDocuments({
+      ...filtroIdioma,
       $or: [{ faq_embedding: { $exists: true } }, { policy_embedding: { $exists: true } }],
     });
     return { vectores_manuales: obsoletos };
@@ -65,6 +79,7 @@ function auditarVectores(nombreCol, campoVec) {
   const noDouble = base
     .getCollection(nombreCol)
     .aggregate([
+      { $match: filtroIdioma },
       {
         $project: {
           tam: { $cond: [{ $isArray: "$" + campoVec }, { $size: "$" + campoVec }, -1] },
@@ -96,7 +111,7 @@ function auditarVectores(nombreCol, campoVec) {
   let minNorma = Infinity;
   let maxNorma = -Infinity;
   const fueraDeNorma = [];
-  const cursor = base.getCollection(nombreCol).find({}, { [campoVec]: 1 });
+  const cursor = base.getCollection(nombreCol).find(filtroIdioma, { [campoVec]: 1 });
   for (const doc of cursor) {
     const vec = doc[campoVec];
     if (!Array.isArray(vec) || vec.length !== 1024) {
@@ -132,6 +147,7 @@ const vectoresPolicy = auditarVectores("policy", "policy_embedding");
 // ------------------------------------------------------------------
 const erroresTiposFaqBson = base.faq
   .aggregate([
+    { $match: filtroIdioma },
     {
       $project: {
         tsType: { $type: "$metadata.is_time_sensitive" },
@@ -144,6 +160,7 @@ const erroresTiposFaqBson = base.faq
 
 const erroresTiposPolicyBson = base.policy
   .aggregate([
+    { $match: filtroIdioma },
     {
       $project: {
         verType: { $type: "$metadata.version" },
@@ -223,7 +240,7 @@ function auditarCamposVaciosOExtra(nombreCol, campoVecPropio, camposRaiz, campos
   const problemas = [];
   const proyeccion = {};
   proyeccion[campoVecPropio] = 0;
-  const docs = base.getCollection(nombreCol).find({}, proyeccion).toArray();
+  const docs = base.getCollection(nombreCol).find(filtroIdioma, proyeccion).toArray();
   for (const doc of docs) {
     // Verificar también claves raíz con proyección completa sobre una consulta ligera de claves
     for (const k of Object.keys(doc)) {
@@ -267,11 +284,11 @@ const problemasCamposPolicy = auditarCamposVaciosOExtra("policy", "policy_embedd
 //    para que el verificador compruebe relaciones bidireccionales, fidelidad y repetibilidad
 // ------------------------------------------------------------------
 const todosFaqsSinVector = base.faq
-  .find({}, { faq_embedding: 0 })
+  .find(filtroIdioma, { faq_embedding: 0 })
   .sort({ _id: 1 })
   .toArray();
 const todosPoliciesSinVector = base.policy
-  .find({}, { policy_embedding: 0 })
+  .find(filtroIdioma, { policy_embedding: 0 })
   .sort({ _id: 1 })
   .toArray();
 
@@ -280,9 +297,9 @@ const todosPoliciesSinVector = base.policy
 // ------------------------------------------------------------------
 const INDICES_ESPERADOS = [
   { collection: "faq", name: "faq_vector_index", type: "vectorSearch" },
-  { collection: "faq", name: "faq_text_index", type: "search" },
+  { collection: "faq", name: "faq_search_index", type: "search" },
   { collection: "policy", name: "policy_vector_index", type: "vectorSearch" },
-  { collection: "policy", name: "policy_text_index", type: "search" },
+  { collection: "policy", name: "policy_search_index", type: "search" },
 ];
 const TIEMPO_MAX_INDICES_MS = 120 * 1000;
 const INTERVALO_INDICES_MS = 1000;
@@ -295,9 +312,9 @@ function leerEstadoIndices() {
       type: i.type,
       status: i.status,
       queryable: i.queryable === true,
-      ...(AUTOEMBED_CARGA && i.type === "vectorSearch"
+      ...(i.type === "vectorSearch"
         ? { fields: i.latestDefinition?.fields ?? [] }
-        : {}),
+        : { mappings: i.latestDefinition?.mappings }),
     }))
   );
 }
@@ -411,25 +428,25 @@ for (const item of entrada.preguntas) {
   const vec = AUTOEMBED_CARGA ? q : aVectorDoble(item.vector);
 
   const mTxt = medirMs(() => ({
-    faq: busquedaTexto(base, "faq", q, {}, 3).toArray(),
-    policy: busquedaTexto(base, "policy", q, {}, 3).toArray(),
+    faq: busquedaTexto(base, "faq", q, { locale }, 3).toArray(),
+    policy: busquedaTexto(base, "policy", q, { locale }, 3).toArray(),
   }));
   tiemposTextoMs.push(mTxt.ms);
 
   const mSem = medirMs(() => ({
-    faq: busquedaSemantica(base, "faq", vec, {}, 3).toArray(),
-    policy: busquedaSemantica(base, "policy", vec, {}, 3).toArray(),
+    faq: busquedaSemantica(base, "faq", vec, { locale }, 3).toArray(),
+    policy: busquedaSemantica(base, "policy", vec, { locale }, 3).toArray(),
   }));
   tiemposSemanticaMs.push(mSem.ms);
 
   const mHib = medirMs(() => ({
-    faq: busquedaHibrida(base, "faq", q, vec, {}, 3).toArray(),
-    policy: busquedaHibrida(base, "policy", q, vec, {}, 3).toArray(),
+    faq: busquedaHibrida(base, "faq", q, vec, { locale }, 3).toArray(),
+    policy: busquedaHibrida(base, "policy", q, vec, { locale }, 3).toArray(),
   }));
   tiemposHibridaMs.push(mHib.ms);
 
   const mapRes = (arr) =>
-    arr.map((d) => ({
+    comprobarResultados(arr).map((d) => ({
       _id: d._id,
       status: d.metadata ? d.metadata.status : null,
       score: d.score,
@@ -458,12 +475,12 @@ function resumenTiempos(arr) {
 // ------------------------------------------------------------------
 // h) Búsqueda exacta
 // ------------------------------------------------------------------
-const exactaBienvenida = busquedaTexto(base, "faq", "BIENVENIDA", {}, 3)
-  .toArray()
+const exactaBienvenida = comprobarResultados(busquedaTexto(base, "faq", "BIENVENIDA", { locale }, 3)
+  .toArray())
   .map((d) => ({ _id: d._id, status: d.metadata.status, score: d.score }));
 
-const exactaPolDevo002 = busquedaTexto(base, "policy", "POL-DEVO-002", {}, 3)
-  .toArray()
+const exactaPolDevo002 = comprobarResultados(busquedaTexto(base, "policy", "POL-DEVO-002", { locale }, 3)
+  .toArray())
   .map((d) => ({
     _id: d._id,
     policy_id: d.metadata.policy_id,
@@ -480,11 +497,11 @@ for (const sonda of entrada.sondas_no_vigentes) {
   const q = sonda.consulta;
   const vec = AUTOEMBED_CARGA ? q : aVectorDoble(sonda.vector);
 
-  const rTxt = busquedaTexto(base, col, q, {}, 10).toArray();
-  const rSem = busquedaSemantica(base, col, vec, {}, 10).toArray();
-  const rHib = busquedaHibrida(base, col, q, vec, {}, 10).toArray();
+  const rTxt = busquedaTexto(base, col, q, { locale }, 10).toArray();
+  const rSem = busquedaSemantica(base, col, vec, { locale }, 10).toArray();
+  const rHib = busquedaHibrida(base, col, q, vec, { locale }, 10).toArray();
 
-  const mapIds = (arr) => arr.map((d) => ({ _id: d._id, status: d.metadata.status }));
+  const mapIds = (arr) => comprobarResultados(arr).map((d) => ({ _id: d._id, status: d.metadata.status }));
   sondasNoVigentes.push({
     objetivo: sonda.objetivo,
     coleccion: col,
@@ -504,7 +521,7 @@ const qProd = entrada.preguntas[5];
 const vProd = AUTOEMBED_CARGA ? qProd.pregunta : aVectorDoble(qProd.vector);
 
 function resumirDocsFiltro(arr) {
-  return arr.map((d) => ({
+  return comprobarResultados(arr).map((d) => ({
     _id: d._id,
     status: d.metadata.status,
     category: d.metadata.category || null,
@@ -520,23 +537,25 @@ function probarFiltroEnTresModos(nombre, coleccion, consultaTexto, vector, filtr
     nombre: nombre,
     coleccion: coleccion,
     filtros: filtros,
-    texto: resumirDocsFiltro(busquedaTexto(base, coleccion, consultaTexto, filtros, limite).toArray()),
-    semantica: resumirDocsFiltro(busquedaSemantica(base, coleccion, vector, filtros, limite).toArray()),
-    hibrida: resumirDocsFiltro(busquedaHibrida(base, coleccion, consultaTexto, vector, filtros, limite).toArray()),
+    texto: resumirDocsFiltro(busquedaTexto(base, coleccion, consultaTexto, { ...filtros, locale }, limite).toArray()),
+    semantica: resumirDocsFiltro(busquedaSemantica(base, coleccion, vector, { ...filtros, locale }, limite).toArray()),
+    hibrida: resumirDocsFiltro(busquedaHibrida(base, coleccion, consultaTexto, vector, { ...filtros, locale }, limite).toArray()),
   };
 }
 
 const pruebasFiltrosReales = [
-  probarFiltroEnTresModos("faq_category_returns", "faq", "devolución plazo", vDevo, { category: "returns" }, 10),
-  probarFiltroEnTresModos("faq_product_luna_azahar", "faq", "crema aroma azahar", vProd, { productName: "Luna de Azahar" }, 10),
-  probarFiltroEnTresModos("policy_channel_online", "policy", "devolución pedido", vDevo, { channel: "online" }, 15),
-  probarFiltroEnTresModos("policy_channel_store", "policy", "devolución tienda", vDevo, { channel: "store" }, 15),
-  probarFiltroEnTresModos("policy_origin_online", "policy", "devolución compra", vDevo, { purchaseOrigin: "online" }, 15),
-  probarFiltroEnTresModos("policy_product_category_cuidado", "policy", "ingredientes crema cuidado", vProd, { productCategory: "Cuidado corporal" }, 15),
+  probarFiltroEnTresModos("faq_category_returns", "faq", locale === "en" ? "return window" : "devolución plazo", vDevo, { category: "returns" }, 10),
+  probarFiltroEnTresModos("faq_product_luna_azahar", "faq", locale === "en" ? "cream orange blossom scent" : "crema aroma azahar", vProd, { productName: "Luna de Azahar" }, 10),
+  probarFiltroEnTresModos("policy_channel_online", "policy", locale === "en" ? "order return" : "devolución pedido", vDevo, { channel: "online" }, 15),
+  probarFiltroEnTresModos("policy_channel_store", "policy", locale === "en" ? "in-store return" : "devolución tienda", vDevo, { channel: "store" }, 15),
+  probarFiltroEnTresModos("policy_origin_online", "policy", locale === "en" ? "purchase return" : "devolución compra", vDevo, { purchaseOrigin: "online" }, 15),
+  probarFiltroEnTresModos("policy_product_category_cuidado", "policy", locale === "en" ? "body care cream ingredients" : "ingredientes crema cuidado", vProd, { productCategory: "Cuidado corporal" }, 15),
 ];
 
 const salida = {
   database: NOMBRE_BASE,
+  locale,
+  totales: { faq: base.faq.countDocuments({}), policy: base.policy.countDocuments({}) },
   vector_mode: MODO_CARGA,
   conteos: {
     total_faq: totalFaq,

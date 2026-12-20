@@ -1,6 +1,7 @@
 package cloud.bigfito.rag.repository.busqueda;
 
 import java.util.List;
+import java.util.Locale;
 
 import cloud.bigfito.rag.config.busqueda.BusquedaProperties;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
@@ -10,6 +11,7 @@ import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationResults;
@@ -47,7 +49,7 @@ class MongoConocimientoBusquedaRepositoryTests {
         assertThat(etapas).hasSize(4);
 
         Document search = etapas.get(0).get("$search", Document.class);
-        assertThat(search.getString("index")).isEqualTo("faq_text_index");
+        assertThat(search.getString("index")).isEqualTo("faq_search_index");
 
         Document compound = search.get("compound", Document.class);
         assertThat(compound.getInteger("minimumShouldMatch")).isEqualTo(1);
@@ -55,7 +57,8 @@ class MongoConocimientoBusquedaRepositoryTests {
         List<Document> should = compound.getList("should", Document.class);
         assertThat(should).hasSize(2);
         assertThat(should.get(0).get("text", Document.class).getList("path", String.class))
-                .containsExactly("content", "metadata.keywords", "metadata.conditions");
+                .containsExactly("content", "metadata.keywords", "metadata.conditions",
+                        "metadata.question", "metadata.alt_questions", "metadata.answer");
 
         Document boostId = should.get(1).get("equals", Document.class);
         assertThat(boostId.getString("path")).isEqualTo("metadata.faq_id");
@@ -65,7 +68,8 @@ class MongoConocimientoBusquedaRepositoryTests {
 
         List<Document> filtros = compound.getList("filter", Document.class);
         assertThat(filtros).containsExactly(
-                new Document("equals", new Document("path", "metadata.status").append("value", "activo"))
+                new Document("equals", new Document("path", "metadata.status").append("value", "activo")),
+                new Document("equals", new Document("path", "metadata.locale").append("value", "es"))
         );
 
         assertThat(etapas.get(1)).isEqualTo(new Document("$limit", 5));
@@ -191,7 +195,7 @@ class MongoConocimientoBusquedaRepositoryTests {
 
         Document filtroVec = repository.filtroVectorial(ColeccionConocimiento.POLICY, filtros);
         List<Document> andVec = filtroVec.getList("$and", Document.class);
-        assertThat(andVec).hasSize(5);
+        assertThat(andVec).hasSize(6).contains(new Document("metadata.locale", "es"));
         assertThat(andVec.get(0)).isEqualTo(new Document("metadata.status", "active"));
         assertThat(andVec.get(1)).isEqualTo(new Document("metadata.category", "returns"));
         assertThat(andVec.get(2).toJson()).contains("\"$exists\": false");
@@ -199,7 +203,7 @@ class MongoConocimientoBusquedaRepositoryTests {
         assertThat(andVec.get(4).toJson()).contains("\"metadata.purchase_origin\"");
 
         List<Document> filtroTxt = repository.filtroDeTexto(ColeccionConocimiento.POLICY, filtros);
-        assertThat(filtroTxt).hasSize(5);
+        assertThat(filtroTxt).hasSize(6);
         assertThat(filtroTxt.get(3).toJson()).contains("\"mustNot\"");
         assertThat(filtroTxt.get(3).toJson()).contains("\"online\", \"all\"");
     }
@@ -217,7 +221,8 @@ class MongoConocimientoBusquedaRepositoryTests {
         assertThat(vs.getString("path")).isEqualTo("policy_embedding");
         assertThat(vs.getInteger("numCandidates")).isEqualTo(200);
         assertThat(vs.getInteger("limit")).isEqualTo(4);
-        assertThat(vs.get("filter", Document.class)).isEqualTo(new Document("metadata.status", "active"));
+        assertThat(vs.get("filter", Document.class).getList("$and", Document.class)).containsExactly(
+                new Document("metadata.status", "active"), new Document("metadata.locale", "es"));
 
         List<Document> hibrida = repository.construirPipelineHibrida(
                 ColeccionConocimiento.FAQ, "envío gratis", vector, FiltrosBusqueda.VACIO, 5
@@ -287,5 +292,29 @@ class MongoConocimientoBusquedaRepositoryTests {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new FiltrosBusqueda(null, null, null, null, "mercado_gris"))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void idInternoEnDetalleYRefuerzoHibridoNoSeExponeEnCitas() {
+        var anterior = LocaleContextHolder.getLocaleContext();
+        try {
+            LocaleContextHolder.setLocale(Locale.US);
+            var query = ArgumentCaptor.forClass(org.springframework.data.mongodb.core.query.Query.class);
+            Document seccion = new Document("_id", "POL-DEVO-001#2@en").append("content", "Name\nTitle\nBody")
+                    .append("metadata", new Document("locale", "en").append("policy_id", "POL-DEVO-001")
+                            .append("section_number", 2).append("status", "active"));
+            when(mongoTemplate.findOne(query.capture(), eq(Document.class), eq("policy"))).thenReturn(seccion);
+            var resultado = repository.buscarPoliticaPorId("POL-DEVO-001#2").orElseThrow();
+            assertThat(query.getValue().getQueryObject()).containsEntry("_id", "POL-DEVO-001#2@en")
+                    .containsEntry("metadata.locale", "en");
+            assertThat(resultado.id()).isEqualTo("POL-DEVO-001#2");
+            assertThat(resultado.claveDom()).isEqualTo("POL-DEVO-001-2");
+            assertThat(repository.buscarPoliticaPorId("POL-DEVO-001#2@en")).isEmpty();
+            var hibrida = repository.construirPipelineHibrida(ColeccionConocimiento.POLICY,
+                    "POL-DEVO-001#2", List.of(1.0), FiltrosBusqueda.VACIO, 5);
+            assertThat(hibrida.get(1).toJson()).contains("POL-DEVO-001#2@en");
+        } finally {
+            LocaleContextHolder.setLocaleContext(anterior);
+        }
     }
 }

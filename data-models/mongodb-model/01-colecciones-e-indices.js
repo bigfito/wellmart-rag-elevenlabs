@@ -57,13 +57,16 @@ const vector = {
 
 // ---------------------------------------------------------------- faq
 
+// El ID físico y el idioma deben corresponder al mismo identificador de negocio.
+const sufijo = { $cond: [{ $eq: ["$metadata.locale", "en"] }, "@en", ""] };
 const validadorFaq = {
+  $expr: { $eq: ["$_id", { $concat: ["$metadata.faq_id", sufijo] }] },
   $jsonSchema: {
     bsonType: "object",
     required: AUTO_EMBED ? ["_id", "content", "metadata"] : ["_id", "content", "metadata", "faq_embedding"],
     additionalProperties: false,
     properties: {
-      _id: { bsonType: "string", pattern: "^FAQ-(PROD|COMP|DEVO|DESC|FIDE)-[0-9]{3}$" },
+      _id: { bsonType: "string", pattern: "^FAQ-(PROD|COMP|DEVO|DESC|FIDE)-[0-9]{3}(@en)?$" },
       content: { bsonType: "string", minLength: 1 },
       faq_embedding: vector,
       metadata: {
@@ -87,7 +90,7 @@ const validadorFaq = {
           keywords: listaDeTextos,
           source: texto,
           source_refs: listaDeTextos,
-          locale: { enum: ["es"] },
+          locale: { enum: ["es", "en"] },
           is_time_sensitive: { bsonType: "bool" },
           last_verified: { bsonType: "string", pattern: FECHA },
           status: { enum: ["activo", "revisión", "obsoleto"] },
@@ -105,12 +108,15 @@ const validadorFaq = {
 // ---------------------------------------------------------------- policy
 
 const validadorPolicy = {
+  $expr: { $eq: ["$_id", { $concat: [
+    "$metadata.policy_id", "#", { $toString: "$metadata.section_number" }, sufijo,
+  ] }] },
   $jsonSchema: {
     bsonType: "object",
     required: AUTO_EMBED ? ["_id", "content", "metadata"] : ["_id", "content", "metadata", "policy_embedding"],
     additionalProperties: false,
     properties: {
-      _id: { bsonType: "string", pattern: "^POL-[A-Z]{3,4}-[0-9]{3}#[0-9]+$" },
+      _id: { bsonType: "string", pattern: "^POL-[A-Z]{3,4}-[0-9]{3}#([1-9][0-9]*)(@en)?$" },
       content: { bsonType: "string", minLength: 1 },
       policy_embedding: vector,
       metadata: {
@@ -129,7 +135,7 @@ const validadorPolicy = {
           category: { enum: CATEGORIAS_DE_POLITICA },
           subcategory: texto,
           market: { enum: ["global"] },
-          locale: { enum: ["es"] },
+          locale: { enum: ["es", "en"] },
           channel: { enum: ["online", "store", "all"] },
           customer_type: texto,
           purchase_origin: { enum: ["online", "store", "authorized_seller"] },
@@ -168,6 +174,7 @@ const vectorFaq = {
   fields: [
     campoVectorial("faq_embedding"),
     { type: "filter", path: "metadata.status" },
+    { type: "filter", path: "metadata.locale" },
     { type: "filter", path: "metadata.category" },
     { type: "filter", path: "metadata.product_name" },
   ],
@@ -177,6 +184,7 @@ const vectorPolicy = {
   fields: [
     campoVectorial("policy_embedding"),
     { type: "filter", path: "metadata.status" },
+    { type: "filter", path: "metadata.locale" },
     { type: "filter", path: "metadata.category" },
     { type: "filter", path: "metadata.product_category" },
     { type: "filter", path: "metadata.channel" },
@@ -184,7 +192,14 @@ const vectorPolicy = {
   ],
 };
 
-// Texto en español: "devoluciones" encuentra "devolución". Los campos "token"
+// La ruta normal conserva el análisis ES. { value: ruta, multi: "en" } selecciona EN.
+const bilingue = {
+  type: "string",
+  analyzer: "lucene.spanish",
+  multi: { en: { type: "string", analyzer: "lucene.english", searchAnalyzer: "lucene.english" } },
+};
+
+// Los campos "token"
 // son valores exactos, para filtrar y para buscar un identificador completo.
 // En policy, section_number permite encontrar una sección exacta: "POL-DEVO-002#5".
 const textoFaq = {
@@ -193,12 +208,16 @@ const textoFaq = {
   mappings: {
     dynamic: false,
     fields: {
-      content: { type: "string" },
+      content: bilingue,
       metadata: {
         type: "document",
         fields: {
-          conditions: { type: "string" },
-          keywords: { type: "string" },
+          locale: { type: "token" },
+          question: bilingue,
+          alt_questions: bilingue,
+          answer: bilingue,
+          conditions: bilingue,
+          keywords: bilingue,
           faq_id: { type: "token" },
           status: { type: "token" },
           category: { type: "token" },
@@ -215,10 +234,13 @@ const textoPolicy = {
   mappings: {
     dynamic: false,
     fields: {
-      content: { type: "string" },
+      content: bilingue,
       metadata: {
         type: "document",
         fields: {
+          locale: { type: "token" },
+          policy_name: bilingue,
+          section_title: bilingue,
           policy_id: { type: "token" },
           section_number: { type: "number" },
           status: { type: "token" },
@@ -236,23 +258,24 @@ const colecciones = [
   {
     nombre: "faq", validador: validadorFaq,
     indices: [
+      { key: { "metadata.faq_id": 1, "metadata.locale": 1 }, name: "faq_id_idioma", unique: true },
       { key: { "metadata.status": 1, "metadata.category": 1 }, name: "faq_estado_categoria" },
       { key: { "metadata.source_refs": 1 }, name: "faq_fuentes" },
     ],
     busqueda: [
       { name: "faq_vector_index", type: "vectorSearch", definition: vectorFaq },
-      { name: "faq_text_index", type: "search", definition: textoFaq },
+      { name: "faq_search_index", type: "search", definition: textoFaq },
     ],
   },
   {
     nombre: "policy", validador: validadorPolicy,
     indices: [
-      { key: { "metadata.policy_id": 1, "metadata.section_number": 1 }, name: "policy_seccion_unica", unique: true },
+      { key: { "metadata.policy_id": 1, "metadata.section_number": 1, "metadata.locale": 1 }, name: "policy_seccion_idioma", unique: true },
       { key: { "metadata.status": 1, "metadata.category": 1 }, name: "policy_estado_categoria" },
     ],
     busqueda: [
       { name: "policy_vector_index", type: "vectorSearch", definition: vectorPolicy },
-      { name: "policy_text_index", type: "search", definition: textoPolicy },
+      { name: "policy_search_index", type: "search", definition: textoPolicy },
     ],
   },
 ];
@@ -281,16 +304,48 @@ function indicesPendientes(nombre, indices, existentes) {
   });
 }
 
+// Se migra únicamente el contrato monolingüe conocido del mismo modo vectorial.
+// Las comprobaciones de ambas colecciones terminan antes de cambiar la primera.
+function validadorAnterior(nombre, validador) {
+  const esquema = JSON.parse(JSON.stringify(validador.$jsonSchema));
+  esquema.properties.metadata.properties.locale.enum = ["es"];
+  esquema.properties._id.pattern = nombre === "faq"
+    ? "^FAQ-(PROD|COMP|DEVO|DESC|FIDE)-[0-9]{3}$" : "^POL-[A-Z]{3,4}-[0-9]{3}#[0-9]+$";
+  return { $jsonSchema: esquema };
+}
+
+function textoAnterior(nombre, definicion) {
+  const copia = JSON.parse(JSON.stringify(definicion));
+  const campos = copia.mappings.fields;
+  campos.content = { type: "string" };
+  const meta = campos.metadata.fields;
+  for (const k of ["locale", "question", "alt_questions", "answer", "policy_name", "section_title"]) delete meta[k];
+  if (nombre === "faq") {
+    meta.conditions = { type: "string" };
+    meta.keywords = { type: "string" };
+  }
+  return copia;
+}
+
 function indicesBusquedaPendientes(nombre, busqueda, existentes) {
-  return busqueda.filter((indice) => {
+  const pendientes = [];
+  for (const indice of busqueda) {
     const actual = existentes.find((i) => i.name === indice.name);
-    if (!actual) return true;
-    if (actual.status === "FAILED" || actual.status === "DELETING" || (actual.type && actual.type !== indice.type)
-        || !mismaDefinicion(actual.latestDefinition, indice.definition)) {
-      throw new Error("Índice de búsqueda incompatible en " + nombre + ": " + indice.name);
+    if (!actual) {
+      pendientes.push(indice);
+      continue;
     }
-    return false;
-  });
+    const compatible = !["FAILED", "DELETING"].includes(actual.status) && (!actual.type || actual.type === indice.type);
+    if (compatible && mismaDefinicion(actual.latestDefinition, indice.definition)) continue;
+    if (compatible && indice.type === "vectorSearch" && mismaDefinicion(actual.latestDefinition, {
+      fields: indice.definition.fields.filter((f) => f.path !== "metadata.locale"),
+    })) {
+      pendientes.push({ ...indice, actualizar: true });
+      continue;
+    }
+    throw new Error("Índice de búsqueda incompatible en " + nombre + ": " + indice.name);
+  }
+  return pendientes;
 }
 
 function cambiosPendientes(modelo) {
@@ -298,19 +353,33 @@ function cambiosPendientes(modelo) {
   const info = base.getCollectionInfos({ name: nombre })[0];
   if (!info) return { ...modelo, crear: true };
   const opciones = info.options;
-  if (info.type !== "collection" || opciones.capped || opciones.collation || !mismaDefinicion(opciones.validator, validador)
+  const migrar = mismaDefinicion(opciones.validator, validadorAnterior(nombre, validador));
+  if (info.type !== "collection" || opciones.capped || opciones.collation || (!migrar && !mismaDefinicion(opciones.validator, validador))
       || (opciones.validationLevel ?? "strict") !== "strict" || (opciones.validationAction ?? "error") !== "error") {
     throw new Error("Colección incompatible en " + NOMBRE_BASE + "." + nombre + ". Revisa el validador y el modo vectorial.");
   }
   const coleccion = base.getCollection(nombre);
+  const normales = coleccion.getIndexes();
+  const buscadores = coleccion.getSearchIndexes();
+  const anterior = nombre === "policy" && normales.find((i) => i.name === "policy_seccion_unica");
+  if (anterior) {
+    indicesPendientes(nombre, [{
+      key: { "metadata.policy_id": 1, "metadata.section_number": 1 }, name: anterior.name, unique: true,
+    }], normales);
+  }
+  const textoViejo = buscadores.find((i) => i.name === nombre + "_text_index" && i.status !== "DELETING");
+  if (textoViejo && !mismaDefinicion(textoViejo.latestDefinition,
+      textoAnterior(nombre, busqueda.find((i) => i.type === "search").definition))) {
+    throw new Error("Índice de texto anterior incompatible en " + nombre);
+  }
   return {
-    nombre,
-    indices: indicesPendientes(nombre, indices, coleccion.getIndexes()),
-    busqueda: indicesBusquedaPendientes(nombre, busqueda, coleccion.getSearchIndexes()),
+    nombre, migrar, validador, anterior, textoViejo,
+    indices: indicesPendientes(nombre, indices, normales),
+    busqueda: indicesBusquedaPendientes(nombre, busqueda, buscadores),
   };
 }
 
-function asegurarColeccion({ nombre, crear, validador, indices, busqueda }) {
+function asegurarColeccion({ nombre, crear, migrar, validador, anterior, indices, busqueda }) {
   if (crear) {
     base.createCollection(nombre, { validator: validador, validationLevel: "strict", validationAction: "error" });
   }
@@ -318,8 +387,15 @@ function asegurarColeccion({ nombre, crear, validador, indices, busqueda }) {
   for (const { key, ...opciones } of indices) {
     coleccion.createIndex(key, opciones);
   }
+  // Primero asegurar la unicidad ampliada, incluso tras una ejecución interrumpida.
+  if (migrar) {
+    const resultado = base.runCommand({ collMod: nombre, validator: validador });
+    if (!resultado.ok) throw new Error("No se pudo actualizar el validador de " + nombre);
+  }
+  if (anterior) coleccion.dropIndex(anterior.name);
   for (const indice of busqueda) {
-    coleccion.createSearchIndex(indice.name, indice.type, indice.definition);
+    if (indice.actualizar) coleccion.updateSearchIndex(indice.name, indice.definition);
+    else coleccion.createSearchIndex(indice.name, indice.type, indice.definition);
   }
 }
 
@@ -334,10 +410,10 @@ function esperarIndices(segundos) {
     let listos = true;
     for (const { nombre, busqueda } of colecciones) {
       const indices = base.getCollection(nombre).getSearchIndexes();
-      for (const { name } of busqueda) {
+      for (const { name, definition } of busqueda) {
         const actual = indices.find((x) => x.name === name);
         if (actual?.status === "FAILED") throw new Error("Falló la creación del índice " + name);
-        if (!actual?.queryable || actual.status !== "READY") listos = false;
+        if (!actual?.queryable || actual.status !== "READY" || !mismaDefinicion(actual.latestDefinition, definition)) listos = false;
       }
     }
     if (listos) return true;
@@ -347,6 +423,11 @@ function esperarIndices(segundos) {
 }
 
 const listos = esperarIndices(180);
+if (listos) {
+  for (const { nombre, textoViejo } of pendientes) {
+    if (textoViejo) base.getCollection(nombre).dropSearchIndex(textoViejo.name);
+  }
+}
 print("Base: " + NOMBRE_BASE);
 print("Colecciones: " + base.getCollectionNames().filter((n) => ["faq", "policy"].includes(n)).sort().join(", "));
 print("Índices de búsqueda consultables: " + (listos ? "sí" : "todavía no; vuelve a revisar con getSearchIndexes()"));

@@ -7,8 +7,10 @@ import java.util.regex.Pattern;
 import cloud.bigfito.rag.config.WellmartConfig;
 import cloud.bigfito.rag.repository.busqueda.MongoConocimientoBusquedaRepository;
 import cloud.bigfito.rag.repository.catalogo.MongoCatalogoFaqRepository;
+import cloud.bigfito.rag.repository.catalogo.MongoCatalogoPoliticaRepository;
 import cloud.bigfito.rag.service.busqueda.BusquedaConocimientoService;
 import cloud.bigfito.rag.service.catalogo.CatalogoFaqService;
+import cloud.bigfito.rag.service.catalogo.CatalogoPoliticaService;
 import cloud.bigfito.rag.service.embeddings.EmbeddingsService;
 import com.mongodb.MongoTimeoutException;
 import org.bson.Document;
@@ -37,9 +39,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** RF-49. Interrumpe el acceso en MongoTemplate y sigue el enlace de la plantilla con los servicios reales. */
-@WebMvcTest(FaqsController.class)
+@WebMvcTest({FaqsController.class, PoliticasController.class})
 @ActiveProfiles("atlas")
 @Import({WellmartConfig.class, CatalogoFaqService.class, BusquedaConocimientoService.class,
+        MongoCatalogoPoliticaRepository.class, CatalogoPoliticaService.class,
         MongoCatalogoFaqRepository.class, MongoConocimientoBusquedaRepository.class})
 class RecuperacionAtlasPantallaTests {
 
@@ -59,7 +62,7 @@ class RecuperacionAtlasPantallaTests {
     @WithMockUser
     void reintentarTrasUnaInterrupcionDeAtlasRepiteLaConsultaSemanticaYRecuperaLaFaq() throws Exception {
         Document coincidencia = new Document("_id", ID).append("score", 0.86)
-                .append("metadata", new Document("status", "activo").append("answer", "Presenta tu comprobante."));
+                .append("metadata", new Document("status", "activo").append("locale", "es").append("answer", "Presenta tu comprobante."));
         Document ficha = new Document("_id", ID).append("pregunta", "¿Cómo solicito una devolución?")
                 .append("estado", "activo").append("categoria", "returns").append("tamano", 42);
         when(mongo.aggregate(any(Aggregation.class), eq("faq"), eq(Document.class)))
@@ -92,8 +95,39 @@ class RecuperacionAtlasPantallaTests {
         assertThat(etapas.get(1)).isEqualTo(etapas.getFirst());
         Document vector = etapas.getFirst().getFirst().get("$vectorSearch", Document.class);
         assertThat(vector).containsEntry("query", new Document("text", CONSULTA)).doesNotContainKey("queryVector");
-        assertThat(etapas.get(2).getFirst()).containsEntry("$match", new Document("_id", new Document("$in", List.of(ID))));
+        assertThat(etapas.get(2).getFirst()).containsEntry("$match", new Document("metadata.locale", "es")
+                .append("metadata.faq_id", new Document("$in", List.of(ID))));
         verifyNoInteractions(embeddings);
+    }
+
+    @Test
+    @WithMockUser
+    void lasRutasPublicasSinSufijoSeleccionanElDetalleInglesYConservanLosEnlaces() throws Exception {
+        String politica = "POL-DEVO-001";
+        Document faq = new Document("_id", ID).append("pregunta", "How do I return an item?")
+                .append("respuesta", "Bring your receipt.").append("estado", "activo").append("idioma", "en")
+                .append("fuentes", List.of(politica + "#1")).append("categoria", "returns");
+        Document meta = new Document("policy_id", politica).append("section_number", 1).append("locale", "en")
+                .append("section_title", "Scope").append("policy_name", "Return window").append("status", "active")
+                .append("category", "returns").append("related_faq_ids", List.of(ID));
+        when(mongo.aggregate(any(Aggregation.class), eq("faq"), eq(Document.class))).thenReturn(resultado(faq));
+        when(mongo.aggregate(any(Aggregation.class), eq("policy"), eq(Document.class))).thenReturn(resultado(
+                new Document("_id", politica + "#1@en").append("metadata", meta).append("content", "Return within 30 days.")));
+
+        String faqHtml = mvc.perform(get("/faqs/" + ID).header("Accept-Language", "en-US"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String politicaHtml = mvc.perform(get("/politicas/" + politica).header("Accept-Language", "en-US"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(faqHtml).contains("Bring your receipt.", "/politicas/" + politica).doesNotContain("@en", "%40en");
+        assertThat(politicaHtml).contains("Return window", "/faqs/" + ID).doesNotContain("@en", "%40en");
+
+        for (String coleccion : List.of("faq", "policy")) {
+            var captor = ArgumentCaptor.forClass(Aggregation.class);
+            verify(mongo).aggregate(captor.capture(), eq(coleccion), eq(Document.class));
+            var primera = captor.getValue().toPipeline(Aggregation.DEFAULT_CONTEXT).getFirst();
+            assertThat(primera.get("$match", Document.class)).containsEntry("metadata.locale", "en")
+                    .containsEntry("metadata." + coleccion + "_id", coleccion.equals("faq") ? ID : politica);
+        }
     }
 
     private static AggregationResults<Document> resultado(Document documento) {

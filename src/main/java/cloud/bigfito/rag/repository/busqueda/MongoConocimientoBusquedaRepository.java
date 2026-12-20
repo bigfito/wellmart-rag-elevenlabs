@@ -9,6 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import cloud.bigfito.rag.config.busqueda.BusquedaProperties;
+import cloud.bigfito.rag.model.Mensajes;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.FiltrosBusqueda;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
@@ -21,6 +22,8 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationOperation;
 import org.springframework.data.mongodb.core.aggregation.AggregationResults;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -129,7 +132,12 @@ public class MongoConocimientoBusquedaRepository implements ConocimientoBusqueda
 
     @Override
     public Optional<ResultadoFuente> buscarPoliticaPorId(String id) {
-        Document doc = mongoTemplate.findById(id, Document.class, ColeccionConocimiento.POLICY.nombreColeccion());
+        if (id == null || !PATRON_SECCION_POLITICA.matcher(id).matches()) {
+            return Optional.empty();
+        }
+        Query consulta = Query.query(Criteria.where("_id").is(idFisico(id)).and("metadata.locale").is(idioma()));
+        consulta.fields().exclude(ColeccionConocimiento.POLICY.rutaVector());
+        Document doc = mongoTemplate.findOne(consulta, Document.class, ColeccionConocimiento.POLICY.nombreColeccion());
         if (doc == null) {
             return Optional.empty();
         }
@@ -261,13 +269,21 @@ public class MongoConocimientoBusquedaRepository implements ConocimientoBusqueda
         );
     }
 
+    private static String idioma() {
+        return Mensajes.idioma().getLanguage();
+    }
+
+    private static String idFisico(String id) {
+        return "en".equals(idioma()) ? id + "@en" : id;
+    }
+
     private static Optional<Document> coincidenciaExacta(ColeccionConocimiento coleccion, String consulta) {
         String codigo = consulta.strip().toUpperCase(Locale.ROOT);
         if (coleccion == ColeccionConocimiento.POLICY) {
             Matcher seccion = PATRON_SECCION_POLITICA.matcher(codigo);
             if (esSeccionValida(seccion)) {
                 String id = seccion.group(1) + "#" + seccion.group(2);
-                return Optional.of(new Document("$eq", List.of("$_id", id)));
+                return Optional.of(new Document("$eq", List.of("$_id", idFisico(id))));
             }
             if (!IdentificadorPolitica.esValido(codigo)) {
                 return Optional.empty();
@@ -314,7 +330,8 @@ public class MongoConocimientoBusquedaRepository implements ConocimientoBusqueda
                 )));
             }
         }
-        return condiciones.size() == 1 ? condiciones.getFirst() : new Document("$and", condiciones);
+        condiciones.add(new Document("metadata.locale", idioma()));
+        return new Document("$and", condiciones);
     }
 
     List<Document> filtroDeTexto(ColeccionConocimiento coleccion, FiltrosBusqueda filtros) {
@@ -350,6 +367,7 @@ public class MongoConocimientoBusquedaRepository implements ConocimientoBusqueda
                 condiciones.add(valorOAusente("metadata.purchase_origin", f.purchaseOrigin()));
             }
         }
+        condiciones.add(new Document("equals", new Document("path", "metadata.locale").append("value", idioma())));
         return condiciones;
     }
 
@@ -364,6 +382,14 @@ public class MongoConocimientoBusquedaRepository implements ConocimientoBusqueda
                 .append("minimumShouldMatch", 1));
     }
 
+    private static List<?> rutasTexto(ColeccionConocimiento coleccion) {
+        if ("en".equals(idioma())) {
+            return coleccion.rutasTexto().stream()
+                    .map(ruta -> new Document("value", ruta).append("multi", "en")).toList();
+        }
+        return coleccion.rutasTexto();
+    }
+
     private Document etapaTexto(ColeccionConocimiento coleccion, String consulta, FiltrosBusqueda filtros) {
         String escrito = consulta.strip().toUpperCase(Locale.ROOT);
         Matcher seccion = PATRON_SECCION_POLITICA.matcher(escrito);
@@ -371,13 +397,13 @@ public class MongoConocimientoBusquedaRepository implements ConocimientoBusqueda
 
         List<Document> should = new ArrayList<>();
         should.add(new Document("text",
-                new Document("query", consulta).append("path", coleccion.rutasTexto())));
+                new Document("query", consulta).append("path", rutasTexto(coleccion))));
         should.add(new Document("equals", new Document()
                 .append("path", coleccion.campoIdentificador())
                 .append("value", esSeccion ? seccion.group(1) : escrito)
                 .append("score", new Document("boost", new Document("value", 10)))));
 
-        if (coleccion == ColeccionConocimiento.POLICY && !esSeccion) {
+        if (coleccion == ColeccionConocimiento.POLICY && !esSeccion && "es".equals(idioma())) {
             reforzarVariantes(consulta, should);
         }
 
@@ -510,7 +536,11 @@ public class MongoConocimientoBusquedaRepository implements ConocimientoBusqueda
             int posicionInicial,
             boolean incluirOrigenHibrido
     ) {
+        // Las citas, anclas y enlaces siempre usan el ID público.
         String id = doc.getString("_id");
+        if (id != null && id.endsWith("@en")) {
+            id = id.substring(0, id.length() - 3);
+        }
         String content = doc.getString("content");
         double puntaje = extraerDecimal(doc, "score", 0.0d);
         Document meta = doc.get("metadata", Document.class);
