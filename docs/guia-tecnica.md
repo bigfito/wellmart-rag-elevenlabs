@@ -150,6 +150,7 @@ This is a design assumption. Moving orders to MongoDB as an operational data lay
 ├── 📦 data-backup/            snapshots verificados (PostgreSQL y MongoDB) y guía de migración a Atlas
 ├── 📚 knowledge-base/         hechos, textos fuente y generador del corpus
 ├── 🧪 frontend-mockups/       maquetas estáticas versionadas (v1/ y v2/)
+├── 🧪 e2e-agent/              portable frontend v2 E2E suite (M1–M8)
 ├── ☁ migration/              plan, herramientas, pruebas y resultados de la migración a Atlas
 ├── 🎨 branding/               guía de imagen corporativa
 ├── ☕ src/                    aplicación rag-mongodb-atlas-11labs
@@ -164,6 +165,7 @@ This is a design assumption. Moving orders to MongoDB as an operational data lay
 | 🥬 [`data-models/mongodb-model/`](../data-models/mongodb-model/) | Collections, validators, indexes, queries, and tests for the [knowledge base](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md), [memory](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md), and [operators](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md) |
 | 📦 [`data-backup/`](../data-backup/README.md) | Verified snapshots for PostgreSQL 18 and MongoDB Community, restore guides, and the [beginner Atlas migration guide](../data-backup/ATLAS-MIGRATION-GUIDE.md) |
 | 🧪 [`frontend-mockups/`](../frontend-mockups/README.md) | Versioned static screen catalog (`v1/` and `v2/`). The application uses the v2 frontend integrated in `src/main/resources/` |
+| 🧪 [`e2e-agent/`](../e2e-agent/README.md) | Portable E2E suite with a real browser (`M1`–`M8`). The [preparer](../e2e-agent/scripts/preparar-corrida.mjs) expands 249 cases in `--sin-llm` or 269 in `--completo`. The [skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) runs from Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio |
 | 📚 [`knowledge-base/`](../knowledge-base/README.md) | [Fact sheet](../knowledge-base/hechos-wellmart.md), product sheets, source texts, and scripts that generate and verify the PDFs |
 | 🎨 [`branding/`](../branding/) | [BRANDING.md](../branding/BRANDING.md) covers colors, typography, components, and CSS variables |
 | ☕ [`src/main/resources/`](../src/main/resources/) | Shared configuration, `atlas` and `local` profiles, 55 PDFs in `policies/`, and 5 PDFs in `faqs/` |
@@ -1135,6 +1137,8 @@ These commands preserve the lab's reference suites. See the [CI workflow](../.gi
    docker compose up -d --wait mongod mongot postgres fechas embeddings
    .\mvnw.cmd verify -Pintegracion
    ```
+
+5. **Frontend v2 E2E.** The portable suite in [`e2e-agent/`](../e2e-agent/README.md) covers modules `M1`–`M8` with a real browser. Node.js 24 extracts the dataset, prepares the plan, and consolidates the evidence. The agent performs the interface actions. The preparer expands **249** cases in `--sin-llm` or **269** in `--completo`. The [portable skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) can drive the same run from Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio. Startup, coverage, and the local connection without an LLM are documented in that guide.
 
 ## 📋 Project status
 

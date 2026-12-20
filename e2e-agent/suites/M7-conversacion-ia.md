@@ -4,7 +4,7 @@ Usar una sesión de laboratorio, sin cliente ni hilo previo. Ejecutar los ocho c
 
 ## Interfaz y modo --sin-llm
 
-Costo de generación de **$0** con el [servicio local](../README.md#conexión-local-sin-llm). En v2 Conectar genera un saludo y Desconectar puede generar despedida y resumen. Sin confirmación de que la instancia está aislada del proveedor, comprobar solo el estado desconectado y las pestañas. Marcar BLOQUEADA la secuencia que requiera conexión. Nunca enviar una consulta con contenido en este modo.
+Costo de generación de **$0** con el [servicio local](../README.es.md#conexión-local-sin-llm). En v2 Conectar genera un saludo y Desconectar puede generar despedida y resumen. Sin confirmación de que la instancia está aislada del proveedor, comprobar solo el estado desconectado y las pestañas. Marcar BLOQUEADA la secuencia que requiera conexión. Nunca enviar una consulta con contenido en este modo.
 
 Por cada `V` de `1440x900` y `390x844` fijar el viewport en píxeles CSS y ejecutar en orden. Comprobar que el carril, el chat y los controles no se solapan ni fuerzan desplazamiento horizontal del documento. Conservar una captura por ID.
 

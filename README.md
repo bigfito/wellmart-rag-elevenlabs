@@ -8,7 +8,7 @@
 
 Wellmart ROC (Retail Operations Copilot) helps support staff at a fictional retailer check the policy and the order. **Adolfo Orozco chose PostgreSQL for orders (D1)**. The application restricts each lookup to the customer in the session. MongoDB supplies the current policy. On synthetic data, **30/30 cases passed** after the judge reassessed the original answers once.
 
-[Case study](docs/case-study.md) · [Wiki (Non-technical guide)](https://github.com/bigfito/rag-mongodb-atlas-11labs/wiki) · [Executive demo](guided-demo/demos.md#video-1--executive-demo-117-s) · [Technical demo](guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s) · [Quick start](#quick-start) · [Language ES / EN](#language-es--en)
+[Case study](docs/case-study.md) · [Wiki (Non-technical guide)](https://github.com/bigfito/rag-mongodb-atlas-11labs/wiki) · [Executive demo](guided-demo/demos.md#video-1--executive-demo-117-s) · [Technical demo](guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s) · [Quick start](#quick-start) · [Language ES / EN](#language-es--en) · [E2E tests](e2e-agent/README.md)
 
 [Interactive architecture (Spanish)](docs/wellmart-roc-architecture.html) · [Technical guide](docs/guia-tecnica.md) · [Test results](docs/guia-tecnica.md#-test-results) · [Database snapshots](data-backup/README.md) · [UI mockups](frontend-mockups/README.md) · [Atlas setup](docs/guia-tecnica.md#setting-up-atlas-m10-from-scratch)
 
@@ -60,6 +60,18 @@ Text and vector search bring back current policies and FAQs. The operator can op
 - [Top 3 retrieval](docs/guia-tecnica.md#retrieval-by-profile) on 19 questions. Text and semantic search found the expected sources in 14/19 and 17/19 on both profiles. Hybrid search reached 19/19 on Community and 18/19 on Atlas.
 - **Answer quality** · [30/30 evaluated and passed](docs/guia-tecnica.md#current-evaluation), 29/30 strict, 9/9 critical (Q22–Q30), 0 outdated citations and 5/5 independent reviews. Separate conversation checks (23a–23e) passed 5/5. Total LLM spend including the conversation and rejudging was 6.057800 USD.
 
+## Current verified state on `main`
+
+The historical `v1.3.0` cut remains in [docs/auditoria-documental/v1.3.0/](docs/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). The figures below belong to branch `main` at commit `78a47be`. No new release tag is claimed.
+
+- **Java.** Surefire ran **1,305** tests in **103** classes, with 0 failures, 0 errors, and 0 skipped.
+- **Node/JS.** **370** cases in **17** files (`200` Linux + `170` Windows). The **21** self-tests in `e2e-agent/scripts` are part of that inventory and also pass 21/21 when run alone.
+- **PowerShell.** **133** contract checks with test doubles.
+- **Python corpus.** **13** tests and ES↔EN parity of **87/87** FAQs and **55/55** policies (**227/227** sections).
+- **E2E suite.** [M1–M8](e2e-agent/README.md) ran in a real browser. M8 closed **21/21** in `--sin-llm` and **26/26** in `--completo` with the configured model `claude-opus-5-5` (Claude Opus 5.5). The preparer expands 249 cases in `--sin-llm` and 269 in `--completo`.
+
+The [portable skill](.agents/skills/wellmart-e2e-browser/SKILL.md) can drive the same run from Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio.
+
 ## Language ES / EN
 
 The interface, catalogs, copilot, and corpus run in Spanish or English.
@@ -79,7 +91,7 @@ Use Java 25, Docker Compose and PostgreSQL 18. Start at the repository root with
 - <a name="mongodb-atlas--entorno-operativo"></a>**Atlas** is the default. [Prepare an empty M10](docs/guia-tecnica.md#setting-up-atlas-m10-from-scratch), [seed Atlas from the Community snapshot](data-backup/ATLAS-MIGRATION-GUIDE.md), or [start an existing installation](docs/guia-tecnica.md#mongodb-atlas--operational-environment) with its indexes, operator and read-only SQL role already in place.
 - <a name="-puesta-en-marcha"></a>**Community** uses the `local` profile. [Restore the preloaded snapshots](data-backup/README.md) (fastest), [set up a fresh lab from scratch](docs/guia-tecnica.md#-getting-started), or [resume an existing one](docs/guia-tecnica.md#mongodb-community--local-lab). Setup can replace data. Check the destination first.
 
-<a name="️-cómo-arrancar-la-aplicación"></a>[Run the tests](docs/guia-tecnica.md#-running-the-test-suites) · [Evaluation](docs/guia-tecnica.md#-evaluation) · [Limitations and precautions](docs/guia-tecnica.md#-notes-and-limitations) · [Start the application](docs/guia-tecnica.md#-starting-the-application)
+<a name="️-cómo-arrancar-la-aplicación"></a>[Run the tests](docs/guia-tecnica.md#-running-the-test-suites) · [E2E tests](e2e-agent/README.md) · [Evaluation](docs/guia-tecnica.md#-evaluation) · [Limitations and precautions](docs/guia-tecnica.md#-notes-and-limitations) · [Start the application](docs/guia-tecnica.md#-starting-the-application)
 
 On a **prepared** installation, run only the block for your profile from PowerShell. You can run the application **Dockerized** (slim Java 25 `jlink` image in `docker-compose.yml`, startup order `postgres` → `fechas` → `app`) or directly on the host with Maven:
 

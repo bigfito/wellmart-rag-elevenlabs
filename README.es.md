@@ -8,7 +8,7 @@
 
 Wellmart ROC (Retail Operations Copilot) ayuda al personal de una tienda ficticia a comprobar la política y el pedido. **Adolfo Orozco eligió PostgreSQL para los pedidos (D1)**. La aplicación limita cada consulta al cliente de la sesión. MongoDB aporta la política vigente. Con datos sintéticos, **30/30 casos aprobados** tras un único rejuicio de las respuestas originales.
 
-[Caso de estudio](docs/case-study.es.md) · [Wiki (Guía no técnica)](https://github.com/bigfito/rag-mongodb-atlas-11labs/wiki/Inicio) · [Demo ejecutiva](guided-demo/demos.es.md#pieza-1--ejecutiva-117-s) · [Demo técnica](guided-demo/demos.es.md#pieza-2--técnica-592-s--9-min-52-s) · [Arranque rápido](#arranque-rápido) · [Idioma ES / EN](#idioma-es--en)
+[Caso de estudio](docs/case-study.es.md) · [Wiki (Guía no técnica)](https://github.com/bigfito/rag-mongodb-atlas-11labs/wiki/Inicio) · [Demo ejecutiva](guided-demo/demos.es.md#pieza-1--ejecutiva-117-s) · [Demo técnica](guided-demo/demos.es.md#pieza-2--técnica-592-s--9-min-52-s) · [Arranque rápido](#arranque-rápido) · [Idioma ES / EN](#idioma-es--en) · [Pruebas E2E](e2e-agent/README.es.md)
 
 [Arquitectura interactiva](docs/wellmart-roc-architecture.html) · [Guía técnica](docs/guia-tecnica.es.md) · [Resultados de pruebas](docs/guia-tecnica.es.md#-resultados-de-pruebas) · [Snapshots de datos](data-backup/README.es.md) · [Maquetas UI](frontend-mockups/README.es.md) · [Instalación de Atlas](docs/guia-tecnica.es.md#atlas-m10-desde-cero)
 
@@ -60,6 +60,18 @@ Las búsquedas textual y vectorial recuperan políticas y preguntas frecuentes v
 - [Recuperación entre los 3 primeros](docs/guia-tecnica.es.md#recuperación-por-perfil) en 19 preguntas. Las búsquedas textual y semántica encontraron las fuentes esperadas en 14/19 y 17/19 en ambos perfiles. La híbrida alcanzó 19/19 en Community y 18/19 en Atlas.
 - **Calidad de las respuestas** · [30/30 evaluadas y aprobadas](docs/guia-tecnica.es.md#evaluación-vigente), 29/30 estrictas, 9/9 críticas (Q22–Q30), 0 citas no vigentes y 5/5 revisiones independientes. La conversación separada (23a–23e) superó 5/5 controles. El gasto total de LLM con conversación y rejuicio fue de 6,057800 USD.
 
+## Estado verificado actual en `main`
+
+El corte histórico de `v1.3.0` permanece en [docs/auditoria-documental/v1.3.0/](docs/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). Las cifras siguientes corresponden a la rama `main` en el commit `78a47be`, sin un tag de release nuevo.
+
+- **Java.** Surefire ejecutó **1 305** pruebas en **103** clases, con 0 fallos, 0 errores y 0 omitidas.
+- **Node/JS.** **370** casos en **17** archivos (`200` Linux + `170` Windows). Las **21** autopruebas de `e2e-agent/scripts` forman parte de ese inventario y también pasan 21/21 al ejecutarlas solas.
+- **PowerShell.** **133** comprobaciones de contratos con dobles.
+- **Python de corpus.** **13** pruebas y paridad ES↔EN de **87/87** FAQs y **55/55** políticas (**227/227** secciones).
+- **Suite E2E.** [M1–M8](e2e-agent/README.es.md) se ejecutó en navegador real. M8 cerró **21/21** en `--sin-llm` y **26/26** en `--completo` con el modelo configurado `claude-opus-5-5` (Claude Opus 5.5). El preparador expande 249 casos en `--sin-llm` y 269 en `--completo`.
+
+La [skill portátil](.agents/skills/wellmart-e2e-browser/SKILL.md) puede dirigir la misma corrida desde Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio.
+
 ## Idioma ES / EN
 
 La interfaz, los catálogos, el copiloto y el corpus operan en español o en inglés.
@@ -79,7 +91,7 @@ Usa Java 25, Docker Compose y PostgreSQL 18. Parte de la raíz del repositorio c
 - <a name="mongodb-atlas--entorno-operativo"></a>**Atlas** es el perfil predeterminado. [Prepara un M10 vacío](docs/guia-tecnica.es.md#atlas-m10-desde-cero), [carga Atlas desde el snapshot de Community](data-backup/ATLAS-MIGRATION-GUIDE.es.md) o [arranca una instalación existente](docs/guia-tecnica.es.md#mongodb-atlas--entorno-operativo) con los índices, el operador y el rol SQL de lectura ya configurados.
 - <a name="-puesta-en-marcha"></a>**Community** usa el perfil `local`. [Restaura los snapshots precargados](data-backup/README.es.md) (opción más rápida), [prepara un laboratorio nuevo desde cero](docs/guia-tecnica.es.md#-puesta-en-marcha) o [reanuda uno existente](docs/guia-tecnica.es.md#mongodb-community--laboratorio-local). La carga puede reemplazar datos. Confirma primero el destino.
 
-<a name="️-cómo-arrancar-la-aplicación"></a>[Ejecutar las pruebas](docs/guia-tecnica.es.md#-cómo-ejecutar-las-suites-de-pruebas) · [Evaluación](docs/guia-tecnica.es.md#-evaluación) · [Límites y precauciones](docs/guia-tecnica.es.md#-notas-y-limitaciones) · [Arrancar la aplicación](docs/guia-tecnica.es.md#-cómo-arrancar-la-aplicación)
+<a name="️-cómo-arrancar-la-aplicación"></a>[Ejecutar las pruebas](docs/guia-tecnica.es.md#-cómo-ejecutar-las-suites-de-pruebas) · [Pruebas E2E](e2e-agent/README.es.md) · [Evaluación](docs/guia-tecnica.es.md#-evaluación) · [Límites y precauciones](docs/guia-tecnica.es.md#-notas-y-limitaciones) · [Arrancar la aplicación](docs/guia-tecnica.es.md#-cómo-arrancar-la-aplicación)
 
 En una instalación **ya preparada**, ejecuta solo el bloque de tu perfil en PowerShell. Puedes correr la aplicación **dockerizada** (imagen delgada Java 25 con `jlink` en `docker-compose.yml`, orden de arranque `postgres` → `fechas` → `app`) o directamente en el equipo con Maven:
 
