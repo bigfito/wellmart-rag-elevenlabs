@@ -23,16 +23,16 @@ class ColoresChatTests {
     }
 
     @Test
-    void elInventarioSoloIncluyeLasSeisHojasProductivas() throws IOException {
+    void elInventarioSoloIncluyeLasSieteHojasProductivas() throws IOException {
         try (var archivos = Files.list(CSS)) {
             assertThat(archivos.map(p -> p.getFileName().toString()).toList())
                     .containsExactlyInAnyOrder("wellmart.css", "base.css", "conversacion.css",
-                            "paginas.css", "pedido.css", "acceso.css");
+                            "paginas.css", "pedido.css", "acceso.css", "voz.css");
         }
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"base.css", "conversacion.css", "paginas.css", "pedido.css", "acceso.css"})
+    @ValueSource(strings = {"base.css", "conversacion.css", "paginas.css", "pedido.css", "acceso.css", "voz.css"})
     void cadaHojaUsaVariablesDefinidasSinColoresLocales(String archivo) throws IOException {
         var definidas = DEFINICION.matcher(reglas("wellmart.css") + "\n" + reglas("base.css"))
                 .results().map(m -> m.group(1)).collect(Collectors.toSet());

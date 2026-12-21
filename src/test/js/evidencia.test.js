@@ -63,7 +63,10 @@ class Elemento {
     if (selector === 'button[data-memoria-cliente="true"]') return this.tagName === "BUTTON" && this.dataset.memoriaCliente === "true";
     if (selector === '[role="tab"][aria-selected="true"]') return this.getAttribute("aria-selected") === "true";
     if (selector === "[hidden]") return Boolean(this.hidden);
+    if (selector === "[data-icon]") return this.atributos.has("data-icon");
     if (selector === ".cite-inline[data-cite]") return this.classList.contains("cite-inline") && "cite" in this.dataset;
+    const citaExacta = selector.match(/^\.cite-inline\[data-cite="([^"]+)"\]$/);
+    if (citaExacta) return this.classList.contains("cite-inline") && this.dataset.cite === citaExacta[1];
     const fuente = selector.match(/^\[data-cite="([^"]+)"\]\[data-fragmento\]$/);
     if (fuente) return this.dataset.cite === fuente[1] && "fragmento" in this.dataset;
     if (selector.startsWith(".")) return this.classList.contains(selector.slice(1));
@@ -99,8 +102,13 @@ function entorno({ idioma, inicial, falta, escritorio = true, conPestanas = fals
   const chat = new Elemento("section", "", "chat-panel");
   const lateral = new Elemento("div", "lateral");
   const panel = new Elemento("div", "", "panel-evidencia");
-  body.append(chat, lateral);
+  const zonaChat = new Elemento("div", "", "chat-historial");
+  body.append(chat, zonaChat, lateral);
   lateral.append(panel);
+  const alertaVoz = new Elemento("div", "alert alert-warning voz-agente-alerta", "voz-agente-alerta");
+  alertaVoz.hidden = true;
+  alertaVoz.setAttribute("role", "alert");
+  body.append(alertaVoz);
   if (conPestanas) {
     const memoria = new Elemento("div", "", "panel-memoria");
     memoria.hidden = true;
@@ -121,6 +129,8 @@ function entorno({ idioma, inicial, falta, escritorio = true, conPestanas = fals
   if (falta) body.querySelector(falta).remove();
   if (inicial) chat.append(inicial.fila);
   const observadores = new Map();
+  const marcos = new Map();
+  let secuenciaMarco = 0;
   const eventos = {};
   class MutationObserver {
     constructor(callback) { this.callback = callback; }
@@ -139,7 +149,7 @@ function entorno({ idioma, inicial, falta, escritorio = true, conPestanas = fals
     matchMedia: () => ({ matches: escritorio, addEventListener() {} }),
     CSS: { escape: valor => valor },
     getSelection: () => "",
-    requestAnimationFrame: () => 1,
+    requestAnimationFrame: callback => { marcos.set(++secuenciaMarco, callback); return secuenciaMarco; },
     addEventListener() {}
   };
   if (idioma) {
@@ -147,7 +157,8 @@ function entorno({ idioma, inicial, falta, escritorio = true, conPestanas = fals
     window.WellmartI18n = require("./i18n")(idioma);
   }
   script.runInNewContext({ document, window, MutationObserver, ResizeObserver: class { observe() {} } });
-  return { chat, panel, body, api: window.WellmartEvidencia, observadores, eventos };
+  return { chat, panel, body, api: window.WellmartEvidencia, observadores, eventos, window,
+    ejecutarMarcos: () => { const callbacks = [...marcos.values()]; marcos.clear(); callbacks.forEach(callback => callback()); } };
 }
 
 for (const falta of ["#panel-evidencia", "#chat-panel", ".lateral"]) {
@@ -368,4 +379,128 @@ test("EN abre Customer memory sin ID y mantiene el SKU y el precio al recuperar 
   assert.doesNotMatch(panel.textContent, /Precio de lista|memoria:M1/);
   activar(eventos, inicial.boton, 1);
   assert.equal(body.querySelector("#panel-memoria").hidden, false);
+});
+
+function plano(valor) {
+  return JSON.parse(JSON.stringify(valor));
+}
+
+test("Client Tool resaltar_fuente rechaza datos incompletos sin lanzar excepciones", () => {
+  const { api } = entorno();
+  assert.deepEqual(plano(api.resaltarFuente(null)), { ok: false, error: "fuente_invalida" });
+  assert.deepEqual(plano(api.resaltarFuente({})), { ok: false, error: "fuente_invalida" });
+  assert.deepEqual(plano(api.resaltarFuente({ titulo: "Sin identificador" })), { ok: false, error: "fuente_invalida" });
+  assert.deepEqual(plano(api.resaltarFuente({ id: "   " })), { ok: false, error: "fuente_invalida" });
+  assert.deepEqual(plano(api.resaltarFuente({ extracto: " \t  " })), { ok: false, error: "fuente_invalida" });
+});
+
+test("Client Tool resaltar_fuente normaliza # y selecciona una cita existente con su hilo", () => {
+  const inicial = turno("POL-DEVO-002-5", "El plazo es de treinta días.", "treinta días");
+  const otra = turno("POL-OTRA-1", "Otra condición.", "condición");
+  const { api, chat, panel, body } = entorno({ inicial });
+  chat.append(otra.fila);
+  const resultado = api.resaltarFuente({ id: "POL-DEVO-002#5" });
+  assert.deepEqual(plano(resultado), { ok: true, id: "POL-DEVO-002#5" });
+  assert.equal(inicial.cita.getAttribute("aria-current"), "true");
+  assert.equal(otra.cita.getAttribute("aria-current"), null);
+  assert.equal(panel.querySelector("mark").textContent, "treinta días");
+  assert.equal(body.querySelector(".sr-only").textContent, "Fuente resaltada");
+});
+
+test("Client Tool resaltar_fuente pinta una fuente nueva, activa Evidencia y conserva XSS como texto", () => {
+  const { api, body, panel } = entorno({ idioma: "en", conPestanas: true });
+  body.querySelector("#tab-memoria").click();
+  const resultado = api.resaltarFuente({
+    id: "POL-DEVO-002#5", cita: "POL-DEVO-002, section 5", titulo: "Online returns",
+    seccion: "Section 5: Returns", extracto: "Thirty days. <img src=x>",
+    vigencia: "Active", verificacion: "2026-12-20 (verified)"
+  });
+  assert.deepEqual(plano(resultado), { ok: true, id: "POL-DEVO-002#5" });
+  assert.equal(body.querySelector("#tab-evidencia").getAttribute("aria-selected"), "true");
+  assert.equal(panel.hidden, false);
+  assert.match(panel.textContent, /POL-DEVO-002, section 5/);
+  assert.match(panel.textContent, /Thirty days\. <img src=x>/);
+  assert.equal(panel.querySelector("img"), null);
+  assert.equal(body.querySelector(".sr-only").textContent, "Highlighted source");
+});
+
+test("Client Tool resaltar_fuente abre el panel lateral en móvil cuando no hay cita textual", () => {
+  const { api, body, panel } = entorno({ escritorio: false, conPestanas: true });
+  assert.deepEqual(plano(api.resaltarFuente({ extracto: "Plazo documentado." })), { ok: true, id: "" });
+  assert.equal(body.querySelector(".lateral").classList.contains("is-open"), true);
+  assert.equal(body.querySelector("#abrir-lateral").getAttribute("aria-expanded"), "true");
+  assert.equal(panel.querySelector("blockquote").textContent, "Plazo documentado.");
+});
+
+test("Client Tool mostrar_producto normaliza SKU, muestra solo datos presentes y anuncia el resultado", () => {
+  const { api, panel, body } = entorno({ conPestanas: true });
+  const resultado = api.mostrarProducto({
+    sku: "  wm-cc-2401  ", nombre: "Crema Cedar", pais: "México", moneda: "MXN",
+    precioLista: 0, categoria: "Cuidado facial", tamano: "240 ml", linea: "Cedar"
+  });
+  assert.deepEqual(plano(resultado), { ok: true, referencia: "producto:WM-CC-2401" });
+  assert.match(panel.textContent, /producto:WM-CC-2401/);
+  assert.match(panel.textContent, /Crema Cedar/);
+  assert.match(panel.textContent, /Cuidado facial · 240 ml · Cedar · México · Precio de lista: 0 MXN/);
+  assert.doesNotMatch(panel.textContent, /Vigencia|Ver ficha completa/);
+  assert.equal(body.querySelector("#tab-evidencia").getAttribute("aria-selected"), "true");
+  assert.equal(body.querySelector(".sr-only").textContent, "Producto mostrado");
+  assert.deepEqual(plano(api.mostrarProducto({ sku: "   " })), { ok: false, error: "sku_requerido" });
+  assert.deepEqual(plano(api.mostrarProducto(null)), { ok: false, error: "sku_requerido" });
+});
+
+test("Client Tool mostrar_alerta_escalamiento es visible, no bloqueante y neutraliza HTML", () => {
+  const { api, body } = entorno({ idioma: "en" });
+  const alerta = body.querySelector("#voz-agente-alerta");
+  assert.deepEqual(plano(api.mostrarAlertaEscalamiento({
+    motivo: "<script>alert(1)</script>", equipo: "Customer Care", detalle: "Review the order."
+  })), { ok: true });
+  assert.equal(alerta.hidden, false);
+  assert.equal(alerta.getAttribute("role"), "alert");
+  assert.match(alerta.textContent, /An escalation alert was detected/);
+  assert.match(alerta.textContent, /<script>alert\(1\)<\/script>/);
+  assert.match(alerta.textContent, /Customer Care/);
+  assert.equal(alerta.querySelector("script"), null);
+  assert.equal(alerta.querySelector("strong").textContent,
+    "An escalation alert was detected; review the conversation before continuing.");
+});
+
+test("B-03 mostrar_producto usa List price en inglés incluso con respaldo local", () => {
+  const { api, panel } = entorno({ idioma: "en" });
+  const resultado = api.mostrarProducto({ sku: "WM-CC-2401", precioLista: "349.00", moneda: "MXN" });
+  assert.equal(resultado.ok, true);
+  assert.match(panel.textContent, /List price: 349\.00 MXN/);
+  assert.doesNotMatch(panel.textContent, /Precio de lista/);
+});
+
+test("B-04 mostrar_producto programa el borrado del hilo SVG de una cita previa", () => {
+  const inicial = turno("POL-DEVO-002-5", "El plazo es de treinta días.", "treinta días");
+  const { api, body, panel, ejecutarMarcos } = entorno({ inicial });
+  const lateral = body.querySelector(".lateral");
+  const zona = body.querySelector("#chat-historial");
+  inicial.cita.getBoundingClientRect = () => ({ top: 100, height: 20, right: 200 });
+  zona.getBoundingClientRect = () => ({ top: 0, bottom: 500 });
+  lateral.getBoundingClientRect = () => ({ top: 0, bottom: 500 });
+  const marca = panel.querySelector("mark");
+  marca.getClientRects = () => [{ top: 100, bottom: 120, height: 20 }];
+  marca.closest("blockquote").getBoundingClientRect = () => ({ left: 400 });
+  ejecutarMarcos();
+  const hilo = body.querySelector("svg");
+  assert.equal(hilo.classList.contains("es-visible"), true);
+
+  api.mostrarProducto({ sku: "WM-CC-2401", nombre: "Crema Cedar" });
+  ejecutarMarcos();
+  assert.equal(hilo.classList.contains("es-visible"), false);
+});
+
+test("M-07 hidrata un icono de escalamiento nuevo una sola vez", () => {
+  const { api, body, window } = entorno();
+  let actualizaciones = 0;
+  window.WellmartChatUI = { actualizar: () => { actualizaciones += 1; } };
+  const alerta = body.querySelector("#voz-agente-alerta");
+  api.mostrarAlertaEscalamiento({ motivo: "Primera" });
+  assert.equal(actualizaciones, 1);
+  assert.equal(alerta.querySelector("[data-icon]").getAttribute("data-icon"), "alert-triangle");
+  api.mostrarAlertaEscalamiento({ motivo: "Segunda" });
+  assert.equal(actualizaciones, 1, "reutiliza el icono ya hidratado");
 });

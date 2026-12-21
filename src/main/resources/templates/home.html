@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" th:content="#{meta.home}">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
   <title th:text="#{chat.titulo}"></title>
   <link rel="stylesheet" th:href="@{/css/wellmart.css}">
   <link rel="stylesheet" th:href="@{/css/base.css}">
   <link rel="stylesheet" th:href="@{/css/conversacion.css}">
+  <link rel="stylesheet" th:href="@{/css/voz.css}">
   <noscript>
     <style>
       body.app-chat { height: auto; overflow: auto; }
@@ -28,6 +31,7 @@
   <script th:src="@{/js/conexion-agente.js}" defer></script>
   <script th:src="@{/js/evidencia.js}" defer></script>
   <script th:src="@{/js/chat.js}" defer></script>
+  <script th:src="@{/js/agente-voz.js}" defer></script>
   <script th:src="@{/js/memoria-cliente.js}" defer></script>
 </head>
 <body class="app app-chat" data-page="fase1">
@@ -66,6 +70,22 @@
                   aria-controls="panel-lateral" aria-expanded="false" th:aria-label="#{chat.lateral}"
                   data-icon="book-2"></button>
         </header>
+
+        <section class="voz-agente" id="voz-agente" th:aria-label="#{voz.agente.titulo}"
+                 th:attr="data-sesion-url=@{/voz/agente-sesion}">
+          <div class="voz-agente-controles">
+            <button class="btn btn-secondary" type="button" id="voz-agente-iniciar" data-icon="phone"><span th:text="#{voz.agente.iniciar}"></span></button>
+            <button class="btn btn-tertiary" type="button" id="voz-agente-detener" data-icon="circle-x" hidden disabled><span th:text="#{voz.agente.detener}"></span></button>
+          </div>
+          <p class="voz-agente-estado" id="voz-agente-estado" role="status" aria-live="polite" th:text="#{voz.agente.desconectado}"></p>
+          <p class="voz-agente-aviso" id="voz-agente-aviso" hidden th:text="#{voz.agente.avisoCliente}"></p>
+          <p class="voz-agente-transcripcion" id="voz-agente-transcripcion" hidden aria-live="polite"></p>
+          <div class="alert alert-warning voz-agente-alerta" id="voz-agente-alerta" role="alert" hidden>
+            <span data-icon="alert-triangle" aria-hidden="true"></span>
+            <p th:text="#{voz.agente.alertaEscalamiento}"></p>
+          </div>
+          <p class="alert alert-info voz-agente-propuesta" id="voz-agente-propuesta" role="status" hidden th:text="#{voz.agente.propuestaPendiente}"></p>
+        </section>
 
         <div class="alert alert-warning" role="alert" id="conexion-error" th:if="${errorConexion != null}">
           <span data-icon="info-circle"></span>

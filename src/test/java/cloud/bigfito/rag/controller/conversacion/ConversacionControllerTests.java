@@ -291,7 +291,7 @@ class ConversacionControllerTests {
     void hojasDeEstiloYRecursosEstaticosCumplenLaGuiaDeMarcaEIncluyenLicencias() throws Exception {
         Path baseStatic = Path.of("src/main/resources/static");
         assertThat(baseStatic.resolve("css/wellmart.css")).isRegularFile();
-        for (String hoja : new String[]{"base.css", "conversacion.css"}) {
+        for (String hoja : new String[]{"base.css", "conversacion.css", "voz.css"}) {
             Path archivo = baseStatic.resolve("css").resolve(hoja);
             assertThat(archivo).isRegularFile();
             assertThat(COLOR_LITERAL_EN_VALOR_CSS.matcher(Files.readString(archivo)).find())
@@ -319,7 +319,7 @@ class ConversacionControllerTests {
                 .getContentAsString(StandardCharsets.UTF_8);
         var doc = Jsoup.parse(htmlRenderizado);
         assertThat(doc.select("link[rel=stylesheet]").eachAttr("href"))
-                .containsExactly("/css/wellmart.css", "/css/base.css", "/css/conversacion.css");
+                .containsExactly("/css/wellmart.css", "/css/base.css", "/css/conversacion.css", "/css/voz.css");
         assertThat(doc.select("head script[defer]").eachAttr("src"))
                 .containsSubsequence("/js/acceso.js", "/js/evidencia.js", "/js/chat.js");
         assertThat(doc.select("body.app.app-chat > .carril #app-nav")).hasSize(1);

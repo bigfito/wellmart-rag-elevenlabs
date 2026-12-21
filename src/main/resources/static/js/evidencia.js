@@ -277,9 +277,104 @@
   });
   if (document.fonts) { document.fonts.ready.then(programar); }
 
+  function activarEvidencia() {
+    var pestana = document.getElementById("tab-evidencia");
+    if (pestana && pestana.getAttribute("aria-selected") !== "true") { pestana.click(); }
+    panel.hidden = false;
+    if (!escritorio.matches && abrir && !lateral.classList.contains("is-open")) {
+      mostrarLateral(true, false);
+    }
+    lateral.scrollTop = 0;
+    programar();
+  }
+
+  function resaltarFuente(datos) {
+    var idPresente = datos && String(datos.id || "").trim().length > 0;
+    var extractoPresente = datos && String(datos.extracto || "").trim().length > 0;
+    if (!datos || typeof datos !== "object" || (!idPresente && !extractoPresente)) {
+      return { ok: false, error: "fuente_invalida" };
+    }
+    var clave = String(datos.id || "").replace(/#/g, "-");
+    var cita = hiloChat.querySelector('.cite-inline[data-cite="' + window.CSS.escape(clave) + '"]');
+    if (cita) {
+      seleccionar(cita, true);
+    } else {
+      limpiar();
+      pintarPasaje({
+        identificador: datos.cita || datos.id || "",
+        titulo: datos.titulo,
+        seccion: datos.seccion,
+        fragmento: datos.extracto || datos.citaTextual || "",
+        citaTextual: datos.citaTextual || datos.extracto || "",
+        vigencia: datos.vigencia,
+        verificacion: datos.verificacion,
+        cite: clave
+      });
+      activarEvidencia();
+    }
+    anuncio.textContent = t("voz.agente.fuenteResaltada", "Fuente resaltada");
+    return { ok: true, id: datos.id || clave };
+  }
+
+  function mostrarProducto(datos) {
+    var sku = String(datos && datos.sku || "").trim().toUpperCase();
+    if (!sku) { return { ok: false, error: "sku_requerido" }; }
+    var resumen = [];
+    ["categoria", "tamano", "linea", "pais"].forEach(function (campo) {
+      if (datos[campo] !== undefined && datos[campo] !== null && String(datos[campo]).trim()) {
+        resumen.push(String(datos[campo]).trim());
+      }
+    });
+    if (datos.precioLista !== undefined && datos.precioLista !== null && String(datos.precioLista).trim()) {
+      var respaldoPrecio = (document.documentElement?.lang || "es").toLowerCase().startsWith("en") ? "List price" : "Precio de lista";
+      var precio = t("dato.precio", respaldoPrecio) + ": " + String(datos.precioLista).trim();
+      if (datos.moneda) { precio += " " + String(datos.moneda).trim(); }
+      resumen.push(precio);
+    } else if (datos.moneda) {
+      resumen.push(String(datos.moneda).trim());
+    }
+    limpiar();
+    pintarPasaje({
+      producto: true,
+      identificador: "producto:" + sku,
+      titulo: datos.nombre || t("evidencia.producto", "Producto del catálogo"),
+      citaTextual: resumen.join(" · ")
+    });
+    activarEvidencia();
+    anuncio.textContent = t("voz.agente.productoMostrado", "Producto mostrado");
+    return { ok: true, referencia: "producto:" + sku };
+  }
+
+  function mostrarAlertaEscalamiento(datos) {
+    var alerta = document.getElementById("voz-agente-alerta");
+    if (!alerta) { return { ok: false, error: "alerta_no_disponible" }; }
+    var icono = alerta.querySelector("[data-icon]");
+    var iconoNuevo = !icono;
+    if (iconoNuevo) { icono = crear("span"); }
+    icono.setAttribute("data-icon", "alert-triangle");
+    icono.setAttribute("aria-hidden", "true");
+    var contenido = crear("div", "voz-agente-alerta-contenido");
+    contenido.append(crear("strong", "alert-title",
+      t("voz.agente.alertaEscalamiento", "Se detectó una alerta de escalamiento; revise la conversación antes de continuar.")));
+    ["motivo", "equipo", "detalle"].forEach(function (campo) {
+      if (datos && datos[campo] !== undefined && datos[campo] !== null && String(datos[campo]).trim()) {
+        contenido.append(crear("p", "", String(datos[campo]).trim()));
+      }
+    });
+    alerta.replaceChildren(icono, contenido);
+    alerta.hidden = false;
+    if (iconoNuevo && typeof window.WellmartChatUI?.actualizar === "function") {
+      window.WellmartChatUI.actualizar();
+    }
+    return { ok: true };
+  }
+
   window.WellmartEvidencia = {
     seleccionar: function (cita) { seleccionar(cita, true); },
-    sincronizar: prepararUltima
+    sincronizar: prepararUltima,
+    resaltarFuente: resaltarFuente,
+    mostrarProducto: mostrarProducto,
+    mostrarAlertaEscalamiento: mostrarAlertaEscalamiento
   };
   prepararUltima();
 })();

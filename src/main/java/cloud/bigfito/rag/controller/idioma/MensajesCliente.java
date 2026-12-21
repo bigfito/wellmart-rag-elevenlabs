@@ -28,7 +28,7 @@ public class MensajesCliente {
             cliente.ejemplo.correo cliente.ejemplo.folio cliente.ejemplo.nombre cliente.ejemplo.numero
             cliente.ejemplo.telefono cliente.folio cliente.nombre cliente.numero cliente.telefono
             copia.copiado copia.dato copia.error copia.exito copia.falla copia.noDisponible
-            estado.cancelada estado.pendiente evento.CANCELLED evento.drafting.COMPLETED
+            dato.precio estado.cancelada estado.pendiente evento.CANCELLED evento.drafting.COMPLETED
             evento.drafting.FAILED evento.drafting.RUNNING evento.knowledge_search.COMPLETED
             evento.knowledge_search.FAILED evento.knowledge_search.RUNNING
             evento.long_term_memory.COMPLETED evento.long_term_memory.FAILED
