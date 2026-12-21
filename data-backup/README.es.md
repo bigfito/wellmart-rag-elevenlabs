@@ -12,8 +12,8 @@ Este directorio guarda snapshots verificados y portables de **PostgreSQL 18.7** 
 
 | Archivo | Motor / Base | Bytes | SHA-256 | Contenido restaurado (verificado) |
 |---|---|---:|---|---|
-| `postgresql-snapshot-2022612.dump` | PostgreSQL 18.7 (`wellmart` / `retail`) | `129485` | `d42733ea8573745304bcca8527dbf77874d62530ccfa00eea8cc38c3a90a76f1` | `12` tablas (`5 773` filas), `6` vistas, `9` secuencias, `1` función trigger (`fn_devolucion_no_excede`) |
-| `mongodb-snapshot-2022612.archive.gz` | MongoDB Community 9.0.8 (`wellmart`) | `3529036` | `1e423cd3443dff09cbbd5377905a54db2f7b06070a0d0f1c92e38f6fbee89e23` | `6` colecciones (`366` docs: `faq` 87, `policy` 227, `session` 6, `session_event` 32, `customer_memory` 2, `USUARIO` 12), `20` índices ordinarios/TTL, `6/6` validadores JSON Schema |
+| `postgresql-snapshot-20261220.dump` | PostgreSQL 18.7 (`wellmart` / `retail`) | `130712` | `981822e52fbbaf123f02606ee071d5af3ea407ffa0b841a5283bb7b33ad61a79` | `12` tablas (`5 773` filas, incluye columnas bilingües `*_en`), `6` vistas (`11` columnas `*_en` en 4 vistas), `9` secuencias, `1` función trigger (`fn_devolucion_no_excede`), `56/56` reglas verificadas |
+| `mongodb-snapshot-20261220.archive.gz` | MongoDB Community 9.0.8 (`wellmart`) | `7198379` | `b5aa982db4f70aa01971b92dd3b3d60c2ffd952b521deb52f68fe4e7e62830f1` | `6` colecciones (`859` docs: `faq` 174 [87 ES / 87 EN], `policy` 454 [227 ES / 227 EN], `session` 29, `session_event` 183, `customer_memory` 7, `usuario` 12), `21` índices ordinarios/TTL, `6/6` validadores JSON Schema bilingües |
 
 ### Conteo exacto de filas en PostgreSQL (esquema `retail`)
 
@@ -32,8 +32,8 @@ Este directorio guarda snapshots verificados y portables de **PostgreSQL 18.7** 
 2. Copia el dump dentro del contenedor y restáuralo (sin sentencias de dueño ni privilegios):
 
    ```powershell
-   docker compose cp data-backup/postgresql-snapshot-2022612.dump postgres:/tmp/postgresql-snapshot-2022612.dump
-   docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner --no-privileges --exit-on-error /tmp/postgresql-snapshot-2022612.dump && rm -f /tmp/postgresql-snapshot-2022612.dump'
+   docker compose cp data-backup/postgresql-snapshot-20261220.dump postgres:/tmp/postgresql-snapshot-20261220.dump
+   docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner --no-privileges --exit-on-error /tmp/postgresql-snapshot-20261220.dump && rm -f /tmp/postgresql-snapshot-20261220.dump'
    ```
 
 3. Reaplica el rol de solo lectura del copiloto y los permisos sobre las vistas con tu contraseña elegida (ver [03-rol-solo-lectura.sql](../data-models/postgresql-model/03-rol-solo-lectura.sql)):
@@ -66,11 +66,9 @@ Este directorio guarda snapshots verificados y portables de **PostgreSQL 18.7** 
 2. Copia el archivo comprimido dentro de `mongod` y restaura la base `wellmart`:
 
    ```powershell
-   docker compose cp data-backup/mongodb-snapshot-2022612.archive.gz mongod:/tmp/mongodb-snapshot-2022612.archive.gz
-   docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mongodb-snapshot-2022612.archive.gz --nsFrom=wellmart.USUARIO --nsTo=wellmart.usuario --drop && rm -f /tmp/mongodb-snapshot-2022612.archive.gz'
+   docker compose cp data-backup/mongodb-snapshot-20261220.archive.gz mongod:/tmp/mongodb-snapshot-20261220.archive.gz
+   docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mongodb-snapshot-20261220.archive.gz --drop && rm -f /tmp/mongodb-snapshot-20261220.archive.gz'
    ```
-
-   El archivo histórico contiene `wellmart.USUARIO`. Las opciones `--nsFrom` y `--nsTo` restauran sus 12 operadores en `wellmart.usuario`. Usa una base vacía para evitar que queden las dos colecciones.
 
 3. Crea o actualiza los usuarios de privilegios mínimos (`wellmart_app`, `wellmart_alta`, `wellmart_pruebas`) con [07-usuarios-y-roles.js](../data-models/mongodb-model/07-usuarios-y-roles.js) pasando sus contraseñas solo en este comando:
 

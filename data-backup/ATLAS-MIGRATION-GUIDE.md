@@ -4,7 +4,7 @@
 
 [Snapshots overview](README.md) · [Technical guide](../docs/guia-tecnica.md) · [RF-64 Atlas migration](../docs/rf-64-mongodb-atlas.md)
 
-This guide is written for someone setting up **MongoDB Atlas** for the first time who wants to reuse the preloaded data in [`mongodb-snapshot-2022612.archive.gz`](mongodb-snapshot-2022612.archive.gz) instead of starting from an empty database.
+This guide is written for someone setting up **MongoDB Atlas** for the first time who wants to reuse the preloaded data in [`mongodb-snapshot-20261220.archive.gz`](mongodb-snapshot-20261220.archive.gz) instead of starting from an empty database.
 
 ---
 
@@ -18,12 +18,12 @@ In **MongoDB Atlas**, Wellmart ROC works differently:
 
 That is why we follow this safe **4-step sequence**:
 
-1. **Create the Atlas schema first** (6 collections, Atlas JSON Schema validators, 14 ordinary/TTL indexes, and **7 Atlas Search / Vector Search indexes** using `autoEmbed`).
+1. **Create the Atlas schema first** (6 collections, Atlas bilingual JSON Schema validators, 15 ordinary/TTL indexes, and **7 Atlas Search / Vector Search indexes** using `autoEmbed`).
 2. **Restore only the documents** from the snapshot (`--noOptionsRestore --noIndexRestore`), so Atlas keeps its own validators and indexes intact.
 3. **Remove the obsolete local vector fields** (`faq_embedding`, `policy_embedding`, `title_embedding`, `memory_embedding`) so the documents are clean and Atlas generates fresh `voyage-4` vectors.
 4. **Wait for all 7 Search / Vector Search indexes to show `READY` (`queryable: true`)**, then remove your temporary setup account.
 
-> **Alternative path:** You can also build Atlas directly from the 60 source PDFs using `knowledge-base/carga/cargar_base_conocimiento.py` (with `CARGA_EMBEDDINGS=atlas_autoembed`), or synchronize a live local database with `migration/traslado.py`. Restoring from `mongodb-snapshot-2022612.archive.gz` is faster when you just want to explore the working dataset.
+> **Alternative path:** You can also build Atlas directly from the 60 source PDFs and English corpus sources using `knowledge-base/carga/cargar_base_conocimiento.py` (with `CARGA_EMBEDDINGS=atlas_autoembed`), or synchronize a live local database with `migration/traslado.py`. Restoring from `mongodb-snapshot-20261220.archive.gz` is faster when you just want to explore the working dataset.
 
 ---
 
@@ -130,9 +130,9 @@ docker compose run --rm --no-deps --entrypoint sh `
   '
 ```
 
-*(What this creates: 6 empty collections with Atlas validators, 14 ordinary/TTL indexes, and **7 Atlas Search / Vector Search indexes**: `faq_text_index`, `faq_vector_index`, `policy_text_index`, `policy_vector_index`, `session_text_index`, `session_autoembed_index`, and `memory_autoembed_index`.)*
+*(What this creates: 6 empty collections with Atlas bilingual validators, 15 ordinary/TTL indexes, and **7 Atlas Search / Vector Search indexes**: `faq_search_index`, `faq_vector_index`, `policy_search_index`, `policy_vector_index`, `session_text_index`, `session_autoembed_index`, and `memory_autoembed_index`.)*
 
-### Step 2 — Restore the 366 Documents (Without Overwriting Atlas Options or Indexes)
+### Step 2 — Restore the 859 Documents (Without Overwriting Atlas Options or Indexes)
 
 Notice the two crucial flags: **`--noOptionsRestore --noIndexRestore`**.
 
@@ -144,8 +144,8 @@ docker compose run --rm --no-deps --entrypoint sh `
     set -eu
     mongorestore --uri="$SETUP_URI" \
       --gzip \
-      --archive=/backup/mongodb-snapshot-2022612.archive.gz \
-      --nsInclude="wellmart.*" --nsFrom=wellmart.USUARIO --nsTo=wellmart.usuario \
+      --archive=/backup/mongodb-snapshot-20261220.archive.gz \
+      --nsInclude="wellmart.*" \
       --noOptionsRestore \
       --noIndexRestore
   '

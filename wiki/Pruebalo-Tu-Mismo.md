@@ -44,7 +44,7 @@ El repositorio incluye **snapshots listos para usar** en [`data-backup/`](https:
 
 3. **Carga el snapshot de PostgreSQL 18 (5 773 filas):**
    ```powershell
-   docker compose cp data-backup/postgresql-snapshot-2022612.dump postgres:/tmp/pg.dump
+   docker compose cp data-backup/postgresql-snapshot-20261220.dump postgres:/tmp/pg.dump
    docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner --no-privileges --exit-on-error /tmp/pg.dump && rm -f /tmp/pg.dump'
 
    $env:POSTGRES_COPILOT_PASSWORD = "<misma-contraseña-que-en-.env>"
@@ -55,10 +55,10 @@ El repositorio incluye **snapshots listos para usar** en [`data-backup/`](https:
    docker compose up -d --wait fechas
    ```
 
-4. **Carga el snapshot de MongoDB Community (366 documentos), usuarios y los 7 índices de búsqueda:**
+4. **Carga el snapshot de MongoDB Community (859 documentos bilingües ES/EN), usuarios y los 7 índices de búsqueda:**
    ```powershell
-   docker compose cp data-backup/mongodb-snapshot-2022612.archive.gz mongod:/tmp/mdb.archive.gz
-   docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mdb.archive.gz --nsFrom=wellmart.USUARIO --nsTo=wellmart.usuario --drop && rm -f /tmp/mdb.archive.gz'
+   docker compose cp data-backup/mongodb-snapshot-20261220.archive.gz mongod:/tmp/mdb.archive.gz
+   docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mdb.archive.gz --drop && rm -f /tmp/mdb.archive.gz'
 
    $env:WELLMART_APP_PASSWORD = "<misma-contraseña-que-en-MONGODB_URI>"
    $env:WELLMART_ALTA_PASSWORD = "<misma-contraseña-que-en-MONGODB_ALTA_URI>"
