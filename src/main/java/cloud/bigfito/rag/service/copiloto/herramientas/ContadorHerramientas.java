@@ -9,11 +9,16 @@ public final class ContadorHerramientas {
     private final AtomicInteger intentos = new AtomicInteger();
 
     public ContadorHerramientas(int maximo) {
-        this.maximo = Math.max(1, maximo);
+        this.maximo = Math.max(0, maximo);
     }
 
     public boolean intentar() {
-        return intentos.incrementAndGet() <= maximo;
+        int intento = intentos.incrementAndGet();
+        return esIlimitado() || intento <= maximo;
+    }
+
+    public boolean esIlimitado() {
+        return maximo == 0;
     }
 
     public int maximo() {

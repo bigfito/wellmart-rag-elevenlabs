@@ -6,7 +6,7 @@
 
 1. **Elige el idioma.** Usa `ES | EN` en el inicio de sesión, en el encabezado de pantallas estrechas o en la barra lateral de escritorio. Cambiar de idioma conserva el cliente y el hilo. Los mensajes previos mantienen su idioma original.
 2. **Busca la regla.** La búsqueda híbrida combina palabras exactas y significado. Filtra preguntas frecuentes y secciones de políticas por `metadata.locale` y comprueba la vigencia. Un turno nuevo en inglés usa fuentes en inglés aunque el anterior haya sido en español.
-3. **Comprueba el pedido si hace falta.** Ante una consulta privada sin cliente seleccionado, la aplicación pide identificarlo antes de buscar o llamar a Claude. Una vez identificado, la aplicación limita la consulta de pedidos a ese cliente.
+3. **Comprueba el pedido si hace falta.** Ante una consulta privada sin cliente seleccionado, la aplicación pide identificarlo antes de buscar o llamar a Claude. Una vez identificado, la aplicación puede listar todos los pedidos de ese cliente. Por defecto, el turno permite consultas sin tope de llamadas. Un valor positivo en `wellmart.copiloto.maximo-herramientas` fija un máximo compartido.
 4. **Redacta y comprueba.** Claude Opus 5.5 recibe instrucciones específicas en español o inglés. El verificador determinista `RF-08` comprueba citas y cifras en ambos idiomas. Consulta [Seguridad, privacidad y confianza](Seguridad-Privacidad-y-Confianza.md).
 5. **Abre la evidencia.** Selecciona una frase en el **Hilo de Evidencia**. El pasaje citado aparece a un lado en escritorio o debajo en pantallas pequeñas. Un botón `producto:<SKU>` abre los detalles del producto que respaldan la respuesta.
 
@@ -18,7 +18,7 @@ La página interactiva de arquitectura está en `docs/wellmart-roc-architecture.
 
 El selector `ES | EN` envía `POST /idioma` con protección CSRF. La cookie `wellmart_lang` guarda `es` o `en` durante 30 días. Sin una cookie válida, se elige inglés si la primera preferencia de peso positivo del navegador en `Accept-Language` es `en` o `en-*`. En los demás casos se usa español.
 
-`GET /js/i18n/{es|en}.js` entrega los mensajes al navegador. Cada idioma tiene 804 claves únicas en `messages*.properties`, incluidas 35 claves `voz.*`, más 50 de validación. La [matriz de trazabilidad](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.es.md) relaciona la implementación bilingüe con sus pruebas.
+`GET /js/i18n/{es|en}.js` entrega los mensajes al navegador. Cada idioma tiene 806 claves únicas en `messages*.properties`, incluidas 37 claves `voz.*`, más 48 de validación. La [matriz de trazabilidad](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.es.md) relaciona la implementación bilingüe con sus pruebas.
 
 ## Cómo funciona la voz bilingüe
 

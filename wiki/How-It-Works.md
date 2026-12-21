@@ -6,7 +6,7 @@
 
 1. **Choose a language.** Use `ES | EN` on the login screen, in the header on narrow screens or in the desktop sidebar. Switching mid-conversation keeps the customer and thread. Past messages stay in their original language.
 2. **Find the rule.** Hybrid search combines exact words and meaning. It filters FAQs and policy sections by `metadata.locale` and checks which rules are current. A new English turn uses English sources even if the previous turn was in Spanish.
-3. **Check the order if needed.** For a private request without a selected customer, the app asks for identification before searching or calling Claude. Once identified, the application limits the order lookup to that customer.
+3. **Check the order if needed.** For a private request without a selected customer, the app asks for identification before searching or calling Claude. Once identified, the app can list all orders for that customer. Tool calls are unlimited by default. A positive `wellmart.copiloto.maximo-herramientas` sets a shared per-turn cap.
 4. **Draft and check.** Claude Opus 5.5 receives dedicated Spanish or English instructions. The deterministic `RF-08` verifier checks quotations and figures in both languages. See [Safety, Privacy, and Trust](Safety-Privacy-and-Trust.md).
 5. **Open the evidence.** Select a sentence in the **Evidence Thread**. The cited passage appears alongside it on desktop or underneath on small screens. A `producto:<SKU>` button opens the supporting product details.
 
@@ -18,7 +18,7 @@ The interactive architecture page lives at `docs/wellmart-roc-architecture.html`
 
 The `ES | EN` selector sends `POST /idioma` with CSRF protection. The `wellmart_lang` cookie stores `es` or `en` for 30 days. Without a valid cookie, the first positive browser preference in `Accept-Language` selects English if it is `en` or `en-*`. Otherwise the app uses Spanish.
 
-`GET /js/i18n/{es|en}.js` supplies browser messages. Each language has 804 unique keys in `messages*.properties`, including 35 `voz.*` keys, plus 50 validation keys. The [traceability matrix](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md) maps the bilingual implementation to its tests.
+`GET /js/i18n/{es|en}.js` supplies browser messages. Each language has 806 unique keys in `messages*.properties`, including 37 `voz.*` keys, plus 48 validation keys. The [traceability matrix](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md) maps the bilingual implementation to its tests.
 
 ## How bilingual voice works
 

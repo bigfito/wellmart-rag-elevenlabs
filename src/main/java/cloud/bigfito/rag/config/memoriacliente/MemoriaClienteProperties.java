@@ -12,7 +12,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * Propiedades tipadas de la memoria de largo plazo del cliente ({@code wellmart.memoria-cliente.*}, RF-04).
  *
- * @param maximoResultados        memorias más cercanas que se recuperan en cada turno (como máximo 5)
+ * @param maximoResultados        memorias más cercanas que se recuperan en cada turno
  * @param puntajeMinimo           puntaje de {@code $vectorSearch} por debajo del cual una memoria no se usa
  * @param mesesCaducidad          meses de vigencia de una memoria desde su último uso
  * @param longitudMaximaResumen   caracteres máximos del resumen de una conversación terminada
@@ -24,9 +24,8 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "wellmart.memoria-cliente")
 public record MemoriaClienteProperties(
-        @DefaultValue("5")
+        @DefaultValue("50")
         @Positive(message = "{maximo-resultados.positivo}")
-        @Max(value = 5, message = "{maximo-resultados.max5}")
         int maximoResultados,
 
         @DefaultValue("0.66")
@@ -59,6 +58,6 @@ public record MemoriaClienteProperties(
 
     /** Valores aprobados para RF-04, con el puntaje mínimo indicado. */
     public static MemoriaClienteProperties conPuntaje(double puntajeMinimo) {
-        return new MemoriaClienteProperties(5, puntajeMinimo, 12, 400, 200, "");
+        return new MemoriaClienteProperties(50, puntajeMinimo, 12, 400, 200, "");
     }
 }

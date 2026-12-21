@@ -42,8 +42,7 @@ public class CopilotoPedidoRepository {
             SELECT numero_orden, estado, canal, tipo_entrega, fecha_orden, moneda, total
               FROM retail.v_orden_resumen
              WHERE cliente_id = :clienteId
-             ORDER BY fecha_orden DESC
-             LIMIT 20
+             ORDER BY fecha_orden DESC, numero_orden
             """;
 
     private static final String ENVIO = """

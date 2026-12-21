@@ -47,7 +47,7 @@ The operator connects the agent, then sends the question. The chat uses hybrid s
 3. It classifies the utterance. Courtesy, a question about the agent's capabilities, a clarification, and a recall with no earlier turns in the conversation are answered locally. Those turns do not search policies and do not call the model. A subject outside the retail domain can be searched and then redirected locally, again without the model.
 4. Otherwise it searches current FAQs and current policy sections. Catalog screens may list non-current documents. The search that feeds an answer does not.
 5. It calls Claude with the question, the selected passages, and any usable memories. The model has no connection of its own to either database. It can answer, or it can request one of four tools.
-6. If it requests a tool, the application runs a fixed parameterized query and returns the result. Control goes back to the model. The shared ceiling is three tool calls in the turn. Past that ceiling the operator sees a notice that the transactional-query limit was reached and that no answer was produced from incomplete information. The model is not shown an unchecked continuation.
+6. If it requests a tool, the application runs a fixed parameterized query and returns the result. Control goes back to the model. By default, tool calls are unlimited. If a positive per-turn limit is configured and exceeded, the operator sees a notice that the transactional-query limit was reached and that no answer was produced from incomplete information. The model is not shown an unchecked continuation.
 7. Code checks the draft before anything is shown. The sentence the operator reads and the citation attached to it are separate fields. For a source sentence, the citation has to be a literal fragment of a source that was sent in this turn and is still in force. A memory sentence has to stay inside the memory it cites. Numbers are not checked against that fragment one by one. The checker pools the numbers in the question, in the full text of the cited sources, and in the cited tool or memory data. A number in an approved sentence that is missing from that pool causes the whole answer to be withheld. Numbers in a conversational recall stay out of this pool, because they were already checked against the original turn.
 8. The verified answer, its trace, and its citations are stored on the conversation. The question and the tool activity were already stored during the turn. Each write is a transaction.
 
@@ -119,7 +119,7 @@ Adolfo Orozco confirmed this intent on 15 December 2026. D1 keeps orders and the
 
 The criteria were pedagogical and operational at once. One external source is enough to show the model choosing a tool. The orders already have a system of record, written by the point of sale and the online shop, so a second copy would be another thing to keep current. Contact fields can be left out of the tool result while the copilot's own memory stays in the document store.
 
-The consequence is a hard split. The application offers the four tools and does not force the model to call them. The SQL, the read-only role, and the customer binding are not choices the model gets to make. The limit is the same split: the case demonstrates one read-only source and at most three calls, not a general ability to act on the order. Moving orders into MongoDB later would replace the tool at that step. The turn sequence would stay.
+The consequence is a hard split. The application offers the four tools and does not force the model to call them. The SQL, the read-only role, and the customer binding are not choices the model gets to make. The demonstration uses one read-only source. The tools cannot modify orders. Moving orders into MongoDB later would replace the tool at that step. The turn sequence would stay.
 
 The [relational diagram](../data-models/postgresql-model/modelo-relacional.html) (Spanish) is the public view of the order model. The drawn fields are a selection. The [data-model note](../data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.md) has the eleven business tables, the auxiliary table, and the constraints.
 
@@ -129,7 +129,7 @@ Adolfo Orozco confirmed this motive on 15 December 2026. D6 uses Spring AI 2.1.0
 
 The recorded reason is balance: functional coverage, a fit with the existing Java stack, a simple shape, and a system one team can maintain. The note says Spring AI was not selected as the superior orchestrator.
 
-In the code, Spring AI supplies the model client and the tool loop, capped at three calls. The four PostgreSQL tools are declared with its annotations. Its session module holds the thread, persisted by the project's own MongoDB repository. Retrieval of policies, history titles, and customer memories is the project's own aggregation, not Spring AI's vector store. That store is off.
+In the code, Spring AI supplies the model client and the tool loop, with an optional per-turn cap. The four PostgreSQL tools are declared with its annotations. Its session module holds the thread, persisted by the project's own MongoDB repository. Retrieval of policies, history titles, and customer memories is the project's own aggregation, not Spring AI's vector store. That store is off.
 
 The consequence is visible in `CopilotoService`: the steps run in one order. There is no declared graph, no second agent, and no branch with its own durable state. State between turns lives in MongoDB. The recorded review condition is specific. The decision would be reopened if the case needed several coordinating agents, or the kind of state persistence LangGraph provides.
 
@@ -294,7 +294,7 @@ Deletion has a narrow, checkable meaning. Three MongoDB groups for one customer,
 
 ### Alternatives the record already contains
 
-LangGraph remains the alternative if a later case needs several agents or the state persistence that motivated it. Until that need exists, the turn stays a sequence with a capped tool loop and with memory in MongoDB.
+LangGraph remains the alternative if a later case needs several agents or the state persistence that motivated it. Until that need exists, the turn stays a sequence with an optional tool call limit and memory in MongoDB.
 
 Orders can move to a document collection without a new conversation design. The change would be the tool at the PostgreSQL step, including how the customer binding and the contact-field omission are preserved. The record does not treat that move as required.
 

@@ -152,7 +152,8 @@ y [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/histo
    aunque el puntaje documental sea insuficiente. Véanse los [casos de 8E](../migration/8E-EVALUACION.es.md#prueba-dirigida-con-claude-opus-55).
 4. Las herramientas de [pedidos](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java)
    y [productos](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java)
-   comparten un máximo configurado de tres llamadas por turno. El cliente de un pedido
+   no tienen tope por turno con `wellmart.copiloto.maximo-herramientas=0` (predeterminado)
+   o un valor negativo. Un entero positivo fija un máximo compartido. El cliente de un pedido
    procede del contexto controlado por el servidor.
 5. [VerificadorRespuesta](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java)
    comprueba respaldo, citas y cifras antes de presentar la respuesta. Las comprobaciones

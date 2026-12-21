@@ -959,7 +959,7 @@ estos archivos hay que reiniciar la aplicación con los recursos actualizados.
   (`effective_date` y `expiration_date`) en `America/Mexico_City`.
 - 🤖 **Orquestación y verificación de citas** (`CopilotoService`): envía a `claude-opus-5-5`
   la identidad, las instrucciones de consulta y hasta
-  5 fuentes de cada lista (`wellmart.copiloto.fuentes-por-lista`). Conectar requiere
+  50 fuentes de cada lista (`wellmart.copiloto.fuentes-por-lista`). Conectar requiere
   que el modelo pueda generar el saludo. Sin clave o si falla el saludo, el agente sigue
   desconectado. Los catálogos funcionan por separado. Durante una conversación activa,
   si el modelo falla, rechaza la consulta o agota el límite de tokens, la pantalla puede
@@ -1133,7 +1133,7 @@ En MongoDB, `TiemposMongo` aplica límites distintos según el perfil.
 | [`atlas`](../src/main/resources/application-atlas.yml) | 10 s | 5 s | 20 s |
 | [`local`](../src/main/resources/application.yml#L38-L42) | 3 s | 3 s | 15 s |
 
-Claude dispone de 60 s (`wellmart.copiloto.tiempo-maximo`). PostgreSQL espera hasta 3 s para
+Claude dispone de 180 s por llamada (`wellmart.copiloto.tiempo-maximo`). PostgreSQL espera hasta 3 s para
 obtener una conexión del pool. El servicio de vectores local permite 15 s de conexión y
 de lectura (`wellmart.embeddings.tiempo-maximo`).
 
@@ -1169,11 +1169,15 @@ La fase 2B/3 añade identificación y consulta transaccional de solo lectura:
 - **Separación de datos:** `PantallaClienteRepository` y `PantallaPedidoRepository` sirven a la
   interfaz. Las herramientas del modelo usan exclusivamente `CopilotoPedidoRepository` y no
   reciben nombre, correo, teléfono ni dirección. El `clienteId` se inyecta desde el servidor
-  mediante `ToolContext`, nunca como argumento del modelo.
+  mediante `ToolContext`, nunca como argumento del modelo. La lista incluye todos los pedidos
+  de ese cliente, del más reciente al más antiguo. La búsqueda por nombre devuelve todas
+  las coincidencias ordenadas por apellido, nombre e identificador.
 - **Herramientas Spring AI:** detalle de pedido, pedidos del cliente, precio por SKU/país y
   catálogo por país. Pedidos exige cliente; precio y catálogo también funcionan en consulta
-  general. `DefaultToolCallingManager` aplica `maxTotalToolCalls(3)` con `THROW` para detener
-  el ciclo; el contador propio permanece como segunda defensa. El aviso no contiene detalles
+  general. `wellmart.copiloto.maximo-herramientas` vale `0` por defecto. Con cero o un valor
+  negativo, el contador registra todas las llamadas y Spring AI usa `Integer.MAX_VALUE`.
+  Un entero positivo fija el tope compartido del turno en ambos controles. Si se supera,
+  `DefaultToolCallingManager` detiene el ciclo con `THROW`. El aviso no contiene detalles
   técnicos y el log INFO resume nombres y cantidad usados sin folios ni parámetros. Un fallo de
   PostgreSQL deja continuar las respuestas documentales.
 - **Frases `DATO` (RF-08):** solo se aceptan referencias `pedido:WM-número` o `producto:SKU`
@@ -1363,7 +1367,7 @@ sobrevive a reinicios de la aplicación:
   turno o ante un código documental exacto se ejecuta una sola búsqueda. En los turnos siguientes
   se busca con la pregunta sola y con la pregunta contextualizada, combinando sin repetir por
   lista primero hasta **3** fuentes de la pregunta sola y después de la contextualizada hasta
-  **5** (`wellmart.copiloto.fuentes-por-lista`). La evidencia documental basta si la pregunta sola alcanza el umbral o si
+  **50** (`wellmart.copiloto.fuentes-por-lista`). La evidencia documental basta si la pregunta sola alcanza el umbral o si
   lo alcanza la contextualizada y se detecta seguimiento. Para las excepciones por
   memoria y herramientas, consulta los [contratos del turno](contratos-aplicacion.es.md).
 - 🏷 **Título de la conversación.** La primera pregunta determina `metadata.title`
@@ -1409,7 +1413,7 @@ Con un cliente identificado, el copiloto recuerda datos y preferencias aprobados
 `customer_memory` y los usa en otras conversaciones del mismo cliente (`RF-04`, `RF-28` y `RF-44`).
 Una consulta general nunca lee ni escribe esa colección.
 
-- 🔍 **Recuperar.** Cada turno con cliente busca hasta cinco memorias vigentes
+- 🔍 **Recuperar.** Cada turno con cliente busca hasta 50 memorias vigentes
   (`wellmart.memoria-cliente.maximo-resultados`). Ambos perfiles filtran por `customer_id`
   y `expires_at` dentro de `$vectorSearch` y otra vez con `$match`. En el perfil `atlas`,
   `memory_autoembed_index` recibe la pregunta como texto y Atlas la vectoriza con `voyage-4`.

@@ -26,8 +26,8 @@ public class EjecutorHerramientas {
 
     private final int maximo;
 
-    public EjecutorHerramientas(@Value("${wellmart.copiloto.maximo-herramientas:3}") int maximo) {
-        this.maximo = Math.max(1, maximo);
+    public EjecutorHerramientas(@Value("${wellmart.copiloto.maximo-herramientas:0}") int maximo) {
+        this.maximo = Math.max(0, maximo);
     }
 
     public int maximo() {

@@ -45,7 +45,6 @@ public class PantallaClienteRepository {
               FROM retail.v_cliente c
              WHERE (c.nombre || ' ' || c.apellido) ILIKE '%' || :nombre || '%'
              ORDER BY c.apellido, c.nombre, c.cliente_id
-             LIMIT 50
             """;
 
     private static final String POR_FOLIO = """

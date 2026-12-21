@@ -43,7 +43,7 @@ class MemoriasEvaluacionTests {
         var p = pregunta(id);
         var semilla = p.memorias().getFirst();
         var servicio = servicio(ATLAS, 0.68);
-        when(repositorio.buscarRelevantesTexto(p.clienteId(), p.texto(), 5, AHORA))
+        when(repositorio.buscarRelevantesTexto(p.clienteId(), p.texto(), 50, AHORA))
                 .thenReturn(List.of(memoria(p, 0.6799)))
                 .thenReturn(List.of(memoria(p, 0.68)));
 
@@ -56,7 +56,7 @@ class MemoriasEvaluacionTests {
         });
         verify(repositorio).guardar(esperada(p, List.of()), AHORA);
         verify(repositorio, org.mockito.Mockito.times(2))
-                .buscarRelevantesTexto(p.clienteId(), p.texto(), 5, AHORA);
+                .buscarRelevantesTexto(p.clienteId(), p.texto(), 50, AHORA);
         verifyNoMoreInteractions(repositorio);
         verifyNoInteractions(vectores);
     }
@@ -69,14 +69,14 @@ class MemoriasEvaluacionTests {
         var consulta = List.of(0.8, 0.2);
         when(vectores.vectorizarDocumento(p.memorias().getFirst().contenido())).thenReturn(documento);
         when(vectores.vectorizarPregunta(p.texto())).thenReturn(consulta);
-        when(repositorio.buscarRelevantes(p.clienteId(), consulta, 5, AHORA)).thenReturn(List.of(memoria(p, 0.66)));
+        when(repositorio.buscarRelevantes(p.clienteId(), consulta, 50, AHORA)).thenReturn(List.of(memoria(p, 0.66)));
 
         var resultado = EvaluacionAplicacion.prepararMemorias(
                 p, SESION, repositorio, servicio(local, 0.66), local, vectores, RELOJ);
 
         assertThat(resultado.estado()).isEqualTo(RecuperacionMemorias.Estado.OK);
         verify(repositorio).guardar(esperada(p, documento), AHORA);
-        verify(repositorio).buscarRelevantes(p.clienteId(), consulta, 5, AHORA);
+        verify(repositorio).buscarRelevantes(p.clienteId(), consulta, 50, AHORA);
         verifyNoMoreInteractions(repositorio);
     }
 

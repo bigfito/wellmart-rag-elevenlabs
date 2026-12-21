@@ -33,11 +33,13 @@ public class CopilotoAiConfig {
     public ChatClient copilotoChatClient(
             ChatModel chatModel,
             CopilotoProperties properties,
-            @Value("${wellmart.copiloto.maximo-herramientas:3}") int maximoHerramientas
+            @Value("${wellmart.copiloto.maximo-herramientas:0}") int maximoHerramientas
     ) {
+        // Spring AI exige límites positivos tanto por herramienta como por turno.
+        int limite = maximoHerramientas > 0 ? maximoHerramientas : Integer.MAX_VALUE;
         ToolCallingManager administrador = DefaultToolCallingManager.builder()
-                .maxCallsPerTool(maximoHerramientas)
-                .maxTotalToolCalls(maximoHerramientas)
+                .maxCallsPerTool(limite)
+                .maxTotalToolCalls(limite)
                 .onLimitExceeded(ToolCallLimitBehavior.THROW)
                 .build();
         ChatClient.Builder builder = ChatClient.builder(

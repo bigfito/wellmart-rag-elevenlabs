@@ -9,7 +9,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -30,7 +29,6 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "wellmart.copiloto")
 public record CopilotoProperties(
         @Positive(message = "{fuentes-por-lista.positivo}")
-        @Max(value = 20, message = "{fuentes-por-lista.max20}")
         int fuentesPorLista,
 
         @NotNull(message = "{copiloto.tiempo}")

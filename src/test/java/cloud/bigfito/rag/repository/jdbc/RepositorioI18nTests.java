@@ -3,6 +3,7 @@ package cloud.bigfito.rag.repository.jdbc;
 import java.util.List;
 import java.util.Locale;
 
+import cloud.bigfito.rag.repository.cliente.PantallaClienteRepository;
 import cloud.bigfito.rag.repository.copiloto.herramientas.CopilotoPedidoRepository;
 import cloud.bigfito.rag.repository.pedido.PantallaPedidoRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -98,6 +99,18 @@ class RepositorioI18nTests {
                 .contains("nombre_en", "linea_en", "tamano_en", "categoria_en", "COALESCE")
                 .contains("COALESCE(NULLIF(pais_en, ''), pais) AS pais", "WHERE pais = :pais")
                 .doesNotContain("WHERE pais_en");
+    }
+
+    @Test
+    void listadosConservanFiltrosYOrdenSinRecortarFilas() {
+        new CopilotoPedidoRepository(jdbcClient).pedidosDeCliente(1L);
+        new PantallaClienteRepository(jdbcClient).buscarPorNombre("López");
+
+        var sql = sqlCapturado(2);
+        assertThat(sql.get(0)).contains("WHERE cliente_id = :clienteId", "ORDER BY fecha_orden DESC, numero_orden")
+                .doesNotContainIgnoringCase("LIMIT");
+        assertThat(sql.get(1)).contains("ILIKE '%' || :nombre || '%'", "ORDER BY c.apellido, c.nombre, c.cliente_id")
+                .doesNotContainIgnoringCase("LIMIT");
     }
 
     private List<String> sqlCapturado(int llamadas) {

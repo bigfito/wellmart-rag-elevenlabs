@@ -54,7 +54,7 @@ public class PedidoHerramientas {
         });
     }
 
-    @Tool(name = "pedidos_cliente", description = "Lista los pedidos recientes del cliente identificado; no acepta un número de cliente como argumento.")
+    @Tool(name = "pedidos_cliente", description = "Lista todos los pedidos del cliente identificado del más reciente al más antiguo. No acepta un número de cliente como argumento.")
     public ResultadoHerramienta pedidosCliente(ToolContext contexto) {
         Long clienteId = ejecutor.clienteId(contexto);
         if (clienteId == null) {

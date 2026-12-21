@@ -69,7 +69,7 @@ import org.springframework.stereotype.Service;
 /**
  * Orquesta cada turno de consulta: recupera fuentes vigentes, aplica el umbral de relevancia,
  * integra la vista activa de la conversación mediante {@link ConversacionMemoriaService} y
- * {@link SessionMemoryAdvisor} (RF-03), ejecuta herramientas con tope por turno, comprueba cada
+ * {@link SessionMemoryAdvisor} (RF-03), ejecuta herramientas con un tope opcional por turno, comprueba cada
  * frase con {@link VerificadorRespuesta} (RF-08) y registra la respuesta verificada o un evento
  * {@code TURN_FAILED} en caso de fallo (RF-03, RF-20 y RF-46).
  *
@@ -927,12 +927,10 @@ public class CopilotoService {
 
     private void registrarUsoHerramientas(RegistroHerramientas registro) {
         int maximo = ejecutorHerramientas != null ? ejecutorHerramientas.maximo() : 0;
-        if (registro.llamadas().isEmpty()) {
-            log.info("Herramientas usadas en el turno: ninguna (0 de {}).", maximo);
-            return;
-        }
-        log.info("Herramientas usadas en el turno: {}: {} de {}.",
-                String.join(", ", registro.llamadas()), registro.llamadas().size(), maximo);
+        var llamadas = registro.llamadas();
+        String limite = maximo > 0 ? " de " + maximo : " sin límite";
+        log.info("Herramientas usadas en el turno: {} ({}{}).",
+                llamadas.isEmpty() ? "ninguna" : String.join(", ", llamadas), llamadas.size(), limite);
     }
 
     private static boolean coincideDocumento(String consulta, List<ResultadoFuente> fuentes) {

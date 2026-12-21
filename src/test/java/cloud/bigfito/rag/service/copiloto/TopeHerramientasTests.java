@@ -18,6 +18,7 @@ import cloud.bigfito.rag.model.copiloto.RespuestaCopiloto;
 import cloud.bigfito.rag.model.pedido.PedidoDetalle;
 import cloud.bigfito.rag.repository.copiloto.herramientas.CopilotoPedidoRepository;
 import cloud.bigfito.rag.service.busqueda.BusquedaConocimientoService;
+import cloud.bigfito.rag.service.copiloto.herramientas.ContadorHerramientas;
 import cloud.bigfito.rag.service.copiloto.herramientas.EjecutorHerramientas;
 import cloud.bigfito.rag.service.copiloto.herramientas.PedidoHerramientas;
 import cloud.bigfito.rag.service.copiloto.herramientas.ProductoHerramientas;
@@ -97,6 +98,70 @@ class TopeHerramientasTests {
         assertThat(respuesta.estado()).isEqualTo(EstadoRespuestaCopiloto.SIN_INFORMACION);
         assertThat(respuesta.mensaje()).isEqualTo(CopilotoService.MENSAJE_LIMITE_HERRAMIENTAS);
         assertThat(respuesta.mensaje()).doesNotContain("ToolCall").doesNotContain("WM-0010");
+    }
+
+    @Test
+    void sinTopeEjecutaSeisConsultasConsecutivasYVerificaLaRespuestaFinal() {
+        AtomicInteger llamadasModelo = new AtomicInteger();
+        ChatModel modelo = new ChatModel() {
+            @Override
+            public ChatResponse call(Prompt prompt) {
+                int turno = llamadasModelo.incrementAndGet();
+                if (turno > 6) {
+                    String respuesta = """
+                            {"informacionSuficiente":true,"respuestaDirecta":[
+                              {"texto":"El pedido WM-0010 totaliza 602.10 MXN.","tipo":"DATO",
+                               "fuenteId":"pedido:WM-0010","citaTextual":""}
+                            ],"detalles":[],"condiciones":[],"explicacion":""}
+                            """;
+                    return new ChatResponse(List.of(new Generation(new AssistantMessage(respuesta))));
+                }
+                var llamada = new AssistantMessage.ToolCall(
+                        "llamada-" + turno, "function", "detalle_pedido", "{\"folio\":\"WM-0010\"}");
+                var mensaje = AssistantMessage.builder().content("").toolCalls(List.of(llamada)).build();
+                var metadata = ChatGenerationMetadata.builder()
+                        .finishReason("tool_calls").finishReasonCategory(FinishReasonCategory.COMPLETED).build();
+                return new ChatResponse(List.of(new Generation(mensaje, metadata)));
+            }
+
+            @Override
+            public ChatOptions getOptions() {
+                return ToolCallingChatOptions.builder().build();
+            }
+        };
+        when(repository.pedidoPorFolio("WM-0010", 1)).thenReturn(java.util.Optional.of(pedido()));
+        when(busquedaService.buscar(any(), any(), anyInt()))
+                .thenReturn(new ResultadosBusqueda("pedido", TipoBusqueda.TEXTO, List.of(), List.of()));
+
+        var ejecutor = new EjecutorHerramientas(0);
+        var properties = CopilotoProperties.basicas(50, Duration.ofSeconds(180));
+        var cliente = new CopilotoAiConfig().copilotoChatClient(modelo, properties, 0);
+        var zona = ZoneId.of("America/Mexico_City");
+        var servicio = new CopilotoService(
+                busquedaService, cliente, properties, Clock.fixed(Instant.parse("2026-12-11T18:00:00Z"), zona),
+                () -> true, new ClassPathResource(CopilotoService.RUTA_INSTRUCCIONES),
+                new PedidoHerramientas(repository, ejecutor, zona),
+                new ProductoHerramientas(repository, ejecutor, zona), ejecutor);
+
+        var respuesta = servicio.responder("pedido", TipoBusqueda.TEXTO, 1L);
+
+        assertThat(llamadasModelo).hasValue(7);
+        verify(repository, times(6)).pedidoPorFolio("WM-0010", 1);
+        assertThat(respuesta.mensaje()).isNotEqualTo(CopilotoService.MENSAJE_LIMITE_HERRAMIENTAS);
+        assertThat(respuesta.estado()).isEqualTo(EstadoRespuestaCopiloto.CON_FUENTES);
+        assertThat(respuesta.respuestaDirecta().getFirst().referenciaDato()).isEqualTo("pedido:WM-0010");
+    }
+
+    @Test
+    void cuentaCadaIntentoInclusoSinTopeOCuandoSeRechaza() {
+        for (int maximo : new int[]{-1, 0, 3}) {
+            var contador = new ContadorHerramientas(maximo);
+            assertThat(contador.esIlimitado()).isEqualTo(maximo <= 0);
+            for (int i = 1; i <= 6; i++) {
+                assertThat(contador.intentar()).isEqualTo(maximo <= 0 || i <= maximo);
+                assertThat(contador.intentos()).isEqualTo(i);
+            }
+        }
     }
 
     private static PedidoDetalle pedido() {

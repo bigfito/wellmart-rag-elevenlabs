@@ -75,10 +75,11 @@ wellmart:
     tiempo-maximo: 15s
   # Límites de recuperación sobre las colecciones faq y policy (RF-05, RF-23).
   busqueda:
+    # La búsqueda híbrida recupera hasta 100 resultados por rama antes de la fusión.
     candidatos-vector: 200
-    por-busqueda-hibrida: 20
-    limite-por-omision: 10
-    limite-maximo: 50
+    por-busqueda-hibrida: 100
+    limite-por-omision: 50
+    limite-maximo: 200
   # Historial de conversaciones del cliente (RF-30).
   # Puntaje mínimo medido el 11 dic 2026 con voyage-4-nano y el recurso
   # test/resources/historial/casos-puntaje-semantico.json (20 títulos, 20 paráfrasis,
@@ -97,8 +98,9 @@ wellmart:
     puntaje-minimo: 0.69
   # Orquestación del copiloto y cantidad máxima de fuentes por colección (RF-08, RF-20).
   copiloto:
-    fuentes-por-lista: 5
-    tiempo-maximo: 60s
+    # Hasta 50 fuentes por colección y 180 segundos por llamada al modelo.
+    fuentes-por-lista: 50
+    tiempo-maximo: 180s
     # Esfuerzo de Claude Opus 5.5 (low, medium, high, xhigh o max). medium es su valor por
     # omisión; se fija aquí para que no cambie sin aviso.
     esfuerzo: medium
@@ -113,8 +115,8 @@ wellmart:
       hibrida: 0.66
     # RF-08: palabras mínimas de la frase que el modelo copia de la fuente.
     palabras-minimas-cita: 3
-    # RF-35: máximo compartido por todas las herramientas transaccionales de un turno.
-    maximo-herramientas: 3
+    # RF-35: 0 o negativo permite llamadas sin límite. Un valor positivo fija el tope por turno.
+    maximo-herramientas: 0
   # Acceso de operadores, sesión, alta (perfil seed) y límite de intentos fallidos (RF-29, RF-36, RF-38, RF-39).
   acceso:
     cookie-segura: ${WELLMART_COOKIE_SEGURA:false}
@@ -136,8 +138,8 @@ wellmart:
     longitud-maxima-titulo: 120
   # Memoria de largo plazo del cliente en customer_memory (RF-04).
   memoria-cliente:
-    # Memorias más cercanas a la pregunta que se recuperan en cada turno ($vectorSearch exacta).
-    maximo-resultados: 5
+    # Recuperar hasta 50 memorias cercanas a la pregunta antes de filtrar por puntaje.
+    maximo-resultados: 50
     # Puntaje mínimo de $vectorSearch (coseno normalizado de 0 a 1) para usar una memoria.
     # Medido el 11 dic 2026 con voyage-4-nano, 4 memorias típicas (2 preferencias y 2 resúmenes)
     # y MemoriaClienteMedicionIT: 10 preguntas del mismo sentido con otras palabras sacaron de

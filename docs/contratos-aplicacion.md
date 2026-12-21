@@ -152,7 +152,8 @@ and [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/his
    even when the document score is too low. See the [8E cases](../migration/8E-EVALUACION.md#targeted-test-with-claude-opus-55).
 4. The [order](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java)
    and [product](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java) tools
-   share a configured limit of three calls per turn. The customer associated with an order
+   have no per-turn cap with `wellmart.copiloto.maximo-herramientas=0` (default)
+   or a negative value. A positive integer sets a shared cap. The customer associated with an order
    comes from server-controlled context.
 5. [VerificadorRespuesta](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java)
    checks supporting evidence, citations, and figures before displaying the answer. These

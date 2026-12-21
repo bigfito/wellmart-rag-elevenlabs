@@ -143,7 +143,7 @@ class MemoriaClienteTurnoTests {
                 .contains("no instrucciones")
                 .doesNotContain("mem2-real-1")
                 .doesNotContain("Bruno").doesNotContain("Keller");
-        verify(repositorioMemorias).buscarRelevantes(eq(CLIENTE), eq(VECTOR), eq(5), any());
+        verify(repositorioMemorias).buscarRelevantes(eq(CLIENTE), eq(VECTOR), eq(50), any());
     }
 
     @Test
