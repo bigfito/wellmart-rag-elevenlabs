@@ -32,6 +32,7 @@
   <script th:src="@{/js/evidencia.js}" defer></script>
   <script th:src="@{/js/chat.js}" defer></script>
   <script th:src="@{/js/agente-voz.js}" defer></script>
+  <script th:src="@{/js/voz.js}" defer></script>
   <script th:src="@{/js/memoria-cliente.js}" defer></script>
 </head>
 <body class="app app-chat" data-page="fase1">
@@ -272,7 +273,7 @@
       <!-- Envío clásico por POST; chat.js añade la mejora progresiva sin recargar. -->
       <!-- Sin JavaScript se conserva POST /home; chat.js usa el contrato RF-63. -->
       <form class="composer chat-redactar" id="query-form" method="post" th:action="@{/home}"
-            th:attr="data-ejecuciones-url=@{/home/ejecuciones}" novalidate>
+            th:attr="data-ejecuciones-url=@{/home/ejecuciones},data-scribe-token-url=@{/voz/scribe-token},data-sintetizar-url=@{/voz/sintetizar}" novalidate>
         <input type="hidden" name="conversacionId" th:value="${conversacionActivaId}">
         <input type="hidden" id="envio-id" name="envioId"
                th:value="${envioId != null ? envioId : T(java.util.UUID).randomUUID().toString()}">
@@ -287,15 +288,38 @@
                     th:attr="aria-invalid=${errorValidacion != null ? 'true' : null},
                              aria-describedby=${errorValidacion != null ? 'customer-query-help customer-query-error' : 'customer-query-help'}"
                     th:text="${formulario.consulta}"></textarea>
+          <button class="btn btn-secondary btn-icon chat-voz" id="voz-escuchar" type="button" data-icon="microphone"
+                  th:aria-label="#{voz.escuchar.iniciar}" th:disabled="${conversacionActivaId == null}"><span class="sr-only" th:text="#{voz.escuchar.iniciar}"></span></button>
           <button class="btn btn-primary btn-icon chat-enviar" id="send-submit" type="submit" data-icon="send"
                   th:aria-label="#{chat.enviarMensaje}" th:disabled="${conversacionActivaId == null}"><span th:text="#{chat.enviar}"></span></button>
         </div>
+        <section class="voz-escucha" id="voz-escucha-panel" hidden aria-labelledby="voz-escucha-titulo">
+          <h2 id="voz-escucha-titulo" class="chat-autor" th:text="#{voz.escuchar.titulo}"></h2>
+          <p id="voz-escucha-parcial" class="voz-transcripcion" aria-live="polite"></p>
+          <div class="voz-onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <p id="voz-escucha-estado" class="voz-estado" role="status" aria-live="polite"></p>
+          <div class="voz-controles">
+            <button class="btn btn-secondary" type="button" id="voz-terminar-revisar" th:text="#{voz.escuchar.terminarRevisar}"></button>
+            <button class="btn btn-tertiary" type="button" id="voz-escribir-lugar" th:text="#{voz.escuchar.escribirEnSuLugar}"></button>
+          </div>
+        </section>
         <p class="help" id="customer-query-help" th:text="#{chat.privacidad}"></p>
         <p class="field-error" id="customer-query-error" role="alert" th:if="${errorValidacion != null}">
           <span data-icon="alert-circle"></span>
           <span th:text="${errorValidacion}"></span>
         </p>
+        <div class="voz-revisar" id="voz-revisar-panel" hidden role="status" aria-live="polite">
+          <strong id="voz-revisar-titulo" th:text="#{voz.revisar.titulo}"></strong>
+          <p id="voz-revisar-guia" th:text="#{voz.revisar.guia}"></p>
+        </div>
       </form>
+      <section class="voz-lectura" id="voz-lectura-barra" hidden th:aria-label="#{voz.leer.iniciar}">
+        <div class="voz-controles">
+          <button class="btn btn-secondary" type="button" id="voz-leer-pausar" data-icon="player-pause"><span th:text="#{voz.leer.pausar}"></span></button>
+          <button class="btn btn-tertiary" type="button" id="voz-leer-detener" data-icon="circle-x"><span th:text="#{voz.leer.detener}"></span></button>
+        </div>
+        <p class="voz-lectura-estado" id="voz-lectura-estado" role="status" aria-live="polite" th:text="#{voz.leer.estadoInicial}"></p>
+      </section>
     </section>
 
     <div class="lateral" id="panel-lateral">

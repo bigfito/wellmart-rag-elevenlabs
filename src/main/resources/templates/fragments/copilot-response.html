@@ -71,6 +71,13 @@
                 data-icon="copy">
           <span th:text="#{chat.copiar}"></span>
         </button>
+        <button class="btn btn-secondary"
+                type="button"
+                data-voz-leer=""
+                th:attr="data-turno-indice=${numeroTurno}"
+                data-icon="volume-2">
+          <span th:text="#{voz.leer.iniciar}"></span>
+        </button>
       </div>
     </article>
   </li>

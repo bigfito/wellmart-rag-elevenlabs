@@ -32,6 +32,52 @@
   .voz-agente-controles { grid-row: 1 / 3; }
   .voz-agente-alerta, .voz-agente-propuesta, .voz-agente-aviso, .voz-agente-transcripcion { grid-column: 1 / -1; }
 }
+/* Agent-Assist: escucha, revisión humana y lectura sincronizada. */
+.chat-caja:has(#voz-escuchar) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.chat-voz { align-self: end; }
+.voz-escucha, .voz-revisar, .voz-lectura {
+  gap: var(--wm-espacio-3);
+  padding: var(--wm-espacio-4);
+  background: var(--wm-color-fondo-suave);
+  border: var(--wm-borde-1) solid var(--wm-color-borde-suave);
+  border-radius: var(--wm-radio-lg);
+}
+.voz-escucha { display: grid; }
+.voz-transcripcion { min-height: var(--wm-interlineado-cuerpo); overflow-wrap: anywhere; }
+.voz-estado, .voz-revisar p, .voz-lectura-estado {
+  color: var(--wm-color-texto-secundario);
+  font-size: var(--wm-tamano-cuerpo-sm);
+  line-height: var(--wm-interlineado-cuerpo-sm);
+}
+.voz-controles { display: flex; flex-wrap: wrap; gap: var(--wm-espacio-2); }
+.voz-onda { display: flex; align-items: center; gap: var(--wm-espacio-1); height: var(--wm-espacio-8); }
+.voz-onda i {
+  width: var(--wm-espacio-1);
+  height: var(--wm-espacio-4);
+  border-radius: var(--wm-radio-pill);
+  background: var(--wm-color-primario-600);
+  animation: voz-onda var(--wm-duracion-pulso) var(--wm-curva-estandar) infinite alternate;
+}
+.voz-onda i:nth-child(2), .voz-onda i:nth-child(4) { height: var(--wm-espacio-6); animation-delay: var(--wm-duracion-base); }
+.voz-onda i:nth-child(3) { height: var(--wm-espacio-8); animation-delay: var(--wm-duracion-lenta); }
+@keyframes voz-onda { to { opacity: 0.5; transform: scaleY(0.55); } }
+.voz-revisar { display: grid; margin-top: var(--wm-espacio-2); }
+.voz-revisar strong { color: var(--wm-color-primario-800); }
+.voz-lectura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: min(100%, 60rem);
+  margin: var(--wm-espacio-2) auto 0;
+}
+.voz-lectura-estado { flex: 1 1 16rem; }
+.voz-frase-saltable { cursor: pointer; border-radius: var(--wm-radio-xs); }
+.voz-frase-saltable:focus-visible { box-shadow: var(--wm-sombra-foco); }
+.voz-frase-activa { background: var(--wm-color-primario-100); color: var(--wm-color-primario-800); }
+@media (max-width: 63.99rem) {
+  .chat-caja:has(#voz-escuchar) { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .voz-lectura { width: auto; margin-inline: var(--wm-espacio-4); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .voz-agente, .voz-agente * { scroll-behavior: auto; transition: none; animation: none; }
+  .voz-agente, .voz-agente *, .voz-onda i { scroll-behavior: auto; transition: none; animation: none; }
 }
