@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const salida = fileURLToPath(new URL("../../target/e2e-agent/", import.meta.url));
-const modulos = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"];
+const modulos = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"];
 const tipos = ["texto", "semantica", "hibrida"];
 const ordenes = {
   M4: ["id", "titulo", "categoria", "verificacion", "tamano", "estado", "relevancia"],
@@ -46,6 +46,22 @@ function casosM8(modo) {
 export function validarM8({ id, viewport }, modo) {
   if (id.startsWith("M8-") && !casosM8(modo).some(c => c.id === id && c.viewport === viewport)) {
     throw new Error("Caso M8 incompatible con el modo o viewport " + id);
+  }
+}
+
+function casosM9(modo) {
+  const pasos = ["agente-es", "agente-en", "agente-error", "escuchar-revisar-es",
+    "escuchar-revisar-en", "leer-sync-escritorio", "leer-sync-movil", "seguridad-api"];
+  if (modo === "--completo") pasos.push("humo-vivo");
+  return pasos.map(paso => ({
+    id: "M9-" + paso, viewport: paso === "leer-sync-movil" ? "390x844" : "1440x900",
+  }));
+}
+
+export function validarM9({ id, viewport }, modo) {
+  if (id.startsWith("M9-") && (!["--sin-llm", "--completo"].includes(modo)
+      || !casosM9(modo).some(c => c.id === id && c.viewport === viewport))) {
+    throw new Error("Caso M9 incompatible con el modo o viewport " + id);
   }
 }
 
@@ -92,6 +108,7 @@ export function crearPlan(modo, seleccion = []) {
       "ajeno", "Q30", "Q22", "descartar", "aprobar", "cierre", "recuerdo"]) agregar("M7-" + paso);
   }
   for (const { id, viewport } of casosM8(modo)) agregar(id, viewport);
+  for (const { id, viewport } of casosM9(modo)) agregar(id, viewport);
   return { modo, casos };
 }
 
@@ -111,8 +128,9 @@ export function bloquearSinNavegador(corrida, agente, base = salida) {
   const { modo, casos } = JSON.parse(readFileSync(join(ruta, "plan.json"), "utf8"));
   let bloqueados = 0;
   for (const { id, viewport } of casos) {
-    if (!/^M[1-8]-[a-zA-Z0-9-]+$/.test(id)) throw new Error("ID inválido en plan");
+    if (!/^M[1-9]-[a-zA-Z0-9-]+$/.test(id)) throw new Error("ID inválido en plan");
     validarM8({ id, viewport }, modo);
+    validarM9({ id, viewport }, modo);
     const archivo = join(ruta, "casos", id + ".json");
     if (existsSync(archivo)) continue;
     const caso = {

@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { carpeta, validarM8 } from "./preparar-corrida.mjs";
+import { carpeta, validarM8, validarM9 } from "./preparar-corrida.mjs";
 
 const json = ruta => JSON.parse(readFileSync(ruta, "utf8"));
 const esquema = json(new URL("../plantillas/caso-resultado.schema.json", import.meta.url));
@@ -43,6 +43,7 @@ export function validarCaso(caso) {
   }
   if (!caso.id.startsWith(caso.modulo + "-")) throw new Error("El módulo difiere del ID");
   validarM8(caso, caso.modo);
+  validarM9(caso, caso.modo);
   if (caso.archivoSospechoso?.split("/").some(parte => /^\.+$/.test(parte))) {
     throw new Error("archivoSospechoso fuera del repositorio");
   }
