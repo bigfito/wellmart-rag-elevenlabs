@@ -8,6 +8,7 @@ target/
 # Configuración local de editores y de asistentes: guarda rutas del equipo
 .vscode/
 .idea/
+.codex/
 .qwen/
 .claude/settings.local.json
 
@@ -39,3 +40,6 @@ data/*/*
 
 # Coordinación local de la iniciativa ElevenLabs (ProjectMentor Multi-Agente): no se publica.
 /elevenlabs-voice/
+
+# Utilidades locales de verificación MCP: no se publican.
+/tools/
