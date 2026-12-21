@@ -54,12 +54,12 @@ En `--sin-llm` usar únicamente el [servicio de conexión local](../scripts/cone
 
 ## Solo `--completo`
 
-Aplicar [M7](M7-conversacion-ia.md) y el [recorrido de evidencia de M6](M6-historial-fuentes.md) a cada turno. Abrir todas las citas, comprobar pasaje, atribución, ficha y retorno al hilo. Registrar cantidad abierta y total, sin inventar fuentes para respuestas privadas. Empezar en EN sin cliente. Usar un titular sintético sin preferencia previa para los últimos dos casos. No repetir envíos o decisiones tras una espera agotada.
+Aplicar [M7](M7-conversacion-ia.md) y el [recorrido de evidencia de M6](M6-historial-fuentes.md) a cada turno. Abrir todas las citas, comprobar pasaje, atribución, ficha y retorno al hilo. Registrar cantidad abierta y total, sin inventar fuentes para respuestas privadas. Empezar en EN sin cliente para M8-sinCliente; después identificar un titular sintético antes de conectar para los casos restantes. Usar un titular sintético sin preferencia previa para los últimos dos casos. No repetir envíos o decisiones tras una espera agotada.
 
 | ID | Acción y aceptación |
 |---|---|
-| M8-sinCliente | Equivalente de M7-sinCliente. Conectar y preguntar “Where is order WM-0016?” Exigir identificación en inglés sin revelar pedido, titular ni evidencia privada. |
-| M8-Q13 | Equivalente de M7-Q13. Preguntar “What is the list price of Night Cedar WM-CC-2402 in Mexico?” Verificar 349.00 MXN, producto de `productosEn` y fuente navegable en inglés. Desconectar. |
+| M8-sinCliente | Equivalente de M7-sinCliente en EN. Revisar el compositor antes de identificar: Connect agent y Send bloqueados, aviso en inglés pidiendo identificación, sin envíos ni apertura de SSE. |
+| M8-Q13 | Equivalente de M7-Q13. Identificar cliente sintético 1, conectar en EN y preguntar “What is the list price of Night Cedar WM-CC-2402 in Mexico?” Verificar 349.00 MXN, producto de `productosEn` y fuente navegable en inglés. Desconectar sin guardar resumen. |
 | M8-turnos | Identificar cliente 1 y conectar en ES. Preguntar “¿Dónde está el pedido WM-0016?”. Cambiar a EN y preguntar “What is its tracking number?” sin repetir folio. Exigir CE-1016, Centro Envíos y cita propia. Volver a ES y preguntar “¿Con qué paquetería viene?”. Verificar respuestas nuevas en el idioma activo, historial intacto, mismo hilo y cliente. Desconectar sin guardar resumen. |
 | M8-aprobar | En EN conectar con el titular de prueba y enviar “I prefer to return items in store.” Revisar la propuesta, cancelar, comprobar que sigue sin guardarse y aprobar una vez con autorización. Verificar una sola preferencia. Desconectar sin guardar resumen. |
 | M8-recuerdo | Equivalente de M7-recuerdo. Reconectar al mismo cliente en EN y preguntar “How do I prefer to return items?” Comprobar devolución en tienda, atribución a memoria del cliente y preferencia en el panel Memory, independiente del historial. Revisar cualquier cita navegable. Desconectar sin guardar resumen. |

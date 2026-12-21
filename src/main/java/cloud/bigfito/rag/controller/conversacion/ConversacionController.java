@@ -422,6 +422,9 @@ public class ConversacionController {
         prepararCatalogos(model);
         Long clienteId = prepararCliente(model, session);
         if (clienteId == null) {
+            synchronized (mutex) {
+                session.removeAttribute(CONVERSACION_SESION);
+            }
             return vistaDesconectado(model, Mensajes.texto("chat.requiereCliente"));
         }
         String reservada;
@@ -982,6 +985,7 @@ public class ConversacionController {
             capturada = conversacionDeSesion(session);
             clienteId = clienteDeSesion(session);
             if (clienteId == null) {
+                session.removeAttribute(CONVERSACION_SESION);
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                         "error", "cliente_requerido", "mensaje", Mensajes.texto("chat.requiereCliente")));
             }
