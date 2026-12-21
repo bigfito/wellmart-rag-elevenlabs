@@ -2,7 +2,7 @@
 
 **English** · [Español (México)](cierre-7b.es.md)
 
-**December 14, 2026 · Local environment · Passed.** RF-41 passed all 30 questions with Claude Opus 5.5. The team rehearsed the RF-42 workflows and corrected the use of the RF-24 color palette. The [7A summary](pruebas-7a/progreso/INDICE.md) provides cumulative results for all 37 applicable cases.
+**December 14, 2026 · Local environment · Passed.** RF-41 passed all 30 questions with Claude Opus 5.5. The team rehearsed the RF-42 workflows and corrected the use of the RF-24 color palette. The [7A summary](historico/pruebas-7a/progreso/INDICE.md) provides cumulative results for all 37 applicable cases.
 
 ## RF-41 · Answer quality
 

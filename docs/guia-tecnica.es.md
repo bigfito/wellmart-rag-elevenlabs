@@ -174,17 +174,16 @@ posible y no cambia el flujo: cambia la herramienta del paso 5.
 ```text
 .
 ├── 🐳 docker-compose.yml      MongoDB, mongot, Compass Web, PostgreSQL, fechas, embeddings y app
-├── 🐳 Dockerfile · docker/    imagen Java 25 (jlink sobre Alpine) y entrypoint del servicio app
+├── 🐳 Dockerfile · docker/    imagen Java 25 (jlink sobre Alpine), entrypoint del servicio app, mongod.conf y mongot.conf
 ├── 🔑 Plantilla de entorno    configuración de ejemplo para la copia privada
 ├── 📦 pom.xml · mvnw          proyecto Maven con wrapper
-├── ⚙ config/                 mongod.conf y mongot.conf
 ├── 📜 scripts/                arranque de Atlas, inicio de mongod, verificación y borrado en Community y Atlas aislados
-├── 📘 docs/                   requerimientos, reglas y arquitectura
+├── 📘 docs/                   requerimientos, reglas, arquitectura e histórico (`historico/`)
 ├── 🎬 guided-demo/            guion de demostración, vistas de Compass Web, ficha, guías textuales y capturas
 ├── 🗄 data-models/            modelos de datos de PostgreSQL y de MongoDB
 ├── 📦 data-backup/            snapshots verificados (PostgreSQL y MongoDB) y guía de migración a Atlas
 ├── 📚 knowledge-base/         hechos, textos fuente y generador del corpus
-├── 🧪 frontend-mockups/       maquetas estáticas versionadas (v1/ y v2/)
+├── 🧪 frontend-mockups/       maquetas estáticas de la dirección visual vigente (`v2/`)
 ├── 🧪 e2e-agent/              suite E2E portable del frontend v2 (M1–M8)
 ├── ☁ migration/              plan, herramientas, pruebas y resultados de la migración a Atlas
 ├── 🎨 branding/               guía de imagen corporativa
@@ -199,7 +198,7 @@ posible y no cambia el flujo: cambia la herramienta del paso 5.
 | 🐘 [`data-models/postgresql-model/`](../data-models/postgresql-model/) | Esquema `retail`, datos sintéticos, rol de solo lectura, consultas del copiloto, verificación y actualización automática de fechas; todo explicado en [MODELO-DATOS-POSTGRESQL.md](../data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.es.md) |
 | 🥬 [`data-models/mongodb-model/`](../data-models/mongodb-model/) | Colecciones, validadores, índices, consultas y pruebas de la [base de conocimiento](../data-models/mongodb-model/MODELO-DATOS-MONGODB.es.md), de la [memoria](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.es.md) y de los [operadores](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.es.md) |
 | 📦 [`data-backup/`](../data-backup/README.es.md) | Snapshots verificados de PostgreSQL 18 y MongoDB Community, guías de restauración y [guía para migrar a Atlas](../data-backup/ATLAS-MIGRATION-GUIDE.es.md) |
-| 🧪 [`frontend-mockups/`](../frontend-mockups/README.es.md) | Catálogo estático versionado (`v1/` y `v2/`). La aplicación usa el frontend v2 integrado en `src/main/resources/` |
+| 🧪 [`frontend-mockups/`](../frontend-mockups/README.es.md) | Catálogo estático (`v2/`, incluye el concepto de voz). La aplicación usa el frontend v2 integrado en `src/main/resources/` |
 | 🧪 [`e2e-agent/`](../e2e-agent/README.es.md) | Suite E2E portable con navegador real (`M1`–`M8`). El [preparador](../e2e-agent/scripts/preparar-corrida.mjs) expande 249 casos en `--sin-llm` o 269 en `--completo`. La [skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) se ejecuta desde Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio |
 | 📚 [`knowledge-base/`](../knowledge-base/README.es.md) | [Hoja de hechos](../knowledge-base/hechos-wellmart.es.md), fichas de producto, textos fuente y los scripts que generan y verifican los PDF |
 | 🎨 [`branding/`](../branding/) | [BRANDING.md](../branding/BRANDING.es.md): colores, tipografía, componentes y variables CSS |
@@ -208,9 +207,9 @@ posible y no cambia el flujo: cambia la herramienta del paso 5.
 
 Consulta la [guía de operación y decisiones](operacion-y-decisiones.es.md) para
 identificar el entorno, diagnosticar un fallo y detener el laboratorio. La
-[auditoría documental de v1.1.0](auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md)
+[auditoría documental de v1.1.0](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md)
 distingue las pruebas repetidas de los resultados históricos. La
-[auditoría de v1.2.0](auditoria-documental/v1.2.0/DOCUMENTATION_AUDIT_REPORT.md)
+[auditoría de v1.2.0](historico/auditoria-documental/v1.2.0/DOCUMENTATION_AUDIT_REPORT.md)
 revisa la documentación posterior a la Subfase B.
 
 ## 🚀 Puesta en marcha
@@ -394,7 +393,7 @@ Las pruebas complementarias de seguridad y coherencia son `SeguridadRf09IT`,
 
 ### 🗑 Eliminar los datos de un cliente
 
-**Procedimiento de borrado RF-33.** Comprueba primero la [guía de borrado](rf-33-borrado.es.md) y el [índice de evidencia](evidencia-cierre/rf33/README.es.md). Clientes y pedidos están en PostgreSQL (solo lectura mediante 6 vistas SQL); las cuentas de operadores están en la colección `usuario` de MongoDB y quedan fuera del alcance del borrado.
+**Procedimiento de borrado RF-33.** Comprueba primero la [guía de borrado](rf-33-borrado.es.md) y el [índice de evidencia](historico/evidencia-cierre/rf33/README.es.md). Clientes y pedidos están en PostgreSQL (solo lectura mediante 6 vistas SQL); las cuentas de operadores están en la colección `usuario` de MongoDB y quedan fuera del alcance del borrado.
 
 Elige explícitamente `-Perfil local` o `-Perfil atlas`. El perfil de Spring no selecciona el destino del script. Revisa host, base, cliente y permisos antes de confirmar. En local, comprueba la instalación de Docker Desktop y su ejecutable en `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin`. El identificador del cliente debe ser un entero positivo. Verifica el recuento antes de cualquier cambio. En una copia que incorpore el procedimiento revisado, consulta los parámetros desde la raíz con `Get-Help .\scripts\eliminar-datos-cliente.ps1 -Full`. Si falta el perfil o la identidad, detente.
 
@@ -1599,7 +1598,7 @@ Las pruebas de integración usaron el laboratorio local con MongoDB Community, P
 | Suite | Pruebas aprobadas | Alcance |
 |---|---:|---|
 | Java unitarias y web | **1128/1128** | 94 clases en Surefire |
-| Java de integración | **132/132** | 18 clases en Failsafe con el [protocolo del laboratorio](estabilizacion-v1.0.2/README.es.md#repetición-en-una-copia-desechable) |
+| Java de integración | **132/132** | 18 clases en Failsafe con el [protocolo del laboratorio](historico/estabilizacion-v1.0.2/README.es.md#repetición-en-una-copia-desechable) |
 | JavaScript con Node | **67/67** | 29 de actividad, 13 de chat, 8 de conocimiento, 9 de memoria y 8 de carga |
 | Python | **118/118** | 107 de migración y 11 de carga |
 
@@ -1612,7 +1611,7 @@ PDFBox verificó los 60 PDF del corpus. Las evaluaciones con Claude que siguen s
 
 ### Versión estable v1.1.0
 
-La [regresión de v1.1.0](auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md#16-resultados-de-validación)
+La [regresión de v1.1.0](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md#16-resultados-de-validación)
 se ejecutó en una copia aislada de `16b89d3` sin archivo de entorno. Pasaron **1101/1101** pruebas Java
 en 93 clases, **58/58** JavaScript, **11/11** de carga y **97/97** de migración en Python.
 PDFBox verificó los **60 PDF** del corpus sin errores. Los resultados con Atlas y Claude
@@ -1632,7 +1631,7 @@ Los recuentos de distintos entornos se superponen. La [evaluación anterior de R
 
 ### Referencia local v1.0.2
 
-La [estabilización local de **v1.0.2**](estabilizacion-v1.0.2/README.es.md) del **14 de diciembre de 2026**
+La [estabilización local de **v1.0.2**](historico/estabilizacion-v1.0.2/README.es.md) del **14 de diciembre de 2026**
 es la referencia para la migración a MongoDB Atlas. Cada fila indica cuántas pruebas o controles
 pasaron de los ejecutados en ese entorno.
 
@@ -1641,14 +1640,14 @@ pasaron de los ejecutados en ese entorno.
 | Java · unitarias y de capa web | **1037/1037** | 86 clases en Surefire |
 | Java · integración local | **131/131** | 17 clases en Failsafe con MongoDB, PostgreSQL y el servicio de vectores |
 | JavaScript | **42/42** | [Chat y actividad del agente](../src/test/js/) con Node.js |
-| [Interfaz en Chromium](estabilizacion-v1.0.2/interfaz.es.md) | **84/84** | 21 casos a 320 y 1440 px, con y sin JavaScript. Sin desbordamiento horizontal |
-| [Corpus](estabilizacion-v1.0.2/datos.es.md) | **60/60 PDF** | 55 políticas y 5 documentos de preguntas frecuentes |
-| [Reglas de PostgreSQL](estabilizacion-v1.0.2/datos.es.md) | **50/50** | Cero infracciones en los datos de referencia |
+| [Interfaz en Chromium](historico/estabilizacion-v1.0.2/interfaz.es.md) | **84/84** | 21 casos a 320 y 1440 px, con y sin JavaScript. Sin desbordamiento horizontal |
+| [Corpus](historico/estabilizacion-v1.0.2/datos.es.md) | **60/60 PDF** | 55 políticas y 5 documentos de preguntas frecuentes |
+| [Reglas de PostgreSQL](historico/estabilizacion-v1.0.2/datos.es.md) | **50/50** | Cero infracciones en los datos de referencia |
 
 El verificador de entorno (RF-47) conservó los datos, índices y permisos de la aplicación.
 Al repetir la carga se obtuvieron las mismas 87 FAQ y 227 secciones de políticas.
-La [referencia de rendimiento](estabilizacion-v1.0.2/README.es.md#rendimiento-local) reúne
-[270 mediciones HTTP](estabilizacion-v1.0.2/tiempos.csv) y [15 planes SQL](estabilizacion-v1.0.2/planes.json).
+La [referencia de rendimiento](historico/estabilizacion-v1.0.2/README.es.md#rendimiento-local) reúne
+[270 mediciones HTTP](historico/estabilizacion-v1.0.2/tiempos.csv) y [15 planes SQL](historico/estabilizacion-v1.0.2/planes.json).
 
 ### Calidad de la búsqueda y de las respuestas
 
@@ -1661,7 +1660,7 @@ de fuentes y sin llamadas a Claude. En ambas evaluaciones, 19 preguntas tienen r
 documentales. Recall@3 exige una fuente de cada grupo esperado entre los tres primeros
 resultados. MRR da más peso a las fuentes que aparecen primero.
 
-| Modalidad | [Recall@3 local](estabilizacion-v1.0.2/README.es.md#calidad-y-recuperación) | MRR local | [Recall@3 Atlas](../migration/8H-VERIFICACION.es.md#rf-41-después-del-corte) | MRR Atlas |
+| Modalidad | [Recall@3 local](historico/estabilizacion-v1.0.2/README.es.md#calidad-y-recuperación) | MRR local | [Recall@3 Atlas](../migration/8H-VERIFICACION.es.md#rf-41-después-del-corte) | MRR Atlas |
 |---|---:|---:|---:|---:|
 | Texto | 14/19 | 0,5132 | 14/19 | 0,5132 |
 | Semántica | 17/19 | 0,7412 | 17/19 | 0,7982 |
@@ -1716,7 +1715,7 @@ Estos comandos conservan las suites de referencia del laboratorio. Para la selec
    usa los totales de pruebas ejecutadas que informan Surefire y Failsafe en la misma
    corrida. Conserva la fecha, la versión y el enlace a sus evidencias.
 
-   Para reproducir la selección de pruebas de integración de la tabla, sigue el [protocolo de v1.0.2](estabilizacion-v1.0.2/README.es.md#repetición-en-una-copia-desechable).
+   Para reproducir la selección de pruebas de integración de la tabla, sigue el [protocolo de v1.0.2](historico/estabilizacion-v1.0.2/README.es.md#repetición-en-una-copia-desechable).
    Para ejecutar el perfil completo en un entorno desechable, usa estos comandos.
 
    ```powershell
@@ -1749,7 +1748,7 @@ RF-40 (acceso remoto) y [RF-68](matriz-trazabilidad.es.md#rf-68-migración-opcio
 | · | Los tres tipos de búsqueda dentro de la aplicación | Disponible |
 | · | Reglas del agente, memoria de la conversación y memoria del cliente | Disponible |
 | · | Interfaz del operador, con rastro, escalamiento y avisos de fallos | Disponible |
-| · | Conversación, conexión, cierre, identidad, memoria e identificación del cliente (RF-51 a RF-57). [Verificación de 7A](pruebas-7a/progreso/INDICE.es.md) | Disponible |
+| · | Conversación, conexión, cierre, identidad, memoria e identificación del cliente (RF-51 a RF-57). [Verificación de 7A](historico/pruebas-7a/progreso/INDICE.es.md) | Disponible |
 | · | Menú, catálogos y enlaces entre fichas (RF-58 a RF-62). [Matriz de trazabilidad](matriz-trazabilidad.es.md) | Disponible |
 | · | RF-41 con Claude en [Atlas](../migration/8H-VERIFICACION.es.md#rf-41-después-del-corte) y en el [laboratorio](cierre-rf41.es.md) | Series históricas. [Cierre de RF-41](#evaluación-vigente) |
 | · | [Guion de la demostración](../guided-demo/guion-demo.es.md) y [matriz de trazabilidad](matriz-trazabilidad.es.md) | Disponible |
@@ -1804,4 +1803,4 @@ Comprueba el [lanzador](../scripts/iniciar-atlas.ps1) desde la raíz, solo en un
 | Fallo de servicios | Comprueba Docker y el estado de `postgres` y `fechas`. Conserva los volúmenes. |
 | Entrada vacía o salida con error | Usa el diálogo protegido solo si se cumplen las dos condiciones de arranque. Revisa el código de salida y el destino antes de reintentar. |
 
-Consulta la [auditoría v1.3.0](auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md).
+Consulta la [auditoría v1.3.0](historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md).

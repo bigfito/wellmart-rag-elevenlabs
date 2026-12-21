@@ -47,7 +47,7 @@ Las búsquedas textual y vectorial recuperan políticas y preguntas frecuentes v
 
 <a name="-modelo-de-datos-en-mongodb"></a><a name="-el-flujo-de-un-turno"></a>[Flujo de un turno](docs/guia-tecnica.es.md#-el-flujo-de-un-turno) · [Conocimiento](data-models/mongodb-model/modelo-documental.html) · [Memoria](data-models/mongodb-model/modelo-memoria.html) · [Pedidos](data-models/postgresql-model/modelo-relacional.html) · [68 requerimientos](docs/matriz-trazabilidad.es.md) · [Modelo de datos en MongoDB](docs/guia-tecnica.es.md#-modelo-de-datos-en-mongodb)
 
-[Auditoría documental](docs/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md)
+[Auditoría documental](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md)
 
 ## Evidencia de la versión v1.3.0
 
@@ -62,7 +62,7 @@ Las búsquedas textual y vectorial recuperan políticas y preguntas frecuentes v
 
 ## Estado verificado actual en `main`
 
-El corte histórico de `v1.3.0` permanece en [docs/auditoria-documental/v1.3.0/](docs/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). Las cifras siguientes corresponden a la rama `main` en el commit `78a47be`, sin un tag de release nuevo.
+El corte histórico de `v1.3.0` permanece en [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). Las cifras siguientes corresponden a la rama `main` en el commit `78a47be`, sin un tag de release nuevo.
 
 - **Java.** Surefire ejecutó **1 305** pruebas en **103** clases, con 0 fallos, 0 errores y 0 omitidas.
 - **Node/JS.** **370** casos en **17** archivos (`200` Linux + `170` Windows). Las **21** autopruebas de `e2e-agent/scripts` forman parte de ese inventario y también pasan 21/21 al ejecutarlas solas.

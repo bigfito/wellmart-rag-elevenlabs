@@ -27,4 +27,4 @@ Se probaron en Chromium las vistas generadas por el controlador y Thymeleaf con 
 
 Capturas de la implementación con un nombre de 100 caracteres en [escritorio](img/rf-67-escritorio.png) y [móvil](img/rf-67-movil.png).
 
-El [cierre de 7A](pruebas-7a/progreso/INDICE.es.md) complementa la verificación anterior. Los [casos de prueba](pruebas-7a/CASOS.es.md) B03, B10, C06 y C07 incluyen RF-67 en sus recorridos.
+El [cierre de 7A](historico/pruebas-7a/progreso/INDICE.es.md) complementa la verificación anterior. Los [casos de prueba](historico/pruebas-7a/CASOS.es.md) B03, B10, C06 y C07 incluyen RF-67 en sus recorridos.

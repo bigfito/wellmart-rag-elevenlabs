@@ -36,7 +36,7 @@ The project owner authorized `voyage-4` and confirmed that storage scaling was e
 
 ## 1. Local Baseline and Prerequisites
 
-Wave 8 uses the [local v1.0.2 stabilization release](../docs/estabilizacion-v1.0.2/README.md) as its technical baseline. The [latest evaluation using the live Claude service](../docs/cierre-rf41.md) was part of the `v1.0.1` closeout. Before provisioning resources, preserve the configuration, corpus, and measurements so you can repeat the comparison.
+Wave 8 uses the [local v1.0.2 stabilization release](../docs/historico/estabilizacion-v1.0.2/README.md) as its technical baseline. The [latest evaluation using the live Claude service](../docs/cierre-rf41.md) was part of the `v1.0.1` closeout. Before provisioning resources, preserve the configuration, corpus, and measurements so you can repeat the comparison.
 
 ### 1.1 Required Local Baseline Evidence
 
@@ -47,7 +47,7 @@ Wave 8 uses the [local v1.0.2 stabilization release](../docs/estabilizacion-v1.0
 | Check | Command / Verification source | Minimum entry criteria |
 |---|---|---|
 | Complete local environment | [scripts/verificar-entorno.ps1](../scripts/verificar-entorno.ps1) | All 15 checks pass with Docker Compose running. |
-| MongoDB smoke tests | `03-prueba-indices.js` (36), `06-prueba-memoria.js` (66), and `09-prueba-operadores.js` (20) | Repeat as the `wellmart_pruebas` user. [Case S05 in 7A](../docs/pruebas-7a/progreso/informe-7A-b5e9204-01.md) already confirmed all 66 checks in `06` for RF-09. |
+| MongoDB smoke tests | `03-prueba-indices.js` (36), `06-prueba-memoria.js` (66), and `09-prueba-operadores.js` (20) | Repeat as the `wellmart_pruebas` user. [Case S05 in 7A](../docs/historico/pruebas-7a/progreso/informe-7A-b5e9204-01.md) already confirmed all 66 checks in `06` for RF-09. |
 | Corpus load and verification on a disposable copy | `python knowledge-base/carga/verificar_mongodb.py --json-report <ruta>` | Checks `a` through `k` pass: 87 FAQs (85 `activo`, 2 no longer current), 227 sections from 55 policies (215 `active`, 12 no longer current), symmetric `source_refs` ↔ `related_faq_ids` links, 0 noncurrent items returned, 100% repeatability. |
 | Automated Maven suite (`RF-45`) | `.\mvnw.cmd -Pintegracion verify` in an isolated environment | 0 errors across all 50 order SQL rules, ≥ 9/10 for semantic and hybrid search, security tests (`RF-07`, `RF-36`, `RF-44`), and failure handling (`RF-49`). |
 | Demo walkthrough (`RF-42`) | Full UI flow through `/home`, catalogs (`RF-59`, `RF-61`), and sources (`RF-66`) | Validated with no open issues in the frozen release. |
@@ -444,7 +444,7 @@ The [8F rehearsal](8F-REVERSION.md) verified the return to Community with both d
 The [progress report](OLA-8-AVANCE.md#8e-end-to-end-evaluation) covers the execution of 8E. Engine checks and application walkthroughs are recorded separately.
 
 ### Pre-Pilot Checks and Architecture
-- [x] The [v1.0.2](../docs/estabilizacion-v1.0.2/README.md) baseline was pinned to `cbe104e` with RF-45, RF-09, corpus verification, and simulated RF-41. The [RF-42 technical rehearsal](../docs/informe-7cd.md) and [Claude baseline](../docs/cierre-rf41.md) remain available.
+- [x] The [v1.0.2](../docs/historico/estabilizacion-v1.0.2/README.md) baseline was pinned to `cbe104e` with RF-45, RF-09, corpus verification, and simulated RF-41. The [RF-42 technical rehearsal](../docs/informe-7cd.md) and [Claude baseline](../docs/cierre-rf41.md) remain available.
 - [x] [8A](OLA-8-AVANCE.md) documented the region, existing M10 cluster, storage scaling, `voyage-4` model, text processing, and estimated budget before loading.
 - [x] PostgreSQL remained local with `wellmart_copilot`, events had no search index, and operator records had no vectors. Only text was indexed for `autoEmbed`. See [8C](OLA-8-AVANCE.md#8c-loading-and-verifying-data-in-atlas) and [8D](OLA-8-AVANCE.md#8d-roles-and-operational-data).
 - [x] [8D](OLA-8-AVANCE.md#8d-roles-and-operational-data) verified least-privilege access for `wellmart_app`, `wellmart_alta`, and `wellmart_pruebas` without storing credentials in the repository. The team removed the pilot accounts.

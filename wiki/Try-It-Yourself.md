@@ -11,7 +11,7 @@ Pick whichever option matches how much time you have.
 If you just want to see what Wellmart ROC looks and feels like:
 
 1. Go to [github.com/bigfito/rag-mongodb-atlas-11labs](https://github.com/bigfito/rag-mongodb-atlas-11labs), click **Code → Download ZIP**, and unzip it.
-2. Double-click `frontend-mockups/v1/index.html` to open it in your browser.
+2. Double-click `frontend-mockups/v2/index.html` to open it in your browser.
 3. Click any of the **23 interactive sample screens** (sign-in, Ana Solís's conversation, order `WM-0016`, cited policies, agent activity, and error states).
 
 > **Note:** Option 1 uses static sample screens—no databases or accounts needed.

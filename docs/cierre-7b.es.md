@@ -2,7 +2,7 @@
 
 [English](cierre-7b.md) · **Español (México)**
 
-**14 de diciembre de 2026 · Entorno local · Resultado favorable.** RF-41 aprobó las 30 preguntas con Claude Opus 5.5. Se ensayaron los recorridos funcionales de RF-42 y se corrigió el uso de la paleta de RF-24. El [cierre de 7A](pruebas-7a/progreso/INDICE.es.md) aporta los resultados acumulados de los 37 casos aplicables.
+**14 de diciembre de 2026 · Entorno local · Resultado favorable.** RF-41 aprobó las 30 preguntas con Claude Opus 5.5. Se ensayaron los recorridos funcionales de RF-42 y se corrigió el uso de la paleta de RF-24. El [cierre de 7A](historico/pruebas-7a/progreso/INDICE.es.md) aporta los resultados acumulados de los 37 casos aplicables.
 
 ## RF-41 · Calidad de las respuestas
 

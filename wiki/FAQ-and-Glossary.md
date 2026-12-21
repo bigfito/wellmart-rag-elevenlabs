@@ -10,7 +10,7 @@ No. Wellmart Care Stores is a fictional retailer created for this academic portf
 
 **Do I need to pay anything to explore this repository?**
 
-No. Viewing the demos, clicking through the 23 static screens (`frontend-mockups/v1/index.html`), and running the local databases, login, catalogs, and search engine are all **free**. You only incur costs if you choose to connect your own Anthropic API key (for live AI answers) or spin up a paid MongoDB Atlas cluster.
+No. Viewing the demos, clicking through the 23 static screens (`frontend-mockups/v2/index.html`), and running the local databases, login, catalogs, and search engine are all **free**. You only incur costs if you choose to connect your own Anthropic API key (for live AI answers) or spin up a paid MongoDB Atlas cluster.
 
 **How much did the AI evaluation actually cost?**
 

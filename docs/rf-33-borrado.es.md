@@ -199,13 +199,13 @@ El comprobante es privado: contiene el número de cliente y los identificadores 
 
 ## Evidencia
 
-[Evidencia de cierre en `docs/evidencia-cierre/rf33/`](evidencia-cierre/rf33/README.es.md).
+[Evidencia de cierre en `docs/evidencia-cierre/rf33/`](historico/evidencia-cierre/rf33/README.es.md).
 
 | Entorno | Pruebas |
 |---|---|
 | Dobles, sin servidor | [`rf33.test.cjs`](../data-models/mongodb-model/tests/rf33.test.cjs), [`eliminar-datos-cliente.pruebas.ps1`](../scripts/tests/eliminar-datos-cliente.pruebas.ps1), [`rf33-laboratorio.pruebas.ps1`](../scripts/tests/rf33-laboratorio.pruebas.ps1), [`rf33-laboratorio.test.cjs`](../scripts/tests/rf33-laboratorio.test.cjs) (el arnés en Atlas y en local, con `mongosh --nodb` simulado) y las pruebas Java de los repositorios y de `ExclusionBorradoCliente` |
 | Community 9.0.8 + mongot 1.79.1 aislado | [`rf33-laboratorio.ps1`](../scripts/tests/rf33-laboratorio.ps1) |
-| Atlas desechable | Ensayo de dirección del 16 de diciembre de 2026 en el M10, con la base desechable y clientes sintéticos: apartado siguiente y agregados en el [índice de evidencias](evidencia-cierre/rf33/README.es.md#atlas) |
+| Atlas desechable | Ensayo de dirección del 16 de diciembre de 2026 en el M10, con la base desechable y clientes sintéticos: apartado siguiente y agregados en el [índice de evidencias](historico/evidencia-cierre/rf33/README.es.md#atlas) |
 
 El laboratorio Community crea una red interna, volúmenes y contenedores con una etiqueta de ejecución de 128 bits. Antes de crear nada comprueba que ningún nombre previsto existe; si alguno existe, se detiene sin crear ni borrar. Registra cada recurso por su ID inmutable cuando la creación se comprueba, y detecta también un `volume create` que reutiliza en silencio un volumen existente. Al terminar retira solo lo suyo, por ID y tras comprobar de nuevo la propiedad. Los volúmenes anónimos salen con su contenedor o, si quedan, solo cuando los montaba un contenedor propio, llevan la marca de anónimo y ya nadie los usa. Nunca retira por coincidencia de nombre ni por diferencia de inventario. No publica puertos, no usa la configuración predeterminada de Compose ni lee credenciales del usuario.
 

@@ -10,7 +10,7 @@ No. Wellmart Care Stores es una tienda ficticia creada para este proyecto acadé
 
 **¿Tengo que pagar algo para explorar este repositorio?**
 
-No. Ver las demos, recorrer las 23 pantallas interactivas (`frontend-mockups/v1/index.html`) y levantar las bases locales, el inicio de sesión, los catálogos y el buscador es totalmente **gratis**. Solo habría costo si decides conectar tu propia clave de Anthropic (para respuestas generadas en vivo) o crear un clúster de pago en MongoDB Atlas.
+No. Ver las demos, recorrer las 23 pantallas interactivas (`frontend-mockups/v2/index.html`) y levantar las bases locales, el inicio de sesión, los catálogos y el buscador es totalmente **gratis**. Solo habría costo si decides conectar tu propia clave de Anthropic (para respuestas generadas en vivo) o crear un clúster de pago en MongoDB Atlas.
 
 **¿Cuánto costó realmente la evaluación con IA?**
 

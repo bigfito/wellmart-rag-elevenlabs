@@ -29,7 +29,7 @@ Walks step by step through citations, source filtering, order lookups, reasoning
 Want to feel the interface without running Docker or databases? Wellmart ROC includes **23 static clickable screens** exported straight from the real app templates (with synthetic demo data).
 
 1. Download or clone the repository from [github.com/bigfito/rag-mongodb-atlas-11labs](https://github.com/bigfito/rag-mongodb-atlas-11labs).
-2. Open `frontend-mockups/v1/index.html` in any web browser.
+2. Open `frontend-mockups/v2/index.html` in any web browser.
 3. Click through Ana Solís's conversation, order `WM-0016`, source highlighting, agent activity states, and sign-in screens.
 
 > See [frontend-mockups/README.md](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/frontend-mockups/README.md) for details.

@@ -72,7 +72,7 @@ services:
     volumes:
       - ./data/mongo:/data/db
       - mongo-secrets:/secrets:ro
-      - ./config/mongod.conf:/etc/mongod.conf:ro
+      - ./docker/mongod.conf:/etc/mongod.conf:ro
       - ./scripts/mongod-init.js:/scripts/mongod-init.js:ro
     healthcheck:
       # Inicializa rs0 y sincroniza los usuarios una vez por contenedor; después solo
@@ -95,7 +95,7 @@ services:
     volumes:
       - ./data/mongot:/data/mongot
       - mongo-secrets:/secrets:ro
-      - ./config/mongot.conf:/mongot-community/config.default.yml:ro
+      - ./docker/mongot.conf:/mongot-community/config.default.yml:ro
     ports:
       - "127.0.0.1:${MONGOT_METRICS_PORT:-9946}:9946"
     healthcheck:

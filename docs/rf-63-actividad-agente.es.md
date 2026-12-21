@@ -106,7 +106,7 @@ búsqueda por texto no activan esta alternativa.
 
 ## Criterios de aceptación
 
-Las marcas indican comprobaciones locales con modelo simulado. El [seguimiento de 7A](pruebas-7a/progreso/INDICE.es.md) recoge los recorridos con el modelo real.
+Las marcas indican comprobaciones locales con modelo simulado. El [seguimiento de 7A](historico/pruebas-7a/progreso/INDICE.es.md) recoge los recorridos con el modelo real.
 
 - [x] El indicador aparece al enviar, antes de que responda el servidor.
 - [x] Cada actividad corresponde a una operación ejecutada. No hay actividades simuladas ni con tiempos inventados.

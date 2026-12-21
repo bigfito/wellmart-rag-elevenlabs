@@ -33,4 +33,4 @@ La recarga reutiliza la vista del último turno autorizado de la conversación a
 
 Capturas de la implementación con datos de prueba en [escritorio](img/rf-66-escritorio.png) y [móvil](img/rf-66-movil.png).
 
-El [cierre de 7A](pruebas-7a/progreso/INDICE.es.md) complementa la verificación anterior. Los [casos de prueba](pruebas-7a/CASOS.es.md) A04, A05, A08, C07, S03 y S04 incluyen RF-66 en sus recorridos.
+El [cierre de 7A](historico/pruebas-7a/progreso/INDICE.es.md) complementa la verificación anterior. Los [casos de prueba](historico/pruebas-7a/CASOS.es.md) A04, A05, A08, C07, S03 y S04 incluyen RF-66 en sus recorridos.

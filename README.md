@@ -47,7 +47,7 @@ Text and vector search bring back current policies and FAQs. The operator can op
 
 <a name="-modelo-de-datos-en-mongodb"></a><a name="-el-flujo-de-un-turno"></a>[Walk through a turn](docs/guia-tecnica.md#-how-a-turn-works) · [Knowledge (Spanish)](data-models/mongodb-model/modelo-documental.html) · [Memory (Spanish)](data-models/mongodb-model/modelo-memoria.html) · [Orders (Spanish)](data-models/postgresql-model/modelo-relacional.html) · [68 requirements](docs/matriz-trazabilidad.md) · [MongoDB data model](docs/guia-tecnica.md#-mongodb-data-model)
 
-[Documentation audit (Spanish)](docs/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md)
+[Documentation audit (Spanish)](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md)
 
 ## Evidence for the v1.3.0 release
 
@@ -62,7 +62,7 @@ Text and vector search bring back current policies and FAQs. The operator can op
 
 ## Current verified state on `main`
 
-The historical `v1.3.0` cut remains in [docs/auditoria-documental/v1.3.0/](docs/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). The figures below belong to branch `main` at commit `78a47be`. No new release tag is claimed.
+The historical `v1.3.0` cut remains in [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). The figures below belong to branch `main` at commit `78a47be`. No new release tag is claimed.
 
 - **Java.** Surefire ran **1,305** tests in **103** classes, with 0 failures, 0 errors, and 0 skipped.
 - **Node/JS.** **370** cases in **17** files (`200` Linux + `170` Windows). The **21** self-tests in `e2e-agent/scripts` are part of that inventory and also pass 21/21 when run alone.

@@ -33,4 +33,4 @@ Reloading the page reuses the view from the last authorized turn in the active c
 
 Screenshots of the implementation with test data on [desktop](img/rf-66-escritorio.png) and [mobile](img/rf-66-movil.png).
 
-The [7A closeout report](pruebas-7a/progreso/INDICE.md) supplements these checks. [Test cases](pruebas-7a/CASOS.md) A04, A05, A08, C07, S03, and S04 cover RF-66.
+The [7A closeout report](historico/pruebas-7a/progreso/INDICE.md) supplements these checks. [Test cases](historico/pruebas-7a/CASOS.md) A04, A05, A08, C07, S03, and S04 cover RF-66.

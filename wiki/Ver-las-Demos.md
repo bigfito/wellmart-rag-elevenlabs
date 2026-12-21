@@ -29,7 +29,7 @@ Recorre paso a paso las citas, el filtro de fuentes, las consultas de pedidos, e
 ¿Quieres probar la interfaz sin levantar Docker ni bases de datos? Wellmart ROC incluye **23 pantallas estáticas navegables** exportadas desde las plantillas reales de la aplicación (con datos sintéticos).
 
 1. Descarga o clona el repositorio desde [github.com/bigfito/rag-mongodb-atlas-11labs](https://github.com/bigfito/rag-mongodb-atlas-11labs).
-2. Abre `frontend-mockups/v1/index.html` en cualquier navegador.
+2. Abre `frontend-mockups/v2/index.html` en cualquier navegador.
 3. Explora la conversación de Ana Solís, el pedido `WM-0016`, las fuentes citadas, los estados de actividad del agente y las pantallas de acceso.
 
 > Más detalles en [frontend-mockups/README.es.md](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/frontend-mockups/README.es.md).

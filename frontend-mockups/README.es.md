@@ -6,10 +6,11 @@ Este directorio organiza las maquetas estáticas del frontend por versión para 
 
 | Versión | Estado | Catálogo | Notas |
 |---|---|---|---|
-| [v1](v1/README.es.md) | Histórica (archivada) | [v1/index.html](v1/index.html) | 23 vistas en español exportadas de la primera versión del frontend con MockMvc aislado, CSS, tipografías, iconos y adaptador estático |
-| [v2](v2/README.es.md) | Vigente (integrada) | [v2/index.html](v2/index.html) | Las 23 vistas operativas con la nueva dirección visual ya integradas en `src/main/resources/`, más un concepto futuro de voz sin backend |
+| [v2](v2/README.es.md) | Vigente (integrada) | [v2/index.html](v2/index.html) | Las 23 vistas operativas con la dirección visual vigente ya integradas en `src/main/resources/`, más un concepto futuro de voz sin backend |
 
-Para exportar una copia navegable de las 23 vistas productivas actuales hacia `target/mockups-v2/` (sin sobreescribir `v1` ni `v2`):
+*(La serie histórica `v1` fue retirada del árbol activo tras completar la migración a `v2` y se conserva en el historial de Git.)*
+
+Para exportar una copia navegable de las 23 vistas productivas actuales hacia `target/mockups-v2/` (sin sobreescribir `v2`):
 
 ```powershell
 .\mvnw.cmd -q -Pexportar-mockups test-compile exec:java

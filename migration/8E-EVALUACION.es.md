@@ -8,7 +8,7 @@
 
 Se usaron el clúster M10 de Wellmart, el perfil `atlas`, PostgreSQL local y la cuenta de la aplicación. El corpus contenía 87 FAQ y 227 secciones. El inventario previo confirmó que en Atlas no había operadores, sesiones, eventos ni memorias de clientes. Las pruebas de catálogo y la medición de la recuperación se ejecutaron con el servicio local de vectores apagado. Antes de las pruebas de conversación, se encendió el servicio para el historial y la memoria del cliente. En las pruebas de catálogo se simularon los operadores con MockMvc.
 
-La [referencia de recuperación](../docs/estabilizacion-v1.0.2/README.es.md#calidad-y-recuperación) corresponde a v1.0.2. Las preguntas y la configuración de RF-41 coinciden con las de esa versión. La [última comparación con Claude](../docs/cierre-rf41.es.md) procede de una corrida anterior y su resultado consolidado incluye revisiones del juez.
+La [referencia de recuperación](../docs/historico/estabilizacion-v1.0.2/README.es.md#calidad-y-recuperación) corresponde a v1.0.2. Las preguntas y la configuración de RF-41 coinciden con las de esa versión. La [última comparación con Claude](../docs/cierre-rf41.es.md) procede de una corrida anterior y su resultado consolidado incluye revisiones del juez.
 
 ## Recuperación de documentos
 

@@ -90,7 +90,7 @@ When a search requires vectors and the service fails, the status GET returns `es
 
 ## Acceptance criteria
 
-The check marks indicate local checks with a simulated model. The [7A progress log](pruebas-7a/progreso/INDICE.md) covers workflows with the real model.
+The check marks indicate local checks with a simulated model. The [7A progress log](historico/pruebas-7a/progreso/INDICE.md) covers workflows with the real model.
 
 - [x] The indicator appears on submission, before the server responds.
 - [x] Each activity corresponds to an actual operation. The interface never simulates activities or invents durations.

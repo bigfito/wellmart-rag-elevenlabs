@@ -2,7 +2,7 @@
 
 [English](operacion-y-decisiones.md) · **Español (México)**
 
-El [corte a Atlas](../migration/8H-VERIFICACION.es.md#resultado-del-corte) estableció el M10 como destino operativo. El [laboratorio v1.0.2](estabilizacion-v1.0.2/README.es.md) es la referencia previa a la migración. Para preparar un equipo nuevo sigue la [guía técnica](guia-tecnica.es.md#-puesta-en-marcha). Para consultar parámetros, estados HTTP o eventos de un turno usa los [contratos MVC y SSE](contratos-aplicacion.es.md).
+El [corte a Atlas](../migration/8H-VERIFICACION.es.md#resultado-del-corte) estableció el M10 como destino operativo. El [laboratorio v1.0.2](historico/estabilizacion-v1.0.2/README.es.md) es la referencia previa a la migración. Para preparar un equipo nuevo sigue la [guía técnica](guia-tecnica.es.md#-puesta-en-marcha). Para consultar parámetros, estados HTTP o eventos de un turno usa los [contratos MVC y SSE](contratos-aplicacion.es.md).
 
 ## Elegir el destino
 

@@ -10,7 +10,7 @@
 
 Migrar las seis colecciones de MongoDB Community Server a Atlas y resolver allí las búsquedas de texto completo, semántica e híbrida. Mantener PostgreSQL 18 y la aplicación en el entorno local. La ola 8 es independiente de RF-63.
 
-La referencia técnica es la [estabilización local v1.0.2](estabilizacion-v1.0.2/README.es.md). El [cierre de RF-41 con Claude](cierre-rf41.es.md) y el [ensayo de RF-42](informe-7cd.es.md) se conservan como evidencia histórica de la versión anterior. Conservar el corpus, las consultas y las métricas de esa versión para repetir la comparación.
+La referencia técnica es la [estabilización local v1.0.2](historico/estabilizacion-v1.0.2/README.es.md). El [cierre de RF-41 con Claude](cierre-rf41.es.md) y el [ensayo de RF-42](informe-7cd.es.md) se conservan como evidencia histórica de la versión anterior. Conservar el corpus, las consultas y las métricas de esa versión para repetir la comparación.
 
 ## Destino confirmado
 

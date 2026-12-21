@@ -511,7 +511,7 @@ Comprobado en MongoDB Community 9.0.8 con mongot 1.79.1:
 - Las 16 comprobaciones del historial (RF-30): el título se pone una sola vez; las tres
   búsquedas encuentran lo esperado y nunca devuelven conversaciones de otro cliente,
   caducadas ni sin título; la híbrida pone primero la que sale en las dos búsquedas.
-- El [caso S05 de 7A](../../docs/pruebas-7a/progreso/informe-7A-b5e9204-01.es.md)
+- El [caso S05 de 7A](../../docs/historico/pruebas-7a/progreso/informe-7A-b5e9204-01.es.md)
   confirmó las 66 comprobaciones de `06` con el rol restringido `wellmart_pruebas`
   sobre `wellmart_prueba` (RF-09), incluidas las del historial.
 - Con el usuario `wellmart_app` se puede crear una conversación, agregar eventos, guardar y

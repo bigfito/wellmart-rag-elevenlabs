@@ -10,7 +10,7 @@
 
 Migrate all six collections from MongoDB Community Server to Atlas and run full-text, semantic, and hybrid searches there. Keep PostgreSQL 18 and the application running locally. Wave 8 is independent of RF-63.
 
-The technical baseline is the [local v1.0.2 stabilization release](estabilizacion-v1.0.2/README.md). The [RF-41 closeout report with Claude](cierre-rf41.md) and the [RF-42 trial](informe-7cd.md) remain available as historical evidence from the previous release. Retain that release's corpus, queries, and metrics to repeat the comparison.
+The technical baseline is the [local v1.0.2 stabilization release](historico/estabilizacion-v1.0.2/README.md). The [RF-41 closeout report with Claude](cierre-rf41.md) and the [RF-42 trial](informe-7cd.md) remain available as historical evidence from the previous release. Retain that release's corpus, queries, and metrics to repeat the comparison.
 
 ## Confirmed target
 

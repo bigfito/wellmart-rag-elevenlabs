@@ -6,10 +6,11 @@ This directory organizes the static frontend mockups by version so visual design
 
 | Version | Status | Catalog | Notes |
 |---|---|---|---|
-| [v1](v1/README.md) | Historical (archived) | [v1/index.html](v1/index.html) | 23 Spanish-language views exported from the initial frontend version with isolated MockMvc, CSS, fonts, icons and static adapter |
-| [v2](v2/README.md) | Current (integrated) | [v2/index.html](v2/index.html) | All 23 operational views with the new visual direction already integrated into `src/main/resources/`, plus a future voice concept without backend |
+| [v2](v2/README.md) | Current (integrated) | [v2/index.html](v2/index.html) | All 23 operational views with the active visual direction already integrated into `src/main/resources/`, plus a future voice concept without backend |
 
-To export a browsable snapshot of the 23 current production views into `target/mockups-v2/` (without overwriting `v1` or `v2`):
+*(The historical `v1` series was removed from the active tree after completing the migration to `v2` and remains preserved in Git history.)*
+
+To export a browsable snapshot of the 23 current production views into `target/mockups-v2/` (without overwriting `v2`):
 
 ```powershell
 .\mvnw.cmd -q -Pexportar-mockups test-compile exec:java

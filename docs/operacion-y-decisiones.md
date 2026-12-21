@@ -2,7 +2,7 @@
 
 **English** · [Español (México)](operacion-y-decisiones.es.md)
 
-The [Atlas cutover](../migration/8H-VERIFICACION.md#cutover-results) made the M10 the operational target. The [v1.0.2 lab](estabilizacion-v1.0.2/README.md) provides the pre-migration baseline. Follow the [technical guide](guia-tecnica.md#-getting-started) to set up a new machine. See the [MVC and SSE contracts](contratos-aplicacion.md) for parameters, HTTP status codes, and turn events.
+The [Atlas cutover](../migration/8H-VERIFICACION.md#cutover-results) made the M10 the operational target. The [v1.0.2 lab](historico/estabilizacion-v1.0.2/README.md) provides the pre-migration baseline. Follow the [technical guide](guia-tecnica.md#-getting-started) to set up a new machine. See the [MVC and SSE contracts](contratos-aplicacion.md) for parameters, HTTP status codes, and turn events.
 
 ## Choosing the target
 

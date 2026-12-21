@@ -7,8 +7,8 @@ completos están en [`wellmart-mongodb-rag-v1.docx`](wellmart-mongodb-rag-v1.doc
 
 Consulta los [contratos de la aplicación](contratos-aplicacion.es.md), la
 [guía operativa](operacion-y-decisiones.es.md), el
-[informe de auditoría de v1.1.0](auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md)
-y la [trazabilidad de la auditoría anterior](auditoria-documental/DOCUMENTATION_TRACEABILITY.md).
+[informe de auditoría de v1.1.0](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md)
+y la [trazabilidad de la auditoría anterior](historico/auditoria-documental/DOCUMENTATION_TRACEABILITY.md).
 Los cortes de las olas anteriores conservan la versión y los resultados de cada corrida.
 
 ## RF-41 y RF-64 tras la Subfase B y la validación de cierre
@@ -25,14 +25,14 @@ Una sesión sintética separada (`0,826472 USD`) acreditó 5/5 comprobaciones co
 
 ## Estabilización local previa a la migración a Atlas
 
-La [evidencia de v1.0.2](estabilizacion-v1.0.2/README.es.md) reúne las comprobaciones sobre
+La [evidencia de v1.0.2](historico/estabilizacion-v1.0.2/README.es.md) reúne las comprobaciones sobre
 `d4242f7` de datos y permisos antes y después de RF-47, las pruebas de RF-45 y la
 referencia de rendimiento para la ola 8 (RF-64).
 La medición local de RF-41 se separa de la última corrida con el proveedor real.
 
 ## Cierre del alcance local · 14 de diciembre de 2026
 
-El [balance de 7A](pruebas-7a/progreso/INDICE.es.md) reúne los 37 casos aplicables y las correcciones de INC-001 a INC-006. El [informe de 7B](cierre-7b.es.md) registra la evaluación con Claude real, el ensayo de demostración y la revisión de identidad visual.
+El [balance de 7A](historico/pruebas-7a/progreso/INDICE.es.md) reúne los 37 casos aplicables y las correcciones de INC-001 a INC-006. El [informe de 7B](cierre-7b.es.md) registra la evaluación con Claude real, el ensayo de demostración y la revisión de identidad visual.
 
 El [informe de 7C y 7D](informe-7cd.es.md) distingue la evaluación completa de las repeticiones dirigidas y documenta el ensayo funcional y las consultas en Compass. RF-42 permanece cerrado con la verificación funcional de 7D.
 
@@ -56,7 +56,7 @@ Los tres frentes se unieron sin conflictos en `codex/roc6-integracion`, con base
   de Thymeleaf y respuestas de MockMvc con modelo simulado. Las pruebas de red reprodujeron
   cortes, conflictos, reconexiones y reenvíos. Se verificaron la recuperación de fuentes,
   el borrador, las cancelaciones, la precisión de las marcas de tiempo y el envío sin JavaScript.
-- **Alcance.** RF-63 mantiene su carácter opcional. El [seguimiento de 7A](pruebas-7a/progreso/INDICE.es.md)
+- **Alcance.** RF-63 mantiene su carácter opcional. El [seguimiento de 7A](historico/pruebas-7a/progreso/INDICE.es.md)
   recoge los recorridos con el modelo real.
 
 ## Integración de la ola 5 · 13 de diciembre de 2026
@@ -185,8 +185,8 @@ Ninguna entrega se sube sin pasar estos pasos, en este orden:
 | RF-44 | Aislar los datos de cada cliente e ignorar lo caducado | [`IdentificadorCliente`](../src/main/java/cloud/bigfito/rag/model/memoriacliente/IdentificadorCliente.java)<br>[`MongoMemoriaClienteRepository`](../src/main/java/cloud/bigfito/rag/repository/memoriacliente/MongoMemoriaClienteRepository.java) | [`MemoriaClienteRepositoryIT`](../src/test/java/cloud/bigfito/rag/repository/memoriacliente/MemoriaClienteRepositoryIT.java)<br>[`IdentificadorClienteTests`](../src/test/java/cloud/bigfito/rag/model/memoriacliente/IdentificadorClienteTests.java)<br>[`MongoMemoriaClienteAutoEmbedTests`](../src/test/java/cloud/bigfito/rag/repository/memoriacliente/MongoMemoriaClienteAutoEmbedTests.java) | Probado | Cerrado | Memorias aisladas por cliente y caducidad comprobadas. La lectura estática verificó que `MongoMemoriaClienteAutoEmbedTests` exige `metadata.customer_id` y `metadata.expires_at` tanto en `$vectorSearch` como en `$match`, y en Atlas aislado se comprobaron con vectores reales los umbrales B-109 y el aislamiento entre clientes en los controles conversacionales `23b–23e`. |
 | RF-45 | Comprobar la aplicación con pruebas automáticas | [`pom.xml`](../pom.xml) | [`ReglasPedidosRf45IT`](../src/test/java/cloud/bigfito/rag/ReglasPedidosRf45IT.java)<br>[`SeguridadRf09IT`](../src/test/java/cloud/bigfito/rag/SeguridadRf09IT.java) | Probado | Cerrado | Serie histórica conservada: 616 unitarias y 126 de integración en la matriz del 12 dic; la ficha 0.61 (p. 67) registra 614 unitarias, sin causa demostrada. Instantánea C (16 dic 2026, `04b4d27f1535`, 977 entradas): **1 747 pruebas locales = 1 177 unitarias y web Java + 133 de integración Java + 319 Node + 118 Python (11 de carga y 107 de migración)**; las **133 comprobaciones PowerShell con dobles (100 + 33) van aparte**, las dos de `ReglasPedidosRf45IT` ya están dentro de las 133 de integración y la revalidación aislada de `IT-401` no se suma. Referencia documental: `docs/evidencia-cierre/regresion.md` (§7). La validación remota en integración continua acreditó **6/6 trabajos** en `b5b01e7` como control separado. |
 | RF-46 | Construir una sola aplicación, con responsabilidades separadas | [`CopilotoService`](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java)<br>[`MemoriaClienteService`](../src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java) | [`CopilotoServiceTests`](../src/test/java/cloud/bigfito/rag/service/copiloto/CopilotoServiceTests.java)<br>[`Fase1IntegracionIT`](../src/test/java/cloud/bigfito/rag/Fase1IntegracionIT.java) | Probado | Cerrado | Sin dependencias cruzadas entre paquetes. Solo tres clases usan el cliente de Claude. |
-| RF-47 | Comprobar el entorno con un solo comando | [`verificar-entorno.ps1`](../scripts/verificar-entorno.ps1) | [P02 y S06](pruebas-7a/CASOS.es.md) y [cierre de 7A](pruebas-7a/progreso/INDICE.es.md) | Probado | Cerrado | Aclaración aprobada el 14 dic 2026. Preservar los datos de la aplicación. Las pruebas 03, 06 y 09 solo pueden crear y borrar datos en una base desechable exclusiva. [Precauciones](operacion-y-decisiones.es.md). |
-| RF-48 | Aceptar cada entrega de código con la misma lista de comprobación | [`matriz-trazabilidad.md`](../docs/matriz-trazabilidad.es.md) | [S06](pruebas-7a/CASOS.es.md) y [registro de cierre](pruebas-7a/progreso/INDICE.es.md) | Probado | Cerrado | Esta tabla. La lista de arriba se aplicó en cada entrega de las olas 2 y 3. |
+| RF-47 | Comprobar el entorno con un solo comando | [`verificar-entorno.ps1`](../scripts/verificar-entorno.ps1) | [P02 y S06](historico/pruebas-7a/CASOS.es.md) y [cierre de 7A](historico/pruebas-7a/progreso/INDICE.es.md) | Probado | Cerrado | Aclaración aprobada el 14 dic 2026. Preservar los datos de la aplicación. Las pruebas 03, 06 y 09 solo pueden crear y borrar datos en una base desechable exclusiva. [Precauciones](operacion-y-decisiones.es.md). |
+| RF-48 | Aceptar cada entrega de código con la misma lista de comprobación | [`matriz-trazabilidad.md`](../docs/matriz-trazabilidad.es.md) | [S06](historico/pruebas-7a/CASOS.es.md) y [registro de cierre](historico/pruebas-7a/progreso/INDICE.es.md) | Probado | Cerrado | Esta tabla. La lista de arriba se aplicó en cada entrega de las olas 2 y 3. |
 | RF-49 | Avisar con claridad cuando un servicio falla | [`TiemposMongo`](../src/main/java/cloud/bigfito/rag/config/TiemposMongo.java)<br>[`ConversacionController`](../src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java)<br>[`error.html`](../src/main/resources/templates/error.html) | [`FallosServicioTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/FallosServicioTests.java) | Probado | Cerrado | Se cortó la conexión real con MongoDB, PostgreSQL y el servicio de vectores. |
 | RF-50 | Recuperar del historial de la conversación activa lo que ya salió de la vista del modelo. Opcional | — | — | Diseñado | Unido | Su objetivo quedó en RF-55. No habrá búsqueda sobre los mensajes de la conversación. |
 | RF-51 | Conversar con el agente de IA como en un chat tradicional | [`ConversacionController`](../src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java)<br>[`home.html`](../src/main/resources/templates/home.html)<br>[`chat.js`](../src/main/resources/static/js/chat.js)<br>[`conversacion.css`](../src/main/resources/static/css/conversacion.css) | [`ConversacionControllerTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ConversacionControllerTests.java)<br>[`FallosServicioTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/FallosServicioTests.java)<br>[`chat.test.js`](../src/test/js/chat.test.js) | Probado | Cerrado | Se verificaron el envío progresivo, el POST sin JavaScript, el desplazamiento interno y el reintento sin duplicar turnos. La pantalla muestra «De esta conversación» al recibir un recuerdo verificado. |

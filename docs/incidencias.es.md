@@ -116,7 +116,7 @@ La ejecución aislada pasó 1015 pruebas de Surefire, 9 de integración y 36 de 
 
 ## Hallazgos de la etapa 7A
 
-[Informe 7A-b5e9204-01](pruebas-7a/progreso/informe-7A-b5e9204-01.es.md) · 14 de diciembre de 2026 · `main` en `b5e9204` · Chromium 159 con JavaScript · aplicación aislada en 18081 y datos sintéticos. Las rutas de evidencia corresponden al paquete de resultados. La frecuencia refleja los intentos observados en esta versión.
+[Informe 7A-b5e9204-01](historico/pruebas-7a/progreso/informe-7A-b5e9204-01.es.md) · 14 de diciembre de 2026 · `main` en `b5e9204` · Chromium 159 con JavaScript · aplicación aislada en 18081 y datos sintéticos. Las rutas de evidencia corresponden al paquete de resultados. La frecuencia refleja los intentos observados en esta versión.
 
 ### INC-004 · El agente anuncia una búsqueda que omitió
 
@@ -150,4 +150,4 @@ El 14 de diciembre de 2026, los tres subagentes de 7A implementaron las correcci
 - **INC-005** · El chat valida una única copia de la respuesta, independiente de la copia del resumen. Chromium reprodujo el fallo anterior y mostró el escalamiento corregido sin recargar. Al alterar el texto de la respuesta, el verificador rechazó la tarjeta y el reintento recuperó el turno sin reenviar la consulta.
 - **INC-006** · La recuperación del estado distingue la indisponibilidad de vectores. En el servidor aislado, con un fallo de embeddings inducido, se pudo elegir texto y obtener una respuesta con fuentes sin cambiar de cliente ni conversación. El borrador posterior y el modo híbrido se conservaron.
 
-**Verificación posterior con el modelo real.** El 14 de diciembre de 2026 pasaron A05, B07 y S04 con las correcciones locales y Claude Opus 5.5 habilitado. La respuesta de capacidades siguió siendo local, como exige A05. Se comprobó la persistencia tras recargar y la recuperación híbrida después de restaurar los vectores. Ver [informe 7A.1-real-01](pruebas-7a/progreso/informe-7A.1-real-01.es.md). La instancia habitual continúa con la versión que tenía al iniciar las pruebas.
+**Verificación posterior con el modelo real.** El 14 de diciembre de 2026 pasaron A05, B07 y S04 con las correcciones locales y Claude Opus 5.5 habilitado. La respuesta de capacidades siguió siendo local, como exige A05. Se comprobó la persistencia tras recargar y la recuperación híbrida después de restaurar los vectores. Ver [informe 7A.1-real-01](historico/pruebas-7a/progreso/informe-7A.1-real-01.es.md). La instancia habitual continúa con la versión que tenía al iniciar las pruebas.
