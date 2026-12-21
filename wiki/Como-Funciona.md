@@ -6,7 +6,7 @@
 
 1. **Elige el idioma.** Usa `ES | EN` en el inicio de sesión, en el encabezado de pantallas estrechas o en la barra lateral de escritorio. Cambiar de idioma conserva el cliente y el hilo. Los mensajes previos mantienen su idioma original.
 2. **Busca la regla.** La búsqueda híbrida combina palabras exactas y significado. Filtra preguntas frecuentes y secciones de políticas por `metadata.locale` y comprueba la vigencia. Un turno nuevo en inglés usa fuentes en inglés aunque el anterior haya sido en español.
-3. **Comprueba el pedido si hace falta.** Ante una consulta privada sin cliente seleccionado, la aplicación pide identificarlo antes de buscar o llamar a Claude. Una vez identificado, la aplicación puede listar todos los pedidos de ese cliente. Por defecto, el turno permite consultas sin tope de llamadas. Un valor positivo en `wellmart.copiloto.maximo-herramientas` fija un máximo compartido.
+3. **Consulta los pedidos del cliente.** El operador identifica primero al cliente y pulsa **Conectar agente**. Una vez conectado, el copiloto puede consultar todos los pedidos de ese cliente. Con `wellmart.copiloto.maximo-herramientas: 0` las llamadas a herramientas no tienen tope predeterminado. Un valor positivo fija un máximo compartido por turno.
 4. **Redacta y comprueba.** Claude Opus 5.5 recibe instrucciones específicas en español o inglés. El verificador determinista `RF-08` comprueba citas y cifras en ambos idiomas. Consulta [Seguridad, privacidad y confianza](Seguridad-Privacidad-y-Confianza.md).
 5. **Abre la evidencia.** Selecciona una frase en el **Hilo de Evidencia**. El pasaje citado aparece a un lado en escritorio o debajo en pantallas pequeñas. Un botón `producto:<SKU>` abre los detalles del producto que respaldan la respuesta.
 
@@ -18,7 +18,7 @@ La página interactiva de arquitectura está en `docs/wellmart-roc-architecture.
 
 El selector `ES | EN` envía `POST /idioma` con protección CSRF. La cookie `wellmart_lang` guarda `es` o `en` durante 30 días. Sin una cookie válida, se elige inglés si la primera preferencia de peso positivo del navegador en `Accept-Language` es `en` o `en-*`. En los demás casos se usa español.
 
-`GET /js/i18n/{es|en}.js` entrega los mensajes al navegador. Cada idioma tiene 809 claves únicas en `messages*.properties`, incluidas 38 claves `voz.*`, más 48 de validación. La [matriz de trazabilidad](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.es.md) relaciona la implementación bilingüe con sus pruebas.
+`GET /js/i18n/{es|en}.js` entrega al navegador las 192 claves que exporta `MensajesCliente`. Cada idioma tiene 809 claves únicas en `messages*.properties`, incluidas 38 claves `voz.*`, más 48 de validación. La [matriz de trazabilidad](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.es.md) relaciona la implementación bilingüe con sus pruebas.
 
 ## Cómo funciona la voz bilingüe
 
@@ -28,7 +28,9 @@ En `/home`, identificar al cliente habilita los botones de conexión de chat y v
 
 **Sesión híbrida de ElevenAgents.** `Iniciar agente` / `Start agent` envía `POST /voz/agente-sesion` con la sesión web del operador y CSRF. El servidor emite un `sessionToken` opaco y una URL firmada. ElevenAgents llama después a las herramientas de servidor `politicas`, `pedido` y `precio`, y al Custom LLM en `/api/elevenlabs/v1/chat/completions`, que transmite por SSE las frases verificadas del copiloto. El webhook posterior a la llamada solo guarda una propuesta pendiente de `RF-04`. El identificador de agente configurado es `agent_7801mabftmemff2se2rhv8tzqjnz`.
 
-**Flujo de tres momentos.** **Escuchar** / **Listen** abre Scribe v3 Live con cierre manual. El navegador abre el WebSocket con `audio_format=pcm_16000` y envía mensajes `input_audio_chunk` con audio mono PCM16 little-endian en Base64, `sample_rate: 16000` y `commit: false`. **Terminar y revisar** detiene el micrófono y envía un último `input_audio_chunk` con `audio_base_64: ""` y `commit: true`. **Revisar** / **Review** muestra la transcripción confirmada para que el operador la corrija; no se consulta nada hasta que el operador la envía. **Leer la respuesta** / **Read aloud** sintetiza un turno verificado con el modelo `eleven_flash_v2_5`, marcas de tiempo y sincronía con el Hilo de Evidencia. El español usa la voz Sarah y el inglés usa Matilda. Hay diccionarios PLS para ES y EN. Los keyterms no llevan PII.
+**Flujo de tres momentos.** **Escuchar** / **Listen** abre Scribe v3 Live con cierre manual. El navegador abre el WebSocket con `audio_format=pcm_16000` y envía mensajes `input_audio_chunk` con audio mono PCM16 little-endian en Base64, `sample_rate: 16000` y `commit: false`. **Terminar y revisar** reúne el audio PCM pendiente (menos de 128 ms), detiene el micrófono y envía ese audio en el último `input_audio_chunk` con `commit: true`. El campo `audio_base_64` queda vacío solo si no quedan muestras.
+
+**Revisar** permite corregir la transcripción antes de enviarla. **Leer la respuesta** sintetiza las frases verificadas con `eleven_flash_v2_5` y sincroniza sus marcas de tiempo con el Hilo de Evidencia. El deslizador verde muestra el tiempo transcurrido y el total (`m:ss / m:ss`). Al moverlo, la frase y su evidencia se actualizan incluso en pausa. Al terminar, la barra se oculta tras 1200 ms sin quitar el foco al cuadro de consulta. El español usa la voz Sarah y el inglés usa Matilda. Ambos idiomas tienen diccionarios PLS y términos clave sin datos personales.
 
 La consulta de pedidos en las herramientas de voz usa el `sessionToken` opaco. Un `customer_id` libre enviado por el modelo se ignora (D1 / RF-28). Consulta [Seguridad, privacidad y confianza](Seguridad-Privacidad-y-Confianza.md).
 

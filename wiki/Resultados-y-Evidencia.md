@@ -4,12 +4,12 @@
 
 **¿Qué midieron las pruebas?** Los controles actuales cubren el software, la interfaz bilingüe y la voz bilingüe. La evaluación anterior de `RF-41` midió la calidad de las respuestas con un banco fijo de preguntas sintéticas. Ninguna prueba mide tiempos de resolución ni ventas en una tienda real.
 
-## Controles actuales · `5c0d6ae`
+## Controles actuales · `main` · `a9446c9`
 
 | Área | Evidencia |
 |---|---|
-| Java | 117 clases, **1,485 pruebas**, 0 fallos, errores u omisiones |
-| Node/JS | 20 archivos, **435 pruebas** |
+| Java | 117 clases, **1,505 pruebas**, 0 fallos, errores u omisiones |
+| Node/JS | 21 archivos, **459 pruebas**, incluidas 138 de frontend en 6 archivos |
 | Python | 13 pruebas de corpus + 108 de migración = **121 pruebas** |
 | PowerShell | **133/133** comprobaciones de contratos con dobles de prueba |
 | PostgreSQL | **56/56** reglas de integridad cumplidas, 0 violaciones |

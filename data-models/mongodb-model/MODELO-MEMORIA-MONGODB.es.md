@@ -35,7 +35,7 @@ El catálogo completo se almacena en PostgreSQL, sin vectores.
 | Cuándo se guarda la pregunta | Antes de llamar al modelo. La respuesta se guarda al terminar. |
 | Turno que falla | Queda la pregunta y un evento `TURN_FAILED`, sin respuesta. Aprobado el 11 dic 2026. |
 | Contexto que recibe el modelo | La vista activa. Se compacta al pasar de 20 turnos y conserva los 10 más recientes con un resumen local acotado, sin llamar al modelo. Aprobado el 11 dic 2026. |
-| Cliente de la conversación | El operador lo identifica al inicio. Una consulta general no lleva cliente y no usa memoria de largo plazo. |
+| Cliente de la conversación | El operador identifica al cliente antes de conectar al agente. Los hilos históricos sin cliente solo se pueden leer. |
 | Qué se recuerda del cliente | Datos y preferencias individuales, y un resumen por conversación terminada. |
 | Cuándo termina una conversación | Cuando el operador hace clic en «Terminar conversación». Entonces el copiloto propone el resumen. |
 | Quién decide guardar | El copiloto propone y el operador aprueba. Nada se guarda sin aprobación. |
@@ -60,7 +60,7 @@ bitácora.
 | `event_version` | entero largo | sí | Aumenta con cada escritura en la bitácora |
 | `last_seq` | entero largo | sí | Último número de secuencia asignado a un evento |
 | `metadata.principal_name` | texto | sí | Operador dueño de la conversación: el `username` de `usuario` |
-| `metadata.customer_id` | entero largo | no | `cliente_id` de PostgreSQL, mayor que cero. Se omite en una consulta general. En Java es siempre `Long`: el validador rechaza un entero de 32 bits |
+| `metadata.customer_id` | entero largo | Sí, al crear la sesión | `cliente_id` positivo de PostgreSQL. La aplicación exige un `Long` en cada conversación nueva. El validador JSON mantiene el campo opcional únicamente para leer hilos históricos sin cliente y rechaza enteros de 32 bits. |
 | `metadata.title` | texto | no | El inicio de la primera pregunta. Se pone una sola vez, con `ponerTitulo` |
 | `title_embedding` | arreglo de 1024 números | no | Vector del título, calculado como documento (RF-34). Se guarda junto con el título. En el modo Atlas no se calcula ni se guarda: Atlas vectoriza `metadata.title` |
 | `metadata._created_nanos` y `metadata._expires_nanos` | entero | no | Marcas técnicas. MongoDB guarda milisegundos y Spring AI compara nanosegundos. No se usan para nada más. Aprobado el 11 dic 2026 |
@@ -384,11 +384,11 @@ Ejemplo del perfil `local`. En Atlas el documento no lleva el vector.
 
 ## Cómo se usa en un turno
 
-1. El operador puede identificar a un cliente antes de conectar al agente. La conexión
-   crea la conversación y registra el saludo. También se admiten consultas generales.
+1. El operador identifica al cliente y pulsa **Conectar agente**. El servidor revalida al cliente
+   en PostgreSQL antes de generar el saludo y crear la conversación. Si no puede confirmarlo, el agente sigue desconectado.
 2. El operador escribe la pregunta.
 3. La aplicación lee de `session_event` la vista activa de la conversación.
-4. Si hay cliente, busca en `customer_memory` las memorias más cercanas a la pregunta.
+4. Busca en `customer_memory` hasta 50 memorias vigentes de ese cliente y filtra por relevancia.
 5. En el recorrido documental, busca en `faq` y `policy` con el tipo de búsqueda elegido.
    [CopilotoService](../../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java)
    responde localmente a las intenciones de cortesía, capacidades o aclaración y a la

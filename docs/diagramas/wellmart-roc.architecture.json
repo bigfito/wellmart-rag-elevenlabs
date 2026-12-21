@@ -30,7 +30,7 @@
     },
     "repository": {
       "url": "https://github.com/bigfito/wellmart-rag-elevenlabs.git",
-      "revision": "5c0d6ae1269555c081759062b7ad94cdf6ac766b"
+      "revision": "a9446c9ed6c8082c14774d0deec5c1905eec4d78"
     }
   },
   "layout": {
@@ -54,8 +54,8 @@
       "sources": [
         {
           "path": "guided-demo/guion-demo.md",
-          "line": 1,
-          "end_line": 4
+          "line": 5,
+          "end_line": 5
         }
       ]
     },
@@ -63,7 +63,7 @@
       "id": "operador",
       "type": "external",
       "label": "Operador de soporte",
-      "sublabel": "atención a clientes",
+      "sublabel": "identifica al cliente",
       "pos": [
         40,
         200
@@ -81,16 +81,22 @@
         },
         {
           "path": "src/main/resources/templates/home.html",
-          "line": 46,
+          "line": 53,
           "end_line": 68
+        },
+        {
+          "path": "src/main/resources/static/js/conexion-agente.js",
+          "line": 8,
+          "end_line": 32
         }
-      ]
+      ],
+      "detail": "Primero selecciona al cliente. Después pulsa Conectar agente para iniciar el chat. La selección por sí sola no genera un saludo."
     },
     {
       "id": "pantallas",
       "type": "frontend",
       "label": "Pantallas del operador",
-      "sublabel": "Thymeleaf v2 · ES/EN · cookie wellmart_lang",
+      "sublabel": "/home · un agente ES/EN",
       "pos": [
         262,
         200
@@ -101,27 +107,28 @@
       ],
       "sources": [
         {
-          "path": "src/main/resources/templates/fragments/header.html",
-          "line": 5,
-          "end_line": 24
+          "path": "src/main/resources/templates/home.html",
+          "line": 29,
+          "end_line": 35
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/controller/idioma/IdiomaController.java",
-          "line": 34,
-          "end_line": 47
+          "path": "src/main/resources/templates/home.html",
+          "line": 288,
+          "end_line": 316
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/config/i18n/IdiomaLocaleResolver.java",
-          "line": 21,
-          "end_line": 38
+          "path": "src/main/resources/application.yml",
+          "line": 28,
+          "end_line": 32
         }
-      ]
+      ],
+      "detail": "Por defecto, /home muestra un único agente de chat con Spring AI y Claude Opus 5.5. El operador puede dictar y revisar la consulta antes de enviarla."
     },
     {
       "id": "cargar",
       "type": "backend",
       "label": "1 · Cargar conversación",
-      "sublabel": "sesión y vista activa",
+      "sublabel": "cliente obligatorio",
       "pos": [
         458,
         200
@@ -132,22 +139,28 @@
       ],
       "sources": [
         {
-          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 418,
-          "end_line": 444
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 421,
+          "end_line": 443
         },
         {
-          "path": "src/main/resources/templates/home.html",
-          "line": 46,
-          "end_line": 58
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 1519,
+          "end_line": 1542
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 425,
+          "end_line": 440
         }
-      ]
+      ],
+      "detail": "Antes de reservar la conexión o generar el saludo, el servidor revalida al cliente en PostgreSQL. Si falta o falla la comprobación, el agente sigue desconectado."
     },
     {
       "id": "memoria",
       "type": "backend",
       "label": "2 · Recuperar memoria",
-      "sublabel": "solo si hay cliente",
+      "sublabel": "hasta 50 por cliente",
       "pos": [
         654,
         200
@@ -159,21 +172,27 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 850,
-          "end_line": 854
+          "line": 445,
+          "end_line": 453
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java",
           "line": 96,
           "end_line": 116
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 139,
+          "end_line": 142
         }
-      ]
+      ],
+      "detail": "memoria-cliente.maximo-resultados recupera hasta 50 memorias vigentes del cliente antes de aplicar el umbral de relevancia."
     },
     {
       "id": "buscar",
       "type": "backend",
       "label": "3 · Buscar conocimiento",
-      "sublabel": "locale ES/EN · 3 modos",
+      "sublabel": "50 fuentes por lista",
       "pos": [
         850,
         200
@@ -184,27 +203,28 @@
       ],
       "sources": [
         {
-          "path": "src/main/java/cloud/bigfito/rag/service/busqueda/BusquedaConocimientoService.java",
-          "line": 211,
-          "end_line": 236
+          "path": "src/main/resources/application.yml",
+          "line": 77,
+          "end_line": 82
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java",
-          "line": 333,
-          "end_line": 370
+          "path": "src/main/resources/application.yml",
+          "line": 100,
+          "end_line": 103
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java",
-          "line": 385,
-          "end_line": 390
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 1311,
+          "end_line": 1328
         }
-      ]
+      ],
+      "detail": "La búsqueda híbrida reúne hasta 100 candidatos por rama. El límite de búsqueda es 50 por omisión y 200 como máximo. El copiloto selecciona hasta 50 políticas y 50 FAQ por turno."
     },
     {
       "id": "modelo",
       "type": "backend",
       "label": "4 · Llamar al modelo",
-      "sublabel": "prompts ES/EN · pasajes",
+      "sublabel": "Spring AI · hasta 180 s",
       "pos": [
         1086,
         200
@@ -217,20 +237,21 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 266,
-          "end_line": 268
+          "line": 602,
+          "end_line": 623
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 307,
-          "end_line": 312
+          "path": "src/main/java/cloud/bigfito/rag/config/copiloto/CopilotoAiConfig.java",
+          "line": 55,
+          "end_line": 59
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 598,
-          "end_line": 646
+          "path": "src/main/resources/application.yml",
+          "line": 100,
+          "end_line": 103
         }
-      ]
+      ],
+      "detail": "El modelo recibe las fuentes, la memoria y las herramientas del turno. wellmart.copiloto.tiempo-maximo fija la espera por llamada en 180s."
     },
     {
       "id": "comprobar",
@@ -274,9 +295,9 @@
       ],
       "sources": [
         {
-          "path": "src/main/resources/application.yml",
-          "line": 68,
-          "end_line": 73
+          "path": "src/main/resources/application-atlas.yml",
+          "line": 23,
+          "end_line": 30
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/historial/HistorialService.java",
@@ -306,13 +327,13 @@
       "sources": [
         {
           "path": "src/main/resources/application.yml",
-          "line": 26,
+          "line": 28,
           "end_line": 32
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
-          "line": 598,
-          "end_line": 646
+          "line": 613,
+          "end_line": 623
         }
       ]
     },
@@ -337,16 +358,17 @@
           "end_line": 81
         },
         {
-          "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
-          "line": 218,
-          "end_line": 226
+          "path": "src/main/java/cloud/bigfito/rag/service/memoria/ConversacionMemoriaService.java",
+          "line": 1178,
+          "end_line": 1184
         },
         {
-          "path": "src/main/resources/application.yml",
-          "line": 130,
-          "end_line": 133
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 1288,
+          "end_line": 1294
         }
-      ]
+      ],
+      "detail": "Las conversaciones nuevas guardan metadata.customer_id. El validador permite su ausencia para leer hilos anteriores, que nunca se reactivan sin cliente."
     },
     {
       "id": "col-memoria",
@@ -370,8 +392,8 @@
         },
         {
           "path": "src/main/resources/application.yml",
-          "line": 136,
-          "end_line": 146
+          "line": 139,
+          "end_line": 142
         },
         {
           "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
@@ -416,7 +438,7 @@
       "id": "herramienta",
       "type": "backend",
       "label": "5 · Herramienta",
-      "sublabel": "SQL · columnas *_en",
+      "sublabel": "sin tope por defecto",
       "pos": [
         1086,
         390
@@ -428,21 +450,22 @@
       "tag": "máx. 3 por turno",
       "sources": [
         {
+          "path": "src/main/resources/application.yml",
+          "line": 118,
+          "end_line": 119
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/copiloto/CopilotoAiConfig.java",
+          "line": 36,
+          "end_line": 43
+        },
+        {
           "path": "src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java",
-          "line": 37,
-          "end_line": 54
-        },
-        {
-          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java",
-          "line": 34,
-          "end_line": 50
-        },
-        {
-          "path": "src/main/java/cloud/bigfito/rag/repository/jdbc/ColumnasIdioma.java",
-          "line": 13,
-          "end_line": 45
+          "line": 57,
+          "end_line": 68
         }
-      ]
+      ],
+      "detail": "wellmart.copiloto.maximo-herramientas vale 0. Un valor positivo limita el total de llamadas por turno. El cliente de pedidos procede de la sesión."
     },
     {
       "id": "guardar",
@@ -511,7 +534,7 @@
       "id": "postgres",
       "type": "database",
       "label": "PostgreSQL 18.7",
-      "sublabel": "vistas v_* · *_en",
+      "sublabel": "vistas de solo lectura",
       "pos": [
         1086,
         580
@@ -523,21 +546,22 @@
       "tag": "solo lectura",
       "sources": [
         {
-          "path": "src/main/resources/application.yml",
-          "line": 12,
-          "end_line": 18
+          "path": "src/main/java/cloud/bigfito/rag/repository/copiloto/herramientas/CopilotoPedidoRepository.java",
+          "line": 41,
+          "end_line": 46
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/repository/cliente/PantallaClienteRepository.java",
+          "line": 27,
+          "end_line": 48
         },
         {
           "path": "data-models/postgresql-model/03-rol-solo-lectura.sql",
           "line": 36,
           "end_line": 43
-        },
-        {
-          "path": "data-models/postgresql-model/01-esquema.sql",
-          "line": 670,
-          "end_line": 686
         }
-      ]
+      ],
+      "detail": "La lista de pedidos del cliente y las coincidencias de identificación ya no se recortan con LIMIT. Las consultas conservan los filtros y el orden."
     },
     {
       "id": "vectores-fuentes",
@@ -575,7 +599,7 @@
       "id": "voz-ui",
       "type": "frontend",
       "label": "Pantallas de voz",
-      "sublabel": "agente-voz.js · voz.js",
+      "sublabel": "ElevenAgents opcional",
       "pos": [
         40,
         760
@@ -587,20 +611,21 @@
       "sources": [
         {
           "path": "src/main/resources/templates/home.html",
-          "line": 75,
-          "end_line": 83
+          "line": 31,
+          "end_line": 35
         },
         {
-          "path": "src/main/resources/static/js/agente-voz.js",
-          "line": 203,
-          "end_line": 224
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 128,
+          "end_line": 132
         },
         {
-          "path": "src/main/resources/static/js/voz.js",
-          "line": 250,
-          "end_line": 260
+          "path": "src/main/resources/application.yml",
+          "line": 57,
+          "end_line": 60
         }
-      ]
+      ],
+      "detail": "voz.js proporciona dictado y lectura. El panel #voz-agente y agente-voz.js requieren la voz activa y wellmart.voz.agente-conversacional.habilitado, que vale false por defecto."
     },
     {
       "id": "voz-web",
@@ -618,26 +643,27 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java",
-          "line": 37,
-          "end_line": 54
+          "line": 43,
+          "end_line": 66
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java",
-          "line": 23,
-          "end_line": 40
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java",
+          "line": 75,
+          "end_line": 91
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java",
           "line": 82,
           "end_line": 89
         }
-      ]
+      ],
+      "detail": "POST /voz/agente-sesion exige un cliente válido. Si falta o PostgreSQL no lo confirma, devuelve 409 cliente_requerido antes de solicitar la URL firmada."
     },
     {
       "id": "voz-sesion",
       "type": "backend",
       "label": "RegistroSesionVoz",
-      "sublabel": "sessionToken opaco",
+      "sublabel": "cliente confirmado",
       "pos": [
         392,
         760
@@ -649,26 +675,27 @@
       "sources": [
         {
           "path": "src/main/java/cloud/bigfito/rag/service/voz/RegistroSesionVoz.java",
-          "line": 37,
+          "line": 38,
           "end_line": 51
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java",
-          "line": 47,
-          "end_line": 54
+          "line": 75,
+          "end_line": 81
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java",
           "line": 70,
           "end_line": 75
         }
-      ]
+      ],
+      "detail": "El servidor emite un sessionToken opaco vinculado al cliente. La herramienta de pedidos lo resuelve en el registro de voz."
     },
     {
       "id": "voz-scribe",
       "type": "backend",
       "label": "Scribe y keyterms",
-      "sublabel": "Scribe v3 Live · commit manual",
+      "sublabel": "PCM16 mono · 16 kHz",
       "pos": [
         568,
         760
@@ -679,27 +706,28 @@
       ],
       "sources": [
         {
-          "path": "src/main/java/cloud/bigfito/rag/service/voz/KeytermsClienteService.java",
-          "line": 53,
-          "end_line": 60
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 97,
+          "end_line": 141
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java",
-          "line": 64,
-          "end_line": 70
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 166,
+          "end_line": 170
         },
         {
-          "path": "src/main/resources/application.yml",
-          "line": 57,
-          "end_line": 59
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 264,
+          "end_line": 269
         }
-      ]
+      ],
+      "detail": "Scribe v3 Live recibe audio_format=pcm_16000. El navegador codifica PCM16 little-endian a 16 kHz y envía bloques de 2048 muestras, equivalentes a 128 ms."
     },
     {
       "id": "voz-tts",
       "type": "backend",
       "label": "TTS y evidencia",
-      "sublabel": "timestamps · AlineadorAudioEvidencia",
+      "sublabel": "progreso y evidencia",
       "pos": [
         744,
         760
@@ -710,27 +738,28 @@
       ],
       "sources": [
         {
-          "path": "src/main/java/cloud/bigfito/rag/service/voz/AlineadorAudioEvidencia.java",
-          "line": 31,
-          "end_line": 59
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 404,
+          "end_line": 413
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java",
-          "line": 86,
-          "end_line": 100
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 496,
+          "end_line": 529
         },
         {
-          "path": "src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsHttpClient.java",
-          "line": 61,
-          "end_line": 67
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 719,
+          "end_line": 725
         }
-      ]
+      ],
+      "detail": "Leer la respuesta permite desplazarse con el deslizador. El tiempo m:ss / m:ss, la frase y la evidencia siguen la posición del audio. Al pausar, el icono cambia de player-pause a player-play."
     },
     {
       "id": "elevenlabs",
       "type": "external",
       "label": "ElevenLabs API",
-      "sublabel": "Agents · Scribe · TTS",
+      "sublabel": "Scribe · TTS · Agents",
       "pos": [
         1282,
         760
@@ -741,9 +770,9 @@
       ],
       "sources": [
         {
-          "path": "src/main/resources/application.yml",
-          "line": 40,
-          "end_line": 46
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 264,
+          "end_line": 269
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsHttpClient.java",
@@ -751,11 +780,12 @@
           "end_line": 57
         },
         {
-          "path": "src/main/resources/static/js/voz.js",
-          "line": 155,
-          "end_line": 158
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsHttpClient.java",
+          "line": 61,
+          "end_line": 67
         }
-      ]
+      ],
+      "detail": "El navegador abre el canal de dictado en tiempo real. El servidor solicita la síntesis con marcas de tiempo y, para ElevenAgents, la URL firmada."
     },
     {
       "id": "voz-seguridad",
@@ -886,7 +916,14 @@
       "to": "operador",
       "label": "consulta",
       "fromSide": "bottom",
-      "toSide": "top"
+      "toSide": "top",
+      "citations": [
+        {
+          "path": "guided-demo/guion-demo.md",
+          "line": 5,
+          "end_line": 5
+        }
+      ]
     },
     {
       "id": "respuesta-cliente",
@@ -894,44 +931,129 @@
       "to": "cliente",
       "label": "respuesta",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "citations": [
+        {
+          "path": "guided-demo/guion-demo.md",
+          "line": 210,
+          "end_line": 214
+        }
+      ]
     },
     {
       "id": "pregunta",
       "from": "operador",
       "to": "pantallas",
       "label": "pregunta",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "detail": "Sin cliente, Conectar agente e Iniciar agente permanecen deshabilitados.",
+      "citations": [
+        {
+          "path": "src/main/resources/templates/home.html",
+          "line": 53,
+          "end_line": 63
+        },
+        {
+          "path": "src/main/resources/templates/home.html",
+          "line": 76,
+          "end_line": 81
+        },
+        {
+          "path": "src/main/resources/static/js/conexion-agente.js",
+          "line": 8,
+          "end_line": 32
+        }
+      ]
     },
     {
       "id": "mensaje",
       "from": "pantallas",
       "to": "cargar",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "detail": "Sin cliente válido, POST /home/conectar y POST /home muestran la vista desconectada. POST /home/ejecuciones devuelve 409 cliente_requerido sin abrir SSE.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 421,
+          "end_line": 443
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 795,
+          "end_line": 808
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 985,
+          "end_line": 991
+        }
+      ]
     },
     {
       "id": "f12",
       "from": "cargar",
       "to": "memoria",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "detail": "Se recuperan primero los mensajes del hilo activo y luego las memorias del cliente.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 432,
+          "end_line": 453
+        }
+      ]
     },
     {
       "id": "f23",
       "from": "memoria",
       "to": "buscar",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "detail": "La búsqueda usa la consulta y, cuando procede, su versión contextualizada.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 1311,
+          "end_line": 1328
+        }
+      ]
     },
     {
       "id": "f34",
       "from": "buscar",
       "to": "modelo",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "detail": "fuentes-por-lista fija el máximo por colección, no para la suma de ambas.",
+      "citations": [
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 100,
+          "end_line": 103
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 1356,
+          "end_line": 1366
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 602,
+          "end_line": 609
+        }
+      ]
     },
     {
       "id": "f46",
       "from": "modelo",
       "to": "comprobar",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "detail": "El verificador contrasta la respuesta con las fuentes y los resultados de herramientas.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 770,
+          "end_line": 782
+        }
+      ]
     },
     {
       "id": "lee-sesion",
@@ -939,7 +1061,25 @@
       "to": "cargar",
       "label": "eventos",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "detail": "Los hilos históricos sin cliente solo se muestran en modo de lectura.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 1288,
+          "end_line": 1294
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 1325,
+          "end_line": 1329
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 435,
+          "end_line": 440
+        }
+      ]
     },
     {
       "id": "lee-memoria",
@@ -947,7 +1087,19 @@
       "to": "memoria",
       "label": "memorias · $vectorSearch",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java",
+          "line": 96,
+          "end_line": 116
+        },
+        {
+          "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
+          "line": 299,
+          "end_line": 306
+        }
+      ]
     },
     {
       "id": "vector-pregunta",
@@ -955,7 +1107,14 @@
       "to": "embeddings",
       "label": "vectoriza la consulta",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java",
+          "line": 101,
+          "end_line": 106
+        }
+      ]
     },
     {
       "id": "lee-conocimiento",
@@ -963,7 +1122,20 @@
       "to": "buscar",
       "label": "pasajes vigentes",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "detail": "La búsqueda aplica el idioma activo a las fuentes.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java",
+          "line": 333,
+          "end_line": 370
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 1315,
+          "end_line": 1328
+        }
+      ]
     },
     {
       "id": "al-modelo",
@@ -971,7 +1143,24 @@
       "to": "claude",
       "label": "contexto",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 266,
+          "end_line": 268
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 307,
+          "end_line": 312
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 602,
+          "end_line": 623
+        }
+      ]
     },
     {
       "id": "del-modelo",
@@ -979,7 +1168,14 @@
       "to": "modelo",
       "label": "texto o solicitud",
       "fromSide": "bottom",
-      "toSide": "top"
+      "toSide": "top",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 619,
+          "end_line": 626
+        }
+      ]
     },
     {
       "id": "pide-pedido",
@@ -987,7 +1183,25 @@
       "to": "herramienta",
       "label": "si la pide",
       "fromSide": "bottom",
-      "toSide": "top"
+      "toSide": "top",
+      "detail": "Las llamadas a pedidos y productos comparten el límite del turno solo si es positivo.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 619,
+          "end_line": 623
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 118,
+          "end_line": 119
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/copiloto/CopilotoAiConfig.java",
+          "line": 36,
+          "end_line": 43
+        }
+      ]
     },
     {
       "id": "resultado",
@@ -995,7 +1209,19 @@
       "to": "modelo",
       "label": "resultado",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java",
+          "line": 57,
+          "end_line": 68
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java",
+          "line": 34,
+          "end_line": 50
+        }
+      ]
     },
     {
       "id": "sql",
@@ -1003,7 +1229,25 @@
       "to": "postgres",
       "label": "consulta fija",
       "fromSide": "bottom",
-      "toSide": "top"
+      "toSide": "top",
+      "detail": "pedidos_cliente consulta todos los pedidos del titular, del más reciente al más antiguo.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java",
+          "line": 57,
+          "end_line": 68
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/repository/copiloto/herramientas/CopilotoPedidoRepository.java",
+          "line": 41,
+          "end_line": 46
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/repository/copiloto/herramientas/CopilotoPedidoRepository.java",
+          "line": 129,
+          "end_line": 130
+        }
+      ]
     },
     {
       "id": "a-guardar",
@@ -1021,6 +1265,13 @@
           628,
           714
         ]
+      ],
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 807,
+          "end_line": 833
+        }
       ]
     },
     {
@@ -1029,7 +1280,25 @@
       "to": "col-sesion",
       "label": "respuesta + rastro",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "detail": "El turno se guarda en la conversación creada para el cliente confirmado.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java",
+          "line": 458,
+          "end_line": 463
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 827,
+          "end_line": 833
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 134,
+          "end_line": 138
+        }
+      ]
     },
     {
       "id": "escribe-memoria",
@@ -1038,7 +1307,14 @@
       "label": "resumen si se aprueba",
       "variant": "dashed",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java",
+          "line": 201,
+          "end_line": 214
+        }
+      ]
     },
     {
       "id": "respuesta",
@@ -1046,7 +1322,14 @@
       "to": "pantallas",
       "label": "respuesta, fuentes y rastro",
       "fromSide": "left",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java",
+          "line": 810,
+          "end_line": 836
+        }
+      ]
     },
     {
       "id": "carga-docs",
@@ -1055,7 +1338,19 @@
       "label": "texto · vector solo local",
       "variant": "dashed",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "citations": [
+        {
+          "path": "knowledge-base/carga/preparar_documentos.py",
+          "line": 1,
+          "end_line": 16
+        },
+        {
+          "path": "knowledge-base/carga/preparar_documentos.py",
+          "line": 202,
+          "end_line": 218
+        }
+      ]
     },
     {
       "id": "motor-fuentes",
@@ -1063,56 +1358,214 @@
       "to": "vectores-fuentes",
       "label": "si usa semántica",
       "fromSide": "top",
-      "toSide": "bottom"
+      "toSide": "bottom",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/busqueda/BusquedaConocimientoService.java",
+          "line": 211,
+          "end_line": 232
+        },
+        {
+          "path": "src/main/resources/application-atlas.yml",
+          "line": 23,
+          "end_line": 24
+        }
+      ]
     },
     {
       "id": "voz-ui-web",
       "from": "voz-ui",
       "to": "voz-web",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "detail": "El navegador solicita acceso a Scribe o la lectura de un turno. Si se habilita ElevenAgents, un 409 cliente_requerido impide abrir el WebSocket.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java",
+          "line": 34,
+          "end_line": 54
+        },
+        {
+          "path": "src/main/resources/static/js/agente-voz.js",
+          "line": 198,
+          "end_line": 219
+        },
+        {
+          "path": "src/main/resources/static/js/agente-voz.js",
+          "line": 236,
+          "end_line": 254
+        }
+      ]
     },
     {
       "id": "voz-web-sesion",
       "from": "voz-web",
       "to": "voz-sesion",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "detail": "El cliente se revalida antes de pedir la URL y se comprueba de nuevo la selección antes de emitir la sesión.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java",
+          "line": 49,
+          "end_line": 66
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java",
+          "line": 75,
+          "end_line": 81
+        }
+      ]
     },
     {
       "id": "voz-web-scribe",
       "from": "voz-web",
-      "to": "voz-scribe"
+      "to": "voz-scribe",
+      "detail": "El servidor prepara un token de un solo uso y el vocabulario para el idioma elegido.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java",
+          "line": 64,
+          "end_line": 70
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/KeytermsClienteService.java",
+          "line": 53,
+          "end_line": 60
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 59,
+          "end_line": 60
+        }
+      ]
     },
     {
       "id": "voz-scribe-api",
       "from": "voz-scribe",
-      "to": "elevenlabs"
+      "to": "elevenlabs",
+      "detail": "El navegador transmite cada input_audio_chunk con commit: false. Terminar y revisar vacía el audio pendiente de menos de 128 ms en el último input_audio_chunk con commit: true.",
+      "citations": [
+        {
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 97,
+          "end_line": 110
+        },
+        {
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 166,
+          "end_line": 170
+        },
+        {
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 371,
+          "end_line": 377
+        }
+      ]
     },
     {
       "id": "voz-web-tts",
       "from": "voz-web",
-      "to": "voz-tts"
+      "to": "voz-tts",
+      "detail": "El operador solicita la lectura de un turno verificado. Tras ended, la barra se cierra a los 1200 ms sin quitar el foco al cuadro de consulta.",
+      "citations": [
+        {
+          "path": "src/main/resources/templates/home.html",
+          "line": 319,
+          "end_line": 329
+        },
+        {
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 19,
+          "end_line": 23
+        },
+        {
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 605,
+          "end_line": 623
+        }
+      ]
     },
     {
       "id": "voz-tts-api",
       "from": "voz-tts",
-      "to": "elevenlabs"
+      "to": "elevenlabs",
+      "detail": "Las marcas de tiempo de la síntesis permiten alinear cada frase verificada con su fuente.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java",
+          "line": 80,
+          "end_line": 100
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/AlineadorAudioEvidencia.java",
+          "line": 31,
+          "end_line": 59
+        },
+        {
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 426,
+          "end_line": 455
+        }
+      ]
     },
     {
       "id": "voz-el-seguridad",
       "from": "elevenlabs",
       "to": "voz-seguridad",
-      "variant": "security"
+      "variant": "security",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java",
+          "line": 37,
+          "end_line": 47
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java",
+          "line": 79,
+          "end_line": 90
+        }
+      ]
     },
     {
       "id": "voz-seguridad-api",
       "from": "voz-seguridad",
       "to": "voz-api",
-      "variant": "security"
+      "variant": "security",
+      "detail": "Las rutas /api/elevenlabs/** se mantienen disponibles aunque el panel esté oculto.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java",
+          "line": 32,
+          "end_line": 33
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java",
+          "line": 53,
+          "end_line": 54
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java",
+          "line": 26,
+          "end_line": 27
+        }
+      ]
     },
     {
       "id": "voz-api-sesion",
       "from": "voz-api",
-      "to": "voz-sesion"
+      "to": "voz-sesion",
+      "detail": "El webhook consume el token y solo deja una propuesta de resumen pendiente.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java",
+          "line": 70,
+          "end_line": 75
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java",
+          "line": 34,
+          "end_line": 42
+        }
+      ]
     }
   ],
   "cards": [
@@ -1138,18 +1591,18 @@
       "dot": "amber",
       "title": "Qué controla la aplicación",
       "items": [
-        "POST /idioma, la cookie wellmart_lang y GET /js/i18n/{idioma}.js fijan el idioma de pantallas y prompts.",
-        "Claude recibe identidad-agente[_en] e instrucciones-sistema[_en]. Las herramientas leen columnas *_en de las vistas v_*.",
-        "El verificador comprueba citas ES/EN (RF-08). e2e-agent recorre las suites M1–M9 en un navegador real."
+        "Identifica al cliente y pulsa Conectar agente. Sin confirmación de PostgreSQL no se genera saludo. Los hilos antiguos sin cliente son de solo lectura.",
+        "Spring AI usa Claude Opus 5.5 con 180 s por llamada. Cada turno admite hasta 50 fuentes por lista y 50 memorias candidatas.",
+        "Con maximo-herramientas en 0, el turno no tiene tope de llamadas. El verificador comprueba las citas en español e inglés (RF-08)."
       ]
     },
     {
       "dot": "cyan",
       "title": "Voz bilingüe ElevenLabs",
       "items": [
-        "ElevenAgents híbrido ES/EN usa herramientas politicas, pedido y precio, Custom LLM SSE y POST /voz/agente-sesion.",
-        "El flujo Escuchar, Revisar y Leer la respuesta usa Scribe v3 Live, commit manual y TTS con timestamps.",
-        "El pedido de voz resuelve al cliente con sessionToken. El webhook solo deja una propuesta RF-04 pendiente."
+        "El chat incluye dictado y lectura. ElevenAgents es opcional y su panel está oculto por defecto.",
+        "Scribe recibe PCM16 mono a 16 kHz en vivo. Terminar y revisar envía también el último fragmento de audio.",
+        "El deslizador verde muestra el tiempo y sincroniza la evidencia. La barra se cierra 1200 ms después del final sin interrumpir la escritura."
       ]
     }
   ]

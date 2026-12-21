@@ -4,12 +4,12 @@
 
 **What did the tests measure?** The current checks cover the software, the bilingual interface and bilingual voice. The earlier `RF-41` evaluation measured answer quality on a fixed set of synthetic questions. Neither measures resolution times or sales in a live store.
 
-## Current checks · `5c0d6ae`
+## Current checks · `main` · `a9446c9`
 
 | Area | Evidence |
 |---|---|
-| Java | 117 classes, **1,485 tests**, 0 failures, errors or skipped tests |
-| Node/JS | 20 files, **435 tests** |
+| Java | 117 classes, **1,505 tests**, 0 failures, errors or skipped tests |
+| Node/JS | 21 files, **459 tests**, including 138 frontend tests in 6 files |
 | Python | 13 corpus tests + 108 migration tests = **121 tests** |
 | PowerShell | **133/133** contract checks with test doubles |
 | PostgreSQL | **56/56** integrity rules satisfied, 0 violations |

@@ -60,12 +60,12 @@ Text and vector search bring back current policies and FAQs. The operator can op
 - [Top 3 retrieval](docs/guia-tecnica.md#retrieval-by-profile) on 19 questions. Text and semantic search found the expected sources in 14/19 and 17/19 on both profiles. Hybrid search reached 19/19 on Community and 18/19 on Atlas.
 - **Answer quality** · [30/30 evaluated and passed](docs/guia-tecnica.md#current-evaluation), 29/30 strict, 9/9 critical (Q22–Q30), 0 outdated citations and 5/5 independent reviews. Separate conversation checks (23a–23e) passed 5/5. Total LLM spend including the conversation and rejudging was 6.057800 USD.
 
-## Current verified state on `feat/elevenlabs-voice`
+## Current verified state on `main` · `a9446c9`
 
-The historical `v1.3.0` cut remains in [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). The figures below belong to branch `feat/elevenlabs-voice` at commit `5c0d6ae`. No new release tag is claimed.
+The historical `v1.3.0` cut remains in [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). The figures below belong to branch `main` at commit `a9446c9`. No new release tag is claimed.
 
-- **Java.** Surefire ran **1,485** tests in **117** classes, with 0 failures.
-- **Node/JS.** **435** cases in **20** files, including 5 frontend JS files with 114 tests and `e2e-agent/scripts/*.test.mjs` (including `elevenlabs-local.test.mjs`).
+- **Java.** Surefire ran **1,505** tests in **117** classes, with 0 failures.
+- **Node/JS.** **459** cases in **21** files. The **6** frontend files cover **138** tests across `actividad-agente`, `agente-voz`, `chat`, `conexion-agente`, `evidencia` and `voz`. The total includes tests in `e2e-agent/scripts/`.
 - **PowerShell.** **133** contract checks with test doubles (2/2 contracts).
 - **Python.** **121** tests (**13** corpus + **108** migration) and ES↔EN parity of **87/87** FAQs and **55/55** policies (**227/227** sections).
 - **E2E suite.** [M1–M9](e2e-agent/README.md) ran in a real browser. M8 closed **21/21** in `--sin-llm` and **26/26** in `--completo` with the configured model `claude-opus-5-5` (Claude Opus 5.5). M9 closed **8/8** in `--sin-llm` with 0 ElevenLabs or Anthropic credits. The preparer expands 257 cases in `--sin-llm` and 278 in `--completo`.
@@ -86,7 +86,7 @@ The interface, catalogs, copilot, and corpus run in Spanish or English.
 
 ## Bilingual voice
 
-On `feat/elevenlabs-voice` at `5c0d6ae`, the operator can start the hybrid ES/EN ElevenAgents copilot or use the three-moment pipeline (Listen, Review, Read aloud). `/api/elevenlabs/**` uses a dedicated `@Order(0)` chain; `/voz/**` stays on the web session. Order tools take the customer only from the opaque voice `sessionToken` (D1, RF-28). Answers still pass RF-08, and a post-call summary becomes only a pending RF-04 proposal. The longer notes are in `docs/elevenlabs-voz.md`. Offline M9 uses the local simulators and spends 0 credits.
+On `/home`, identify the customer and click **Connect agent**. The Spring AI chat with Claude Opus 5.5 supports dictation, review and reading answers aloud. The ElevenAgents panel is hidden by default (`wellmart.voz.agente-conversacional.habilitado=false`). `/api/elevenlabs/**` uses a dedicated `@Order(0)` chain. `/voz/**` stays on the web session. Order tools take the customer only from the opaque voice `sessionToken` (D1, RF-28). Answers still pass RF-08, and a post-call summary becomes only a pending RF-04 proposal. The longer notes are in `docs/elevenlabs-voz.md`. Offline M9 uses the local simulators and spends 0 credits.
 
 ## Quick start
 

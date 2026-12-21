@@ -31,7 +31,7 @@ Product knowledge currently consists of 20 FAQs covering 4 of the 15 products in
 | When to save the question | Before calling the model. The application saves the response when the turn ends. |
 | Failed turn | The question and a `TURN_FAILED` event remain, with no response. Approved December 11, 2026. |
 | Context sent to the model | The active view. Once it exceeds 20 turns, compaction retains the 10 most recent turns and a size-limited summary generated locally without calling the model. Approved December 11, 2026. |
-| Customer associated with the conversation | The operator identifies the customer at the start. General inquiries have no associated customer and use no long-term memory. |
+| Customer associated with the conversation | The operator identifies the customer before connecting the agent. Legacy threads without a customer are read-only. |
 | What the copilot remembers about the customer | Individual facts and preferences, plus one summary per completed conversation. |
 | When a conversation ends | When the operator clicks «Terminar conversación». The copilot then proposes a summary. |
 | Who decides what to save | The copilot proposes a memory and the operator approves it. Nothing is saved without approval. |
@@ -54,7 +54,7 @@ Each conversation has one document that identifies the operator handling it, the
 | `event_version` | long integer | yes | Increments with each write to the event log |
 | `last_seq` | long integer | yes | Last sequence number assigned to an event |
 | `metadata.principal_name` | string | yes | Operator who owns the conversation, identified by the `username` in `usuario` |
-| `metadata.customer_id` | long integer | no | Positive PostgreSQL `cliente_id`. Omitted for general inquiries. Always a `Long` in Java because the validator rejects 32-bit integers |
+| `metadata.customer_id` | long integer | Yes, at session creation | Positive PostgreSQL `cliente_id`. The application requires a Java `Long` for every new conversation. The JSON validator keeps the field optional solely for read-only access to legacy threads without a customer and rejects 32-bit integers. |
 | `metadata.title` | string | no | Beginning of the first question. Set once using `ponerTitulo` |
 | `title_embedding` | array of 1024 numbers | no | Title vector computed using the document prefix (RF-34) and stored with the title. In Atlas mode, the application neither computes nor stores it. Atlas embeds `metadata.title` |
 | `metadata._created_nanos` and `metadata._expires_nanos` | integer | no | Internal timestamps. MongoDB stores milliseconds and Spring AI compares nanoseconds. These fields serve no other purpose. Approved December 11, 2026 |
@@ -302,10 +302,10 @@ This example uses the `local` profile. On Atlas, the document omits the vector.
 
 ## How a turn uses memory
 
-1. The operator can identify a customer before connecting the agent. Connecting creates the conversation and logs the greeting. General inquiries are also supported.
+1. The operator identifies the customer and clicks **Connect agent**. The server verifies the customer in PostgreSQL before generating the greeting and creating the conversation. If verification fails, the agent stays disconnected.
 2. The operator enters a question.
 3. The application reads the active conversation view from `session_event`.
-4. If a customer is identified, the application searches `customer_memory` for the memories closest to the question.
+4. The application searches `customer_memory` for up to 50 current memories belonging to that customer and filters them by relevance.
 5. For questions that require document retrieval, the application searches `faq` and `policy` using the selected search type. [CopilotoService](../../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) handles pleasantries, questions about capabilities, and requests for clarification locally. When conversation memory is available, it also handles recall requests locally if there are no prior messages. In these cases, it logs the local turn without searching the corpus or running steps 6 and 7 of the model workflow.
 6. The application appends the question to the log and calls the model with all of this context.
 7. It appends the tool calls and response with its trace, then extends the expiration dates of the memories used. Only memories listed in the response's `metadata.memory_ids` count as used. Retrieval alone does not extend a memory's lifetime. If the model failed, the application appends a `TURN_FAILED` event instead.

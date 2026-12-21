@@ -10,7 +10,7 @@ This note was written against commit `4d1aea6a6d31706a6ebd6b1ef7e8d6f221d529c1`.
 
 After that base, `main` added three milestones that this note records without rewriting the historical measurements. Frontend v2 was integrated in `src/main/resources/`. The portable suite [`e2e-agent/`](../e2e-agent/README.md) walks `M1`–`M8` with a real browser; M8 closed 21/21 cases in `--sin-llm` and 26/26 in `--completo`. ES/EN internationalization covers the interface, the corpus (`knowledge-base/fuentes-en/`), bilingual search, and the AI agent, with `RF-08` verification also in English.
 
-A later milestone on `feat/elevenlabs-voice` at `5c0d6ae` adds bilingual voice without rewriting those measurements. The operator can start the hybrid ES/EN ElevenAgents copilot or use Listen, Review, and Read aloud. `/api/elevenlabs/**` is isolated at `@Order(0)`; order tools take the customer only from the opaque voice session token. Answers still pass RF-08, and a post-call summary stays a pending RF-04 proposal. The current suite is `M1`–`M9`; M9 closed 8/8 in `--sin-llm` with 0 provider credits. The notes are in `docs/elevenlabs-voz.md`.
+On `main` (`a9446c9`), the operator can dictate, review and listen to answers in the same chat. The bilingual ElevenAgents panel is optional and hidden by default. `/api/elevenlabs/**` is isolated at `@Order(0)`. Order tools take the customer only from the opaque voice session token. Answers still pass RF-08, and a post-call summary stays a pending RF-04 proposal. The current suite is `M1`–`M9`. M9 closed 8/8 in `--sin-llm` with 0 provider credits. The notes are in `docs/elevenlabs-voz.md`.
 
 Later sources are folded in below, and they are not that base. The deletion note and the remote integration run were published with validation revision `b5b01e749a7517a574f7767229fe81c640d0d164`. The Atlas trial in the deletion note is dated 16 December 2026. The integration run finished at 02:56 UTC on 17 December 2026. Neither of those two is the main branch, a new retrieval measurement, or an evaluation of the assistant. The accepted local regression of snapshot C is a further source. That note identifies C by inventory `04b4d27f153547a9565e7a8b2407fb92a4b6af7a3b66e41280815f9cb9d56166`, 977 entries on this same base commit. A later cleanup of data directories left 973 of those 977 entries, and that cleanup does not make the base the revision that was executed. Snapshot C is not the remote run. The accepted installation on an empty M10, dated 17 December 2026, is another later source. It records a from-scratch load and the checks that closed with it. It is not a retrieval measurement and not an evaluation of the assistant. Two further accepted measurements on snapshot C close the retrieval and evaluation results below without modifying the base tree: the 17 December 2026 comparative retrieval and `B-109` threshold runs across the local Community lab and an isolated `wellmart_rf41` database on Atlas, and the 17–18 December 2026 closing evaluation of the 30-question `RF-41` bank together with the separate five-check conversational walk-through (`23a–23e`) on a freshly provisioned `wellmart_rf41` database.
 
@@ -26,7 +26,7 @@ The published acceptance bar for the 30-question bank is at least 27 hits out of
 
 ## Following one question
 
-The demonstration script uses this question, with no customer selected:
+To try the demonstration question today, the operator first identifies the customer and clicks **Connect agent**.
 
 > I bought a product online 35 days ago and received it 21 days ago. Am I still in time to request a return?
 
@@ -40,10 +40,10 @@ The same flow is drawn, with the steps selectable, in the [interactive turn diag
 
 The operator signs in. Screens other than the login page and the static assets require authentication. The session cookie is `HttpOnly` and `SameSite=Lax`, its identifier changes at login, and it expires after eight hours of inactivity. The customer, when there is one, comes from that server session. Identifying a customer searches only by name, email, customer number, phone, or order folio. A folio that does not exist and a folio that belongs to someone else produce the same notice.
 
-The operator connects the agent, then sends the question. The chat uses hybrid search unless the request sets text-only mode. `CopilotoService` then does the following.
+The operator identifies the customer and clicks **Connect agent**. The server verifies the customer in PostgreSQL before generating the greeting and before processing each question. The chat uses hybrid search unless the request sets text-only mode. `CopilotoService` then does the following.
 
 1. It reads the active conversation, when the turn belongs to one, and can build a contextualized query from earlier turns.
-2. If a customer is selected, it searches that customer's long-term memories. A general question does not.
+2. It retrieves up to 50 current long-term memories for the identified customer and selects those relevant to the question.
 3. It classifies the utterance. Courtesy, a question about the agent's capabilities, a clarification, and a recall with no earlier turns in the conversation are answered locally. Those turns do not search policies and do not call the model. A subject outside the retail domain can be searched and then redirected locally, again without the model.
 4. Otherwise it searches current FAQs and current policy sections. Catalog screens may list non-current documents. The search that feeds an answer does not.
 5. It calls Claude with the question, the selected passages, and any usable memories. The model has no connection of its own to either database. It can answer, or it can request one of four tools.
