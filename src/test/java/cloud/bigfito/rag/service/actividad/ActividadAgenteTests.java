@@ -461,16 +461,15 @@ class ActividadAgenteTests {
                     return hilo;
                 }));
         ConversacionMemoriaService memoria = mock(ConversacionMemoriaService.class);
-        when(memoria.obtenerConversacionVigentePropia(eq("conv-1"), eq("ana"), isNull())).thenReturn(Optional.of(mock(Session.class)));
+        when(memoria.obtenerConversacionVigentePropia(eq("conv-1"), eq("ana"), eq(7L))).thenReturn(Optional.of(mock(Session.class)));
         when(memoria.estaCerrada("conv-1")).thenReturn(false);
         OperadorAutenticadoService ana = mock(OperadorAutenticadoService.class);
         when(ana.obtenerUsernameActual()).thenReturn(Optional.of("ana"));
         ConversacionController controlador = new ConversacionController(
-                copiloto, mock(ClienteService.class), new PresentadorEstados(), ZONA, memoria, control, ana, servicio);
+                copiloto, clientesIdentificados(), new PresentadorEstados(), ZONA, memoria, control, ana, servicio);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(controlador)
                 .setMessageConverters(new MappingJackson2HttpMessageConverter()).build();
         MockHttpSession sesion = sesion("conv-1", 7L);
-        sesion.removeAttribute(ClienteController.CLIENTE_SESION);
         String cuerpo = mvc.perform(post("/home/ejecuciones").session(sesion)
                         .param("consulta", "hola").param("conversacionId", "conv-1")
                         .param("envioId", "11111111-1111-1111-1111-111111111111"))
@@ -1119,7 +1118,7 @@ class ActividadAgenteTests {
             return respuestaLocal(inv.getArgument(0));
         });
         ConversacionMemoriaService memoria = mock(ConversacionMemoriaService.class);
-        when(memoria.obtenerConversacionVigentePropia(anyString(), eq("ana"), isNull()))
+        when(memoria.obtenerConversacionVigentePropia(anyString(), eq("ana"), eq(7L)))
                 .thenReturn(Optional.of(mock(Session.class)));
         when(memoria.estaCerrada(anyString())).thenReturn(false);
         when(memoria.listarEventosConexionAgente(anyString())).thenReturn(List.of());
@@ -1127,7 +1126,7 @@ class ActividadAgenteTests {
                 respuestaLocal("hola"), ZONA);
         when(memoria.vistaDelTurno(anyString(), anyString(), eq(ZONA))).thenReturn(Optional.of(vista));
         when(memoria.listarTurnosDeConversacion(anyString(), eq(ZONA))).thenReturn(List.of(vista));
-        when(memoria.asegurarConversacionConIdReservado(anyString(), anyString(), isNull())).thenAnswer(inv -> {
+        when(memoria.asegurarConversacionConIdReservado(anyString(), anyString(), eq(7L))).thenAnswer(inv -> {
             Session sesionActiva = mock(Session.class);
             when(sesionActiva.id()).thenReturn(inv.getArgument(0));
             return sesionActiva;
@@ -1138,13 +1137,12 @@ class ActividadAgenteTests {
         OperadorAutenticadoService ana = mock(OperadorAutenticadoService.class);
         when(ana.obtenerUsernameActual()).thenReturn(Optional.of("ana"));
         ConversacionController controlador = new ConversacionController(
-                copiloto, mock(ClienteService.class), new PresentadorEstados(), ZONA, memoria, control, ana, servicio);
+                copiloto, clientesIdentificados(), new PresentadorEstados(), ZONA, memoria, control, ana, servicio);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(controlador)
                 .setMessageConverters(new MappingJackson2HttpMessageConverter())
                 .setViewResolvers((nombre, locale) -> (modelo, peticion, respuesta) -> { })
                 .build();
         MockHttpSession sesion = sesion("conv-1", 7L);
-        sesion.removeAttribute(ClienteController.CLIENTE_SESION);
         String envio = "22222222-2222-2222-2222-222222222222";
         String cuerpo = mvc.perform(post("/home/ejecuciones").session(sesion)
                         .param("consulta", "hola").param("conversacionId", "conv-1").param("envioId", envio))
@@ -1168,7 +1166,6 @@ class ActividadAgenteTests {
         assertThat(servicio.buscar(id).turnId()).isEqualTo(turnId);
 
         MockHttpSession otra = sesion("conv-2", 7L);
-        otra.removeAttribute(ClienteController.CLIENTE_SESION);
         String envio2 = "33333333-3333-3333-3333-333333333333";
         mvc.perform(post("/home").session(otra)
                         .param("consulta", "hola").param("modo", "hibrida")
@@ -1428,7 +1425,8 @@ class ActividadAgenteTests {
             var vectores = mock(EmbeddingsService.class);
             when(vectores.vectorizarDocumento(anyString())).thenReturn(Collections.nCopies(1024, 0.03125d));
             memoria = spy(new ConversacionMemoriaService(sesiones, repo, vectores, propiedades, RELOJ));
-            id = memoria.asegurarConversacionActiva(null, "ana", null).id();
+            id = memoria.asegurarConversacionActiva(null, "ana", 7L).id();
+            http.setAttribute(ClienteController.CLIENTE_SESION, 7L);
             http.setAttribute(ConversacionMemoriaService.CONVERSACION_SESION, id);
             when(operador.obtenerUsernameActual()).thenReturn(Optional.of("ana"));
             var busqueda = mock(BusquedaConocimientoService.class);
@@ -1449,7 +1447,7 @@ class ActividadAgenteTests {
                     CopilotoProperties.basicas(5, Duration.ofSeconds(30)), RELOJ, () -> true,
                     new ClassPathResource("prompts/instrucciones-sistema.txt"), null, null, null, memoria, ZONA);
             servicio = new ServicioEjecucionAgente(copiloto, control, reloj, ZONA, executor, memoria);
-            controlador = new ConversacionController(copiloto, mock(ClienteService.class), new PresentadorEstados(),
+            controlador = new ConversacionController(copiloto, clientesIdentificados(), new PresentadorEstados(),
                     ZONA, memoria, control, operador, servicio);
         }
 
@@ -1548,6 +1546,14 @@ class ActividadAgenteTests {
                 "Envío", "Costo", "El costo de envío es de 50 pesos.", null, "El costo de envío es de 50 pesos.",
                 "policy", "shipping", null, null, "es", "2026-01-01", null, null,
                 "activo", 4, false, new OrigenHibrido(1, 1, 0.95d));
+    }
+
+    private static ClienteService clientesIdentificados() {
+        var clientes = mock(ClienteService.class);
+        var perfil = mock(cloud.bigfito.rag.model.cliente.ClientePerfil.class);
+        when(perfil.clienteId()).thenReturn(7L);
+        when(clientes.revalidar(7L)).thenReturn(Optional.of(perfil));
+        return clientes;
     }
 
     private static MockHttpSession sesion(String conversacionId, long clienteId) {

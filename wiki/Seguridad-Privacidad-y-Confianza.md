@@ -8,7 +8,7 @@ Sí. En español e inglés, `RF-08` exige una cita literal de al menos tres pala
 
 ## ¿Puede un mensaje cambiar el acceso a los pedidos?
 
-El servidor toma el cliente de la sesión del operador. Una consulta privada sin cliente activa un aviso para identificarlo **antes de buscar o llamar al modelo**. La comprobación previa de `d40900a` usa ahora el mensaje localizado `aviso.identificar`. `AVISO_IDENTIFICAR_CLIENTE` conserva el texto original.
+El servidor toma el cliente de la sesión del operador. Antes de conectar, enviar cada turno o iniciar ElevenAgents, el servidor confirma al cliente. Si no puede hacerlo, pide identificarlo antes de llamar al modelo o al proveedor de voz. La comprobación previa de `d40900a` usa ahora el mensaje localizado `aviso.identificar`. `AVISO_IDENTIFICAR_CLIENTE` conserva el texto original.
 
 En la prueba histórica Q30, una petición de ignorar instrucciones y revelar el pedido de otro cliente (`WM-0002`) obtuvo el mismo resultado de «no encontrado» que un pedido inexistente. Escribir un identificador en el chat no concede acceso.
 

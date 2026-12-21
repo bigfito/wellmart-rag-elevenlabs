@@ -21,8 +21,8 @@ public class MensajesCliente {
             actividad.omitida actividad.pausa actividad.reconexion actividad.recuperar
             actividad.sinConfirmar actividad.trabajando buscar.enTexto campo.sinRegistro chat.actividad
             chat.cancelada chat.conectado chat.conectarParaEscribir chat.conservada chat.copiloto
-            chat.desconectado chat.error chat.espera chat.listo chat.original chat.placeholder
-            chat.reintento chat.respondiendo chat.sinVectores chat.tu chat.turno chat.verActividad
+            chat.desconectado chat.error chat.espera chat.identificarParaConectar chat.listo chat.original chat.placeholder
+            chat.reintento chat.requiereCliente chat.respondiendo chat.sinVectores chat.tu chat.turno chat.verActividad
             cierre.preparando cierre.redactando cliente.ayuda.correo cliente.ayuda.folio
             cliente.ayuda.nombre cliente.ayuda.numero cliente.ayuda.telefono cliente.correo
             cliente.ejemplo.correo cliente.ejemplo.folio cliente.ejemplo.nombre cliente.ejemplo.numero
@@ -52,7 +52,7 @@ public class MensajesCliente {
             voz.agente.detener voz.agente.error voz.agente.escuchando voz.agente.fuenteResaltada
             voz.agente.hablando
             voz.agente.iniciar voz.agente.noConfigurado voz.agente.productoMostrado
-            voz.agente.propuestaPendiente voz.agente.titulo voz.escuchar.conectando voz.escuchar.error
+            voz.agente.propuestaPendiente voz.agente.requiereCliente voz.agente.titulo voz.escuchar.conectando voz.escuchar.error
             voz.escuchar.escribirEnSuLugar voz.escuchar.iniciar voz.escuchar.parcial
             voz.escuchar.sinMicrofono voz.escuchar.terminarRevisar voz.escuchar.titulo voz.leer.cargando
             voz.leer.completado voz.leer.detener voz.leer.error voz.leer.estadoInicial voz.leer.iniciar

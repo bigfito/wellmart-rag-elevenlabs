@@ -411,6 +411,8 @@ class TurnosMemoriaTests {
         OperadorAutenticadoService operadorService = mock(OperadorAutenticadoService.class);
         when(operadorService.obtenerUsernameActual()).thenReturn(Optional.of("maria.lopez"));
         ClienteService clienteService = mock(ClienteService.class);
+        when(clienteService.revalidar(7L)).thenReturn(Optional.of(
+                new ClientePerfil(7L, "Ana", "Solís", "ana@wellmart.example", null, 1)));
 
         ConversacionController controller = new ConversacionController(
                 copiloto,
@@ -422,8 +424,9 @@ class TurnosMemoriaTests {
                 proveedorFijo(operadorService)
         );
 
-        Session conversacionActiva = memoriaService.asegurarConversacionActiva(null, "maria.lopez", null);
+        Session conversacionActiva = memoriaService.asegurarConversacionActiva(null, "maria.lopez", 7L);
         MockHttpSession httpSession = new MockHttpSession();
+        httpSession.setAttribute(ClienteController.CLIENTE_SESION, 7L);
         httpSession.setAttribute(ConversacionMemoriaService.CONVERSACION_SESION, conversacionActiva.id());
         ExecutorService ejecutor = Executors.newFixedThreadPool(2);
         try {

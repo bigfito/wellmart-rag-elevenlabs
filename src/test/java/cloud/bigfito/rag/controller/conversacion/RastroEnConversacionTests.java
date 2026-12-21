@@ -15,6 +15,8 @@ import cloud.bigfito.rag.model.conversacion.rastro.VistaRastro;
 import cloud.bigfito.rag.model.copiloto.EstadoRespuestaCopiloto;
 import cloud.bigfito.rag.model.copiloto.RespuestaCopiloto;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
+import cloud.bigfito.rag.controller.cliente.ClienteController;
+import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.service.copiloto.CopilotoService;
 import cloud.bigfito.rag.service.historial.HistorialService;
@@ -40,7 +42,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -87,7 +88,7 @@ class RastroEnConversacionTests {
     @BeforeEach
     void preparar() {
         ReflectionTestUtils.setField(controller, "historialService", historial);
-        when(memoria.obtenerConversacionVigentePropia(eq(CONVERSACION), anyString(), isNull()))
+        when(memoria.obtenerConversacionVigentePropia(eq(CONVERSACION), anyString(), eq(7L)))
                 .thenReturn(Optional.of(mock(Session.class)));
         when(memoria.listarTurnosDeConversacion(eq(CONVERSACION), any())).thenReturn(turnos());
         when(historial.rastros(eq(CONVERSACION), eq(3))).thenReturn(List.of(
@@ -157,7 +158,10 @@ class RastroEnConversacionTests {
     }
 
     private String pagina() throws Exception {
+        when(clienteService.revalidar(7L)).thenReturn(java.util.Optional.of(
+                new ClientePerfil(7L, "Ana", "Pérez", "ana@example.test", "0000000", 1L)));
         MockHttpSession sesion = new MockHttpSession();
+        sesion.setAttribute(ClienteController.CLIENTE_SESION, 7L);
         sesion.setAttribute(ConversacionMemoriaService.CONVERSACION_SESION, CONVERSACION);
         return mockMvc.perform(get("/home").session(sesion))
                 .andExpect(status().isOk())

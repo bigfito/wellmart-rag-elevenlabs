@@ -109,7 +109,7 @@ la conversación y puede enviarse al modelo. Evita incluir información personal
 
 | Paso | Qué hace | Quién decide | Qué lee o escribe |
 |:-:|---|---|---|
-| — | 🧑‍💼 Recibir la pregunta del operador | Código | El operador ya inició sesión. El cliente ya está identificado, o es una consulta general |
+| — | 🧑‍💼 Recibir la pregunta del operador | Código | El operador ya inició sesión. El cliente ya está identificado, incluso para consultas generales |
 | 1 | 💬 Cargar la conversación | Código | Lee `session` y la vista activa de `session_event` |
 | 2 | 🧠 Recuperar la memoria del cliente | Código | `$vectorSearch` en `customer_memory`, filtrado por el cliente. Solo si hay cliente |
 | 3 | 🔎 Buscar conocimiento | Código | `$search`, `$vectorSearch` o `$rankFusion` en `faq` y `policy`, según la modalidad del turno. El chat usa búsqueda híbrida de forma predeterminada. Cuando procede, combina la consulta sola con otra contextualizada. En el primer turno o ante un código documental exacto basta una búsqueda |
@@ -924,8 +924,7 @@ Proyecto Maven en la raíz: `cloud.bigfito:rag-mongodb-atlas-11labs`, paquete ba
 
 ### 🎯 El turno sobre la base de conocimiento
 
-En `/home`, haz clic en **Conectar agente** antes de escribir. El saludo inicia una conversación
-con el cliente seleccionado o una consulta general si no hay cliente. Puedes visitar otras
+En `/home`, identifica al cliente y pulsa **Conectar agente** antes de escribir. La selección habilita el botón sin iniciar la conversación. El servidor confirma al cliente antes del saludo, de cada turno y del inicio de ElevenAgents. Los hilos históricos sin cliente quedan en solo lectura. Puedes visitar otras
 pantallas y volver al chat sin perder la conexión. Al arrancar, la aplicación lee
 [`identidad-agente.md`](../src/main/resources/prompts/identidad-agente.md) y
 [`instrucciones-sistema.txt`](../src/main/resources/prompts/instrucciones-sistema.txt).
@@ -1156,7 +1155,7 @@ La fase 2B/3 añade identificación y consulta transaccional de solo lectura:
   Las coincidencias múltiples exigen una selección
   explícita y cada botón incluye nombre completo y número de cliente. La
   sesión conserva únicamente `wellmart.clienteId` como `Long`; cada selección y cada lectura se
-  revalidan en PostgreSQL. Cambiar o quitar cliente vuelve a la consulta general. Todos los
+  revalidan en PostgreSQL. Cambiar o quitar cliente desconecta al agente. Todos los
   formularios usan POST y recarga completa, sin `fetch`.
 - **Pedidos en `/pedidos` y `/pedidos/{folio}`:** lista descendente, líneas, totales con
   impuestos incluidos, pagos, envío, devoluciones y dirección dentro de un `<details>` cerrado.
@@ -1173,8 +1172,7 @@ La fase 2B/3 añade identificación y consulta transaccional de solo lectura:
   de ese cliente, del más reciente al más antiguo. La búsqueda por nombre devuelve todas
   las coincidencias ordenadas por apellido, nombre e identificador.
 - **Herramientas Spring AI:** detalle de pedido, pedidos del cliente, precio por SKU/país y
-  catálogo por país. Pedidos exige cliente; precio y catálogo también funcionan en consulta
-  general. `wellmart.copiloto.maximo-herramientas` vale `0` por defecto. Con cero o un valor
+  catálogo por país. Todos los turnos del chat exigen un cliente identificado. `wellmart.copiloto.maximo-herramientas` vale `0` por defecto. Con cero o un valor
   negativo, el contador registra todas las llamadas y Spring AI usa `Integer.MAX_VALUE`.
   Un entero positivo fija el tope compartido del turno en ambos controles. Si se supera,
   `DefaultToolCallingManager` detiene el ciclo con `THROW`. El aviso no contiene detalles
@@ -1411,7 +1409,7 @@ sobrevive a reinicios de la aplicación:
 
 Con un cliente identificado, el copiloto recuerda datos y preferencias aprobados en
 `customer_memory` y los usa en otras conversaciones del mismo cliente (`RF-04`, `RF-28` y `RF-44`).
-Una consulta general nunca lee ni escribe esa colección.
+Los hilos antiguos sin cliente no acceden a esa colección.
 
 - 🔍 **Recuperar.** Cada turno con cliente busca hasta 50 memorias vigentes
   (`wellmart.memoria-cliente.maximo-resultados`). Ambos perfiles filtran por `customer_id`
@@ -1471,7 +1469,7 @@ Una consulta general nunca lee ni escribe esa colección.
   caracteres después de aplicar el filtro de privacidad. La propuesta se conserva en el
   servidor y solo admite una decisión para esa conversación y versión. **Guardar resumen**
   envía la aprobación a `/home/desconectar/guardar` y **No guardar** descarta la propuesta
-  en `/home/desconectar/sin-guardar`. Las consultas generales se cierran sin resumen.
+  en `/home/desconectar/sin-guardar`.
   Las rutas de `/home/terminar` siguen disponibles por compatibilidad.
 - 🛡 **Filtro de privacidad y revisión humana.** `FiltroPrivacidadMemoria` revisa en código cada
   texto antes de proponerlo o guardarlo. Busca el dato, no el tema: nombrar una entrega, una

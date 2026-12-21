@@ -30,12 +30,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -62,6 +64,8 @@ class FlujoSesionVozTests {
 
     @Autowired
     private MockMvc mvc;
+    @MockitoSpyBean
+    private RegistroSesionVoz sesiones;
     @MockitoBean
     private ElevenLabsApiClient cliente;
     @MockitoBean
@@ -70,6 +74,15 @@ class FlujoSesionVozTests {
     private CopilotoPedidoRepository pedidos;
     @MockitoBean
     private CopilotoService copiloto;
+
+    @Test
+    void sinClienteNoSolicitaUrlNiEmiteSesion() throws Exception {
+        mvc.perform(post("/voz/agente-sesion").with(user("operador")).with(csrf())
+                        .param("clienteId", "10"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("cliente_requerido"));
+        verifyNoInteractions(cliente, sesiones);
+    }
 
     @Test
     void alCerrarLaLlamadaSePierdeElContextoEnPedidoYEnElCopiloto() throws Exception {

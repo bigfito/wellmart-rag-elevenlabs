@@ -22,6 +22,7 @@ import cloud.bigfito.rag.controller.cliente.ClienteController;
 import cloud.bigfito.rag.model.busqueda.ResultadosBusqueda;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
+import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
 import cloud.bigfito.rag.model.memoriacliente.CierrePendiente;
 import cloud.bigfito.rag.repository.memoriacliente.MemoriaClienteRepository;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
@@ -36,6 +37,7 @@ import cloud.bigfito.rag.service.memoriacliente.CierreConversacionService;
 import cloud.bigfito.rag.service.memoriacliente.MemoriaClienteService;
 import cloud.bigfito.rag.service.memoriacliente.ResumenConversacionService;
 import cloud.bigfito.rag.service.pedido.PresentadorEstados;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,6 +80,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -190,6 +193,99 @@ class ConexionAgenteControllerTests {
         when(copilotoService.generarDespedida(any())).thenReturn("Gracias, la conversación termina.");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"es", "en"})
+    void identificarHabilitaElBotonSinConectarYElPostDirectoNoOmiteElRequisito(String idioma) throws Exception {
+        var cookie = new jakarta.servlet.http.Cookie("wellmart_lang", idioma);
+        String aviso = idioma.equals("es") ? "Identifica primero al cliente antes de conectar con el agente."
+                : "Identify the customer first before connecting the agent.";
+        String ayuda = idioma.equals("es") ? "Identifica a un cliente para conectar al agente"
+                : "Identify a customer to connect the agent";
+        var http = new MockHttpSession();
+        var inicial = Jsoup.parse(mockMvc.perform(get("/home").session(http).cookie(cookie))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+        assertThat(inicial.select("#conexion-agente[data-cliente-identificado=false] #conectar[disabled]"))
+                .hasSize(1);
+        assertThat(inicial.select("#conectar").attr("title")).isEqualTo(aviso);
+        assertThat(inicial.select("#customer-query").attr("placeholder")).isEqualTo(ayuda);
+
+        var rechazo = Jsoup.parse(mockMvc.perform(post("/home/conectar").session(http).cookie(cookie)
+                        .param("clienteId", CLIENTE.toString()).with(csrf()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+        assertThat(rechazo.select("#conexion-error").text()).contains(aviso);
+        assertThat(rechazo.select("#conexion-agente").attr("data-conexion")).isEqualTo("desconectado");
+        verificarSinConexion(http);
+
+        http.setAttribute(ClienteController.CLIENTE_SESION, CLIENTE);
+        var identificado = Jsoup.parse(mockMvc.perform(get("/home").session(http).cookie(cookie))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+        assertThat(identificado.select("#conexion-agente[data-cliente-identificado=true] #conectar:not([disabled])"))
+                .hasSize(1);
+        assertThat(identificado.select("#customer-query[disabled]")).hasSize(1);
+        verificarSinConexion(http);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void noReservaNiSaludaSiElClienteDesapareceOPostgresFalla(boolean fallo) throws Exception {
+        var http = sesionConCliente();
+        if (fallo) {
+            when(clienteService.revalidar(CLIENTE)).thenThrow(new ExcepcionDatosCliente());
+        } else {
+            when(clienteService.revalidar(CLIENTE)).thenReturn(Optional.empty());
+        }
+        var resultado = mockMvc.perform(post("/home/conectar").session(http).with(csrf()))
+                .andExpect(status().isOk()).andReturn();
+        assertThat(resultado.getModelAndView().getModel()).containsKey("errorConexion");
+        if (fallo) {
+            assertThat(resultado.getModelAndView().getModel()).containsKey("avisoCliente");
+        }
+        assertThat(http.getAttribute(ClienteController.CLIENTE_SESION)).isEqualTo(fallo ? CLIENTE : null);
+        verificarSinConexion(http);
+    }
+
+    private void verificarSinConexion(MockHttpSession http) {
+        assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isNull();
+        assertThat(http.getAttribute(ConversacionController.RESERVA_CONEXION_SESION)).isNull();
+        verify(copilotoService, never()).generarSaludo(any(), any());
+        verify(conversaciones, never()).asegurarConversacionConIdReservado(any(), any(), any());
+        verify(conversaciones, never()).asegurarConversacionActiva(any(), any(), any());
+    }
+
+    @Test
+    void sesionResidualSinClienteNoPermiteTurnosNiEjecuciones() throws Exception {
+        var http = sesionConConversacion();
+        mockMvc.perform(post("/home/ejecuciones").session(http).with(csrf()).param("consulta", "Hola"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("cliente_requerido"));
+        var html = mockMvc.perform(post("/home").session(http).with(csrf()).param("consulta", "Hola"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(html).contains("Identifica primero al cliente antes de conectar con el agente.");
+        assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isNull();
+        verify(copilotoService, never()).responder(anyString(), any(), any(), anyString());
+    }
+
+    @Test
+    void historialSinClienteEsSoloLecturaAunqueNoTengaEventoDeCierre() throws Exception {
+        var sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, null);
+        conversaciones.registrarEventoConexionAgente(sesion.id(),
+                ConversacionMemoriaService.EVENTO_AGENT_CONNECTED, "Saludo histórico.");
+        var http = new MockHttpSession();
+        http.setAttribute(ConversacionController.CONVERSACION_SESION, sesion.id());
+        var vista = Jsoup.parse(mockMvc.perform(get("/home").param("conversacionId", sesion.id()).session(http))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+        assertThat(vista.text()).contains("Saludo histórico.");
+        assertThat(vista.select("#customer-query[disabled]")).hasSize(1);
+        assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isNull();
+        assertThat(http.getAttribute(ConversacionController.CONVERSACION_FINALIZADA_SESION)).isEqualTo(sesion.id());
+    }
+
+    private MockHttpSession sesionConCliente() {
+        var http = new MockHttpSession();
+        http.setAttribute(ClienteController.CLIENTE_SESION, CLIENTE);
+        return http;
+    }
+
     private MockHttpSession sesionConConversacion() {
         Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, null);
         MockHttpSession http = new MockHttpSession();
@@ -217,7 +313,7 @@ class ConexionAgenteControllerTests {
 
     @Test
     void saludoInutilizableLiberaReservaYDespedidaInutilizableCierraIgualmente() throws Exception {
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
         simularModelo("{", "Hola, soy Copiloto ROC, el agente de IA de Wellmart. ¿En qué te ayudo?", "```json\n{}");
         String fallo = mockMvc.perform(post("/home/conectar").session(http).with(csrf()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
@@ -233,16 +329,12 @@ class ConexionAgenteControllerTests {
         assertThat(eventosDeConexion(id).getLast().getPayload().get("texto")).isEqualTo(CopilotoService.DESPEDIDA_FIJA);
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    void muestraTextoUnaSolaVezAlConectarRecargarEnviarYCerrar(boolean conCliente) throws Exception {
-        MockHttpSession http = new MockHttpSession();
-        if (conCliente) {
-            http.setAttribute(ClienteController.CLIENTE_SESION, CLIENTE);
-        }
+    @Test
+    void muestraTextoUnaSolaVezAlConectarRecargarEnviarYCerrar() throws Exception {
+        MockHttpSession http = sesionConCliente();
         String saludo = "Hola, soy Copiloto ROC, el agente de IA de Wellmart. "
                 + "Puedo ayudarte con políticas, preguntas frecuentes, productos y pedidos. "
-                + (conCliente ? "Hay un cliente identificado." : "Para consultar pedidos hay que identificar al cliente.")
+                + "Hay un cliente identificado."
                 + " ¿En qué te ayudo?";
         String despedida = "Gracias, la conversación termina.";
         String formato = "{\"respuestaDirecta\":[{\"tipo\":\"ENLACE\",\"texto\":\"%s\",\"fuenteId\":\"\",\"citaTextual\":\"\"}]}";
@@ -268,7 +360,7 @@ class ConexionAgenteControllerTests {
         assertThat(cierre).containsOnlyOnce("id=\"despedida-agente\"").containsOnlyOnce(despedida);
         assertThat(eventosDeConexion(id)).extracting(ev -> ev.getPayload().get("texto"))
                 .containsExactly(saludo, despedida);
-        verify(copilotoService).generarSaludo(conCliente ? CLIENTE : null, Locale.forLanguageTag("es"));
+        verify(copilotoService).generarSaludo(CLIENTE, Locale.forLanguageTag("es"));
         verify(copilotoService).generarDespedida(any());
     }
 
@@ -315,7 +407,7 @@ class ConexionAgenteControllerTests {
 
     @Test
     void conectarCreaConversacionSaludaUnaVezYGuardaAgentConnected() throws Exception {
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
 
         mockMvc.perform(post("/home/conectar").session(http).with(csrf()).with(conversacionVisible()))
                 .andExpect(status().isOk());
@@ -329,7 +421,7 @@ class ConexionAgenteControllerTests {
 
     @Test
     void dobleClicNoGeneraOtroSaludoNiOtraConversacion() throws Exception {
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
         mockMvc.perform(post("/home/conectar").session(http).with(csrf()).with(conversacionVisible())).andExpect(status().isOk());
         String primera = (String) http.getAttribute(ConversacionController.CONVERSACION_SESION);
 
@@ -344,7 +436,7 @@ class ConexionAgenteControllerTests {
     @Test
     void saludoFallidoSigueDesconectadoSinConversacionEnSesion() throws Exception {
         when(copilotoService.generarSaludo(any(), any())).thenThrow(new IllegalStateException("modelo caído"));
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
 
         mockMvc.perform(post("/home/conectar").session(http).with(csrf()).with(conversacionVisible()))
                 .andExpect(status().isOk());
@@ -397,7 +489,7 @@ class ConexionAgenteControllerTests {
 
     @Test
     void desconectadoImpideEnviarTurnoTambienEnServidor() throws Exception {
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
         mockMvc.perform(post("/home").session(http).with(csrf()).with(conversacionVisible())
                         .param("consulta", "¿Cuántos días tengo para devolver?").param("modo", "hibrida"))
                 .andExpect(status().isOk())
@@ -408,10 +500,10 @@ class ConexionAgenteControllerTests {
 
     @Test
     void repintaElSaludoDelAgenteAlRecargarHome() throws Exception {
-        Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, null);
+        Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, CLIENTE);
         conversaciones.registrarEventoConexionAgente(sesion.id(),
                 ConversacionMemoriaService.EVENTO_AGENT_CONNECTED, "Hola, soy Copiloto ROC, el agente de IA de Wellmart.");
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
         http.setAttribute(ConversacionController.CONVERSACION_SESION, sesion.id());
 
         String html = mockMvc.perform(get("/home").session(http))
@@ -480,7 +572,7 @@ class ConexionAgenteControllerTests {
             assertThat(liberar.await(5, TimeUnit.SECONDS)).isTrue();
             return "Hola, soy Copiloto ROC, el agente de IA de Wellmart.";
         });
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
         ExecutorService ejecutor = Executors.newSingleThreadExecutor();
         org.springframework.security.core.context.SecurityContext contexto =
                 org.springframework.security.core.context.SecurityContextHolder.getContext();
@@ -521,7 +613,7 @@ class ConexionAgenteControllerTests {
 
     @Test
     void uuidInexistenteEnSesionNoCreaConversacionNiLlamaAlModelo() throws Exception {
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
         http.setAttribute(ConversacionController.CONVERSACION_SESION, "uuid-inexistente");
 
         mockMvc.perform(post("/home").session(http).with(csrf()).with(conversacionVisible()).param("consulta", "pregunta válida").param("modo", "hibrida")
@@ -543,7 +635,7 @@ class ConexionAgenteControllerTests {
             assertThat(liberar.await(5, TimeUnit.SECONDS)).isTrue();
             return "Hola, soy Copiloto ROC.";
         });
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
         ExecutorService ejecutor = Executors.newSingleThreadExecutor();
         org.springframework.security.core.context.SecurityContext contexto =
                 org.springframework.security.core.context.SecurityContextHolder.getContext();
@@ -609,9 +701,9 @@ class ConexionAgenteControllerTests {
 
     @Test
     void enviarTurnoSobreConversacionCerradaSeBloqueaEnServidor() throws Exception {
-        Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, null);
+        Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, CLIENTE);
         conversaciones.registrarEventoConexionAgente(sesion.id(), ConversacionMemoriaService.EVENTO_AGENT_DISCONNECTED, "Adiós.");
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
         http.setAttribute(ConversacionController.CONVERSACION_SESION, sesion.id());
 
         mockMvc.perform(post("/home").session(http).with(csrf()).with(conversacionVisible()).param("consulta", "otra pregunta").param("modo", "hibrida")
@@ -626,11 +718,11 @@ class ConexionAgenteControllerTests {
 
     @Test
     void elSaludoSeConservaAlEnviarTurnoYAlRecargar() throws Exception {
-        Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, null);
+        Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, CLIENTE);
         conversaciones.registrarEventoConexionAgente(sesion.id(),
                 ConversacionMemoriaService.EVENTO_AGENT_CONNECTED, "Hola, soy Copiloto ROC, el agente de IA de Wellmart.");
         when(copilotoService.responder(anyString(), any(), any(), anyString())).thenThrow(new RuntimeException("fallo simulado"));
-        MockHttpSession http = new MockHttpSession();
+        MockHttpSession http = sesionConCliente();
         http.setAttribute(ConversacionController.CONVERSACION_SESION, sesion.id());
 
         String htmlPost = mockMvc.perform(post("/home").session(http).with(csrf()).with(conversacionVisible())
@@ -683,6 +775,7 @@ class ConexionAgenteControllerTests {
         assertThat(http.getAttribute(ConversacionController.RESERVA_CONEXION_SESION)).isNull();
         assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isNull();
 
+        http.setAttribute(ClienteController.CLIENTE_SESION, CLIENTE);
         when(copilotoService.generarSaludo(any(), any())).thenReturn("Hola, soy Copiloto ROC, el agente de IA de Wellmart.");
         mockMvc.perform(post("/home/conectar").session(http).with(csrf()).with(conversacionVisible())).andExpect(status().isOk());
         assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isNotNull();
@@ -690,9 +783,9 @@ class ConexionAgenteControllerTests {
 
     @Test
     void desconectarDosSesionesSobreElMismoIdGeneraUnaSolaDespedida() throws Exception {
-        Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, null);
+        Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR, CLIENTE);
         conversaciones.registrarEventoConexionAgente(sesion.id(), ConversacionMemoriaService.EVENTO_AGENT_CONNECTED, "Hola.");
-        MockHttpSession a = new MockHttpSession();
+        MockHttpSession a = sesionConCliente();
         a.setAttribute(ConversacionController.CONVERSACION_SESION, sesion.id());
         MockHttpSession b = new MockHttpSession();
         mockMvc.perform(get("/home").param("conversacionId", sesion.id()).session(b)).andExpect(status().isOk());

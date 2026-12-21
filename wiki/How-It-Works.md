@@ -18,13 +18,13 @@ The interactive architecture page lives at `docs/wellmart-roc-architecture.html`
 
 The `ES | EN` selector sends `POST /idioma` with CSRF protection. The `wellmart_lang` cookie stores `es` or `en` for 30 days. Without a valid cookie, the first positive browser preference in `Accept-Language` selects English if it is `en` or `en-*`. Otherwise the app uses Spanish.
 
-`GET /js/i18n/{es|en}.js` supplies browser messages. Each language has 806 unique keys in `messages*.properties`, including 37 `voz.*` keys, plus 48 validation keys. The [traceability matrix](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md) maps the bilingual implementation to its tests.
+`GET /js/i18n/{es|en}.js` supplies browser messages. Each language has 809 unique keys in `messages*.properties`, including 38 `voz.*` keys, plus 48 validation keys. The [traceability matrix](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md) maps the bilingual implementation to its tests.
 
 ## How bilingual voice works
 
 Voice is implemented in Spanish and English. The operator stays in the same v2 conversation.
 
-On `/home`, **Connect agent** starts the conversation with Spring AI and Claude Opus 5.5. The operator can dictate, review and send a query, then choose **Read aloud** on each verified turn. The ElevenAgents panel and its script load only when both `wellmart.voz.habilitado` and `wellmart.voz.agente-conversacional.habilitado` are enabled. The latter defaults to `false`. Hiding the panel leaves the integration endpoints available.
+On `/home`, identifying a customer enables the available chat and voice connection buttons. The operator chooses when to click them. Legacy threads without a customer remain read-only. **Connect agent** starts the conversation with Spring AI and Claude Opus 5.5. The operator can dictate, review and send a query, then choose **Read aloud** on each verified turn. The ElevenAgents panel and its script load only when both `wellmart.voz.habilitado` and `wellmart.voz.agente-conversacional.habilitado` are enabled. The latter defaults to `false`. Hiding the panel leaves the integration endpoints available.
 
 **ElevenAgents hybrid session.** `Start agent` / `Iniciar agente` posts `POST /voz/agente-sesion` with the operator web session and CSRF. The server issues an opaque `sessionToken` and a signed URL. ElevenAgents then calls server tools `politicas`, `pedido` and `precio`, plus the Custom LLM at `/api/elevenlabs/v1/chat/completions`, which streams verified copilot sentences as SSE. The post-call webhook stores only a pending `RF-04` proposal. The configured agent id is `agent_7801mabftmemff2se2rhv8tzqjnz`.
 

@@ -6,13 +6,16 @@ import cloud.bigfito.rag.config.voz.ElevenLabsProperties;
 import cloud.bigfito.rag.controller.cliente.ClienteController;
 import cloud.bigfito.rag.controller.conversacion.ConversacionController;
 import cloud.bigfito.rag.model.Mensajes;
+import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
+import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.service.voz.ElevenLabsApiClient;
 import cloud.bigfito.rag.service.voz.ElevenLabsApiException;
 import cloud.bigfito.rag.service.voz.ElevenLabsNoConfiguradoException;
 import cloud.bigfito.rag.service.voz.RegistroSesionVoz;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,13 +28,16 @@ public class VozAgenteSesionController {
     private final ElevenLabsProperties voz;
     private final ElevenLabsApiClient cliente;
     private final RegistroSesionVoz sesiones;
+    private final ObjectProvider<ClienteService> clientes;
 
     public VozAgenteSesionController(OperadorAutenticadoService operadores, ElevenLabsProperties voz,
-                                    ElevenLabsApiClient cliente, RegistroSesionVoz sesiones) {
+                                    ElevenLabsApiClient cliente, RegistroSesionVoz sesiones,
+                                    ObjectProvider<ClienteService> clientes) {
         this.operadores = operadores;
         this.voz = voz;
         this.cliente = cliente;
         this.sesiones = sesiones;
+        this.clientes = clientes;
     }
 
     @PostMapping("/voz/agente-sesion")
@@ -40,24 +46,48 @@ public class VozAgenteSesionController {
         if (operador.isEmpty()) {
             return ResponseEntity.status(401).body(Map.of("error", "unauthorized"));
         }
+        if (!(session.getAttribute(ClienteController.CLIENTE_SESION) instanceof Long clienteId) || clienteId <= 0) {
+            return clienteRequerido();
+        }
+        var servicio = clientes.getIfAvailable();
+        try {
+            if (servicio != null && servicio.revalidar(clienteId).isEmpty()) {
+                if (clienteId.equals(session.getAttribute(ClienteController.CLIENTE_SESION))) {
+                    session.removeAttribute(ClienteController.CLIENTE_SESION);
+                    session.removeAttribute(ConversacionController.CONVERSACION_SESION);
+                }
+                return clienteRequerido();
+            }
+        } catch (ExcepcionDatosCliente ex) {
+            return clienteRequerido();
+        }
+        if (!clienteId.equals(session.getAttribute(ClienteController.CLIENTE_SESION))) {
+            return clienteRequerido();
+        }
         if (!voz.habilitado() || !StringUtils.hasText(voz.agentId())) {
             return sinConfiguracion();
         }
 
-        Long clienteId = session.getAttribute(ClienteController.CLIENTE_SESION) instanceof Long c ? c : null;
         String conversacionId = session.getAttribute(ConversacionController.CONVERSACION_SESION)
                 instanceof String id ? id : null;
         var locale = Mensajes.idioma();
         try {
             String signedUrl = cliente.obtenerSignedUrl(voz.agentId()).signedUrl();
+            if (!clienteId.equals(session.getAttribute(ClienteController.CLIENTE_SESION))) {
+                return clienteRequerido();
+            }
             var sesion = sesiones.emitir(operador.get(), clienteId, conversacionId, locale);
-            var variables = new Variables(sesion.sessionToken(), locale.getLanguage(), Boolean.toString(clienteId != null));
+            var variables = new Variables(sesion.sessionToken(), locale.getLanguage(), "true");
             return ResponseEntity.ok(new Inicio(signedUrl, locale.getLanguage(), variables));
         } catch (ElevenLabsNoConfiguradoException ex) {
             return sinConfiguracion();
         } catch (ElevenLabsApiException ex) {
             return ResponseEntity.status(502).body(Map.of("error", "voz_no_disponible"));
         }
+    }
+
+    private static ResponseEntity<?> clienteRequerido() {
+        return ResponseEntity.status(409).body(Map.of("error", "cliente_requerido"));
     }
 
     private static ResponseEntity<?> sinConfiguracion() {

@@ -35,7 +35,7 @@ class VozRecursosI18nTests {
             "voz.agente.conectando", "voz.agente.desconectado", "voz.agente.detener", "voz.agente.error",
             "voz.agente.escuchando",
             "voz.agente.fuenteResaltada", "voz.agente.hablando", "voz.agente.iniciar", "voz.agente.noConfigurado",
-            "voz.agente.productoMostrado", "voz.agente.propuestaPendiente", "voz.agente.titulo",
+            "voz.agente.productoMostrado", "voz.agente.propuestaPendiente", "voz.agente.requiereCliente", "voz.agente.titulo",
             "voz.escuchar.conectando", "voz.escuchar.error", "voz.escuchar.escribirEnSuLugar",
             "voz.escuchar.iniciar", "voz.escuchar.parcial", "voz.escuchar.sinMicrofono",
             "voz.escuchar.terminarRevisar", "voz.escuchar.titulo",
@@ -94,7 +94,7 @@ class VozRecursosI18nTests {
         var en = propiedades("messages_en.properties");
 
         assertThat(base).isEqualTo(es);
-        assertThat(base).hasSize(769 + CLAVES_VOZ.size());
+        assertThat(base).hasSize(771 + CLAVES_VOZ.size());
         assertThat(es.keySet()).isEqualTo(en.keySet());
         assertThat(es.values()).allSatisfy(valor -> assertThat((String) valor).isNotBlank());
         assertThat(en.values()).allSatisfy(valor -> assertThat((String) valor).isNotBlank());

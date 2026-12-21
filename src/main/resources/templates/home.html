@@ -51,7 +51,7 @@
           <p id="thread-status" class="muted" aria-live="polite"
              th:text="${vista != null} ? #{chat.modalidad(${vista.modalidadVisible()})} : #{chat.listo}"></p>
           <div class="conexion-agente cluster" id="conexion-agente"
-               th:attr="data-conexion=${conversacionActivaId != null ? 'conectado' : 'desconectado'}">
+               th:attr="data-cliente-identificado=${clienteSeleccionado != null},data-conexion=${conversacionActivaId != null ? 'conectado' : 'desconectado'}">
             <p class="conexion-estado" id="conexion-estado" role="status" aria-live="polite">
               <span class="conexion-punto" aria-hidden="true"></span>
               <span id="conexion-estado-texto"
@@ -59,7 +59,8 @@
             </p>
             <form class="conexion-form" method="post" th:action="@{/home/conectar}">
               <button class="btn btn-primary" type="submit" id="conectar" data-icon="message-circle"
-                      th:disabled="${conversacionActivaId != null}"><span th:text="#{chat.conectar}"></span></button>
+                      th:disabled="${conversacionActivaId != null or clienteSeleccionado == null}"
+                      th:title="${clienteSeleccionado == null ? #messages.msg('chat.requiereCliente') : null}"><span th:text="#{chat.conectar}"></span></button>
             </form>
             <form class="conexion-form" method="post" th:action="@{/home/desconectar}">
               <input type="hidden" name="conversacionId" th:value="${conversacionActivaId}">
@@ -75,7 +76,8 @@
         <section class="voz-agente" id="voz-agente" th:if="${mostrarAgenteVoz}" th:aria-label="#{voz.agente.titulo}"
                  th:attr="data-sesion-url=@{/voz/agente-sesion}">
           <div class="voz-agente-controles">
-            <button class="btn btn-secondary" type="button" id="voz-agente-iniciar" data-icon="phone"><span th:text="#{voz.agente.iniciar}"></span></button>
+            <button class="btn btn-secondary" type="button" id="voz-agente-iniciar" data-icon="phone"
+                    th:disabled="${clienteSeleccionado == null}"><span th:text="#{voz.agente.iniciar}"></span></button>
             <button class="btn btn-tertiary" type="button" id="voz-agente-detener" data-icon="circle-x" hidden disabled><span th:text="#{voz.agente.detener}"></span></button>
           </div>
           <p class="voz-agente-estado" id="voz-agente-estado" role="status" aria-live="polite" th:text="#{voz.agente.desconectado}"></p>
@@ -283,7 +285,8 @@
           <textarea id="customer-query"
                     name="consulta"
                     rows="1"
-                    th:placeholder="#{chat.placeholder}"
+                    th:placeholder="${clienteSeleccionado == null ? #messages.msg('chat.identificarParaConectar') :
+                        (conversacionActivaId == null ? #messages.msg('chat.conectarParaEscribir') : #messages.msg('chat.placeholder'))}"
                     th:disabled="${conversacionActivaId == null}"
                     th:attr="aria-invalid=${errorValidacion != null ? 'true' : null},
                              aria-describedby=${errorValidacion != null ? 'customer-query-help customer-query-error' : 'customer-query-help'}"

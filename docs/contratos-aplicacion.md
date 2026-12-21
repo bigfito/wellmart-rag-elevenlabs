@@ -58,7 +58,7 @@ read the customer from the session. All four POST requests return to `/home`.
 | `POST /clientes/identificar` | `campo` and `criterio` | Searches only by `nombre`, `correo`, `numero`, `telefono`, or `folio`. A single match selects the customer. Multiple matches produce a list. |
 | `POST /clientes/seleccionar` | `clienteId` | Revalidates the number before switching context. A connection failure preserves the previous context. |
 | `POST /clientes/cambiar` | Session | Clears the customer, active and completed conversations, and pending close proposal. |
-| `POST /clientes/quitar` | Session | Performs the same cleanup and allows general questions. |
+| `POST /clientes/quitar` | Session | Performs the same cleanup and leaves the agent disconnected until the operator identifies a customer and clicks Connect. |
 | `GET /pedidos` | Session | Lists orders for the revalidated customer or displays an identification prompt or error notice. |
 | `GET /pedidos/{folio}` | Order number and session | Returns order details for the customer. The same notice covers an unknown order number and an order belonging to someone else. |
 
@@ -74,9 +74,9 @@ manages connection and closure. Per-turn memory decisions go through
 
 | Request | Inputs | Effect or response |
 |---|---|---|
-| `GET /home` | Optional `conversacionId`, `cierre`, `cierreInline` | Displays the chat. Only the user’s own current, open conversation can resume. Completed conversations remain read-only. |
-| `POST /home/conectar` | Session | Reserves the connection and confirms the greeting before activating the conversation. If the greeting fails, the agent stays disconnected. |
-| `POST /home` | `consulta`, `modo`, `conversacionId`, `envioId` | Standard submission with an HTML view. Send the active conversation ID. A blank query triggers a notice. A concurrent turn or stale context may return 409. |
+| `GET /home` | Optional `conversacionId`, `cierre`, `cierreInline` | Displays the chat. Only the user’s own current, open conversation can resume. Completed conversations and legacy threads without a customer remain read-only. |
+| `POST /home/conectar` | Session | Checks the session customer before reserving a connection or calling the model. If verification fails, shows a notice and stays disconnected. Otherwise reserves the connection and confirms the greeting before activating the conversation. If the greeting fails, the agent stays disconnected. |
+| `POST /home` | `consulta`, `modo`, `conversacionId`, `envioId` | Standard submission with an HTML view. Without a valid customer, clears the active thread and displays a notice without processing the turn. Send the active conversation ID. A blank query triggers a notice. A concurrent turn or stale context may return 409. |
 | `POST /home/desconectar` | `conversacionId` | Records the farewell and closes the conversation. Returns to `/home?cierreInline=1` if a summary awaits approval. Allows a retry if recording fails. |
 | `POST /home/desconectar/guardar` | `conversacionId`, `version` | Approves and saves the pending summary for that version. A stale or previously processed proposal cannot authorize a different save. |
 | `POST /home/desconectar/sin-guardar` | `conversacionId`, `version` | Discards the matching proposal without saving the summary. |
@@ -98,7 +98,7 @@ and [MemoriaClientePantallaTests](../src/test/java/cloud/bigfito/rag/controller/
 
 | Request | Inputs | Result |
 |---|---|---|
-| `POST /home/ejecuciones` | Standard submission parameters | 202 with IDs, status, and a repeat flag. |
+| `POST /home/ejecuciones` | Standard submission parameters | 202 with IDs, status, and a repeat flag. Without a valid customer returns 409 `cliente_requerido` without starting SSE. |
 | `GET /home/ejecuciones/{executionId}/eventos` | Optional `Last-Event-ID` header | 200 with `text/event-stream`. A 410 requires fetching the result. |
 | `GET /home/ejecuciones/{executionId}` | Execution | 202 while running. 200 with the final status and available result. |
 | `POST /home/ejecuciones/{executionId}/cancelacion` | Execution | 202 when the server acknowledges the flag. On 409, check context and status. |
@@ -171,7 +171,7 @@ and [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/his
 | `POST /api/elevenlabs/tools/pedido` | Folio and opaque `sessionToken` | Order rows for the customer bound to that token. A free `customer_id` is ignored (D1, RF-28). Without a valid voice session the body is `REQUIERE_CLIENTE`. Reads use `CopilotoPedidoRepository` and the read-only `*_en` views. |
 | `POST /api/elevenlabs/tools/precio` | SKU and country | List price with reference `producto:<SKU>`. |
 | `POST /api/elevenlabs/v1/chat/completions` | OpenAI-style messages; optional `stream` | Default SSE: `Content-Type: text/event-stream; charset=UTF-8`, `X-Accel-Buffering: no`, `data: {json}` chunks, then `data: [DONE]`. The turn uses `CopilotoService` and RF-08 verification in ES/EN. |
-| `POST /voz/agente-sesion` | Operator session and CSRF | `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}` without a raw `clienteId`, PII, or secrets. |
+| `POST /voz/agente-sesion` | Operator session and CSRF | Without a valid customer returns 409 `cliente_requerido` without requesting a URL or issuing a session. On success returns `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}` without a raw `clienteId`, PII, or secrets. |
 | `POST /voz/scribe-token` | Operator session and CSRF | `realtime_scribe` token, base ES/EN keyterms, and the active customer's `WM-*` folios, SKUs, and localized product names, with 0 PII. |
 | `POST /voz/sintetizar` | Conversation id and turn index | RF-44 ownership via `obtenerConversacionVigentePropia`. Verified sentences plus `[inicioMs, finMs]` from TTS Stream with Timestamps, with a deterministic proportional fallback when PLS expands the spoken text. |
 | `POST /api/elevenlabs/webhooks/post-call` | Conversation id, session token, summary | Atomically revokes the `sessionToken`. Privacy uses `MemoriaClienteService.motivoDeRechazoDelResumen`. Stores only a pending RF-04 proposal (`guardadaEnMemoria: false`) and makes 0 calls to `guardarAprobada`. |

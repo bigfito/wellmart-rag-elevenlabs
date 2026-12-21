@@ -241,8 +241,8 @@ public class ConversacionController {
     ) {
         prepararCatalogos(model);
         if (Mensajes.texto("chat.errorTerminar").equals(model.getAttribute("errorSistema"))) {
-            prepararCliente(model, session);
-            String id = session.getAttribute(CONVERSACION_SESION) instanceof String valor ? valor : null;
+            Long cliente = prepararCliente(model, session);
+            String id = cliente == null ? null : conversacionDeSesion(session);
             publicarTurnosEnModelo(model, leerTurnosSiSePuede(id), null, id);
             model.addAttribute("formulario", FormularioConsulta.vacio());
             return "home";
@@ -404,9 +404,9 @@ public class ConversacionController {
     }
 
     /**
-     * RF-52: conecta al agente. Crea una única conversación nueva por sesión (general o del cliente
-     * actual) y genera el saludo con una sola llamada al modelo, incluso ante doble clic. Si el saludo
-     * falla, sigue desconectado, sin conversación vacía en sesión y con reintento.
+     * RF-52: conecta al agente. Crea una única conversación nueva para el cliente confirmado
+     * y genera el saludo con una sola llamada al modelo, incluso ante doble clic. Si el saludo falla,
+     * sigue desconectado, sin conversación vacía en sesión y con reintento.
      */
     @PostMapping("/home/conectar")
     public String conectarAgente(
@@ -419,20 +419,22 @@ public class ConversacionController {
             return "redirect:/home";
         }
         Object mutex = WebUtils.getSessionMutex(session);
+        prepararCatalogos(model);
+        Long clienteId = prepararCliente(model, session);
+        if (clienteId == null) {
+            return vistaDesconectado(model, Mensajes.texto("chat.requiereCliente"));
+        }
         String reservada;
-        Long clienteId;
         // Reserva por sesión antes de llamar al modelo: una segunda llamada concurrente ve la reserva
         // y sale sin generar otro saludo ni otra conversación (una sola llamada por conexión).
         synchronized (mutex) {
-            if (conversacionDeSesion(session) != null || session.getAttribute(RESERVA_CONEXION_SESION) != null) {
+            if (!clienteId.equals(session.getAttribute(ClienteController.CLIENTE_SESION))
+                    || conversacionDeSesion(session) != null || session.getAttribute(RESERVA_CONEXION_SESION) != null) {
                 return "redirect:/home";
             }
-            clienteId = session.getAttribute(ClienteController.CLIENTE_SESION) instanceof Long c ? c : null;
             reservada = UUID.randomUUID().toString();
             session.setAttribute(RESERVA_CONEXION_SESION, reservada);
         }
-        prepararCatalogos(model);
-        prepararCliente(model, session);
         String saludo;
         try {
             saludo = copilotoService.generarSaludo(clienteId, Mensajes.idioma());
@@ -797,6 +799,10 @@ public class ConversacionController {
         String vistaId = conversacionVistaId == null || conversacionVistaId.isBlank()
                 ? null : conversacionVistaId.trim();
         if (memoriaService != null && controlConcurrencia != null) {
+            if (clienteId == null) {
+                session.removeAttribute(CONVERSACION_SESION);
+                return vistaDesconectado(model, Mensajes.texto("chat.requiereCliente"));
+            }
             boolean contextoCambiado = activaId == null ? vistaId != null : !activaId.equals(vistaId);
             if (contextoCambiado) {
                 return responderContextoDesactualizado(consulta, modalidad, vistaId, clienteId, model, response);
@@ -975,6 +981,10 @@ public class ConversacionController {
         synchronized (WebUtils.getSessionMutex(session)) {
             capturada = conversacionDeSesion(session);
             clienteId = clienteDeSesion(session);
+            if (clienteId == null) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                        "error", "cliente_requerido", "mensaje", Mensajes.texto("chat.requiereCliente")));
+            }
             String vistaId = conversacionVistaId == null || conversacionVistaId.isBlank()
                     ? capturada : conversacionVistaId.trim();
             if (capturada == null || !capturada.equals(vistaId) || !contextoDeSesionCoincide(session, capturada, clienteId)) {
@@ -1273,8 +1283,8 @@ public class ConversacionController {
                 }
                 Long clienteConversacion = ConversacionMemoriaService.extraerClienteId(sesion);
                 if (clienteConversacion == null) {
-                    session.removeAttribute(ClienteController.CLIENTE_SESION);
-                    session.setAttribute(CONVERSACION_SESION, sesion.id());
+                    session.removeAttribute(CONVERSACION_SESION);
+                    session.setAttribute(CONVERSACION_FINALIZADA_SESION, sesion.id());
                 } else if (clienteConfirmado(clienteConversacion)) {
                     session.setAttribute(ClienteController.CLIENTE_SESION, clienteConversacion);
                     session.setAttribute(CONVERSACION_SESION, sesion.id());
@@ -1308,7 +1318,10 @@ public class ConversacionController {
     }
 
     private void cargarTurnosConversacionActiva(Model model, HttpSession session, @Nullable Long clienteId) {
-        if (memoriaService == null) {
+        if (clienteId == null) {
+            session.removeAttribute(CONVERSACION_SESION);
+        }
+        if (memoriaService == null || clienteId == null) {
             publicarTurnosEnModelo(model, List.of(), null, null);
             return;
         }
@@ -1501,7 +1514,7 @@ public class ConversacionController {
 
     private @Nullable Long prepararCliente(Model model, HttpSession session) {
         Object atributo = session.getAttribute(ClienteController.CLIENTE_SESION);
-        if (!(atributo instanceof Long clienteId)) {
+        if (!(atributo instanceof Long clienteId) || clienteId <= 0) {
             model.addAttribute("clienteSeleccionado", null);
             model.addAttribute("memoriasCliente", VistaPanelMemorias.sinCliente());
             return null;
@@ -1520,8 +1533,9 @@ public class ConversacionController {
             return revalidado.get().clienteId();
         } catch (ExcepcionDatosCliente ex) {
             model.addAttribute("avisoCliente", Mensajes.texto("cliente.errorConsulta"));
-            model.addAttribute("memoriasCliente", panelDeMemorias(clienteId));
-            return clienteId;
+            model.addAttribute("clienteSeleccionado", null);
+            model.addAttribute("memoriasCliente", VistaPanelMemorias.sinCliente());
+            return null;
         }
     }
 
@@ -1750,13 +1764,13 @@ public class ConversacionController {
     }
 
     private @Nullable Long clienteDeSesion(HttpSession session) {
-        if (!(session.getAttribute(ClienteController.CLIENTE_SESION) instanceof Long clienteId)) {
+        if (!(session.getAttribute(ClienteController.CLIENTE_SESION) instanceof Long clienteId) || clienteId <= 0) {
             return null;
         }
         try {
             return clienteService.revalidar(clienteId).map(c -> c.clienteId()).orElse(null);
         } catch (ExcepcionDatosCliente ex) {
-            return clienteId;
+            return null;
         }
     }
 

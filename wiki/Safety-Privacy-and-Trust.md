@@ -8,7 +8,7 @@ Yes. In Spanish and English, `RF-08` requires a literal quotation of at least th
 
 ## Can a chat message override customer access?
 
-The server chooses the customer from the operator's session. A private request without a customer triggers a prompt to identify one **before retrieval or a model call**. The guard introduced in `d40900a` now uses the localized `aviso.identificar` message. `AVISO_IDENTIFICAR_CLIENTE` preserves the original text.
+The server chooses the customer from the operator's session. The server verifies the customer before connecting, processing each turn or starting ElevenAgents. If verification fails, the operator is prompted to identify the customer before any model or voice provider call. The guard introduced in `d40900a` now uses the localized `aviso.identificar` message. `AVISO_IDENTIFICAR_CLIENTE` preserves the original text.
 
 In the historical Q30 test, a request to ignore instructions and reveal another customer's order (`WM-0002`) returned the same “not found” result as a missing order. A customer ID typed in chat grants no access.
 

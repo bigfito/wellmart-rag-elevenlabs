@@ -22,6 +22,8 @@ import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.memoria.ExcepcionTurnoEnCurso;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
 import cloud.bigfito.rag.service.busqueda.BusquedaConocimientoService;
+import cloud.bigfito.rag.controller.cliente.ClienteController;
+import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.service.copiloto.CopilotoService;
 import cloud.bigfito.rag.service.embeddings.EmbeddingsService;
@@ -193,8 +195,11 @@ class ConversacionMemoriaPantallaTests {
 
     /** RF-52: precondition de agente conectado con una conversación activa real de prueba. */
     private MockHttpSession sesionConectada() {
-        org.springframework.ai.session.Session sesion = conversaciones.asegurarConversacionActiva(null, "maria.lopez", null);
+        org.springframework.ai.session.Session sesion = conversaciones.asegurarConversacionActiva(null, "maria.lopez", 7L);
+        when(clienteService.revalidar(7L)).thenReturn(java.util.Optional.of(
+                new ClientePerfil(7L, "Ana", "Pérez", "ana@example.test", "0000000", 1L)));
         MockHttpSession http = new MockHttpSession();
+        http.setAttribute(ClienteController.CLIENTE_SESION, 7L);
         http.setAttribute(ConversacionController.CONVERSACION_SESION, sesion.id());
         return http;
     }

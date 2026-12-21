@@ -456,3 +456,27 @@ for (const status of [401, 403]) {
     assert.equal(env.sockets.length, 0);
   });
 }
+
+test("el inicio deshabilitado pide identificar al cliente sin solicitar sesión", async () => {
+  const env = entorno();
+  env.iniciar.disabled = true;
+  const llamadas = configurarFetch(env);
+  assert.equal(await env.api.iniciar(), false);
+  assert.equal(env.estado.textContent, "Identifica primero al cliente antes de iniciar el agente de voz.");
+  assert.equal(env.api.estado(), "desconectado");
+  assert.equal(llamadas.length, 0);
+  assert.equal(env.sockets.length, 0);
+});
+
+test("409 cliente_requerido bloquea nuevos intentos y no abre WebSocket", async () => {
+  const env = entorno("en");
+  const llamadas = configurarFetch(env, respuesta(409, { error: "cliente_requerido" }));
+  assert.equal(await env.api.iniciar(), false);
+  assert.equal(env.estado.textContent, "Identify the customer first before starting the voice agent.");
+  assert.equal(env.api.estado(), "desconectado");
+  env.api.detener();
+  assert.equal(env.iniciar.disabled, true);
+  assert.equal(await env.api.iniciar(), false);
+  assert.equal(llamadas.length, 1);
+  assert.equal(env.sockets.length, 0);
+});

@@ -8,7 +8,9 @@ import java.util.Map;
 
 import cloud.bigfito.rag.config.i18n.IdiomaConfig;
 import cloud.bigfito.rag.config.voz.ElevenLabsProperties;
+import cloud.bigfito.rag.controller.cliente.ClienteController;
 import cloud.bigfito.rag.controller.conversacion.ConversacionController;
+import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
 import cloud.bigfito.rag.model.busqueda.ResultadoFuente;
@@ -127,6 +129,14 @@ class VozVistaTests {
         void renderizaElevenAgentsYConservaElChat(String idioma, @Autowired MockMvc mvc) throws Exception {
             Document home = verificarHome(mvc, idioma);
             verificarAgente(home, TEXTOS.get(idioma));
+            assertThat(home.select("#conectar[disabled], #voz-agente-iniciar[disabled]")).hasSize(2);
+
+            when(clienteService.revalidar(10L)).thenReturn(java.util.Optional.of(
+                    new ClientePerfil(10L, "Ana", "Pérez", "ana@example.test", "0000000", 1L)));
+            var identificado = Jsoup.parse(mvc.perform(get("/home").header("Accept-Language", idioma)
+                            .sessionAttr(ClienteController.CLIENTE_SESION, 10L))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+            assertThat(identificado.select("#conectar:not([disabled]), #voz-agente-iniciar:not([disabled])")).hasSize(2);
         }
     }
 

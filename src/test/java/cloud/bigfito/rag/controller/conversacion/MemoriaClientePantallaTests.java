@@ -422,17 +422,13 @@ class MemoriaClientePantallaTests {
     }
 
     @Test
-    void enUnaConsultaGeneralSoloSeConfirmaElCierreSinResumenYSinLlamarAlModelo() throws Exception {
+    void conversacionGeneralAntiguaSoloPermiteLeerSinGenerarResumen() throws Exception {
         Session sesion = conversacionConTurno(null, false, null);
         MockHttpSession http = sesionHttp(sesion.id(), null);
-
-        mockMvc.perform(post("/home/terminar").with(csrf()).with(conversacionVisible()).session(http)).andExpect(redirectedUrl("/home?cierre=1"));
-        String html = pagina(get("/home").param("cierre", "1").session(http));
+        String html = pagina(get("/home").param("conversacionId", sesion.id()).session(http));
 
         assertThat(modelo.llamadas).hasValue(0);
-        assertThat(html).contains("consulta general sin cliente identificado").doesNotContain("Guardar resumen");
-        mockMvc.perform(post("/home/terminar/sin-guardar").with(csrf()).with(conversacionVisible()).session(http))
-                .andExpect(redirectedUrl("/home"));
+        assertThat(html).contains("¿Puedo devolver en la tienda?").doesNotContain("Guardar resumen");
         assertThat(http.getAttribute(ConversacionMemoriaService.CONVERSACION_SESION)).isNull();
         org.mockito.Mockito.verifyNoInteractions(repositorio);
     }

@@ -43,7 +43,7 @@ $env:ELEVENLABS_VOICE_ID_EN = 'voz-en-local'
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--server.address=127.0.0.1 --server.port=8081"
 ```
 
-Abrir `http://127.0.0.1:8081/login` en un perfil limpio y acceder a `/home` con un operador de prueba. Cambiar ES o EN por el selector y verificar `document.documentElement.lang`. Para el dictado y la lectura usar el chat conectado. Descartar borradores entre casos y desconectar al terminar sin guardar resúmenes.
+Abrir `http://127.0.0.1:8081/login` en un perfil limpio y acceder a `/home` con un operador de prueba. Cambiar ES o EN por el selector y verificar `document.documentElement.lang`. Sin cliente comprobar que Conectar e Iniciar agente están deshabilitados y el aviso está localizado. Un POST local directo a `/voz/agente-sesion` con CSRF debe devolver 409 `cliente_requerido` sin URL firmada ni WebSocket. Identificar un cliente de prueba por [M2](M2-clientes-identificacion.md) antes de cada conexión y comprobar que no hay inicio automático. Para el dictado y la lectura pulsar Conectar agente. Descartar borradores entre casos y desconectar al terminar sin guardar resúmenes.
 
 ### WebSockets del navegador
 

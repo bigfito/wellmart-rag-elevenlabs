@@ -9,7 +9,7 @@
 ## What the operator can verify
 
 1. **Which date counts?** Open the cited passage in the Evidence Thread. Each language has 87 FAQs and 227 sections from 55 policies. The copilot uses current sources in the selected language.
-2. **When did this order arrive?** Identify the customer and check the delivery record. The app limits private lookups to that customer. A general policy question needs no customer record.
+2. **When did this order arrive?** Identify the customer and check the delivery record. The app limits private lookups to that customer. Identify a customer before connecting to the agent even for general policy questions.
 3. **What if the customer switches to English?** Select `EN`. The conversation and customer stay in place. Earlier messages keep their original wording and new answers use English sources.
 4. **Can the turn use voice?** Yes. The operator can start a bilingual ElevenAgents session or dictate with **Listen**, correct the transcript in **Review**, then **Read aloud** a verified answer while the Evidence Thread follows each sentence.
 

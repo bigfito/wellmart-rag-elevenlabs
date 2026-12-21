@@ -12,6 +12,7 @@
   var avisoNodo = document.getElementById("voz-agente-aviso");
   var transcripcionNodo = document.getElementById("voz-agente-transcripcion");
   var opciones = { crearWebSocket: null, reproducirAudio: null };
+  var requiereCliente = iniciarBoton.disabled;
   var estadoActual = "desconectado";
   var socket = null;
   var signedUrl = null;
@@ -41,7 +42,7 @@
   function desconectarUI(clave, respaldo) {
     estadoActual = "desconectado";
     texto(clave || "voz.agente.desconectado", respaldo || "Agente desconectado");
-    iniciarBoton.disabled = false;
+    iniciarBoton.disabled = requiereCliente;
     iniciarBoton.removeAttribute("aria-busy");
     detenerBoton.hidden = true;
     detenerBoton.disabled = true;
@@ -194,7 +195,16 @@
     return token ? { token: token, cabecera: cabecera || "X-CSRF-TOKEN" } : null;
   }
 
+  function solicitarCliente() {
+    requiereCliente = true;
+    desconectarUI("voz.agente.requiereCliente", "Identifica primero al cliente antes de iniciar el agente de voz.");
+  }
+
   function falloInicio(respuesta, datos) {
+    if (respuesta.status === 409 && datos && datos.error === "cliente_requerido") {
+      solicitarCliente();
+      return;
+    }
     var noConfigurada = respuesta.status === 503 || (datos && datos.error === "voz_no_configurada");
     desconectarUI(noConfigurada ? "voz.agente.noConfigurado" : "voz.agente.error",
       noConfigurada ? "El agente de voz no está configurado para este entorno." : "El agente de voz no está disponible en este momento.");
@@ -203,6 +213,10 @@
   function iniciar() {
     if (estadoActual === "conectando" || estadoActual === "conectado" || estadoActual === "escuchando" || estadoActual === "hablando") {
       return inicioEnCurso || Promise.resolve(false);
+    }
+    if (iniciarBoton.disabled || requiereCliente) {
+      solicitarCliente();
+      return Promise.resolve(false);
     }
     var intento = ++secuenciaInicio;
     estadoActual = "conectando";
@@ -271,6 +285,7 @@
     }
   }
 
+  if (requiereCliente) { solicitarCliente(); }
   iniciarBoton.addEventListener("click", iniciar);
   detenerBoton.addEventListener("click", detener);
   window.WellmartAgenteVoz = {

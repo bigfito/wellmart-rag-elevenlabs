@@ -4,12 +4,16 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Locale;
+import java.util.Optional;
 
 import cloud.bigfito.rag.config.acceso.SeguridadConfig;
 import cloud.bigfito.rag.config.i18n.IdiomaConfig;
 import cloud.bigfito.rag.config.voz.ElevenLabsProperties;
 import cloud.bigfito.rag.config.voz.ElevenLabsSeguridadConfig;
 import cloud.bigfito.rag.controller.cliente.ClienteController;
+import cloud.bigfito.rag.model.cliente.ClientePerfil;
+import cloud.bigfito.rag.model.cliente.ExcepcionDatosCliente;
+import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.controller.conversacion.ConversacionController;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
 import cloud.bigfito.rag.service.voz.ElevenLabsApiClient;
@@ -30,6 +34,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -41,6 +46,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -62,8 +68,10 @@ class VozAgenteSesionControllerTests {
 
     @Autowired
     private MockMvc mvc;
-    @Autowired
+    @MockitoSpyBean
     private RegistroSesionVoz sesiones;
+    @MockitoBean
+    private ClienteService clientes;
     @MockitoBean
     private ElevenLabsApiClient cliente;
     @MockitoBean
@@ -71,10 +79,21 @@ class VozAgenteSesionControllerTests {
 
     @BeforeEach
     void configurar() {
+        when(clientes.revalidar(10L)).thenReturn(Optional.of(
+                new ClientePerfil(10L, "Ana", "Pérez", "ana@example.test", "0000000", 1L)));
         when(voz.habilitado()).thenReturn(true);
         when(voz.agentId()).thenReturn("agente");
         when(voz.webhookSecret()).thenReturn("entrada-simulada");
         when(voz.apiKey()).thenReturn("salida-simulada");
+    }
+
+    @Test
+    void sinClienteNoSolicitaUrlNiEmiteSesion() throws Exception {
+        mvc.perform(post("/voz/agente-sesion").with(user("operador")).with(csrf())
+                        .param("clienteId", "10"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("cliente_requerido"));
+        verifyNoInteractions(cliente, sesiones);
     }
 
     @Test
@@ -94,15 +113,12 @@ class VozAgenteSesionControllerTests {
     @ValueSource(strings = {"es", "en"})
     void emiteSoloLosCamposPermitidosYRegistraElContextoEnServidor(String idioma) throws Exception {
         when(cliente.obtenerSignedUrl("agente")).thenReturn(new ElevenLabsApiClient.SignedUrlRespuesta(URL));
-        boolean identificado = idioma.equals("en");
         var peticion = post(RUTA).with(user("operador")).with(csrf())
                 .cookie(new Cookie("wellmart_lang", idioma))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"clienteId\":20,\"conversacionId\":\"externa\",\"locale\":\"fr\"}");
-        if (identificado) {
-            peticion.sessionAttr(ClienteController.CLIENTE_SESION, 10L)
-                    .sessionAttr(ConversacionController.CONVERSACION_SESION, "interna");
-        }
+        peticion.sessionAttr(ClienteController.CLIENTE_SESION, 10L)
+                .sessionAttr(ConversacionController.CONVERSACION_SESION, "interna");
         var cuerpo = mvc.perform(peticion).andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse().getContentAsByteArray();
@@ -112,18 +128,41 @@ class VozAgenteSesionControllerTests {
         assertThat(json.path("locale").stringValue()).isEqualTo(idioma);
         var variables = json.path("dynamicVariables");
         assertThat(variables.propertyNames()).containsExactlyInAnyOrder("session_token", "locale", "has_customer");
-        assertThat(variables.path("has_customer").stringValue()).isEqualTo(Boolean.toString(identificado));
+        assertThat(variables.path("has_customer").stringValue()).isEqualTo("true");
         assertThat(variables.path("locale").stringValue()).isEqualTo(idioma);
         String token = variables.path("session_token").stringValue();
         assertThat(token).matches("[A-Za-z0-9_-]{43}");
         var sesion = sesiones.resolver(token).orElseThrow();
         assertThat(sesion.operador()).isEqualTo("operador");
-        assertThat(sesion.clienteId()).isEqualTo(identificado ? 10L : null);
-        assertThat(sesion.conversacionId()).isEqualTo(identificado ? "interna" : null);
+        assertThat(sesion.clienteId()).isEqualTo(10L);
+        assertThat(sesion.conversacionId()).isEqualTo("interna");
         assertThat(sesion.locale()).isEqualTo(Locale.forLanguageTag(idioma));
-        var dto = new VozAgenteSesionController.Variables(token, idioma, Boolean.toString(identificado));
+        var dto = new VozAgenteSesionController.Variables(token, idioma, "true");
         assertThat(dto.toString()).contains("***").doesNotContain(token);
         assertThat(new VozAgenteSesionController.Inicio(URL, idioma, dto).toString()).doesNotContain(URL, token);
+    }
+
+    @Test
+    void clienteInexistenteLimpiaLaSesionSinConsultarAlProveedor() throws Exception {
+        var http = new org.springframework.mock.web.MockHttpSession();
+        http.setAttribute(ClienteController.CLIENTE_SESION, 99L);
+        http.setAttribute(ConversacionController.CONVERSACION_SESION, "anterior");
+        mvc.perform(post(RUTA).session(http).with(user("operador")).with(csrf()))
+                .andExpect(status().isConflict()).andExpect(content().string("{\"error\":\"cliente_requerido\"}"));
+        assertThat(http.getAttribute(ClienteController.CLIENTE_SESION)).isNull();
+        assertThat(http.getAttribute(ConversacionController.CONVERSACION_SESION)).isNull();
+        verifyNoInteractions(cliente, sesiones);
+    }
+
+    @Test
+    void falloDePostgresImpideEmitirSesionSinBorrarLaSeleccion() throws Exception {
+        when(clientes.revalidar(10L)).thenThrow(new ExcepcionDatosCliente());
+        var http = new org.springframework.mock.web.MockHttpSession();
+        http.setAttribute(ClienteController.CLIENTE_SESION, 10L);
+        mvc.perform(post(RUTA).session(http).with(user("operador")).with(csrf()))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.error").value("cliente_requerido"));
+        assertThat(http.getAttribute(ClienteController.CLIENTE_SESION)).isEqualTo(10L);
+        verifyNoInteractions(cliente, sesiones);
     }
 
     @Test
@@ -147,13 +186,13 @@ class VozAgenteSesionControllerTests {
         var error = mock(ElevenLabsApiException.class);
         when(error.getMessage()).thenReturn("detalle privado");
         when(cliente.obtenerSignedUrl("agente")).thenThrow(error);
-        mvc.perform(post(RUTA).with(user("operador")).with(csrf()))
+        mvc.perform(post(RUTA).with(user("operador")).with(csrf()).sessionAttr(ClienteController.CLIENTE_SESION, 10L))
                 .andExpect(status().isBadGateway())
                 .andExpect(content().string("{\"error\":\"voz_no_disponible\"}"));
     }
 
     private void exigirSinConfiguracion() throws Exception {
-        mvc.perform(post(RUTA).with(user("operador")).with(csrf()))
+        mvc.perform(post(RUTA).with(user("operador")).with(csrf()).sessionAttr(ClienteController.CLIENTE_SESION, 10L))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(content().string("{\"error\":\"voz_no_configurada\"}"));
     }

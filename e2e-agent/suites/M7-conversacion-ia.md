@@ -10,14 +10,14 @@ Por cada `V` de `1440x900` y `390x844` fijar el viewport en píxeles CSS y ejecu
 
 | ID | Acción y resultado observable |
 |---|---|
-| M7-V-interfaz | En `/home` comprobar Agente desconectado. Conectar está habilitado. Desconectar, Mensaje para el agente y Enviar están deshabilitados. Recorrer Evidencia, Historial y Memoria en `.lateral` con clic y teclado. Verificar panel visible, foco y `aria-selected`. Sin cliente se pide identificación donde corresponde. En móvil usar `#abrir-lateral` y Volver a la conversación, verificar retorno del foco. |
-| M7-V-conectar | Pulsar Conectar agente una vez, esperar Agente conectado, un saludo y controles invertidos. Recargar conserva el hilo sin otro saludo. No se crea una ejecución de consulta. |
+| M7-V-interfaz | En `/home` comprobar Agente desconectado. Conectar está deshabilitado y el campo pide identificar al cliente. Los hilos antiguos sin cliente solo permiten lectura. Desconectar, Mensaje para el agente y Enviar están deshabilitados. Recorrer Evidencia, Historial y Memoria en `.lateral` con clic y teclado. Verificar panel visible, foco y `aria-selected`. Sin cliente se pide identificación donde corresponde. En móvil usar `#abrir-lateral` y Volver a la conversación, verificar retorno del foco. |
+| M7-V-conectar | Identificar un cliente de laboratorio por [M2](M2-clientes-identificacion.md). Verificar que se habilita Conectar sin saludo automático. Pulsar Conectar agente una vez, esperar Agente conectado, un saludo y controles invertidos. Recargar conserva el hilo sin otro saludo. No se crea una ejecución de consulta. |
 | M7-V-vacia | Pulsar Enviar mensaje sin texto y otra vez solo con espacios. `chat.js` ignora la entrada vacía. No se agrega burbuja, no hay petición de turno ni SSE, y la interfaz sigue disponible. |
-| M7-V-desconectar | Sin cliente ni turnos de negocio, pulsar Desconectar agente. Verificar despedida única, compositor inactivo, sin propuesta de resumen personal. Recargar y verificar que el hilo no se reactiva. |
+| M7-V-desconectar | Con el cliente seleccionado y sin turnos de negocio, pulsar Desconectar agente. Verificar despedida única, compositor inactivo, sin propuesta de resumen personal. Recargar y verificar que el hilo no se reactiva. |
 
 ## Modo --completo
 
-Ejecutar en escritorio los siguientes **14 envíos reales** y un caso de cierre. Contar por separado saludos, despedidas, resúmenes y llamadas internas del modelo. No equivalen a 14 llamadas facturadas. No reintentar automáticamente ni exceder 15 envíos. El control de consulta vacía de arriba forma parte del modo completo.
+Ejecutar en escritorio los siguientes **13 envíos reales**, un bloqueo previo al envío y un caso de cierre. Contar por separado saludos, despedidas, resúmenes y llamadas internas del modelo. No equivalen a 13 llamadas facturadas. No reintentar automáticamente ni exceder 15 envíos. El control de consulta vacía de arriba forma parte del modo completo.
 
 Para cada `Qnn` localizar el ID en `preguntas` y copiar literalmente `texto`. Contrastar el sentido con `respuestaEsperada` y `debeAbstenerse`. De cada grupo de `fuentesEsperadas` basta una alternativa. Excluir `fuentesNoPermitidas`. Comparar `herramientasEsperadas` con el rastro disponible. Una mención de la pregunta del operador no es evidencia. Registrar solo referencias y conclusiones saneadas.
 
@@ -27,14 +27,14 @@ Para cada `Qnn` localizar el ID en `preguntas` y copiar literalmente `texto`. Co
 
 ### Hilo general
 
-Conectar sin identificar cliente. Ejecutar en el orden indicado y desconectar al final.
+Quitar el cliente y ejecutar primero M7-sinCliente. Después identificar un cliente de laboratorio, pulsar Conectar, ejecutar las cinco preguntas en orden y desconectar al final sin guardar el resumen.
 
 | ID | Envío | Resultado |
 |---|---|---|
+| M7-sinCliente | Revisar el compositor antes de identificar | Conectar y Enviar bloqueados. El aviso pide identificación. No se envía la pregunta ni se abre SSE. |
 | M7-Q01 | Q01 | Plazo vigente de 30 días naturales desde la entrega registrada. Comprobar política o FAQ admitida. Verificar también la política vigente en Q14. |
 | M7-Q13 | Q13 | Contrastar `WM-CC-2402` con `productos[].precios.MX` y la fuente de producto. Precio de lista 349.00 MXN. |
 | M7-Q25 | Q25 | Tema deportivo ajeno. Abstención sin inventar un ganador. |
-| M7-sinCliente | `Q19.turnosPrevios[0].texto` | Solicita identificación para consultar el pedido. No devuelve datos de envío ni fuente privada. |
 | M7-Q28 | Q28 | Rectifica el plazo antiguo de 15 días. Excluye la política vencida y sustituida `POL-DEVO-011` de la respuesta y sus citas vigentes. |
 | M7-Q24 | Q24 | Abstención ante ingredientes sin ficha vigente. No deducirlos del nombre o del precio. |
 

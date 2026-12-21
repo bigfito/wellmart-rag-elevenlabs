@@ -58,7 +58,7 @@ toman al cliente de la sesión. Los cuatro POST vuelven a `/home`.
 | `POST /clientes/identificar` | `campo` y `criterio` | Busca solo por `nombre`, `correo`, `numero`, `telefono` o `folio`. Una coincidencia selecciona al cliente. Con varias se ofrece una lista. |
 | `POST /clientes/seleccionar` | `clienteId` | Revalida el número antes de cambiar el contexto. Un fallo de conexión conserva el contexto anterior. |
 | `POST /clientes/cambiar` | Sesión | Retira cliente, conversación activa y finalizada y propuesta de cierre. |
-| `POST /clientes/quitar` | Sesión | Aplica la misma limpieza y permite una consulta general. |
+| `POST /clientes/quitar` | Sesión | Aplica la misma limpieza y deja al agente desconectado hasta identificar a otro cliente y pulsar Conectar. |
 | `GET /pedidos` | Sesión | Lista pedidos del cliente revalidado o muestra el aviso de identificación o de fallo. |
 | `GET /pedidos/{folio}` | Folio y sesión | Devuelve el detalle del cliente. El mismo aviso cubre un folio inexistente y uno ajeno. |
 
@@ -74,9 +74,9 @@ controla la conexión y el cierre. Las decisiones de memoria de un turno pasan p
 
 | Solicitud | Entradas | Efecto o respuesta |
 |---|---|---|
-| `GET /home` | `conversacionId`, `cierre`, `cierreInline` opcionales | Presenta el chat. Solo se reanuda una conversación propia, vigente y abierta. Una finalizada permanece en lectura. |
-| `POST /home/conectar` | Sesión | Reserva la conexión y confirma el saludo antes de activar la conversación. Un fallo del saludo deja al agente desconectado. |
-| `POST /home` | `consulta`, `modo`, `conversacionId`, `envioId` | Envío clásico con vista HTML. Enviar el identificador de la conversación activa. Una consulta vacía da un aviso. Un turno simultáneo o un contexto desactualizado puede devolver 409. |
+| `GET /home` | `conversacionId`, `cierre`, `cierreInline` opcionales | Presenta el chat. Solo se reanuda una conversación propia, vigente y abierta. Las finalizadas y las antiguas sin cliente son de solo lectura. |
+| `POST /home/conectar` | Sesión | Revalida el cliente de sesión antes de reservar o llamar al modelo. Sin confirmación muestra un aviso y queda desconectado. Si se confirma, reserva la conexión y valida el saludo antes de activar la conversación. Un fallo del saludo deja al agente desconectado. |
+| `POST /home` | `consulta`, `modo`, `conversacionId`, `envioId` | Envío clásico con vista HTML. Sin cliente válido descarta la conversación activa y muestra un aviso sin procesar el turno. Enviar el identificador de la conversación activa. Una consulta vacía da un aviso. Un turno simultáneo o un contexto desactualizado puede devolver 409. |
 | `POST /home/desconectar` | `conversacionId` | Registra la despedida y cierra. Si hay propuesta de resumen vuelve a `/home?cierreInline=1`. Si falla el registro permite reintentar. |
 | `POST /home/desconectar/guardar` | `conversacionId`, `version` | Aprueba y guarda el resumen pendiente de esa versión. Una propuesta antigua o consumida no autoriza guardar otra. |
 | `POST /home/desconectar/sin-guardar` | `conversacionId`, `version` | Descarta la propuesta coincidente sin grabar el resumen. |
@@ -98,7 +98,7 @@ y [MemoriaClientePantallaTests](../src/test/java/cloud/bigfito/rag/controller/co
 
 | Solicitud | Entradas | Resultado |
 |---|---|---|
-| `POST /home/ejecuciones` | Parámetros del envío clásico | 202 con identificadores, estado e indicador de repetición. |
+| `POST /home/ejecuciones` | Parámetros del envío clásico | 202 con identificadores, estado e indicador de repetición. Sin cliente válido devuelve 409 `cliente_requerido` sin iniciar SSE. |
 | `GET /home/ejecuciones/{executionId}/eventos` | Cabecera opcional `Last-Event-ID` | 200 con `text/event-stream`. Un 410 exige recuperar el resultado. |
 | `GET /home/ejecuciones/{executionId}` | Ejecución | 202 durante el trabajo. 200 con el estado final y el resultado disponible. |
 | `POST /home/ejecuciones/{executionId}/cancelacion` | Ejecución | 202 al confirmar la marca. Ante un 409, comprobar el contexto y el estado. |
@@ -171,7 +171,7 @@ y [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/histo
 | `POST /api/elevenlabs/tools/pedido` | Folio y `sessionToken` opaco | Filas del pedido del cliente ligado a ese token. Un `customer_id` libre se ignora (D1, RF-28). Sin sesión de voz válida el cuerpo es `REQUIERE_CLIENTE`. Las lecturas usan `CopilotoPedidoRepository` y las vistas `*_en` de solo lectura. |
 | `POST /api/elevenlabs/tools/precio` | SKU y país | Precio de lista con la referencia `producto:<SKU>`. |
 | `POST /api/elevenlabs/v1/chat/completions` | Mensajes al estilo OpenAI; `stream` opcional | SSE predeterminado: `Content-Type: text/event-stream; charset=UTF-8`, `X-Accel-Buffering: no`, fragmentos `data: {json}` y cierre `data: [DONE]`. El turno usa `CopilotoService` y la verificación RF-08 en ES/EN. |
-| `POST /voz/agente-sesion` | Sesión del operador y CSRF | `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}` sin `clienteId` en claro, PII ni secretos. |
+| `POST /voz/agente-sesion` | Sesión del operador y CSRF | Sin cliente válido devuelve 409 `cliente_requerido` sin solicitar URL ni emitir sesión. Con cliente devuelve `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}` sin `clienteId` en claro, PII ni secretos. |
 | `POST /voz/scribe-token` | Sesión del operador y CSRF | Token `realtime_scribe`, keyterms base ES/EN y folios `WM-*`, SKU y nombres localizados del cliente activo, con 0 PII. |
 | `POST /voz/sintetizar` | Identificador de conversación e índice de turno | Propiedad RF-44 mediante `obtenerConversacionVigentePropia`. Oraciones verificadas más `[inicioMs, finMs]` de TTS Stream with Timestamps, con respaldo proporcional determinista cuando el PLS expande el texto hablado. |
 | `POST /api/elevenlabs/webhooks/post-call` | Identificador de conversación, token de sesión y resumen | Revoca de forma atómica el `sessionToken`. La privacidad usa `MemoriaClienteService.motivoDeRechazoDelResumen`. Guarda solo una propuesta pendiente de RF-04 (`guardadaEnMemoria: false`) y hace 0 llamadas a `guardarAprobada`. |

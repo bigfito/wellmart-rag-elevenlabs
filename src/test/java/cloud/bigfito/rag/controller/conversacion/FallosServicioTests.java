@@ -154,17 +154,15 @@ class FallosServicioTests {
     @Test
     void sinPostgresqlConservaLaSeleccionYAlVolverElClienteSigueIdentificado() throws Exception {
         when(clienteService.revalidar(CLIENTE)).thenThrow(new ExcepcionDatosCliente());
-        when(memoria.asegurarConversacionConIdReservado(anyString(), anyString(), eq(CLIENTE))).thenReturn(sesionMongo);
-        when(copilotoService.responder(anyString(), eq(TipoBusqueda.HIBRIDA), eq(CLIENTE), anyString()))
-                .thenThrow(new ExcepcionEmbeddings(ExcepcionEmbeddings.Codigo.SERVICIO_NO_DISPONIBLE, "vectores"));
         MockHttpSession http = sesionHttp();
 
         String caido = pagina(post("/home").session(http).with(csrf())
                 .param("consulta", PREGUNTA).param("modo", "hibrida").param("conversacionId", CONVERSACION));
 
-        assertThat(caido).contains(AVISO_CLIENTE).contains(PREGUNTA).doesNotContain("Exception");
+        assertThat(caido).contains(AVISO_CLIENTE, "Identifica primero al cliente").doesNotContain("Exception");
         assertThat(http.getAttribute(ClienteController.CLIENTE_SESION)).isEqualTo(CLIENTE);
-        assertThat(http.getAttribute(ConversacionMemoriaService.CONVERSACION_SESION)).isEqualTo(CONVERSACION);
+        assertThat(http.getAttribute(ConversacionMemoriaService.CONVERSACION_SESION)).isNull();
+        verify(copilotoService, never()).responder(anyString(), any(), any(), anyString());
 
         doReturn(Optional.of(perfil())).when(clienteService).revalidar(CLIENTE);
 
