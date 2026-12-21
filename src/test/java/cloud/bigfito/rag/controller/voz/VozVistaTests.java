@@ -68,6 +68,7 @@ class VozVistaTests {
                     Map.entry("revisarGuia", "El texto está en el campo de abajo. Corrige folios, fechas e importes antes de enviarlo: nada se consulta hasta que tú lo envías."),
                     Map.entry("leer", "Leer la respuesta"),
                     Map.entry("pausar", "Pausar"),
+                    Map.entry("progreso", "Progreso de lectura"),
                     Map.entry("detenerLectura", "Detener"),
                     Map.entry("lecturaInicial", "Cada frase se resalta junto a su prueba mientras se lee.")),
             "en", Map.ofEntries(
@@ -86,6 +87,7 @@ class VozVistaTests {
                     Map.entry("revisarGuia", "The text is in the field below. Correct folios, dates and amounts before sending: nothing is looked up until you send it."),
                     Map.entry("leer", "Read aloud"),
                     Map.entry("pausar", "Pause"),
+                    Map.entry("progreso", "Playback progress"),
                     Map.entry("detenerLectura", "Stop"),
                     Map.entry("lecturaInicial", "Each sentence highlights alongside its evidence as it is read."))
     );
@@ -215,6 +217,11 @@ class VozVistaTests {
         assertThat(home.select("#voz-leer-pausar").text()).isEqualTo(texto.get("pausar"));
         assertThat(home.select("#voz-leer-pausar").attr("data-icon")).isEqualTo("player-pause");
         assertThat(home.select("#voz-leer-detener").text()).isEqualTo(texto.get("detenerLectura"));
+        var progreso = home.select("#voz-lectura-barra input#voz-leer-progreso[type=range][disabled]");
+        assertThat(progreso).hasSize(1);
+        assertThat(progreso.attr("aria-label")).isEqualTo(texto.get("progreso"));
+        assertThat(progreso.attr("step")).isEqualTo("100");
+        assertThat(home.select("#voz-leer-tiempo[aria-live=off]").text()).isEqualTo("0:00 / 0:00");
         assertThat(home.select("#voz-lectura-estado").text()).isEqualTo(texto.get("lecturaInicial"));
 
         assertThat(home.select(".carril")).hasSize(1);

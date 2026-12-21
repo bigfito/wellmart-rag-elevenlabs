@@ -37,6 +37,10 @@ class Elemento {
   addEventListener(tipo, fn) { (this.eventos[tipo] ||= []).push(fn); }
   append(...nodos) { nodos.forEach(n => { if (n instanceof Elemento) n.padre = this; }); this.nodos.push(...nodos); }
   replaceChildren(...nodos) { this.nodos = []; this.append(...nodos); }
+  remove() {
+    this.padre.nodos = this.padre.nodos.filter(n => n !== this);
+    this.padre = null;
+  }
   contains(nodo) { return nodo === this || this.children.some(n => n.contains(nodo)); }
   focus() { this.documento.activeElement = this; this.enfoques = (this.enfoques || 0) + 1; }
   dispatchEvent(evento) {
@@ -49,6 +53,7 @@ class Elemento {
     if (selector.startsWith("#")) return this.id === selector.slice(1);
     if (selector === ".cite-inline[data-cite]") return this.classList.contains("cite-inline") && "cite" in this.dataset;
     if (selector.startsWith(".")) return this.classList.contains(selector.slice(1));
+    if (selector === "svg.icon") return this.tagName === "SVG" && this.classList.contains("icon");
     if (selector === "span") return this.tagName === "SPAN";
     if (selector === "[data-turno-respuesta]") return "turnoRespuesta" in this.dataset;
     if (selector === "[data-voz-leer]") return this.atributos.has("data-voz-leer");
@@ -152,10 +157,13 @@ function entorno(idioma = "es", conTurno = false, opciones = {}) {
   const barra = new Elemento("section", "voz-lectura-barra");
   barra.hidden = true;
   const pausar = new Elemento("button", "voz-leer-pausar");
-  pausar.append(new Elemento("span"));
+  pausar.setAttribute("data-icon", "player-pause");
+  pausar.append(new Elemento("svg", "", "icon"), new Elemento("span"));
   const detener = new Elemento("button", "voz-leer-detener");
   const estadoLectura = new Elemento("p", "voz-lectura-estado");
-  barra.append(pausar, detener, estadoLectura);
+  const progreso = new Elemento("input", "voz-leer-progreso");
+  const tiempo = new Elemento("span", "voz-leer-tiempo");
+  barra.append(pausar, detener, progreso, tiempo, estadoLectura);
   const tabEvidencia = new Elemento("button", "tab-evidencia");
   tabEvidencia.setAttribute("aria-selected", "true");
   body.append(panelChat, formulario, barra, tabEvidencia);
@@ -222,7 +230,7 @@ function entorno(idioma = "es", conTurno = false, opciones = {}) {
     nodo.dispatchEvent(evento);
   }
   return { window, document, body, panelChat, tabEvidencia, formulario, campo, escuchar, panelEscucha, parcial, estadoEscucha, revision,
-    barra, pausar, detener, estadoLectura, historial, turno, api, sockets, audios, registros, selecciones,
+    barra, pausar, detener, progreso, tiempo, estadoLectura, historial, turno, api, sockets, audios, registros, selecciones,
     productos, fuentes, observadores, click, temporizadores, marcos,
     capturasDetenidas: () => capturasDetenidas };
 }
@@ -546,6 +554,10 @@ test("TTS sincroniza 0.15/0.65/1.20 s, evidencia documental/producto y click-to-
   assert.deepEqual(JSON.parse(init.body), { conversacionId: "conv-local", turnoIndice: 1 });
   const audio = env.audios[0];
   assert.equal(audio.src, "data:audio/mpeg;base64,QUJD");
+  assert.equal(env.progreso.max, "1400");
+  assert.equal(env.progreso.value, "0");
+  assert.equal(env.progreso.disabled, false);
+  assert.equal(env.tiempo.textContent, "0:00 / 0:01");
   audio.currentTime = 0.15;
   audio.emit("timeupdate");
   assert.equal(env.turno.frases[0].classList.contains("voz-frase-activa"), true);
@@ -556,9 +568,13 @@ test("TTS sincroniza 0.15/0.65/1.20 s, evidencia documental/producto y click-to-
   assert.deepEqual(env.selecciones, ["POL-DEVO-001-2", "producto:WM-CC-2401"]);
   audio.currentTime = 1.20;
   audio.emit("timeupdate");
+  assert.equal(env.progreso.value, "1200");
+  assert.equal(env.tiempo.textContent, "0:01 / 0:01");
   assert.equal(env.turno.frases[2].classList.contains("voz-frase-activa"), true);
   assert.equal(env.turno.li.querySelectorAll(".voz-frase-activa").length, 1);
   assert.equal(env.api.irAFrase(1), true);
+  assert.equal(env.progreso.value, "500");
+  assert.equal(env.tiempo.textContent, "0:00 / 0:01");
   assert.equal(audio.currentTime, 0.5);
   assert.equal(env.selecciones.at(-1), "producto:WM-CC-2401");
   env.click(env.turno.frases[0]);
@@ -573,11 +589,23 @@ test("Pausar, reanudar, detener y ended restauran controles y foco", async () =>
   env.turno.leer.focus();
   await env.api.leerTurno(1);
   const audio = env.audios[0];
+  const inicial = env.pausar.querySelector("svg.icon");
+  const iconos = [];
+  env.window.WellmartChatUI = { actualizar() {
+    assert.equal(env.pausar.querySelector("svg.icon"), null);
+    iconos.push(env.pausar.getAttribute("data-icon"));
+    env.pausar.append(new Elemento("svg", "", "icon"));
+  } };
   env.api.pausarLectura();
+  assert.equal(inicial.isConnected, false);
   assert.equal(audio.pausas, 1);
+  assert.equal(env.estadoLectura.textContent, "Lectura en pausa");
+  assert.equal(env.pausar.getAttribute("data-icon"), "player-play");
   assert.equal(env.pausar.textContent, "Reanudar");
   await env.api.reanudarLectura();
   assert.equal(audio.reproducciones, 2);
+  assert.deepEqual(iconos, ["player-play", "player-pause"]);
+  assert.equal(env.pausar.getAttribute("data-icon"), "player-pause");
   assert.equal(env.pausar.textContent, "Pausar");
   env.api.irAFrase(1);
   env.api.detenerLectura();
@@ -591,6 +619,146 @@ test("Pausar, reanudar, detener y ended restauran controles y foco", async () =>
   assert.equal(env.estadoLectura.textContent, "Lectura completada");
   assert.equal(env.pausar.disabled, true);
   assert.equal(env.turno.li.querySelectorAll(".voz-frase-activa").length, 0);
+});
+
+async function iniciarLectura(datos = datosAudio()) {
+  const env = entorno("es", true);
+  configurarFetch(env, respuesta(200, datos));
+  env.turno.leer.focus();
+  assert.equal(await env.api.leerTurno(1), true);
+  return env;
+}
+
+function verificarProgresoLimpio(env) {
+  assert.equal(env.progreso.max, "0");
+  assert.equal(env.progreso.value, "0");
+  assert.equal(env.progreso.disabled, true);
+  assert.equal(env.progreso.getAttribute("aria-valuetext"), "0:00 / 0:00");
+  assert.equal(env.tiempo.textContent, "0:00 / 0:00");
+}
+
+test("duración por frases, metadatos y cuadros de animación con minutos y horas", async () => {
+  const env = await iniciarLectura({ ...datosAudio(), duracionTotalMs: 0 });
+  const audio = env.audios[0];
+  assert.equal(env.progreso.max, "1400");
+  audio.duration = 65.1234;
+  audio.emit("loadedmetadata");
+  assert.equal(env.progreso.max, "65123");
+  audio.currentTime = 8.25;
+  const [[id, cuadro]] = env.marcos;
+  env.marcos.delete(id);
+  cuadro();
+  assert.equal(env.progreso.value, "8250");
+  assert.equal(env.tiempo.textContent, "0:08 / 1:05");
+  audio.duration = Infinity;
+  audio.emit("durationchange");
+  assert.equal(env.progreso.max, "65123");
+  audio.duration = 3665;
+  audio.emit("durationchange");
+  assert.equal(env.progreso.getAttribute("aria-valuetext"), "0:08 / 1:01:05");
+  audio.currentTime = 4000;
+  audio.emit("timeupdate");
+  assert.equal(env.progreso.value, "3665000");
+  assert.equal(env.tiempo.textContent, "1:01:05 / 1:01:05");
+  audio.currentTime = -1;
+  audio.emit("timeupdate");
+  assert.equal(env.progreso.value, "0");
+});
+
+test("input y change sincronizan tiempo, frase y evidencia sin reanudar la pausa", async () => {
+  const env = await iniciarLectura();
+  const audio = env.audios[0];
+  env.api.pausarLectura();
+  env.progreso.value = "1100";
+  env.progreso.dispatchEvent({ type: "input" });
+  assert.equal(audio.currentTime, 1.1);
+  assert.equal(env.tiempo.textContent, "0:01 / 0:01");
+  assert.equal(env.api.estado().fraseActiva, 2);
+  env.progreso.value = "600";
+  env.progreso.dispatchEvent({ type: "change" });
+  assert.equal(audio.currentTime, 0.6);
+  assert.equal(env.api.estado().fraseActiva, 1);
+  assert.equal(env.selecciones.at(-1), "producto:WM-CC-2401");
+  assert.equal(env.api.estado().lectura, "pausada");
+  env.progreso.value = "inválido";
+  env.progreso.dispatchEvent({ type: "input" });
+  assert.equal(audio.currentTime, 0.6);
+});
+
+for (const dentro of [true, false]) {
+  test("autocierre con foco " + (dentro ? "en la barra" : "en la consulta"), async () => {
+    const env = await iniciarLectura({ ...datosAudio(), duracionTotalMs: 24123 });
+    const audio = env.audios[0];
+    env.detener.focus();
+    audio.emit("ended");
+    audio.emit("timeupdate");
+    assert.equal(env.marcos.size, 0);
+    assert.equal(env.api.estado().lectura, "completada");
+    assert.equal(env.api.estado().fraseActiva, -1);
+    assert.equal(env.estadoLectura.textContent, "Lectura completada");
+    assert.equal(env.progreso.value, "24123");
+    assert.equal(env.tiempo.textContent, "0:24 / 0:24");
+    assert.equal(env.barra.hidden, false);
+    const [fin] = env.temporizadores.values();
+    assert.equal(fin.ms, 1200);
+    if (!dentro) env.campo.focus();
+    fin.callback();
+    assert.equal(env.temporizadores.size, 0);
+    assert.equal(env.document.activeElement, dentro ? env.turno.leer : env.campo);
+    assert.equal(env.api.estado().lectura, "detenida");
+    assert.equal(env.barra.hidden, true);
+    assert.equal(env.api.irAFrase(0), false);
+    audio.emit("ended");
+    verificarProgresoLimpio(env);
+  });
+}
+
+test("mover el control tras ended cancela el cierre y permite reanudar desde la frase", async () => {
+  const env = await iniciarLectura();
+  env.api.configurar({ timeoutFinLecturaMs: 50 });
+  const audio = env.audios[0];
+  audio.emit("ended");
+  const [fin] = env.temporizadores.values();
+  assert.equal(fin.ms, 50);
+  env.progreso.value = "500";
+  env.progreso.dispatchEvent({ type: "input" });
+  assert.equal(env.temporizadores.size, 0);
+  fin.callback();
+  assert.equal(env.api.estado().lectura, "pausada");
+  assert.equal(env.pausar.disabled, false);
+  assert.equal(env.pausar.getAttribute("data-icon"), "player-play");
+  assert.equal(env.estadoLectura.textContent, "Lectura en pausa");
+  assert.equal(env.selecciones.at(-1), "producto:WM-CC-2401");
+  assert.equal(await env.api.reanudarLectura(), true);
+  assert.equal(audio.currentTime, 0.5);
+  assert.equal(env.api.estado().lectura, "leyendo");
+});
+
+test("otra lectura y Detener invalidan los cierres anteriores y conservan el foco manual", async () => {
+  const env = await iniciarLectura();
+  env.audios[0].emit("ended");
+  const [primero] = env.temporizadores.values();
+  await env.api.leerTurno(1);
+  assert.equal(env.temporizadores.size, 0);
+  env.audios[1].emit("ended");
+  primero.callback();
+  assert.equal(env.barra.hidden, false);
+  env.campo.focus();
+  env.click(env.detener);
+  assert.equal(env.document.activeElement, env.turno.leer);
+  assert.equal(env.temporizadores.size, 0);
+  verificarProgresoLimpio(env);
+});
+
+test("un error de audio restablece el progreso e ignora metadatos tardíos", async () => {
+  const env = await iniciarLectura();
+  const audio = env.audios[0];
+  audio.emit("error");
+  audio.duration = 5;
+  audio.emit("loadedmetadata");
+  assert.equal(env.api.estado().lectura, "error");
+  assert.equal(env.marcos.size, 0);
+  verificarProgresoLimpio(env);
 });
 
 test("cancelación durante síntesis descarta audio y mantiene la UI limpia", async () => {
@@ -624,6 +792,8 @@ test("lectura EN usa textos Reading/Resume y mantiene sincronización", async ()
   assert.equal(env.estadoLectura.textContent, "Reading…");
   env.api.pausarLectura();
   assert.equal(env.pausar.textContent, "Resume");
+  assert.equal(env.estadoLectura.textContent, "Playback paused");
+  assert.equal(env.pausar.getAttribute("data-icon"), "player-play");
   assert.equal(env.turno.frases[0].getAttribute("aria-label"), "Go to sentence");
 });
 

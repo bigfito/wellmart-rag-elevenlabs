@@ -318,6 +318,11 @@
           <button class="btn btn-secondary" type="button" id="voz-leer-pausar" data-icon="player-pause"><span th:text="#{voz.leer.pausar}"></span></button>
           <button class="btn btn-tertiary" type="button" id="voz-leer-detener" data-icon="circle-x"><span th:text="#{voz.leer.detener}"></span></button>
         </div>
+        <div class="voz-lectura-progreso">
+          <input class="voz-progreso" id="voz-leer-progreso" type="range" min="0" max="0" step="100" value="0" disabled
+                 th:aria-label="#{voz.leer.progreso}">
+          <span class="voz-lectura-tiempo" id="voz-leer-tiempo" aria-live="off">0:00 / 0:00</span>
+        </div>
         <p class="voz-lectura-estado" id="voz-lectura-estado" role="status" aria-live="polite" th:text="#{voz.leer.estadoInicial}"></p>
       </section>
     </section>

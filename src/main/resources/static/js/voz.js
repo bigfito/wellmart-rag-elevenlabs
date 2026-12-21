@@ -16,7 +16,12 @@
   var botonPausar = document.getElementById("voz-leer-pausar");
   var botonDetener = document.getElementById("voz-leer-detener");
   var estadoLecturaNodo = document.getElementById("voz-lectura-estado");
-  var opciones = { crearWebSocket: null, capturarMicrofono: null, crearAudioContext: null, crearAudio: null, timeoutCommitMs: 1500 };
+  var progresoNodo = document.getElementById("voz-leer-progreso");
+  var tiempoNodo = document.getElementById("voz-leer-tiempo");
+  var opciones = {
+    crearWebSocket: null, capturarMicrofono: null, crearAudioContext: null, crearAudio: null,
+    timeoutCommitMs: 1500, timeoutFinLecturaMs: 1200
+  };
 
   var secuenciaEscucha = 0;
   var estadoEscucha = "desconectada";
@@ -37,6 +42,8 @@
   var reproduciendo = false;
   var marcoLectura = null;
   var retornoLectura = null;
+  var duracionLecturaMs = 0;
+  var temporizadorFinLectura = null;
 
   function csrf() {
     var tokenMeta = document.querySelector('meta[name="_csrf"]');
@@ -396,7 +403,17 @@
 
   function textoPausa(valor) {
     var span = botonPausar.querySelector("span");
-    (span || botonPausar).textContent = t(valor, valor === "voz.leer.reanudar" ? "Reanudar" : "Pausar");
+    var reanudar = valor === "voz.leer.reanudar";
+    (span || botonPausar).textContent = t(valor, reanudar ? "Reanudar" : "Pausar");
+    var icono = reanudar ? "player-play" : "player-pause";
+    if (botonPausar.getAttribute("data-icon") === icono) { return; }
+    var svg = botonPausar.querySelector("svg.icon");
+    if (svg && svg.remove) { svg.remove(); }
+    else if (svg && svg.parentNode) { svg.parentNode.removeChild(svg); }
+    botonPausar.setAttribute("data-icon", icono);
+    if (window.WellmartChatUI && typeof window.WellmartChatUI.actualizar === "function") {
+      window.WellmartChatUI.actualizar();
+    }
   }
 
   function limpiarFraseActiva() {
@@ -476,22 +493,59 @@
     });
   }
 
+  function formatearTiempo(ms) {
+    var segundos = Math.floor(Math.max(0, ms) / 1000);
+    var minutos = Math.floor(segundos / 60);
+    var horas = Math.floor(minutos / 60);
+    var prefijo = horas ? horas + ":" + String(minutos % 60).padStart(2, "0") : String(minutos);
+    return prefijo + ":" + String(segundos % 60).padStart(2, "0");
+  }
+
+  function actualizarProgreso(actualMs) {
+    var ms = Number.isFinite(actualMs) ? Math.max(0, Math.round(actualMs)) : 0;
+    if (duracionLecturaMs > 0) { ms = Math.min(ms, duracionLecturaMs); }
+    var textoTiempo = formatearTiempo(ms) + " / " + formatearTiempo(duracionLecturaMs);
+    if (progresoNodo) {
+      var total = String(duracionLecturaMs);
+      if (progresoNodo.max !== total) { progresoNodo.max = total; }
+      // El último intervalo puede medir menos de 100 ms. Permitir llegar al máximo exacto.
+      var paso = estadoLectura === "completada" && duracionLecturaMs % 100 ? "any" : "100";
+      if (progresoNodo.step !== paso) { progresoNodo.step = paso; }
+      progresoNodo.value = String(ms);
+      progresoNodo.disabled = !audio || duracionLecturaMs <= 0;
+      if (progresoNodo.getAttribute("aria-valuetext") !== textoTiempo) {
+        progresoNodo.setAttribute("aria-valuetext", textoTiempo);
+      }
+    }
+    if (tiempoNodo && tiempoNodo.textContent !== textoTiempo) { tiempoNodo.textContent = textoTiempo; }
+  }
+
+  function actualizarPosicion(ms) {
+    actualizarProgreso(ms);
+    sincronizarTiempo(ms);
+  }
+
+  function limpiarFinLectura() {
+    if (temporizadorFinLectura !== null) {
+      window.clearTimeout(temporizadorFinLectura);
+      temporizadorFinLectura = null;
+    }
+  }
+
   function detenerMarco() {
     if (marcoLectura !== null) { window.cancelAnimationFrame(marcoLectura); marcoLectura = null; }
   }
 
   function programarLectura() {
     if (!reproduciendo || !audio) { return; }
-    sincronizarTiempo(audio.currentTime * 1000);
+    actualizarPosicion(audio.currentTime * 1000);
     marcoLectura = window.requestAnimationFrame(programarLectura);
   }
 
   function falloLectura(intento) {
     if (intento !== secuenciaSintesis) { return; }
+    liberarLectura();
     estadoLectura = "error";
-    reproduciendo = false;
-    detenerMarco();
-    limpiarFraseActiva();
     estadoLecturaNodo.textContent = t("voz.leer.error", "No se pudo leer la respuesta; intente de nuevo.");
     botonPausar.disabled = true;
     botonDetener.disabled = false;
@@ -500,7 +554,9 @@
   function reproducirActual() {
     if (!audio) { return Promise.resolve(false); }
     try {
-      return Promise.resolve(audio.play()).then(function () {
+      var actual = audio;
+      return Promise.resolve(actual.play()).then(function () {
+        if (audio !== actual) { return false; }
         reproduciendo = true;
         estadoLectura = "leyendo";
         estadoLecturaNodo.textContent = t("voz.leer.leyendo", "Leyendo…");
@@ -523,18 +579,41 @@
     frasesLectura = datos.frases.slice().sort(function (a, b) { return a.inicioMs - b.inicioMs; });
     indiceActivo = -1;
     vincularFrases(turno, frasesLectura);
+    duracionLecturaMs = Number.isFinite(datos.duracionTotalMs) && datos.duracionTotalMs > 0
+      ? datos.duracionTotalMs
+      : frasesLectura.reduce(function (maximo, frase) {
+        return Number.isFinite(frase.finMs) ? Math.max(maximo, frase.finMs) : maximo;
+      }, 0);
+    actualizarProgreso(0);
+    function actualizarDuracion() {
+      if (intento !== secuenciaSintesis || !Number.isFinite(audio.duration) || audio.duration <= 0) { return; }
+      duracionLecturaMs = Math.round(audio.duration * 1000);
+      actualizarProgreso(estadoLectura === "completada" ? duracionLecturaMs : audio.currentTime * 1000);
+    }
+    audio.addEventListener("loadedmetadata", actualizarDuracion);
+    audio.addEventListener("durationchange", actualizarDuracion);
     audio.addEventListener("timeupdate", function () {
-      if (audio && intento === secuenciaSintesis) { sincronizarTiempo(audio.currentTime * 1000); }
+      if (intento === secuenciaSintesis && estadoLectura !== "completada") {
+        actualizarPosicion(audio.currentTime * 1000);
+      }
     });
+    audio.addEventListener("error", function () { falloLectura(intento); });
     audio.addEventListener("ended", function () {
       if (intento !== secuenciaSintesis) { return; }
       reproduciendo = false;
       estadoLectura = "completada";
       detenerMarco();
       limpiarFraseActiva();
+      actualizarProgreso(duracionLecturaMs);
       botonPausar.disabled = true;
       textoPausa("voz.leer.pausar");
       estadoLecturaNodo.textContent = t("voz.leer.completado", "Lectura completada");
+      limpiarFinLectura();
+      temporizadorFinLectura = window.setTimeout(function () {
+        if (intento === secuenciaSintesis && estadoLectura === "completada") {
+          detenerLectura(barraLectura.contains(document.activeElement));
+        }
+      }, opciones.timeoutFinLecturaMs);
     });
     return true;
   }
@@ -578,19 +657,26 @@
   function pausarLectura() {
     if (!audio || !reproduciendo) { return; }
     try { audio.pause(); } catch (_) { /* El estado local igual se detiene. */ }
+    mostrarPausa();
+  }
+
+  function mostrarPausa() {
     reproduciendo = false;
     estadoLectura = "pausada";
+    botonPausar.disabled = false;
     detenerMarco();
     textoPausa("voz.leer.reanudar");
-    estadoLecturaNodo.textContent = t("voz.leer.reanudar", "Reanudar");
+    estadoLecturaNodo.textContent = t("voz.leer.pausada", "Lectura en pausa");
   }
 
   function reanudarLectura() {
     if (!audio || estadoLectura === "completada") { return Promise.resolve(false); }
+    limpiarFinLectura();
     return reproducirActual();
   }
 
-  function detenerLectura(devolverFoco) {
+  function liberarLectura() {
+    limpiarFinLectura();
     secuenciaSintesis += 1;
     var anterior = audio;
     audio = null;
@@ -603,20 +689,32 @@
     }
     frasesLectura = [];
     turnoLectura = null;
+    duracionLecturaMs = 0;
+    actualizarProgreso(0);
+  }
+
+  function detenerLectura(devolverFoco) {
+    liberarLectura();
     barraLectura.hidden = true;
     estadoLecturaNodo.textContent = t("voz.leer.estadoInicial", "Cada frase se resalta junto a su prueba mientras se lee.");
     botonPausar.disabled = true;
     textoPausa("voz.leer.pausar");
     if (devolverFoco && retornoLectura && retornoLectura.isConnected) { retornoLectura.focus(); }
-    if (devolverFoco) { retornoLectura = null; }
+    retornoLectura = null;
   }
 
   function irAFrase(indice) {
     var posicion = frasesLectura.findIndex(function (frase) { return frase.indice === indice; });
     if (!audio || posicion < 0) { return false; }
-    var inicio = frasesLectura[posicion].inicioMs;
-    audio.currentTime = inicio / 1000;
-    sincronizarTiempo(inicio);
+    return moverLectura(frasesLectura[posicion].inicioMs);
+  }
+
+  function moverLectura(destinoMs) {
+    if (!audio || !Number.isFinite(destinoMs)) { return false; }
+    limpiarFinLectura();
+    if (estadoLectura === "completada") { mostrarPausa(); }
+    audio.currentTime = destinoMs / 1000;
+    actualizarPosicion(destinoMs);
     return true;
   }
 
@@ -653,6 +751,11 @@
   document.getElementById("voz-terminar-revisar").addEventListener("click", terminarYRevisar);
   document.getElementById("voz-escribir-lugar").addEventListener("click", escribirEnSuLugar);
   formulario.addEventListener("submit", function () { panelRevision.hidden = true; });
+  if (progresoNodo) {
+    var desplazar = function () { moverLectura(Number(progresoNodo.value)); };
+    progresoNodo.addEventListener("input", desplazar);
+    progresoNodo.addEventListener("change", desplazar);
+  }
   botonPausar.addEventListener("click", function () { if (reproduciendo) { pausarLectura(); } else { reanudarLectura(); } });
   botonDetener.addEventListener("click", function () { detenerLectura(true); });
   document.addEventListener("click", function (evento) {
@@ -680,7 +783,7 @@
     estado: function () { return { escucha: estadoEscucha, lectura: estadoLectura, fraseActiva: indiceActivo }; },
     configurar: function (nuevas) {
       if (!nuevas) { return; }
-      ["crearWebSocket", "capturarMicrofono", "crearAudioContext", "crearAudio", "timeoutCommitMs"].forEach(function (clave) {
+      Object.keys(opciones).forEach(function (clave) {
         if (Object.prototype.hasOwnProperty.call(nuevas, clave)) { opciones[clave] = nuevas[clave]; }
       });
     }

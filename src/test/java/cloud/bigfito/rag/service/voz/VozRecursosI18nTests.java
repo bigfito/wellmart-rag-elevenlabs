@@ -41,7 +41,7 @@ class VozRecursosI18nTests {
             "voz.escuchar.terminarRevisar", "voz.escuchar.titulo",
             "voz.leer.cargando", "voz.leer.completado", "voz.leer.detener", "voz.leer.error",
             "voz.leer.estadoInicial", "voz.leer.iniciar", "voz.leer.irAFrase", "voz.leer.leyendo",
-            "voz.leer.pausar", "voz.leer.reanudar",
+            "voz.leer.pausada", "voz.leer.pausar", "voz.leer.progreso", "voz.leer.reanudar",
             "voz.revisar.guia", "voz.revisar.titulo");
 
     private static final List<String> GRAFEMAS_OBLIGATORIOS = List.of(
@@ -94,8 +94,7 @@ class VozRecursosI18nTests {
         var en = propiedades("messages_en.properties");
 
         assertThat(base).isEqualTo(es);
-        // 817 líneas previas = 769 claves únicas + 48 comentarios/líneas en blanco; más las 35 de voz.
-        assertThat(base).hasSize(769 + 35);
+        assertThat(base).hasSize(769 + CLAVES_VOZ.size());
         assertThat(es.keySet()).isEqualTo(en.keySet());
         assertThat(es.values()).allSatisfy(valor -> assertThat((String) valor).isNotBlank());
         assertThat(en.values()).allSatisfy(valor -> assertThat((String) valor).isNotBlank());

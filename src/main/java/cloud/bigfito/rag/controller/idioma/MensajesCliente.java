@@ -56,8 +56,8 @@ public class MensajesCliente {
             voz.escuchar.escribirEnSuLugar voz.escuchar.iniciar voz.escuchar.parcial
             voz.escuchar.sinMicrofono voz.escuchar.terminarRevisar voz.escuchar.titulo voz.leer.cargando
             voz.leer.completado voz.leer.detener voz.leer.error voz.leer.estadoInicial voz.leer.iniciar
-            voz.leer.irAFrase voz.leer.leyendo voz.leer.pausar voz.leer.reanudar voz.revisar.guia
-            voz.revisar.titulo
+            voz.leer.irAFrase voz.leer.leyendo voz.leer.pausada voz.leer.pausar voz.leer.progreso
+            voz.leer.reanudar voz.revisar.guia voz.revisar.titulo
             """;
 
     private static final String ES = generar(Locale.forLanguageTag("es"));
