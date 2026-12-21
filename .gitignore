@@ -36,3 +36,6 @@ data/*/*
 
 # Plan local de integración con ElevenLabs: se conserva en local, no se publica.
 /11labs-plan/
+
+# Coordinación local de la iniciativa ElevenLabs (ProjectMentor Multi-Agente): no se publica.
+/elevenlabs-voice/
