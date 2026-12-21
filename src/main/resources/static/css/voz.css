@@ -67,23 +67,50 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--wm-espacio-3) var(--wm-espacio-4);
   width: min(100%, 60rem);
   margin: var(--wm-espacio-2) auto 0;
 }
+.voz-lectura .voz-controles { flex: 0 0 auto; }
 .voz-lectura-progreso {
   display: flex;
   align-items: center;
   gap: var(--wm-espacio-3);
-  flex: 1 1 16rem;
+  flex: 1 1 14rem;
   min-width: 0;
 }
 .voz-progreso {
   flex: 1 1 auto;
   min-width: 0;
+  height: 0.375rem;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: var(--wm-radio-pill);
+  background: linear-gradient(
+    to right,
+    var(--wm-color-primario-600) var(--wm-progreso-voz),
+    var(--wm-color-borde-control) var(--wm-progreso-voz)
+  );
   accent-color: var(--wm-color-primario-600);
   cursor: pointer;
 }
-.voz-progreso:disabled { cursor: default; }
+.voz-progreso::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  border-radius: var(--wm-radio-pill);
+  border: 2px solid var(--wm-color-fondo-superficie);
+  background: var(--wm-color-primario-600);
+}
+.voz-progreso::-moz-range-thumb {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  border-radius: var(--wm-radio-pill);
+  border: 2px solid var(--wm-color-fondo-superficie);
+  background: var(--wm-color-primario-600);
+}
+.voz-progreso:disabled { cursor: default; opacity: 0.55; }
 .voz-progreso:focus-visible { box-shadow: var(--wm-sombra-foco); }
 .voz-lectura-tiempo {
   flex: 0 0 auto;
@@ -93,7 +120,7 @@
   font-size: var(--wm-tamano-cuerpo-sm);
   line-height: var(--wm-interlineado-cuerpo-sm);
 }
-.voz-lectura-estado { flex: 1 1 16rem; min-width: 0; }
+.voz-lectura-estado { flex: 0 1 auto; min-width: 0; text-align: end; }
 .voz-frase-saltable { cursor: pointer; border-radius: var(--wm-radio-xs); }
 .voz-frase-saltable:focus-visible { box-shadow: var(--wm-sombra-foco); }
 .voz-frase-activa { background: var(--wm-color-primario-100); color: var(--wm-color-primario-800); }
@@ -101,6 +128,7 @@
   .chat-caja:has(#voz-escuchar) { grid-template-columns: minmax(0, 1fr) auto auto; }
   .voz-lectura { width: auto; min-width: 0; margin-inline: var(--wm-espacio-4); }
   .voz-lectura-progreso { flex-basis: 100%; }
+  .voz-lectura-estado { flex: 1 1 100%; text-align: start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .voz-agente, .voz-agente *, .voz-onda i { scroll-behavior: auto; transition: none; animation: none; }

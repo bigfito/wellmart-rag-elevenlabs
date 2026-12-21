@@ -513,6 +513,10 @@
       if (progresoNodo.step !== paso) { progresoNodo.step = paso; }
       progresoNodo.value = String(ms);
       progresoNodo.disabled = !audio || duracionLecturaMs <= 0;
+      var porcentaje = duracionLecturaMs > 0 ? Math.min(100, Math.max(0, (ms / duracionLecturaMs) * 100)) : 0;
+      if (progresoNodo.style && typeof progresoNodo.style.setProperty === "function") {
+        progresoNodo.style.setProperty("--wm-progreso-voz", porcentaje.toFixed(2) + "%");
+      }
       if (progresoNodo.getAttribute("aria-valuetext") !== textoTiempo) {
         progresoNodo.setAttribute("aria-valuetext", textoTiempo);
       }

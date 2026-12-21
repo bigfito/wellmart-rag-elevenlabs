@@ -16,6 +16,7 @@
   --wm-interlineado-conclusion: 1.875rem;
   --wm-ancho-evidencia: 27rem;
   --wm-ancho-carril: 5rem;
+  --wm-progreso-voz: 0%;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
