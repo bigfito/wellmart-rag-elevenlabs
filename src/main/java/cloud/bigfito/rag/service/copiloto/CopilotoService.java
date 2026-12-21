@@ -1298,7 +1298,7 @@ public class CopilotoService {
      *       sola búsqueda.</li>
      *   <li>Cuando hay contexto previo, busca con la pregunta sola y con la pregunta
      *       contextualizada, combinando sin repetir por lista: primero hasta 3 resultados de la
-     *       pregunta sola y después de la contextualizada hasta {@code fuentesPorLista} (5).</li>
+     *       pregunta sola y después de la contextualizada hasta {@code fuentesPorLista}.</li>
      *   <li>Supera el umbral si la pregunta sola lo alcanza, o si solo lo alcanza la
      *       contextualizada y la consulta parece de seguimiento.</li>
      * </ul>

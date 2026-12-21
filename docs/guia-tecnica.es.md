@@ -971,7 +971,7 @@ estos archivos hay que reiniciar la aplicación con los recursos actualizados.
     pueden justificar la llamada. Sin fuentes, también cuenta la disponibilidad de herramientas.
     Para conocimiento, la semántica y la híbrida usan el puntaje semántico con un umbral de
     **0,667 en [Atlas](../src/main/resources/application-atlas.yml)** y **0,66 en el
-    [laboratorio](../src/main/resources/application.yml#L81-L89)**. La híbrida combina las posiciones
+    [laboratorio](../src/main/resources/application.yml#L106-L115)**. La híbrida combina las posiciones
     para ordenar los resultados. La búsqueda por texto usa otra escala y carece de este umbral.
   - **Cita textual por frase.** Claude entrega la respuesta frase por frase. Cada frase de
     política o de FAQ trae su fuente y una frase copiada de ella, de al menos tres palabras;
@@ -1131,7 +1131,7 @@ En MongoDB, `TiemposMongo` aplica límites distintos según el perfil.
 | Perfil | Selección de servidor | Conexión | Lectura |
 |---|---:|---:|---:|
 | [`atlas`](../src/main/resources/application-atlas.yml) | 10 s | 5 s | 20 s |
-| [`local`](../src/main/resources/application.yml#L38-L42) | 3 s | 3 s | 15 s |
+| [`local`](../src/main/resources/application.yml#L62-L66) | 3 s | 3 s | 15 s |
 
 Claude dispone de 180 s por llamada (`wellmart.copiloto.tiempo-maximo`). PostgreSQL espera hasta 3 s para
 obtener una conexión del pool. El servicio de vectores local permite 15 s de conexión y
@@ -1418,7 +1418,7 @@ Una consulta general nunca lee ni escribe esa colección.
   y `expires_at` dentro de `$vectorSearch` y otra vez con `$match`. En el perfil `atlas`,
   `memory_autoembed_index` recibe la pregunta como texto y Atlas la vectoriza con `voyage-4`.
   La búsqueda es aproximada, con al menos 100 candidatos y un umbral de 0.68. El perfil
-  `local` usa búsqueda exacta (`exact: true`) y un [umbral de 0.66](../src/main/resources/application.yml#L113-L122).
+  `local` usa búsqueda exacta (`exact: true`) y un [umbral de 0.66](../src/main/resources/application.yml#L143-L150).
   Si la búsqueda falla, el turno sigue sin memorias.
   El paso `long_term_memory` queda en `metadata.steps` con su estado (`ok`, `empty` o
   `error`) y su cuenta.
