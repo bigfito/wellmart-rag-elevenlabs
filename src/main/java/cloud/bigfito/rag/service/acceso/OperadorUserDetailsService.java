@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 /**
  * Servicio de carga de operadores para Spring Security (RF-29).
  * <p>
- * Normaliza el nombre de usuario antes de consultar {@code USUARIO} en una sola operación
+ * Normaliza el nombre de usuario antes de consultar {@code usuario} en una sola operación
  * indexada y devuelve un {@link OperadorPrincipal} con el {@code displayName} oficial.
  */
 @Service

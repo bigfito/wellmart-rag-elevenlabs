@@ -331,11 +331,11 @@ Este recorrido de 32 pasos describe cómo preparar la instalación de prueba sin
 12. Restaura el host. Exige destino confirmado, identidad autenticada igual a la de la URI y la cuenta autorizada, inventario vacío y salida 0. Un fallo de lectura no prueba que la base esté vacía.
 13. Con la identidad temporal y mongosh por TLS fija `WELLMART_DB=wellmart`, `WELLMART_VECTOR_MODE=atlas_autoembed` y modelo `voyage-4`. Aplica [01](../data-models/mongodb-model/01-colecciones-e-indices.js) a `faq` y `policy`. Exige salida 0 antes de cada avance.
 14. Aplica [04](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js) a `session`, `session_event` y `customer_memory`. Excluye Search en eventos. No repitas cambios de validadores a ciegas.
-15. Aplica [08](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js) y comprueba `USUARIO` sin operadores.
+15. Aplica [08](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js) y comprueba `usuario` sin operadores.
 16. Ejecuta `python knowledge-base\verificar_corpus.py`. Exige código 0. El rango de secciones por política no prueba el total cargado.
 17. Confirma las seis colecciones vacías y contrasta host, base, identidad y modo de carga. Configura `CARGA_MONGODB_URI` en el proceso y `CARGA_EMBEDDINGS=atlas_autoembed` independientemente de Spring. Ejecuta una sola vez `python knowledge-base\carga\cargar_base_conocimiento.py`. Detente si la salida externa no es 0.
 18. Renueva las comprobaciones de destino e identidad, ahora con 174 FAQ y 454 secciones (87 FAQ y 227 secciones por idioma). Ejecuta `python knowledge-base\carga\verificar_mongodb.py --skip-repeat`. Exige salida completa en 0, retirada de temporales, y en cada idioma 85 FAQ activas y 2 no vigentes, 215 secciones activas y 12 no vigentes de 55 políticas.
-19. Cierra el inventario con seis colecciones y validadores, 15 índices regulares (incluidos los tres TTL) y siete Search o Vector Search en estado `READY` y `queryable`. Verifica origen y modelo, texto y vector en FAQ, políticas y títulos, vector en memoria y ninguno de búsqueda en eventos ni en `USUARIO`. Retira el acceso de preparación del proceso.
+19. Cierra el inventario con seis colecciones y validadores, 15 índices regulares (incluidos los tres TTL) y siete Search o Vector Search en estado `READY` y `queryable`. Verifica origen y modelo, texto y vector en FAQ, políticas y títulos, vector en memoria y ninguno de búsqueda en eventos ni en `usuario`. Retira el acceso de preparación del proceso.
 
 #### Alta, sesión y retirada
 
@@ -394,7 +394,7 @@ Las pruebas complementarias de seguridad y coherencia son `SeguridadRf09IT`,
 
 ### 🗑 Eliminar los datos de un cliente
 
-**Procedimiento de borrado RF-33.** Comprueba primero la [guía de borrado](rf-33-borrado.es.md) y el [índice de evidencia](evidencia-cierre/rf33/README.es.md). Clientes y pedidos están en PostgreSQL (solo lectura mediante 6 vistas SQL); las cuentas de operadores están en la colección `USUARIO` de MongoDB y quedan fuera del alcance del borrado.
+**Procedimiento de borrado RF-33.** Comprueba primero la [guía de borrado](rf-33-borrado.es.md) y el [índice de evidencia](evidencia-cierre/rf33/README.es.md). Clientes y pedidos están en PostgreSQL (solo lectura mediante 6 vistas SQL); las cuentas de operadores están en la colección `usuario` de MongoDB y quedan fuera del alcance del borrado.
 
 Elige explícitamente `-Perfil local` o `-Perfil atlas`. El perfil de Spring no selecciona el destino del script. Revisa host, base, cliente y permisos antes de confirmar. En local, comprueba la instalación de Docker Desktop y su ejecutable en `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin`. El identificador del cliente debe ser un entero positivo. Verifica el recuento antes de cualquier cambio. En una copia que incorpore el procedimiento revisado, consulta los parámetros desde la raíz con `Get-Help .\scripts\eliminar-datos-cliente.ps1 -Full`. Si falta el perfil o la identidad, detente.
 
@@ -416,7 +416,7 @@ resultado en el comprobante** de la operación anterior. `-LiberarBloqueo` liber
 retenido una vez verificado.
 
 El alcance son las tres colecciones de memoria (`session`, `session_event` y `customer_memory`),
-con los límites de titularidad documentados. La colección `USUARIO`, con las cuentas de
+con los límites de titularidad documentados. La colección `usuario`, con las cuentas de
 operadores, queda excluida, y PostgreSQL tampoco se toca: el copiloto solo tiene acceso de
 lectura sobre 6 vistas SQL de datos comerciales. El borrado toma un cerrojo por cliente en `session_event` y
 excluye a los escritores de la aplicación mientras dure; el resultado se anota en un comprobante.
@@ -732,7 +732,7 @@ La base `wellmart` tiene seis colecciones. Dos guardan la **base de conocimiento
 | 💬 | `session` | Una conversación | Recordar la conversación en curso |
 | 🧾 | `session_event` | Un mensaje, respuesta o resultado de herramienta | La bitácora de la conversación |
 | 🧠 | `customer_memory` | Algo que se recuerda de un cliente | Conservar datos útiles entre conversaciones |
-| 🔐 | `USUARIO` | Un operador | Iniciar sesión |
+| 🔐 | `usuario` | Un operador | Iniciar sesión |
 
 ### 📚 Base de conocimiento
 
@@ -776,7 +776,7 @@ El detalle está en
 
 ### 🔐 Operadores
 
-La colección `USUARIO` guarda el nombre de usuario de cada operador, el hash BCrypt de su
+La colección `usuario` guarda el nombre de usuario de cada operador, el hash BCrypt de su
 contraseña y el nombre que se muestra en pantalla. La contraseña nunca se guarda, y la
 aplicación solo puede leer esta colección.
 
@@ -1286,9 +1286,9 @@ de datos.
 Todas las pantallas y rutas de la aplicación, salvo `/login` y los recursos estáticos
 (`/css/**`, `/js/**` y `/assets/**`), exigen una sesión activa de operador:
 
-- 👤 **Autenticación sobre `USUARIO`.** La pantalla `/login` valida credenciales con Spring
+- 👤 **Autenticación sobre `usuario`.** La pantalla `/login` valida credenciales con Spring
   Security (formulario y BCrypt con costo 12). El usuario `wellmart_app` tiene permiso
-  de lectura sobre la colección `USUARIO`. El servidor quita espacios al inicio y al final
+  de lectura sobre la colección `usuario`. El servidor quita espacios al inicio y al final
   del nombre y lo convierte a minúsculas. El carril de escritorio, o la barra de 56 px por debajo
   de 1024 px, muestra el `displayName` del operador, la navegación de las cinco áreas y el cierre
   de sesión (`POST /logout` con CSRF). El selector `ES | EN` aparece en `.home-topbar` de `/login`,
@@ -1336,7 +1336,7 @@ Para dar de alta o actualizar operadores de ejemplo en el **laboratorio local**,
    ```
 
 > [!NOTE]
-> El perfil completo de integración crea operadores propios en `USUARIO` y comprueba
+> El perfil completo de integración crea operadores propios en `usuario` y comprueba
 > que se conserven las credenciales de los operadores de demostración. Los registros
 > de prueba permanecen en la base porque `wellmart_alta` carece de permisos de borrado.
 
@@ -1525,7 +1525,7 @@ Las pruebas y evaluaciones con las [propiedades de prueba](../src/test/resources
 | E04 · especificación | [v0.61](wellmart-mongodb-rag-v1.docx) con 90 páginas tanto en DOCX como en PDF. | Versión documental independiente del software. |
 | E05 · instantánea C del 16 dic 2026 | **1 747 pruebas locales** = 1 177 unitarias Java + 133 de integración + 319 Node + 118 Python. | **133 comprobaciones PowerShell aparte**, con dobles. Las dos de RF-45 ya cuentan en integración. |
 | E06 · [validación remota](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) | **6/6** trabajos de CI en `b5b01e749a7517a574f7767229fe81c640d0d164`. | Ejecución histórica en la rama de validación ya retirada. La insignia del encabezado ahora sigue la rama `main`, donde CI cierra 6/6 en verde. |
-| E07 · RF-33 | [Borrado por cliente](#-eliminar-los-datos-de-un-cliente) en Community y Atlas aislados. Community 58/58 y 17 eliminados (3 + 4 + 10). Atlas 14 (2 + 3 + 9), paso 12 con 58 sondeos en 120,5 s. Operadores en `USUARIO` de MongoDB. | La cuenta de operador y los pedidos quedan fuera del borrado. |
+| E07 · RF-33 | [Borrado por cliente](#-eliminar-los-datos-de-un-cliente) en Community y Atlas aislados. Community 58/58 y 17 eliminados (3 + 4 + 10). Atlas 14 (2 + 3 + 9), paso 12 con 58 sondeos en 120,5 s. Operadores en `usuario` de MongoDB. | La cuenta de operador y los pedidos quedan fuera del borrado. |
 
 La instantánea C tiene 977 entradas y SHA-256 `04b4d27f153547a9565e7a8b2407fb92a4b6af7a3b66e41280815f9cb9d56166`. Se excluyen el primer intento de C, la revalidación IT-401 con inventario distinto, la CI remota y las comprobaciones de enlaces. No se atribuye el total a otra revisión.
 

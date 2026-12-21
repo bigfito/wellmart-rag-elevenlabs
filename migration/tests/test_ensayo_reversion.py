@@ -66,7 +66,7 @@ class RetornoTests(unittest.TestCase):
         base = _destino()
         anterior = _muestra()
         actual = _muestra()
-        actual["USUARIO"] = anterior["USUARIO"]
+        actual["usuario"] = anterior["usuario"]
         actual["faq"][0]["content"] = "Edición posterior"
         captura.side_effect = [{}, anterior, actual]
         with self.assertRaisesRegex(ValueError, "difieren"):

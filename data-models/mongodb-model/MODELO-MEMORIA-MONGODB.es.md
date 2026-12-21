@@ -59,7 +59,7 @@ bitácora.
 | `expires_at` | fecha y hora | sí | 30 días después del último mensaje; se actualiza en cada turno |
 | `event_version` | entero largo | sí | Aumenta con cada escritura en la bitácora |
 | `last_seq` | entero largo | sí | Último número de secuencia asignado a un evento |
-| `metadata.principal_name` | texto | sí | Operador dueño de la conversación: el `username` de `USUARIO` |
+| `metadata.principal_name` | texto | sí | Operador dueño de la conversación: el `username` de `usuario` |
 | `metadata.customer_id` | entero largo | no | `cliente_id` de PostgreSQL, mayor que cero. Se omite en una consulta general. En Java es siempre `Long`: el validador rechaza un entero de 32 bits |
 | `metadata.title` | texto | no | El inicio de la primera pregunta. Se pone una sola vez, con `ponerTitulo` |
 | `title_embedding` | arreglo de 1024 números | no | Vector del título, calculado como documento (RF-34). Se guarda junto con el título. En el modo Atlas no se calcula ni se guarda: Atlas vectoriza `metadata.title` |
@@ -426,7 +426,7 @@ igualmente `customer_id` y vigencia para impedir extender memorias ajenas o ya v
 |---|---|---|
 | Conversación y sus eventos | 30 días después del último mensaje | Índice TTL sobre `expires_at` en las dos colecciones |
 | Memoria del cliente | 12 meses después de su último uso | Índice TTL sobre `metadata.expires_at` |
-| Memoria de un cliente | A petición autorizada (POL-PRIV-003) | [RF-33](../../docs/guia-tecnica.es.md#-eliminar-los-datos-de-un-cliente) coordina la transacción en session, session_event y customer_memory. Verifica el comprobante, los índices y el bloqueo. Excluye operadores en USUARIO de MongoDB y datos comerciales de PostgreSQL, accesibles solo en lectura mediante 6 vistas SQL. |
+| Memoria de un cliente | A petición autorizada (POL-PRIV-003) | [RF-33](../../docs/guia-tecnica.es.md#-eliminar-los-datos-de-un-cliente) coordina la transacción en session, session_event y customer_memory. Verifica el comprobante, los índices y el bloqueo. Excluye operadores en usuario de MongoDB y datos comerciales de PostgreSQL, accesibles solo en lectura mediante 6 vistas SQL. |
 
 En cada turno, la caducidad de la conversación y la de todos sus eventos se mueven a la
 misma fecha. Los índices TTL de las dos colecciones actúan por separado. Un evento
@@ -489,7 +489,7 @@ Usa el rol restringido `wellmart_pruebas` y evita ejecuciones simultáneas.
 | [05-consultas-memoria.js](05-consultas-memoria.js) | Define las operaciones de memoria como funciones. No ejecuta nada |
 | [06-prueba-memoria.js](06-prueba-memoria.js) | Prueba todo en la base desechable `wellmart_prueba` y la borra. Tarda cerca de un minuto |
 | [07-usuarios-y-roles.js](07-usuarios-y-roles.js) | Crea el usuario de la aplicación (`wellmart_app`), el de las pruebas (`wellmart_pruebas`) y el del alta de operadores (`wellmart_alta`), con privilegios mínimos |
-| [modelo-memoria.html](modelo-memoria.html) | Diagrama interactivo de las tres colecciones y de `USUARIO`. [Fuente editable](../../docs/diagramas/modelo-memoria.erd.json) |
+| [modelo-memoria.html](modelo-memoria.html) | Diagrama interactivo de las tres colecciones y de `usuario`. [Fuente editable](../../docs/diagramas/modelo-memoria.erd.json) |
 
 ```text
 mongosh "<uri>" 04-memoria-colecciones-e-indices.js

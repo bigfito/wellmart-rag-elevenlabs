@@ -35,17 +35,17 @@ class AceptacionTrasladoTests(unittest.TestCase):
         fila["metadata"] = dict(reversed(fila["metadata"].items()))
         self.atlas["session"][0] = dict(reversed(fila.items()))
         antes = BSON.encode({"local": self.local, "atlas": self.atlas})
-        esperado = {"faq": 1, "policy": 1, "session": 1, "session_event": 2, "customer_memory": 1, "USUARIO": 1}
+        esperado = {"faq": 1, "policy": 1, "session": 1, "session_event": 2, "customer_memory": 1, "usuario": 1}
         self.assertEqual(aceptar(self.local, self.atlas, AHORA), esperado)
         self.assertEqual(BSON.encode({"local": self.local, "atlas": self.atlas}), antes)
 
     def test_permite_colecciones_operativas_vacias_pero_exige_inventario_completo(self):
-        for nombre in ("session", "session_event", "customer_memory", "USUARIO"):
+        for nombre in ("session", "session_event", "customer_memory", "usuario"):
             self.local[nombre].clear()
         atlas = _destino(self.local)
         self.assertEqual(sum(aceptar(self.local, atlas, AHORA).values()), 2)
         self.rechazar({**atlas, "privado": []})
-        self.rechazar({k: v for k, v in atlas.items() if k != "USUARIO"})
+        self.rechazar({k: v for k, v in atlas.items() if k != "usuario"})
         self.local["faq"].clear()
         self.rechazar(_destino(self.local))
 

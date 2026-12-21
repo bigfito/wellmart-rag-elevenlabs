@@ -210,7 +210,7 @@
     },
     {
       "id": "usuario",
-      "label": "USUARIO",
+      "label": "usuario",
       "sublabel": "un operador que inicia sesión",
       "row": 0,
       "col": 0,
@@ -324,7 +324,7 @@
       "items": [
         "La conversación caduca 30 días después del último mensaje",
         "La memoria caduca 12 meses después de su último uso",
-        "USUARIO guarda el hash BCrypt, nunca la contraseña",
+        "usuario guarda el hash BCrypt, nunca la contraseña",
         "customer_id enlaza con cliente_id. El texto libre de una consulta puede contener datos personales",
         "Un tipo con ? es opcional: sin valor, el campo no se escribe"
       ]

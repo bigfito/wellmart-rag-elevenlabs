@@ -15,7 +15,7 @@ import org.springframework.validation.annotation.Validated;
  * mediante el perfil {@code seed} (RF-29, RF-36, RF-38 y RF-39).
  *
  * @param cookieSegura indica si la cookie {@code JSESSIONID} exige atributo {@code Secure} (HTTPS)
- * @param bcryptCosto factor de costo de BCrypt; el modelo {@code USUARIO} exige costo 12
+ * @param bcryptCosto factor de costo de BCrypt; el modelo {@code usuario} exige costo 12
  * @param intentos umbrales de bloqueo temporal en memoria ante intentos fallidos
  * @param alta parámetros de conexión y ruta de archivo para el perfil {@code seed}
  */

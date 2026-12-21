@@ -661,7 +661,7 @@
       rf33_lector: COLECCIONES.map((c) => ({ resource: { db: BASE_LAB, collection: c }, actions: ["find"] })),
       rf33_otra: COLECCIONES
         .map((c) => ({ resource: { db: BASE_LAB, collection: c }, actions: ["find", "insert", "update", "remove", "listSearchIndexes"] }))
-        .concat([{ resource: { db: BASE_LAB, collection: "USUARIO" }, actions: ["remove"] }]),
+        .concat([{ resource: { db: BASE_LAB, collection: "usuario" }, actions: ["remove"] }]),
       rf33_excesivo: COLECCIONES
         .map((c) => ({ resource: { db: BASE_LAB, collection: c }, actions: ["find", "insert", "update", "remove"] }))
         .concat([{ resource: { db: BASE_LAB, collection: "" }, actions: ["dropDatabase"] }]),

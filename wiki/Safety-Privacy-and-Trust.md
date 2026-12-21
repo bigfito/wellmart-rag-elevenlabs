@@ -23,7 +23,7 @@ It **fails safely**: the server ignores any customer ID typed in the chat and si
 > *Honest limitation:* Free-form text typed by the operator into the chat box is saved on the conversation and sent to the AI provider. That is why the project strictly uses synthetic test data.
 
 ## 4. "Can a customer's conversation and memory be deleted?"
-Yes. Wellmart ROC includes a dedicated deletion procedure (`RF-33`) that removes a customer's conversations, events, and approved memories together inside one database transaction—leaving other customers' records, shared store policies, operator accounts (`USUARIO` in MongoDB), and commercial order history (PostgreSQL) untouched.
+Yes. Wellmart ROC includes a dedicated deletion procedure (`RF-33`) that removes a customer's conversations, events, and approved memories together inside one database transaction—leaving other customers' records, shared store policies, operator accounts (`usuario` in MongoDB), and commercial order history (PostgreSQL) untouched.
 
 Deletion was verified in isolated Community and Atlas environments. In addition, search-index cleanup is checked separately so a delayed index update never misleads the operator.
 

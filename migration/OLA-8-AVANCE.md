@@ -65,7 +65,7 @@ The loader read the 60 synthetic PDFs, prepared the documents without manual vec
 |---|---:|---:|---|
 | `faq` | 87 | 85 | Five PDFs, text and vectors for `content` |
 | `policy` | 227 | 215 | 55 policies, text and vectors for `content` |
-| `USUARIO`, `session`, `session_event`, `customer_memory` | 0 | N/A | The schema is in place. Operational data remains at the source. |
+| `usuario`, `session`, `session_event`, `customer_memory` | 0 | N/A | The schema is in place. Operational data remains at the source. |
 
 Verification covered six validators, 14 explicitly defined standard indexes, and seven queryable search indexes in the `READY` state. The knowledge vector indexes specify `autoEmbed` with `voyage-4`. History and memory retain the local manual vector definitions for this stage.
 
@@ -108,7 +108,7 @@ The team inspected a temporary in-memory copy of the local source with the origi
 
 | Collection | Local | Atlas before 8D |
 |---|---:|---:|
-| `USUARIO` | 12 | 0 |
+| `usuario` | 12 | 0 |
 | `session` | 4 | 0 |
 | `session_event` | 22 | 0 |
 | `customer_memory` | 1 | 0 |
@@ -121,9 +121,9 @@ The team created both custom roles in the Atlas project and checked the action l
 
 | Role | Collections | Allowed actions |
 |---|---|---|
-| `wellmart_app` | `faq`, `policy`, `USUARIO` | `find` |
+| `wellmart_app` | `faq`, `policy`, `usuario` | `find` |
 | `wellmart_app` | `session`, `session_event`, `customer_memory` | `find`, `insert`, `update`, `remove` |
-| `wellmart_alta` | `USUARIO` | `find`, `insert`, `update` |
+| `wellmart_alta` | `usuario` | `find`, `insert`, `update` |
 
 The team configured three temporary SCRAM users with a six-hour expiration and access limited to the M10. The first two received the custom roles. The third received `readWrite` and `dbAdmin` exclusively on `wellmart_prueba`.
 
@@ -217,7 +217,7 @@ The command `python -B -m migration.traslado plan --indices-atlas-stdin` exited 
 |---|---:|---:|---:|
 | `faq` | 87 | 87 | 0 |
 | `policy` | 227 | 227 | 0 |
-| `USUARIO` | 12 | 0 | 12 |
+| `usuario` | 12 | 0 | 12 |
 | `session` | 6 | 0 | 6 |
 | `session_event` | 32 | 0 | 32 |
 | `customer_memory` | 2 | 0 | 2 |

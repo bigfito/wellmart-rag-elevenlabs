@@ -30,7 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Servicio del perfil {@code seed} que valida un archivo JSON externo de operadores,
- * calcula sus hashes BCrypt con costo 12 y los registra o actualiza en {@code USUARIO} (RF-38).
+ * calcula sus hashes BCrypt con costo 12 y los registra o actualiza en {@code usuario} (RF-38).
  * <p>
  * Nunca escribe ni registra en bitácoras contraseñas en claro ni hashes BCrypt.
  */
@@ -188,7 +188,7 @@ public class AltaOperadoresService {
             if (!NormalizadorOperador.esUsernameValido(username)) {
                 throw new ExcepcionAltaOperadores(
                         Codigo.USUARIO_INVALIDO,
-                        "El username de la entrada #" + posicion + " («" + username + "») no cumple el patrón de USUARIO."
+                        "El username de la entrada #" + posicion + " («" + username + "») no cumple el patrón de usuario."
                 );
             }
 

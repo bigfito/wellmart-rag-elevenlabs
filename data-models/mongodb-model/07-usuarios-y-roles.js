@@ -7,14 +7,14 @@
 // Las contraseñas llegan por variables de entorno: no se escriben en este archivo ni
 // en la línea de comandos. Usa contraseñas sin los caracteres @ : / ? # %.
 //
-//   wellmart_app      La aplicación. Lee faq, policy y USUARIO. Lee y escribe session,
+//   wellmart_app      La aplicación. Lee faq, policy y usuario. Lee y escribe session,
 //                     session_event y customer_memory. No crea ni borra colecciones
 //                     ni índices, y no puede escribir en la base de conocimiento ni
 //                     cambiar la contraseña de un operador.
 //   wellmart_pruebas  Las pruebas de humo 03, 06 y 09. Todo, pero solo en la base
 //                     desechable (wellmart_prueba). No ve la base wellmart.
 //   wellmart_alta     El alta de operadores (perfil seed). Solo lee, agrega y modifica
-//                     documentos de USUARIO. La aplicación nunca corre con él.
+//                     documentos de usuario. La aplicación nunca corre con él.
 //
 // La carga de la base de conocimiento y los scripts 01, 04 y 08 crean colecciones,
 // validadores e índices: se ejecutan con un administrador, no con estos usuarios.
@@ -29,14 +29,14 @@ const lecturaYEscritura = ["find", "insert", "update", "remove"];
 const privilegiosApp = [
   { resource: { db: BASE, collection: "faq" }, actions: lectura },
   { resource: { db: BASE, collection: "policy" }, actions: lectura },
-  { resource: { db: BASE, collection: "USUARIO" }, actions: lectura },
+  { resource: { db: BASE, collection: "usuario" }, actions: lectura },
   { resource: { db: BASE, collection: "session" }, actions: lecturaYEscritura },
   { resource: { db: BASE, collection: "session_event" }, actions: lecturaYEscritura },
   { resource: { db: BASE, collection: "customer_memory" }, actions: lecturaYEscritura },
 ];
 
 const privilegiosAlta = [
-  { resource: { db: BASE, collection: "USUARIO" }, actions: ["find", "insert", "update"] },
+  { resource: { db: BASE, collection: "usuario" }, actions: ["find", "insert", "update"] },
 ];
 
 function asegurarRol(nombre, privilegios, roles) {
@@ -67,8 +67,8 @@ asegurarRol("wellmart_pruebas", [], [
   { role: "dbAdmin", db: BASE_PRUEBA },
 ]);
 
-print("Rol wellmart_app: lectura de faq, policy y USUARIO; lectura y escritura de la memoria en " + BASE + ".");
-print("Rol wellmart_alta: alta de operadores en USUARIO de " + BASE + ".");
+print("Rol wellmart_app: lectura de faq, policy y usuario; lectura y escritura de la memoria en " + BASE + ".");
+print("Rol wellmart_alta: alta de operadores en usuario de " + BASE + ".");
 print("Rol wellmart_pruebas: readWrite y dbAdmin solo en " + BASE_PRUEBA + ".");
 print("Usuario wellmart_app: " + asegurarUsuario("wellmart_app", process.env.WELLMART_APP_PASSWORD, "wellmart_app"));
 print("Usuario wellmart_pruebas: " + asegurarUsuario("wellmart_pruebas", process.env.WELLMART_PRUEBAS_PASSWORD, "wellmart_pruebas"));

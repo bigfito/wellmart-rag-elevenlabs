@@ -65,7 +65,7 @@ El cargador leyó los 60 PDF sintéticos, preparó los documentos sin vectores m
 |---|---:|---:|---|
 | `faq` | 87 | 85 | Cinco PDF, texto y vectores de `content` |
 | `policy` | 227 | 215 | 55 políticas, texto y vectores de `content` |
-| `USUARIO`, `session`, `session_event`, `customer_memory` | 0 | No aplica | Se creó la estructura. Los datos operativos permanecen en el origen. |
+| `usuario`, `session`, `session_event`, `customer_memory` | 0 | No aplica | Se creó la estructura. Los datos operativos permanecen en el origen. |
 
 Se comprobaron los seis validadores, 14 índices ordinarios explícitos y siete índices de búsqueda en estado `READY` y consultables. Los índices vectoriales de conocimiento declaran `autoEmbed` con `voyage-4`. Historial y memoria conservan la definición local de vectores manuales para esta etapa.
 
@@ -108,7 +108,7 @@ Se examinó una copia temporal del origen local en memoria, con el volumen origi
 
 | Colección | Local | Atlas antes de 8D |
 |---|---:|---:|
-| `USUARIO` | 12 | 0 |
+| `usuario` | 12 | 0 |
 | `session` | 4 | 0 |
 | `session_event` | 22 | 0 |
 | `customer_memory` | 1 | 0 |
@@ -121,9 +121,9 @@ Se crearon los dos roles personalizados en el proyecto Atlas y se comparó la li
 
 | Rol | Colecciones | Acciones permitidas |
 |---|---|---|
-| `wellmart_app` | `faq`, `policy`, `USUARIO` | `find` |
+| `wellmart_app` | `faq`, `policy`, `usuario` | `find` |
 | `wellmart_app` | `session`, `session_event`, `customer_memory` | `find`, `insert`, `update`, `remove` |
-| `wellmart_alta` | `USUARIO` | `find`, `insert`, `update` |
+| `wellmart_alta` | `usuario` | `find`, `insert`, `update` |
 
 Se configuraron tres usuarios SCRAM temporales con caducidad de seis horas y alcance limitado al M10. Los dos primeros recibieron los roles personalizados. El tercero recibió `readWrite` y `dbAdmin` exclusivamente en `wellmart_prueba`.
 
@@ -217,7 +217,7 @@ El comando `python -B -m migration.traslado plan --indices-atlas-stdin` terminó
 |---|---:|---:|---:|
 | `faq` | 87 | 87 | 0 |
 | `policy` | 227 | 227 | 0 |
-| `USUARIO` | 12 | 0 | 12 |
+| `usuario` | 12 | 0 | 12 |
 | `session` | 6 | 0 | 6 |
 | `session_event` | 32 | 0 | 32 |
 | `customer_memory` | 2 | 0 | 2 |

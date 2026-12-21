@@ -594,7 +594,7 @@ Registrar solo agregados: códigos de salida, estados, conteos, huellas truncada
 | Espacio de coordinación | Un documento heredado que ocupe `rf33-cerrojo-<cliente>` sin ser un cerrojo bloquea la eliminación de ese cliente (`colision_coordinacion`) hasta revisarlo |
 | Escrituras fuera de la aplicación | No pasan por la valla. Se detectan antes de confirmar o en la verificación, y nunca se certifican, pero no se impiden |
 | Disponibilidad | Mientras dura el cerrojo, las escrituras de la aplicación para ese cliente fallan. Si el cerrojo queda retenido, fallan hasta que se verifique y se libere |
-| Datos excluidos | RF-33 no elimina las cuentas de operadores de la colección `USUARIO` de MongoDB ni modifica clientes, pedidos u otros datos comerciales de PostgreSQL. El copiloto solo tiene acceso de lectura a los datos comerciales mediante 6 vistas SQL |
+| Datos excluidos | RF-33 no elimina las cuentas de operadores de la colección `usuario` de MongoDB ni modifica clientes, pedidos u otros datos comerciales de PostgreSQL. El copiloto solo tiene acceso de lectura a los datos comerciales mediante 6 vistas SQL |
 | Registros de la aplicación | Pueden conservar identificadores de conversación o de cliente según su retención. No se depuran |
 | Copias | Los respaldos y las instantáneas del M10, los volúmenes del laboratorio y las réplicas de ensayo conservan los datos hasta que caducan o se retiran |
 | Proveedores | Los textos enviados a Anthropic siguen su política de retención. En Atlas, los vectores `autoEmbed` (Voyage AI vía Atlas) desaparecen del índice cuando mongot sincroniza el borrado. El servicio local `voyage-4-nano` no guarda nada |

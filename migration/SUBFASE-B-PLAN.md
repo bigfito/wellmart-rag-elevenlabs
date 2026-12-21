@@ -64,7 +64,7 @@ E1 and E4 are independent. E2 starts after B2. E3 starts after E2 because it use
 
 ## Known impact
 
-- **Privacy.** The first 120 characters of the first question form the title. A memory contains text approved by the operator. The system still generates no embeddings for `session_event` or `USUARIO` (§2.4).
+- **Privacy.** The first 120 characters of the first question form the title. A memory contains text approved by the operator. The system still generates no embeddings for `session_event` or `usuario` (§2.4).
 - **Lag.** A newly approved memory or new conversation appears in semantic search only after Atlas indexes it. History text search finds them immediately.
 - **Dependency.** Even without `embeddings`, the `atlas` profile still works. A Voyage outage affects knowledge, history, and memory at the same time.
 - **Cost from B6 onward.** The new indexes generate embeddings for existing texts and any that `main` continues to create, even before the merge.
@@ -145,7 +145,7 @@ Generating embeddings for `session_event`, changing the `voyage-4` model, or mod
   | New indexes | `session_autoembed_index` and `memory_autoembed_index` reached `READY` with `autoEmbed` using `voyage-4` and the expected filters |
   | Existing indexes | `session_text_index`, `session_vector_index`, and `memory_vector_index` remained `READY` with unchanged definitions (1024-dimensional vectors, cosine similarity) |
   | Standard indexes | All four on `session` and all four on `customer_memory` remained unchanged |
-  | Counts | `faq` 87, `policy` 227, `USUARIO` 12, `session` 6, `session_event` 32, and `customer_memory` 2, accounting for all 366 documents from cutover. The 6 titles and 2 memories retain their local vectors |
+  | Counts | `faq` 87, `policy` 227, `usuario` 12, `session` 6, `session_event` 32, and `customer_memory` 2, accounting for all 366 documents from cutover. The 6 titles and 2 memories retain their local vectors |
   | Semantic search | The 6 existing titles and 2 memories appear in the new indexes. A question about home delivery, filtered by customer and expiration, returns the three shipping titles with scores from 0.78 to 0.79. The others score below 0.72 |
 
   The code on `main` is unchanged and still uses the existing indexes. From this point on, Atlas generates embeddings for titles and memories created by `main`. The comparison uses the 8H cutover counts because no one took a count immediately before applying the changes.
@@ -157,7 +157,7 @@ Generating embeddings for `session_event`, changing the `voyage-4` model, or mod
   | Application log | No errors or warnings. The turn retrieved 2 memories above the minimum score of 0.68 and produced an answer with 2 verified citations |
   | New conversation | Has a title and no `title_embedding`. The previous 6 retain their vectors |
   | New memory | Summary saved without `memory_embedding`. The previous 2 retain their vectors |
-  | Counts | `session` 7, `session_event` 38, and `customer_memory` 3. Counts for `faq` 87, `policy` 227, and `USUARIO` 12 were unchanged |
+  | Counts | `session` 7, `session_event` 38, and `customer_memory` 3. Counts for `faq` 87, `policy` 227, and `usuario` 12 were unchanged |
   | Semantic search through the connector | The new memory scores 0.82 on retrieval. The new title appears in `session_autoembed_index` with a score of 0.7216 for «reglas para mandar productos a casa» |
 
   **Walkthrough coverage gap.** The log shows no history searches from the application. The team verified the equivalent query through the connector.
@@ -172,7 +172,7 @@ Generating embeddings for `session_event`, changing the `voyage-4` model, or mod
   | Drop `session_vector_index` and `memory_vector_index` | Both dropped |
   | Remove `title_embedding` from `session` | Updated 6 documents. None retain the field |
   | Remove `memory_embedding` from `customer_memory` | Updated 2 documents. None retain the field |
-  | Counts before and after | Unchanged at `faq` 87, `policy` 227, `USUARIO` 12, `session` 7, `session_event` 38, and `customer_memory` 3 |
+  | Counts before and after | Unchanged at `faq` 87, `policy` 227, `usuario` 12, `session` 7, `session_event` 38, and `customer_memory` 3 |
   | Remaining indexes | `session_text_index`, `session_autoembed_index`, and `memory_autoembed_index` are `READY`. Standard indexes are unchanged |
   | Search after cleanup | Retrieval returns customer 1’s titles and memories with the same scores as before |
 

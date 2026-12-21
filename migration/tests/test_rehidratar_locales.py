@@ -12,7 +12,7 @@ from migration import rehidratar_locales as local
 
 
 def instantanea():
-    return {c: [] for c in ("faq", "policy", "session", "customer_memory", "session_event", "USUARIO")}
+    return {c: [] for c in ("faq", "policy", "session", "customer_memory", "session_event", "usuario")}
 
 
 def crudo():
@@ -37,7 +37,7 @@ class PruebasRehidratacion(unittest.TestCase):
         origen["policy"] = [{"_id": "B", "content": "Texto posterior"}]
         origen["session"] = [{"metadata": {"customer_id": Int64(8)}, "event_version": Int64(5)}]
         origen["session_event"] = [{"seq": Int64(5), "payload": "Mensaje privado"}]
-        origen["USUARIO"] = [{"username": "operador.privado"}]
+        origen["usuario"] = [{"username": "operador.privado"}]
         inicial = BSON.encode(origen)
         self.respuesta.read.return_value = json.dumps({"data": [
             {"index": 1, "embedding": [-1.0] * 2048},

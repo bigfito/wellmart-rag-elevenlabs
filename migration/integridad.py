@@ -13,7 +13,7 @@ from bson import Int64, ObjectId
 from migration.rehidratar_locales import vector_valido
 
 _LOG = logging.getLogger(__name__)
-_COLECCIONES = ("faq", "policy", "USUARIO", "session", "session_event", "customer_memory")
+_COLECCIONES = ("faq", "policy", "usuario", "session", "session_event", "customer_memory")
 
 
 def _exigir(condicion: bool, motivo: str) -> None:
@@ -44,17 +44,17 @@ def _identidades(datos: dict[str, list[dict]]) -> set[str]:
         for doc in documentos:
             _exigir(isinstance(doc, dict), "Documento inválido.")
             clave = doc["_id"]
-            if nombre == "USUARIO":
+            if nombre == "usuario":
                 _exigir(isinstance(clave, ObjectId), "Operador sin ObjectId.")
             else:
                 _texto(clave)
             _exigir(clave not in vistos, "Identificador duplicado.")
             vistos.add(clave)
-            if nombre != "USUARIO":
+            if nombre != "usuario":
                 _exigir(isinstance(doc["metadata"], dict), "Metadatos inválidos.")
 
-    operadores = {_texto(doc["username"]) for doc in datos["USUARIO"]}
-    _exigir(len(operadores) == len(datos["USUARIO"]), "Operador duplicado.")
+    operadores = {_texto(doc["username"]) for doc in datos["usuario"]}
+    _exigir(len(operadores) == len(datos["usuario"]), "Operador duplicado.")
     return operadores
 
 

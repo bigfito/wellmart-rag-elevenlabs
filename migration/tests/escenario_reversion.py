@@ -11,7 +11,7 @@ from migration.ensayo_reversion import RechazoDeEsquema, ensayar
 from migration.inventario import capturar, conciliar
 
 _TESTIGO = token_hex(16)
-_COLECCIONES = ("faq", "policy", "USUARIO", "session", "session_event", "customer_memory")
+_COLECCIONES = ("faq", "policy", "usuario", "session", "session_event", "customer_memory")
 
 
 def preparar(origen: Database, corpus: dict[str, list[dict]]) -> None:
@@ -49,7 +49,7 @@ def cambiar(origen: Database) -> None:
     ahora = datetime.now(UTC) - timedelta(minutes=10)
     vence = ahora + timedelta(days=30)
     operador = "prueba.retorno"
-    origen.USUARIO.insert_one({
+    origen.usuario.insert_one({
         "_id": ObjectId(), "username": operador, "displayName": "Prueba de retorno", "testigo": _TESTIGO,
         "passwordHash": "$2b$12$" + token_hex(27)[:53],
     })
@@ -77,7 +77,7 @@ def probar(origen: Database, destino: Database, *, puerto: int) -> dict[str, int
     if origen.name != "wellmart_prueba" or origen.client is not destino.client:
         raise ValueError("Las bases deben pertenecer al mismo laboratorio.")
     control = {"username": "prueba.retorno", "testigo": _TESTIGO}
-    if origen.USUARIO.update_one(control, {"$unset": {"displayName": "", "testigo": ""}}).modified_count != 1:
+    if origen.usuario.update_one(control, {"$unset": {"displayName": "", "testigo": ""}}).modified_count != 1:
         raise ValueError("Falta el operador de control.")
     try:
         ensayar(origen, destino, puerto=puerto)
@@ -86,7 +86,7 @@ def probar(origen: Database, destino: Database, *, puerto: int) -> dict[str, int
             raise AssertionError("Una escritura parcial sobrevivió al rechazo.") from None
     else:
         raise AssertionError("Se aceptó un operador sin nombre.")
-    origen.USUARIO.update_one({"username": "prueba.retorno"}, {"$set": {"displayName": "Prueba de retorno"}})
+    origen.usuario.update_one({"username": "prueba.retorno"}, {"$set": {"displayName": "Prueba de retorno"}})
     totales = ensayar(origen, destino, puerto=puerto)
     if destino.faq.find_one({"_id": "FAQ-DEVO-999"}) is not None:
         raise AssertionError("Se reintrodujo la baja.")

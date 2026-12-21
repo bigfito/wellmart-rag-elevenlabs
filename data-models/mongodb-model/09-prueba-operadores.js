@@ -1,4 +1,4 @@
-// Prueba de humo de la colección USUARIO: validador e índice único.
+// Prueba de humo de la colección usuario: validador e índice único.
 // Trabaja en una base desechable y la borra al terminar. No toca la base "wellmart".
 // La base desechable es "wellmart_prueba"; se cambia con WELLMART_PRUEBA_DB.
 //
@@ -40,7 +40,7 @@ function operador(cambios) {
   return o;
 }
 function insertar(cambios) {
-  return codigoO(() => po.USUARIO.insertOne(operador(cambios)));
+  return codigoO(() => po.usuario.insertOne(operador(cambios)));
 }
 
 const RECHAZADO = 121;
@@ -49,7 +49,7 @@ const DUPLICADO = 11000;
 print("\nAlta");
 comprobarO("acepta un operador válido", insertar({ username: "ana.operadora", displayName: "Ana Operadora" }) === 0, "lo rechazó");
 comprobarO("rechaza un username repetido", insertar({ username: "ana.operadora" }) === DUPLICADO, "lo aceptó");
-comprobarO("encuentra al operador por su username", (po.USUARIO.findOne({ username: "ana.operadora" }) || {}).displayName === "Ana Operadora", "no lo encontró");
+comprobarO("encuentra al operador por su username", (po.usuario.findOne({ username: "ana.operadora" }) || {}).displayName === "Ana Operadora", "no lo encontró");
 
 print("\nContraseña");
 comprobarO("rechaza una contraseña en texto plano", insertar({ passwordHash: "una-contraseña" }) === RECHAZADO, "la aceptó");
@@ -59,7 +59,7 @@ comprobarO("rechaza un hash incompleto", insertar({ passwordHash: HASH_O.slice(0
 comprobarO("rechaza un hash con un salto de línea al final", insertar({ passwordHash: HASH_O + "\n" }) === RECHAZADO, "lo aceptó");
 comprobarO("rechaza un operador sin passwordHash", insertar({ passwordHash: undefined }) === RECHAZADO, "lo aceptó");
 comprobarO("rechaza un campo password aparte", insertar({ password: "una-contraseña" }) === RECHAZADO, "lo aceptó");
-comprobarO("rechaza cambiar el hash por texto plano", codigoO(() => po.USUARIO.updateOne({ username: "ana.operadora" }, { $set: { passwordHash: "una-contraseña" } })) === RECHAZADO, "lo aceptó");
+comprobarO("rechaza cambiar el hash por texto plano", codigoO(() => po.usuario.updateOne({ username: "ana.operadora" }, { $set: { passwordHash: "una-contraseña" } })) === RECHAZADO, "lo aceptó");
 
 print("\nNombre de usuario y nombre visible");
 comprobarO("rechaza un username con mayúsculas", insertar({ username: "Ana.Operadora" }) === RECHAZADO, "lo aceptó");
@@ -71,10 +71,23 @@ comprobarO("rechaza un nombre visible en blanco", insertar({ displayName: "   " 
 comprobarO("rechaza el campo _class que agrega Spring Data", insertar({ _class: "cloud.bigfito.rag.model.Usuario" }) === RECHAZADO, "lo aceptó");
 
 print("\nEstructura");
-comprobarO("el índice de username es único", po.USUARIO.getIndexes().some((i) => i.name === "usuario_username" && i.unique === true), "no existe o no es único");
+comprobarO("los operadores usan solo el nombre en minúsculas",
+  po.getCollectionNames().includes("usuario") && !po.getCollectionNames().includes("USUARIO"),
+  "nombre de colección inesperado");
+comprobarO("el índice de username es único", po.usuario.getIndexes().some((i) => i.name === "usuario_username" && i.unique === true), "no existe o no es único");
 load(__dirname + "/08-operadores-coleccion-e-indices.js");
-comprobarO("repetir el script no borra operadores", po.USUARIO.countDocuments({}) === 1, "cambió el número de operadores");
+comprobarO("repetir el script no borra operadores", po.usuario.countDocuments({}) === 1, "cambió el número de operadores");
 
+po.usuario.renameCollection("USUARIO", false);
+let rechazoAnterior = false;
+try {
+  load(__dirname + "/08-operadores-coleccion-e-indices.js");
+} catch (error) {
+  rechazoAnterior = String(error).includes("Existe la colección anterior USUARIO");
+}
+comprobarO("evita crear dos colecciones de operadores al actualizar una base anterior",
+  rechazoAnterior && !po.getCollectionNames().includes("usuario") && po.USUARIO.countDocuments({}) === 1,
+  "se requiere una migración explícita");
 po.dropDatabase();
 print("\n" + (fallosO === 0 ? "Todas las comprobaciones pasaron (" + totalO + ")." : fallosO + " de " + totalO + " comprobaciones fallaron."));
 if (fallosO > 0) quit(1);

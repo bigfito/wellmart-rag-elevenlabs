@@ -15,7 +15,7 @@ from pymongo.errors import PyMongoError
 from migration.rehidratar_locales import vector_valido
 
 _LOG = logging.getLogger(__name__)
-_COLECCIONES = ("faq", "policy", "USUARIO", "session", "session_event", "customer_memory")
+_COLECCIONES = ("faq", "policy", "usuario", "session", "session_event", "customer_memory")
 _VECTORES = {
     "faq": "faq_embedding",
     "policy": "policy_embedding",

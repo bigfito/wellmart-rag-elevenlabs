@@ -53,7 +53,7 @@ public class SeguridadConfig {
     public static final String RUTA_HOME = "/home";
 
     /**
-     * Codificador BCrypt con el factor de costo exigido por el validador de {@code USUARIO} (12).
+     * Codificador BCrypt con el factor de costo exigido por el validador de {@code usuario} (12).
      */
     @Bean
     public PasswordEncoder passwordEncoder(AccesoProperties properties) {

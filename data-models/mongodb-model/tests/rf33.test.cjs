@@ -584,7 +584,7 @@ test("R1 · P07-C · el alcance efectivo completo se comprueba en ambos perfiles
     [[...justos, { resource: { db: "", collection: "session" }, actions: ["remove"] }], /cualquier base/],
     [[...justos, { resource: { db: base, collection: "" }, actions: ["dropDatabase"] }], /toda la base/],
     [[...justos, { resource: { db: base, collection: "faq" }, actions: ["remove"] }], /otra colección/],
-    [[...justos, { resource: { db: base, collection: "USUARIO" }, actions: ["insert"] }], /otra colección/],
+    [[...justos, { resource: { db: base, collection: "usuario" }, actions: ["insert"] }], /otra colección/],
     [[...justos, { resource: { db: "wellmart", collection: "session" }, actions: ["remove"] }], /otra base/],
     [[...justos, { resource: { db: "wellmart", collection: "" }, actions: ["insert"] }], /otra base/],
     [[...justos, { resource: { db: base, collection: "session" }, actions: ["dropCollection"] }], /administración de colecciones/],

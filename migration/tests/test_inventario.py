@@ -15,7 +15,7 @@ def _muestra():
     return {
         "faq": [{"_id": "f", "content": "edición posterior"}],
         "policy": [{"_id": "p", "metadata": {"section_number": 1}}],
-        "USUARIO": [{"_id": ObjectId(), "username": "demo"}],
+        "usuario": [{"_id": ObjectId(), "username": "demo"}],
         "session": [
             {"_id": "s1", "metadata": {"title": "título"}, "title_embedding": [1.0] + [0.0] * 1023},
             {"_id": "s2", "metadata": {}},
@@ -42,7 +42,7 @@ def _base(primera, segunda):
 class CapturaTests(unittest.TestCase):
     def test_conserva_colecciones_vacias_e_ignora_orden_de_documentos(self):
         a = _muestra()
-        a["USUARIO"] = []
+        a["usuario"] = []
         b = deepcopy(a)
         b["session"].reverse()
         db = _base(a, b)
@@ -54,7 +54,7 @@ class CapturaTests(unittest.TestCase):
     def test_rechaza_cambios_entre_pasadas_incluso_en_vectores(self):
         a = _muestra()
         for mutar in (
-            lambda b: b["USUARIO"].clear(),
+            lambda b: b["usuario"].clear(),
             lambda b: b["session_event"][0].update(seq=1),
             lambda b: b["session"][0]["title_embedding"].reverse(),
             lambda b: b["faq"][0].update(content="modificado"),
@@ -66,7 +66,7 @@ class CapturaTests(unittest.TestCase):
 
     def test_no_confunde_coleccion_inaccesible_con_vacia(self):
         a = _muestra()
-        del a["USUARIO"]
+        del a["usuario"]
         with self.assertRaises(ValueError):
             capturar(_base(a, a))
 
@@ -100,12 +100,12 @@ class ConciliacionTests(unittest.TestCase):
 
     def test_rechaza_faltantes_sobrantes_y_duplicados(self):
         for mutar in (
-            lambda b: b.pop("USUARIO"),
-            lambda b: b.update(USUARIO=None),
+            lambda b: b.pop("usuario"),
+            lambda b: b.update(usuario=None),
             lambda b: b["session"].pop(),
-            lambda b: b["USUARIO"].append({"_id": ObjectId()}),
+            lambda b: b["usuario"].append({"_id": ObjectId()}),
             lambda b: b["session"].append(b["session"][0]),
-            lambda b: b["USUARIO"][0].update(_id=str(b["USUARIO"][0]["_id"])),
+            lambda b: b["usuario"][0].update(_id=str(b["usuario"][0]["_id"])),
         ):
             b = deepcopy(self.b)
             mutar(b)
@@ -121,7 +121,7 @@ class ConciliacionTests(unittest.TestCase):
                 expires_at=b["session_event"][0]["expires_at"] + timedelta(milliseconds=1)
             ),
             lambda b: b["faq"][0].update(content="texto previo"),
-            lambda b: b["USUARIO"][0].update(username="dato-privado"),
+            lambda b: b["usuario"][0].update(username="dato-privado"),
         ):
             b = deepcopy(self.b)
             mutar(b)

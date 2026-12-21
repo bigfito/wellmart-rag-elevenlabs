@@ -12,12 +12,12 @@ import org.springframework.stereotype.Repository;
 
 /**
  * Implementación sobre {@link MongoTemplate} que ejecuta una sola lectura indexada sobre la
- * colección {@code USUARIO} usando el usuario de solo lectura {@code wellmart_app} (RF-29).
+ * colección {@code usuario} usando el usuario de solo lectura {@code wellmart_app} (RF-29).
  */
 @Repository
 public class MongoOperadorLecturaRepository implements OperadorLecturaRepository {
 
-    public static final String COLECCION_USUARIO = "USUARIO";
+    public static final String COLECCION_USUARIO = "usuario";
 
     private final MongoTemplate mongoTemplate;
 

@@ -46,7 +46,7 @@ def _muestra():
             "content": "Texto de archivo",
             "policy_embedding": _vector(),
         }],
-        "USUARIO": [{"_id": ObjectId(), "username": "privado.operador"}],
+        "usuario": [{"_id": ObjectId(), "username": "privado.operador"}],
         "session": [{
             "_id": "privado-sesion",
             "created_at": AYER,
@@ -84,7 +84,7 @@ class IntegridadTests(unittest.TestCase):
     def test_seis_colecciones_vacias_son_distintas_de_una_ausente(self):
         datos = {nombre: [] for nombre in _muestra()}
         self.assertEqual(validar(datos, AHORA), dict.fromkeys(datos, 0))
-        del datos["USUARIO"]
+        del datos["usuario"]
         self.rechaza(datos)
 
     def test_la_reversion_conserva_identidad_e_idioma_de_ambos_corpus(self):
@@ -136,7 +136,7 @@ class IntegridadTests(unittest.TestCase):
 
     def test_no_admite_aprobacion_de_otro_operador_aunque_exista(self):
         datos = _muestra()
-        datos["USUARIO"].append({"_id": ObjectId(), "username": "privado.ajeno"})
+        datos["usuario"].append({"_id": ObjectId(), "username": "privado.ajeno"})
         datos["customer_memory"][0]["metadata"]["approved_by"] = "privado.ajeno"
         self.rechaza(datos)
 
@@ -146,7 +146,7 @@ class IntegridadTests(unittest.TestCase):
                 datos = _muestra()
                 datos[nombre].append(deepcopy(datos[nombre][0]))
                 self.rechaza(datos)
-        for nombre in ("USUARIO", "session", "session_event"):
+        for nombre in ("usuario", "session", "session_event"):
             datos = _muestra()
             datos[nombre].pop()
             self.rechaza(datos)

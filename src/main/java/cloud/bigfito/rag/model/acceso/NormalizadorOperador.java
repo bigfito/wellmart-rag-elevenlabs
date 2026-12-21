@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 /**
  * Reglas únicas de normalización y validación de operadores conforme al contrato
- * documental de la colección {@code USUARIO} (RF-29 y RF-38).
+ * documental de la colección {@code usuario} (RF-29 y RF-38).
  */
 public final class NormalizadorOperador {
 
@@ -39,7 +39,7 @@ public final class NormalizadorOperador {
     }
 
     /**
-     * Comprueba si un nombre de usuario ya normalizado cumple el patrón del modelo {@code USUARIO}.
+     * Comprueba si un nombre de usuario ya normalizado cumple el patrón del modelo {@code usuario}.
      */
     public static boolean esUsernameValido(String usernameNormalizado) {
         return usernameNormalizado != null && PATRON_USERNAME.matcher(usernameNormalizado).matches();

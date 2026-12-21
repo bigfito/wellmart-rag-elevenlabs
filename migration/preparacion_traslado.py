@@ -10,7 +10,7 @@ from migration.aceptacion_traslado import aceptar
 from migration.inventario import _contenido, _indexar, capturar
 
 _LOG = logging.getLogger(__name__)
-_OPERATIVAS = ("USUARIO", "session", "session_event", "customer_memory")
+_OPERATIVAS = ("usuario", "session", "session_event", "customer_memory")
 _COLECCIONES = ("faq", "policy", *_OPERATIVAS)
 Instantanea = dict[str, list[dict]]
 

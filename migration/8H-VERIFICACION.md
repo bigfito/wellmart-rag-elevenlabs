@@ -21,7 +21,7 @@ The option B cutover was authorized on December 14, 2026. The 45-minute window o
 |---|---:|---:|---:|
 | `faq` | 87 | 0 | 87 |
 | `policy` | 227 | 0 | 227 |
-| `USUARIO` | 0 | 12 | 12 |
+| `usuario` | 0 | 12 | 12 |
 | `session` | 0 | 6 | 6 |
 | `session_event` | 0 | 32 | 32 |
 | `customer_memory` | 0 | 2 | 2 |

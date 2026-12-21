@@ -34,7 +34,7 @@ Use fictional data and compare the same workflows in both environments. Before p
 |---|---|
 | Knowledge | Test `autoEmbed` on `content` in `faq` and `policy`. Atlas must generate embeddings for both the indexed text and the query and update a document's representation when its content changes. |
 | History and memory | Evaluate `session` titles and approved `customer_memory` text separately before enabling automatic embedding generation for those fields. Preserve isolation, expiration, and deletion. Maintain the order and integrity of `session_event` without adding search over chat messages. [Subphase B](../migration/SUBFASE-B-PLAN.md#activity-log) measured both fields in B2 and created their `autoEmbed` indexes in B6. |
-| Operators and data | Preserve `USUARIO` permissions, identifiers, relationships, validators, and required indexes. Keep credentials and personal data out of fields used to generate vectors. |
+| Operators and data | Preserve `usuario` permissions, identifiers, relationships, validators, and required indexes. Keep credentials and personal data out of fields used to generate vectors. |
 | Application | Keep PostgreSQL for customers and orders. Preserve answer validation, citations, the trace, and failure notifications. The local environment remains available for demos and rollback. |
 
 ## Testing search in Atlas

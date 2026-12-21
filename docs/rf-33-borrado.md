@@ -596,7 +596,7 @@ Record only aggregate information, including exit codes, statuses, counts, trunc
 | Coordination namespace | A legacy document occupying `rf33-cerrojo-<cliente>` without being a lock blocks deletion for that customer (`colision_coordinacion`) pending review |
 | Writes outside the application | These writes bypass the fence. The system detects them before commit or during verification and never certifies a deletion with residual writes. It cannot prevent them |
 | Availability | Application writes for the customer fail while the lock is held. If the lock stays in place, writes continue to fail until verification succeeds and the lock is released |
-| Excluded data | RF-33 does not delete operator accounts from the MongoDB `USUARIO` collection or modify customers, orders, or other business data in PostgreSQL. The copilot has read-only access to business data through 6 SQL views |
+| Excluded data | RF-33 does not delete operator accounts from the MongoDB `usuario` collection or modify customers, orders, or other business data in PostgreSQL. The copilot has read-only access to business data through 6 SQL views |
 | Application logs | Logs may retain conversation or customer IDs according to their retention policy. The deletion process leaves logs intact |
 | Copies | M10 backups and snapshots, lab volumes, and trial replicas retain the data until they expire or are removed |
 | Providers | Text sent to Anthropic is subject to its retention policy. In Atlas, `autoEmbed` vectors (Voyage AI through Atlas) disappear from the index when mongot synchronizes the deletion. The local `voyage-4-nano` service stores nothing |

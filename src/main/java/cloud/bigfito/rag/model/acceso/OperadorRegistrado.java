@@ -1,7 +1,7 @@
 package cloud.bigfito.rag.model.acceso;
 
 /**
- * Representación de un documento de la colección {@code USUARIO} en MongoDB (RF-29 y RF-38).
+ * Representación de un documento de la colección {@code usuario} en MongoDB (RF-29 y RF-38).
  * <p>
  * {@link #toString()} omite {@code passwordHash} para evitar que un hash llegue a los registros.
  *

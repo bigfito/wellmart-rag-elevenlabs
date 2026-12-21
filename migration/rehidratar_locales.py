@@ -10,7 +10,7 @@ from copy import deepcopy
 from http.client import HTTPConnection, HTTPException
 
 _LOG = logging.getLogger(__name__)
-_COLECCIONES = {"faq", "policy", "session", "customer_memory", "session_event", "USUARIO"}
+_COLECCIONES = {"faq", "policy", "session", "customer_memory", "session_event", "usuario"}
 # Contrato de preparar_documentos.embed_texts y VoyageLocalEmbeddingsService.
 _PREFIJO = "Represent the document for retrieval: "
 _DIMENSION = 1024

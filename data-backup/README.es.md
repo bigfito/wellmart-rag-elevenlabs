@@ -67,8 +67,10 @@ Este directorio guarda snapshots verificados y portables de **PostgreSQL 18.7** 
 
    ```powershell
    docker compose cp data-backup/mongodb-snapshot-2022612.archive.gz mongod:/tmp/mongodb-snapshot-2022612.archive.gz
-   docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mongodb-snapshot-2022612.archive.gz --drop && rm -f /tmp/mongodb-snapshot-2022612.archive.gz'
+   docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mongodb-snapshot-2022612.archive.gz --nsFrom=wellmart.USUARIO --nsTo=wellmart.usuario --drop && rm -f /tmp/mongodb-snapshot-2022612.archive.gz'
    ```
+
+   El archivo histórico contiene `wellmart.USUARIO`. Las opciones `--nsFrom` y `--nsTo` restauran sus 12 operadores en `wellmart.usuario`. Usa una base vacía para evitar que queden las dos colecciones.
 
 3. Crea o actualiza los usuarios de privilegios mínimos (`wellmart_app`, `wellmart_alta`, `wellmart_pruebas`) con [07-usuarios-y-roles.js](../data-models/mongodb-model/07-usuarios-y-roles.js) pasando sus contraseñas solo en este comando:
 
@@ -101,7 +103,7 @@ Este directorio guarda snapshots verificados y portables de **PostgreSQL 18.7** 
 
    *(Aplica [01-colecciones-e-indices.js](../data-models/mongodb-model/01-colecciones-e-indices.js) para `faq`/`policy` y [04-memoria-colecciones-e-indices.js](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js) para `session`/`customer_memory`, sin necesidad de instalar herramientas de MongoDB en tu equipo.)*
 
-5. **Opcional — restablecer contraseñas de operadores:** la colección `USUARIO` restaurada contiene 12 cuentas sintéticas de demostración y prueba (`maria.lopez`, `teresa.aguilar`, `raul.ceballos`, `ines.molinari` y 8 cuentas `prueba.it.*`) únicamente con hashes BCrypt. Para asignar tu propia contraseña local (por ejemplo, a `maria.lopez`), crea un JSON temporal **fuera** del repositorio y ejecuta una vez el perfil `local,seed`:
+5. **Opcional — restablecer contraseñas de operadores:** la colección `usuario` restaurada contiene 12 cuentas sintéticas de demostración y prueba (`maria.lopez`, `teresa.aguilar`, `raul.ceballos`, `ines.molinari` y 8 cuentas `prueba.it.*`) únicamente con hashes BCrypt. Para asignar tu propia contraseña local (por ejemplo, a `maria.lopez`), crea un JSON temporal **fuera** del repositorio y ejecuta una vez el perfil `local,seed`:
 
    ```powershell
    $seedFile = Join-Path $env:TEMP "wellmart-operadores-seed.json"

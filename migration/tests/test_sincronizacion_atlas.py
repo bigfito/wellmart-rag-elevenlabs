@@ -35,7 +35,7 @@ class SincronizacionAtlasTests(unittest.TestCase):
         self.local = _muestra()
         self.final = _destino(self.local)
         self.atlas = {n: filas if n in ("faq", "policy") else [] for n, filas in self.final.items()}
-        self.altas = {"USUARIO": 1, "session": 1, "session_event": 2, "customer_memory": 1}
+        self.altas = {"usuario": 1, "session": 1, "session_event": 2, "customer_memory": 1}
         self.captura.side_effect = [self.local, self.atlas, self.local, self.local, self.final]
         self.sesion = self.destino.client.start_session.return_value.__enter__.return_value
         self.transaccion = self.sesion.start_transaction.return_value
@@ -127,7 +127,7 @@ class SincronizacionAtlasTests(unittest.TestCase):
         self.assertEqual(self.captura.call_count, 5)
 
     def test_cambio_de_destino_al_iniciar_lote_impide_altas(self):
-        self.destino["USUARIO"].find.side_effect = [self.final["USUARIO"]]
+        self.destino["usuario"].find.side_effect = [self.final["usuario"]]
         with self.assertRaises(ValueError):
             self.ejecutar(aplicar=True)
         self.sin_escrituras()
@@ -152,7 +152,7 @@ class SincronizacionAtlasTests(unittest.TestCase):
             self.ejecutar(aplicar=True)
         self.assertNotIn("dato sensible", str(error.exception))
         self.assertTrue(error.exception.__suppress_context__)
-        self.destino["USUARIO"].insert_many.assert_called_once()
+        self.destino["usuario"].insert_many.assert_called_once()
         self.destino.client.start_session.assert_called_once()
 
     def test_fallo_de_escritura_no_expone_datos_ni_repite(self):

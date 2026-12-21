@@ -74,7 +74,7 @@ class AccesoIntegracionIT {
 
     private static final Logger log = LoggerFactory.getLogger(AccesoIntegracionIT.class);
 
-    private static final String COLECCION_USUARIO = "USUARIO";
+    private static final String COLECCION_USUARIO = "usuario";
     private static final Pattern PATRON_BCRYPT_12 =
             Pattern.compile("^\\$2[ab]\\$12\\$[./A-Za-z0-9]{53}\\z");
     private static final String ALFABETO =
@@ -132,7 +132,7 @@ class AccesoIntegracionIT {
         // Consulta de solo lectura (wellmart_app) sobre los cuatro operadores de la demostración
         Map<String, String> hashesDemo = leerHashesOperadoresDemostracion();
         assertThat(hashesDemo.keySet())
-                .as("Los cuatro operadores de la demostración deben permanecer registrados en USUARIO")
+                .as("Los cuatro operadores de la demostración deben permanecer registrados en usuario")
                 .containsExactlyElementsOf(OPERADORES_DEMOSTRACION);
         for (Map.Entry<String, String> entrada : hashesDemo.entrySet()) {
             assertThat(entrada.getValue())
@@ -175,7 +175,7 @@ class AccesoIntegracionIT {
 
         for (Document doc : documentosPruebaFinales) {
             assertThat(doc.keySet())
-                    .as("El documento de USUARIO debe ser cerrado y no contener _class ni campos extra")
+                    .as("El documento de usuario debe ser cerrado y no contener _class ni campos extra")
                     .containsExactlyInAnyOrder("_id", "username", "passwordHash", "displayName");
 
             String hash = doc.getString("passwordHash");

@@ -804,7 +804,7 @@
       "dot": "emerald",
       "title": "Atlas · perfil predeterminado",
       "items": [
-        "El M10 aloja las colecciones de wellmart. USUARIO autentica al operador antes de la consulta.",
+        "El M10 aloja las colecciones de wellmart. usuario autentica al operador antes de la consulta.",
         "En faq y policy, autoEmbed usa voyage-4. $search y $vectorSearch filtran metadata.locale del idioma activo.",
         "DiagnosticoEsperasAtlas resume las esperas del monitor sin registrar la excepción ni el servidor."
       ]

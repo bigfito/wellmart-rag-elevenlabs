@@ -260,11 +260,11 @@ This 32-step walkthrough organizes the repository procedures for a trial install
 12. Restore the host. Require a confirmed target, an authenticated identity matching both the URI and the authorized account, an empty inventory, and exit code 0. A failed read cannot establish that the database is empty.
 13. Using the temporary identity and mongosh over TLS, set `WELLMART_DB=wellmart`, `WELLMART_VECTOR_MODE=atlas_autoembed`, and the `voyage-4` model. Apply [01](../data-models/mongodb-model/01-colecciones-e-indices.js) to `faq` and `policy`. Require exit code 0 before each subsequent step.
 14. Apply [04](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js) to `session`, `session_event`, and `customer_memory`. Exclude Search from events. Check the current validators before reapplying any changes.
-15. Apply [08](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js) and verify that `USUARIO` contains no operators.
+15. Apply [08](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js) and verify that `usuario` contains no operators.
 16. Run `python knowledge-base\verificar_corpus.py`. Require exit code 0. The range of section counts per policy cannot establish the total loaded.
 17. Confirm that all six collections are empty and cross-check the host, database, identity, and loading mode. Set `CARGA_MONGODB_URI` in the process and configure `CARGA_EMBEDDINGS=atlas_autoembed` independently of Spring. Run `python knowledge-base\carga\cargar_base_conocimiento.py` exactly once. Stop if the external process returns an exit code other than 0.
 18. Repeat the target and identity checks, now with 174 FAQs and 454 sections (87 FAQs and 227 sections per language). Run `python knowledge-base\carga\verificar_mongodb.py --skip-repeat`. Require complete output and exit code 0, removal of temporary resources, and in each language 85 active FAQs and 2 no longer in effect, plus 215 active sections and 12 no longer in effect across 55 policies.
-19. Complete the inventory with six collections and their validators, 15 regular indexes (including the three TTL indexes), and seven Search or Vector Search indexes marked `READY` and `queryable`. Verify the source and model, text and vector indexes for FAQs, policies, and titles, a vector index for memory, and no search indexes for events or `USUARIO`. Remove provisioning access from the process.
+19. Complete the inventory with six collections and their validators, 15 regular indexes (including the three TTL indexes), and seven Search or Vector Search indexes marked `READY` and `queryable`. Verify the source and model, text and vector indexes for FAQs, policies, and titles, a vector index for memory, and no search indexes for events or `usuario`. Remove provisioning access from the process.
 
 #### Operator registration, sign-in, and teardown
 
@@ -308,7 +308,7 @@ The additional security and consistency tests are `SeguridadRf09IT`, `CatalogoRf
 
 ### 🗑 Deleting a customer's data
 
-**RF-33 deletion procedure.** First check the [deletion guide](rf-33-borrado.md) and [evidence index](evidencia-cierre/rf33/README.md). Customers and orders reside in PostgreSQL (read-only through 6 SQL views); operator accounts reside in MongoDB's `USUARIO` collection and stay outside deletion scope.
+**RF-33 deletion procedure.** First check the [deletion guide](rf-33-borrado.md) and [evidence index](evidencia-cierre/rf33/README.md). Customers and orders reside in PostgreSQL (read-only through 6 SQL views); operator accounts reside in MongoDB's `usuario` collection and stay outside deletion scope.
 
 Explicitly choose `-Perfil local` or `-Perfil atlas`. The Spring profile does not select the script's target. Review the host, database, customer, and permissions before confirming. For local use, check the Docker Desktop installation and its executable in `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin`. The customer ID must be a positive integer. Verify the count before making any changes. In a copy containing the revised procedure, inspect the parameters from the root with `Get-Help .\scripts\eliminar-datos-cliente.ps1 -Full`. Stop if the profile or identity is missing.
 
@@ -324,7 +324,7 @@ Deletion is transactional. For an authorized deletion, `-Confirmar` must match t
 
 Distinguish counting, confirmation, and verification only. Verification-only mode (`-SoloVerificar`) deletes nothing. It checks indexes and counts and **records the result in the receipt** for the previous operation. `-LiberarBloqueo` releases a retained lock after verification.
 
-Deletion covers the three memory collections (`session`, `session_event`, and `customer_memory`), subject to the documented ownership limits. It excludes the `USUARIO` collection of operator accounts and leaves PostgreSQL untouched. The copilot has read-only access to 6 SQL views of business data. Deletion acquires a per-customer lock in `session_event` and blocks application writers for its duration. A receipt records the result. The number of documents deleted can be **zero** even if the protocol wrote a lock.
+Deletion covers the three memory collections (`session`, `session_event`, and `customer_memory`), subject to the documented ownership limits. It excludes the `usuario` collection of operator accounts and leaves PostgreSQL untouched. The copilot has read-only access to 6 SQL views of business data. Deletion acquires a per-customer lock in `session_event` and blocks application writers for its duration. A receipt records the result. The number of documents deleted can be **zero** even if the protocol wrote a lock.
 
 The five exit codes describe the **outcome**. A code alone cannot establish lock status. **0** means a count, a verified deletion with the lock released, successful verification, or successful release. A count only **reports** lock status and leaves it unchanged. **1** means rejection of the request, target, identity, or receipt without any writes. **2** means unconfirmed (`no_confirmado`, `concurrencia`, `propiedad_ajena`, `propiedad_incierta`, `bloqueado_por_otra`, or `colision_coordinacion`), with nothing deleted and the operation's own lock released. **3** means confirmed deletion with verification or release pending. **4** means an uncertain outcome because the response was missing, unrelated, or contradictory after deletion began.
 
@@ -545,7 +545,7 @@ The `wellmart` database has six collections. Two store the **knowledge base**, t
 | 💬 | `session` | A conversation | Remember the current conversation |
 | 🧾 | `session_event` | A message, response, or tool result | Maintain the conversation log |
 | 🧠 | `customer_memory` | A remembered detail about a customer | Retain useful information across conversations |
-| 🔐 | `USUARIO` | An operator | Support sign-in |
+| 🔐 | `usuario` | An operator | Support sign-in |
 
 ### 📚 Knowledge base
 
@@ -577,7 +577,7 @@ See [MODELO-MEMORIA-MONGODB.md](../data-models/mongodb-model/MODELO-MEMORIA-MONG
 
 ### 🔐 Operators
 
-The `USUARIO` collection stores each operator's username, BCrypt password hash, and display name. It never stores the password itself. The application has read-only access to this collection.
+The `usuario` collection stores each operator's username, BCrypt password hash, and display name. It never stores the password itself. The application has read-only access to this collection.
 
 The diagram above shows how this collection relates to memory. See [MODELO-OPERADORES-MONGODB.md](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md) for details.
 
@@ -887,7 +887,7 @@ Open `http://127.0.0.1:8081/home`. Press **Ctrl+C** in that terminal to stop the
 
 All application screens and routes require an active operator session except `/login` and static resources (`/css/**`, `/js/**`, and `/assets/**`).
 
-- 👤 **Authentication against `USUARIO`.** The `/login` screen validates credentials using Spring Security (form login and BCrypt with cost 12). The `wellmart_app` user has read access to the `USUARIO` collection. The server trims leading and trailing spaces from the username and converts it to lowercase. The desktop rail, or the 56 px bar below 1024 px, displays the operator's `displayName`, navigation for the five areas, and sign-out (`POST /logout` with CSRF). The `ES | EN` selector appears in `.home-topbar` on `/login`, in `.app-topbar` below `64rem`, and in the `.carril` rail from `64rem`, clear of `.app-nav` and `.cuenta`. `POST /idioma` stores the `wellmart_lang` cookie.
+- 👤 **Authentication against `usuario`.** The `/login` screen validates credentials using Spring Security (form login and BCrypt with cost 12). The `wellmart_app` user has read access to the `usuario` collection. The server trims leading and trailing spaces from the username and converts it to lowercase. The desktop rail, or the 56 px bar below 1024 px, displays the operator's `displayName`, navigation for the five areas, and sign-out (`POST /logout` with CSRF). The `ES | EN` selector appears in `.home-topbar` on `/login`, in `.app-topbar` below `64rem`, and in the `.carril` rail from `64rem`, clear of `.app-nav` and `.cuenta`. `POST /idioma` stores the `wellmart_lang` cookie.
 - 🍪 **Sessions and temporary lockouts.** Signing in rotates the `JSESSIONID` identifier (`HttpOnly`, `SameSite=Lax`, and `Secure` with `wellmart.acceso.cookie-segura=true`). The session expires after **8 hours** of inactivity (`server.servlet.session.timeout: 8h`). Failed attempt tracking (`wellmart.acceso.intentos.*`) works at two levels. **5** consecutive failures for a `usuario normalizado + IP` pair lock that pair for **15 minutes**. A successful sign-in resets that pair. Nonexistent users count the same way. **20** failures from one IP within **15 minutes** block the entire IP for **15 minutes** (`/login?locked`). A successful sign-in does not reset this limit.
 - 🌱 **Operator registration.** Combine `seed` with a MongoDB profile. The process runs separately without starting the web server. It reads a JSON file **outside the repository** and uses `wellmart_alta` with `MONGODB_ALTA_URI` in `local,seed` or with `MONGODB_ATLAS_ALTA_URI` in `atlas,seed`. The latter URI is reserved for registration. The server validates each password (at least 12 characters and at most 72 UTF-8 bytes), stores `passwordHash` using BCrypt with cost 12 without `_class`, inserts or updates records without duplicates, and exits.
 
@@ -917,7 +917,7 @@ Follow these steps to register or update sample operators in the **local lab**.
    ```
 
 > [!NOTE]
-> The full integration profile creates its own operators in `USUARIO` and checks that the demo operators' credentials remain intact. Test records stay in the database because `wellmart_alta` lacks delete permissions.
+> The full integration profile creates its own operators in `usuario` and checks that the demo operators' credentials remain intact. Test records stay in the database because `wellmart_alta` lacks delete permissions.
 
 ### 🧠 Memory
 
@@ -985,7 +985,7 @@ Tests and evaluations that use the [test properties](../src/test/resources/confi
 | E04 · specification | [v0.61](wellmart-mongodb-rag-v1.docx) (Spanish) with 90 pages in both DOCX and PDF. | Document versioning is independent of the software version. |
 | E05 · snapshot C, December 16, 2026 | **1 747 local tests** = 1 177 Java unit tests + 133 integration tests + 319 Node tests + 118 Python tests. | **133 separate PowerShell checks** with test doubles. The integration count already includes the two RF-45 tests. |
 | E06 · [remote validation](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) | **6/6** CI jobs on `b5b01e749a7517a574f7767229fe81c640d0d164`. | Historical run on the retired validation branch. The header badge now tracks `main`, where CI runs 6/6 green. |
-| E07 · RF-33 | [Per-customer deletion](#-deleting-a-customers-data) in isolated Community and Atlas environments. Community recorded 58/58 and 17 deletions (3 + 4 + 10). Atlas recorded 14 (2 + 3 + 9), and step 12 took 58 polls over 120.5 s. Operator accounts reside in MongoDB's `USUARIO` collection. | Deletion excludes the operator account and orders. |
+| E07 · RF-33 | [Per-customer deletion](#-deleting-a-customers-data) in isolated Community and Atlas environments. Community recorded 58/58 and 17 deletions (3 + 4 + 10). Atlas recorded 14 (2 + 3 + 9), and step 12 took 58 polls over 120.5 s. Operator accounts reside in MongoDB's `usuario` collection. | Deletion excludes the operator account and orders. |
 
 Snapshot C has 977 entries and SHA-256 `04b4d27f153547a9565e7a8b2407fb92a4b6af7a3b66e41280815f9cb9d56166`. The total excludes the first attempt at C, the IT-401 revalidation with a different inventory, remote CI, and link checks. It applies only to this revision.
 

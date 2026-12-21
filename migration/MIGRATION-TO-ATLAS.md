@@ -11,7 +11,7 @@
 - [rf-64-mongodb-atlas.md](../docs/rf-64-mongodb-atlas.md) and [wellmart-mongodb-rag-v1.docx](../docs/wellmart-mongodb-rag-v1.docx) (Spanish) — definition, acceptance criteria, and dependencies for `RF-64`.
 - [MODELO-DATOS-MONGODB.md](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md) · [modelo-documental.html](../data-models/mongodb-model/modelo-documental.html) (Spanish) — knowledge base (`faq`, `policy`).
 - [MODELO-MEMORIA-MONGODB.md](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md) · [modelo-memoria.html](../data-models/mongodb-model/modelo-memoria.html) (Spanish) — conversational memory, customer memory, and history (`session`, `session_event`, `customer_memory`).
-- [MODELO-OPERADORES-MONGODB.md](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md) — application operators (`USUARIO`).
+- [MODELO-OPERADORES-MONGODB.md](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md) — application operators (`usuario`).
 
 ---
 
@@ -27,7 +27,7 @@ The following principles guide the proposal:
 2. **Run the pilot in two subphases using synthetic data only:**
    - **Subphase A (Knowledge base — `faq` and `policy`):** Enable Atlas **Automated Embedding (`autoEmbed`, `modality: "text"`)** on `content` in `faq` and `policy`. Run full-text search (`$search` with the `lucene.spanish` analyzer), semantic search (`$vectorSearch` with `query.text`), and hybrid search (`$rankFusion`) in Atlas, decoupling this workflow from local vector generation (`RF-34`, `VoyageLocalEmbeddingsService`).
    - **Subphase B (History and memory — `session` and `customer_memory`):** Evaluate `session.metadata.title` (`RF-30`) and `customer_memory.content` (`RF-04`) separately. Audit the privacy and text processing implications and recalibrate the similarity thresholds before enabling `autoEmbed` on these two collections.
-3. **Apply explicit exclusions (`RF-64` and `RF-50`):** The scope is **text only** (`modality: "text"`). Images, audio, and video are out of scope. Exclude chat messages (`session_event`), credentials, and `USUARIO` fields from all search indexing and vectorization.
+3. **Apply explicit exclusions (`RF-64` and `RF-50`):** The scope is **text only** (`modality: "text"`). Images, audio, and video are out of scope. Exclude chat messages (`session_event`), credentials, and `usuario` fields from all search indexing and vectorization.
 4. **Rehearse rollback before cutover.** Because `autoEmbed` stores vectors in an internal Atlas-managed collection (`__mdb_internal_search`) outside the application’s BSON documents, the plan defines an explicit procedure for **rehydrating vectors locally**. This procedure brings any changes made in Atlas back to Community Server while satisfying strict `$jsonSchema` validators (`1024` `double` dimensions).
 
 ---
@@ -66,7 +66,7 @@ The current document model in [data-models/mongodb-model/](../data-models/mongod
 | `session` | `04-memoria-colecciones-e-indices.js` | Varies by conversation | `title_embedding` (optional, written with `metadata.title`) | `session_caducidad` (TTL `expires_at`, 30 days), `session_cliente` (partial), `session_operador` | `session_text_index` (`search`, `lucene.spanish`), `session_vector_index` (`vectorSearch`, `cosine`, filters: `metadata.customer_id`, `expires_at`) | Closed root (`metadata` open for Spring AI technical markers). When present, `customer_id` must be a `long` (64-bit, ≥ 1). `event_version`/`last_seq` must be `long`. |
 | `session_event` | `04-memoria-colecciones-e-indices.js` | Varies (append-only log) | None (excluded) | `evento_orden` (unique `session_id`+`seq`), `evento_caducidad` (TTL `expires_at`), `evento_compactacion` (partial `COMPACTION`) | **None** (excluded by `RF-50` and `RF-64`) | Closed root (open `metadata` with a strict schema for `retrieved`, `steps`, `escalation`). `seq` must be a `long` ≥ 1. `expires_at` stays in sync with `session`. |
 | `customer_memory` | `04-memoria-colecciones-e-indices.js` | Varies by customer | `memory_embedding` (required) | `memoria_caducidad` (TTL `metadata.expires_at`, 12 months), `memoria_dato_unico` (unique `customer_id`+`key`, partial `fact`), `memoria_cliente` | `memory_vector_index` (`vectorSearch`, `cosine`, filters: `metadata.customer_id`, `metadata.kind`, `metadata.expires_at`) | Closed root and `metadata` (no additional contact fields). `oneOf` selects between `kind: "fact"` (requires `key`) and `summary` (prohibits `key`). `customer_id` must be a `long` ≥ 1. |
-| `USUARIO` | `08-operadores-coleccion-e-indices.js` | Empty after `08`, populated under the `seed` profile | None (excluded) | `usuario_username` (unique `username`) | **None** (excluded) | Closed root. `username` normalized to lowercase. `passwordHash` uses BCrypt with cost 12 (`$2[aby]$12$...` without `{bcrypt}`). No `password` or `_class` field. |
+| `usuario` | `08-operadores-coleccion-e-indices.js` | Empty after `08`, populated under the `seed` profile | None (excluded) | `usuario_username` (unique `username`) | **None** (excluded) | Closed root. `username` normalized to lowercase. `passwordHash` uses BCrypt with cost 12 (`$2[aby]$12$...` without `{bcrypt}`). No `password` or `_class` field. |
 
 ### 1.3 Earlier M0 Assessment Before the Move to M10
 
@@ -88,7 +88,7 @@ On December 14, 2026, the team ran an authorized small-scale test in a temporary
 
 - **`$jsonSchema` validators on `8.0.40` (8/8 passed):**
   - The `faq` collection (with no requirement for `faq_embedding`) returned code `121` for an invalid status, an extra `_class` field, an empty optional array `alt_questions: []`, and `scope: "producto"` without `product_name`.
-  - The `USUARIO` collection (using the exact validator from `08-operadores-coleccion-e-indices.js`) accepted a BCrypt hash with cost 12 and returned code `121` for a `username` with a trailing newline (`"ana.operadora\n"`, confirming that the `\z` anchor works on `8.0.40`), a plaintext password, and `_class`.
+  - The `usuario` collection (using the exact validator from `08-operadores-coleccion-e-indices.js`) accepted a BCrypt hash with cost 12 and returned code `121` for a `username` with a trailing newline (`"ana.operadora\n"`, confirming that the `\z` anchor works on `8.0.40`), a plaintext password, and `_class`.
 - **`autoEmbed` (`voyage-4`) and `search` (`lucene.spanish`) indexes:** Time to reach `status: "READY"` and `queryable: true` for the two indexes ranged from **79.23 s to 81.98 s**. The test also confirmed that Atlas creates the internal **`__mdb_internal_search`** database to store managed vectors outside operational documents.
 - **Text search (`$search`, `lucene.spanish`):** `"BIENVENIDA"` returned `FAQ-DESC-002` (`score: 0.5604`). `"devoluciones"` returned `FAQ-DEVO-009` (`0.4015`) and `FAQ-DEVO-001` (`0.3843`), excluding `FAQ-DEVO-018` (`obsoleto`).
 - **Semantic search (`$vectorSearch` with `query.text` on `path: "content"`):**
@@ -146,7 +146,7 @@ The entire pilot will use **synthetic data only** (`RF-64`, `RF-41`). Even so, t
 |---|---|---|---|
 | **1. Corporate knowledge** | `faq.content`, `policy.content` | **Include in Subphase A (`autoEmbed`)** | No personal data or customer information. Wellmart’s public and operational corpus. |
 | **2. Limited operational data** | `customer_memory.content`, `session.metadata.title` | **Evaluate separately in Subphase B** | `customer_memory` already goes through `FiltroPrivacidadMemoria`, explicit operator approval, and a closed validator that excludes contact, health, and payment fields (`RF-28`). `session.metadata.title` takes the first 120 characters of the operator’s first question (`RF-03`). Before enabling `autoEmbed` on `session`, validate the Atlas/Voyage DPA and assess whether to mask reference numbers and possible names before saving the title. |
-| **3. Excluded from vectorization** | `session_event.*`, `USUARIO.*` | **Never create search indexes or vectorize** | `USUARIO` stores a BCrypt `passwordHash`. `session_event` stores turns and `cop_*` results (`RF-28`). Neither collection has `search` or `vectorSearch` indexes. |
+| **3. Excluded from vectorization** | `session_event.*`, `usuario.*` | **Never create search indexes or vectorize** | `usuario` stores a BCrypt `passwordHash`. `session_event` stores turns and `cop_*` results (`RF-28`). Neither collection has `search` or `vectorSearch` indexes. |
 
 ### 2.5 Cost Estimation Framework
 
@@ -270,16 +270,16 @@ On MongoDB Community Server, [07-usuarios-y-roles.js](../data-models/mongodb-mod
 
 **Verified behavior of `atlas-create-db-user` (managed MCP):**
 - Create **`wellmart_pruebas`** (`readWrite` + `dbAdmin` on `wellmart_prueba`) entirely through `atlas-create-db-user`.
-- For **`wellmart_app`** and **`wellmart_alta`**, `atlas-create-db-user` can assign built-in roles per collection (`read` on `faq`, `policy`, and `USUARIO`, and `readWrite` on `session`, `session_event`, and `customer_memory`) or reference existing **Custom Database Roles** by name. However, the managed MCP server exposes no tool for creating *custom roles*. To maintain strict parity with `RF-09` (deny `createIndex`/`dropCollection` to `wellmart_app` and deny `remove` on `USUARIO` to `wellmart_alta`), create the two *Custom Database Roles* once in the Atlas web console or with Atlas CLI, then provision all three users and assign their roles through `atlas-create-db-user`.
+- For **`wellmart_app`** and **`wellmart_alta`**, `atlas-create-db-user` can assign built-in roles per collection (`read` on `faq`, `policy`, and `usuario`, and `readWrite` on `session`, `session_event`, and `customer_memory`) or reference existing **Custom Database Roles** by name. However, the managed MCP server exposes no tool for creating *custom roles*. To maintain strict parity with `RF-09` (deny `createIndex`/`dropCollection` to `wellmart_app` and deny `remove` on `usuario` to `wellmart_alta`), create the two *Custom Database Roles* once in the Atlas web console or with Atlas CLI, then provision all three users and assign their roles through `atlas-create-db-user`.
 
 The following table defines the exact least-privilege mapping (`RF-09`, `RF-27`, `RF-38`):
 
 | Atlas user / Role | Exact privileges | Authorized use |
 |---|---|---|
-| `wellmart_app` | `find` on `wellmart.faq`, `wellmart.policy`, and `wellmart.USUARIO`. `find`, `insert`, `update`, and `remove` on `wellmart.session`, `wellmart.session_event`, and `wellmart.customer_memory`. | Spring Boot application connection string `MONGODB_ATLAS_URI`. Cannot write to `faq`/`policy`, modify `USUARIO`, or alter collections, validators, or indexes. |
-| `wellmart_alta` | `find`, `insert`, and `update` only on `wellmart.USUARIO`. | Connection string `MONGODB_ATLAS_ALTA_URI` used only in the `seed` profile (`AltaOperadoresSeedConfig`, `RF-38`). |
+| `wellmart_app` | `find` on `wellmart.faq`, `wellmart.policy`, and `wellmart.usuario`. `find`, `insert`, `update`, and `remove` on `wellmart.session`, `wellmart.session_event`, and `wellmart.customer_memory`. | Spring Boot application connection string `MONGODB_ATLAS_URI`. Cannot write to `faq`/`policy`, modify `usuario`, or alter collections, validators, or indexes. |
+| `wellmart_alta` | `find`, `insert`, and `update` only on `wellmart.usuario`. | Connection string `MONGODB_ATLAS_ALTA_URI` used only in the `seed` profile (`AltaOperadoresSeedConfig`, `RF-38`). |
 | `wellmart_pruebas` | Built-in roles `readWrite` and `dbAdmin` restricted to the `wellmart_prueba` database. | Smoke test scripts `03`, `06`, and `09` on a disposable database (no access to `wellmart`). |
-| Temporary `wellmart_migracion` | `find`, `listIndexes`, and `listSearchIndexes` on all six collections in `wellmart`. Grant `insert` only on `USUARIO`, `session`, `session_event`, and `customer_memory`. | The team removed the user and role after verification. The [8G guide](8G-OPERACION.md#identities-and-limits) records their permissions for reference. Spring Boot does not use them. |
+| Temporary `wellmart_migracion` | `find`, `listIndexes`, and `listSearchIndexes` on all six collections in `wellmart`. Grant `insert` only on `usuario`, `session`, `session_event`, and `customer_memory`. | The team removed the user and role after verification. The [8G guide](8G-OPERACION.md#identities-and-limits) records their permissions for reference. Spring Boot does not use them. |
 | Provisioning administrator | Temporary `dbAdminAnyDatabase` / `atlasAdmin` (credentials managed in a secrets manager outside the repository). | Only for running `01`, `04`, `08`, and `cargar_base_conocimiento.py` through `CARGA_MONGODB_URI`. The application never uses this account. |
 
 The `wellmart_app` and `wellmart_alta` roles already exist on the pilot M10 cluster. Use the Atlas CLI example to reproduce the configuration in another project.
@@ -289,13 +289,13 @@ The `wellmart_app` and `wellmart_alta` roles already exist on the pilot M10 clus
 atlas customDbRoles create wellmart_app `
   --privilege FIND@wellmart.faq `
   --privilege FIND@wellmart.policy `
-  --privilege FIND@wellmart.USUARIO `
+  --privilege FIND@wellmart.usuario `
   --privilege FIND@wellmart.session --privilege INSERT@wellmart.session --privilege UPDATE@wellmart.session --privilege REMOVE@wellmart.session `
   --privilege FIND@wellmart.session_event --privilege INSERT@wellmart.session_event --privilege UPDATE@wellmart.session_event --privilege REMOVE@wellmart.session_event `
   --privilege FIND@wellmart.customer_memory --privilege INSERT@wellmart.customer_memory --privilege UPDATE@wellmart.customer_memory --privilege REMOVE@wellmart.customer_memory
 
 atlas customDbRoles create wellmart_alta `
-  --privilege FIND@wellmart.USUARIO --privilege INSERT@wellmart.USUARIO --privilege UPDATE@wellmart.USUARIO
+  --privilege FIND@wellmart.usuario --privilege INSERT@wellmart.usuario --privilege UPDATE@wellmart.usuario
 ```
 
 Only `wellmart_app` and `wellmart_alta` remain in operational use. Test and migration identities are temporary. Provision them only for the corresponding procedure. Store credentials in a secrets manager and avoid passing them as arguments or recording them in command history.
@@ -435,7 +435,7 @@ The [8F rehearsal](8F-REVERSION.md) verified the return to Community with both d
 | `07-usuarios-y-roles.js` is incompatible with the Atlas managed security control plane | Provisioning least-privilege users through `mongosh` fails | Certain | Convert `07-usuarios-y-roles.js` to declarative Atlas CLI commands (`customDbRoles` + `dbusers`, Section 3.4). |
 | `autoEmbed` errors in `$vectorSearch` treated as a complete MongoDB outage instead of a vector failure under `RF-49` | The UI does not offer full-text search when the embedding service fails | Medium | Map `$vectorSearch`/`autoEmbed` stage exceptions to `ExcepcionEmbeddings` and keep `$search` operational (`RF-49`). |
 | Asynchronous `mongot` lag after a text edit in `faq`/`policy` | An immediate query returns the previous version for a few seconds | High (eventual consistency) | Explicitly measure propagation against the SLA in the Phase 2 text update test and keep the `esperarIndicesSincronizados` wait loop in the load process. |
-| Exposure of personal data in text indexed by `autoEmbed` (`session.metadata.title`) | Violation of `RF-28` or privacy policies | Medium | Require a separate DPA review before Subphase B, keep `session_event` and `USUARIO` fully excluded, and validate `FiltroPrivacidadMemoria`. |
+| Exposure of personal data in text indexed by `autoEmbed` (`session.metadata.title`) | Violation of `RF-28` or privacy policies | Medium | Require a separate DPA review before Subphase B, keep `session_event` and `usuario` fully excluded, and validate `FiltroPrivacidadMemoria`. |
 
 ---
 

@@ -23,7 +23,7 @@ A esto se le llama *inyección de prompt*. En nuestra evaluación (`Q30`), la pr
 > *Limitación honesta:* el texto libre que escribe el operador en la caja de chat se guarda en la conversación y se envía al proveedor del modelo. Por eso el proyecto trabaja únicamente con datos sintéticos.
 
 ## 4. «¿Se pueden borrar las conversaciones y memorias de un cliente?»
-Sí. Wellmart ROC incluye un procedimiento de borrado (`RF-33`) que elimina en una sola transacción las conversaciones, eventos y memorias aprobadas de ese cliente — dejando intactos los datos de otros clientes, las políticas compartidas, las cuentas de operadores (`USUARIO` en MongoDB) y el historial comercial de pedidos (PostgreSQL).
+Sí. Wellmart ROC incluye un procedimiento de borrado (`RF-33`) que elimina en una sola transacción las conversaciones, eventos y memorias aprobadas de ese cliente — dejando intactos los datos de otros clientes, las políticas compartidas, las cuentas de operadores (`usuario` en MongoDB) y el historial comercial de pedidos (PostgreSQL).
 
 El borrado se comprobó en entornos aislados de Community y Atlas. La actualización de índices de búsqueda se verifica por separado para evitar falsas certezas.
 

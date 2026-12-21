@@ -34,7 +34,7 @@ Usar datos ficticios y comparar los mismos recorridos en ambos entornos. Antes d
 |---|---|
 | Conocimiento | Probar `autoEmbed` sobre `content` en `faq` y `policy`. Atlas debe generar los embeddings del texto indexado y de la consulta, y actualizar la representación de un documento cuando cambie su contenido. |
 | Historial y memoria | Evaluar por separado los títulos de `session` y el texto aprobado de `customer_memory` antes de habilitar la generación automática en esos campos. Mantener el aislamiento, la caducidad y el borrado. Preservar el orden y la integridad de `session_event` sin crear búsquedas sobre los mensajes del chat. La [Subfase B](../migration/SUBFASE-B-PLAN.es.md#registro) midió los dos campos en B2 y creó sus índices `autoEmbed` en B6. |
-| Operadores y datos | Conservar los permisos de `USUARIO`, los identificadores, las relaciones, los validadores y los índices necesarios. Excluir credenciales y datos personales de los campos que se vectorizan. |
+| Operadores y datos | Conservar los permisos de `usuario`, los identificadores, las relaciones, los validadores y los índices necesarios. Excluir credenciales y datos personales de los campos que se vectorizan. |
 | Aplicación | Mantener PostgreSQL para clientes y pedidos. Conservar la comprobación de las respuestas, las citas, el rastro y los avisos ante fallos. El entorno local sigue disponible para la demostración y la reversión. |
 
 ## Pruebas de búsqueda en el motor de Atlas

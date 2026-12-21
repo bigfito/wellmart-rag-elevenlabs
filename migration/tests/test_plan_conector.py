@@ -27,7 +27,7 @@ class TrasladoConectorTests(unittest.TestCase):
         self.local = _base(datos)
         self.final = _destino(datos)
         destino = deepcopy(self.final)
-        for nombre in ("USUARIO", "session", "session_event", "customer_memory"):
+        for nombre in ("usuario", "session", "session_event", "customer_memory"):
             destino[nombre] = []
         self.atlas = _base(destino)
         self.local.command.side_effect = lambda cmd, **kwargs: (
@@ -56,7 +56,7 @@ class TrasladoConectorTests(unittest.TestCase):
             self.assertEqual(traslado.main(["plan", _OPCION]), 0)
         self.assertEqual(json.loads(salida.getvalue()), {
             "modo": "plan", "indicesBusqueda": "conector-atlas",
-            "conteos": {"USUARIO": 1, "session": 1, "session_event": 2, "customer_memory": 1}})
+            "conteos": {"usuario": 1, "session": 1, "session_event": 2, "customer_memory": 1}})
         for nombre in self.lectura["colecciones"]:
             self.atlas[nombre].index_information.assert_called_once()
             self.atlas[nombre].list_search_indexes.assert_not_called()
@@ -95,7 +95,7 @@ class TrasladoConectorTests(unittest.TestCase):
             self.assertEqual(traslado.main(["aplicar", "--confirmar-corte", _OPCION]), 0)
         self.assertEqual(json.loads(salida.getvalue()), {
             "modo": "aplicar", "indicesBusqueda": "conector-atlas",
-            "conteos": {"USUARIO": 1, "session": 1, "session_event": 2, "customer_memory": 1}})
+            "conteos": {"usuario": 1, "session": 1, "session_event": 2, "customer_memory": 1}})
         sesion.start_transaction.assert_called_once()
         self.assertIsNone(sesion.start_transaction.return_value.__exit__.call_args.args[0])
         for nombre, filas in self.final.items():
@@ -128,7 +128,7 @@ class TrasladoConectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             traslado.ejecutar("aplicar", confirmar=True, indices_atlas=self.lectura)
         self.atlas.client.start_session.assert_not_called()
-        self.atlas["USUARIO"].insert_many.assert_not_called()
+        self.atlas["usuario"].insert_many.assert_not_called()
 
     def test_verificar_concilia_dos_lecturas_y_no_escribe(self):
         for nombre, filas in self.final.items():
@@ -218,9 +218,9 @@ class TrasladoConectorTests(unittest.TestCase):
             colecciones = lectura["colecciones"]
             match caso:
                 case "falta":
-                    del colecciones["USUARIO"]
+                    del colecciones["usuario"]
                 case "extra":
-                    colecciones["otra"] = colecciones["USUARIO"]
+                    colecciones["otra"] = colecciones["usuario"]
                 case "recuento":
                     colecciones["faq"]["searchIndexesCount"] = 1
                 case "nulo":

@@ -16,7 +16,7 @@ The [subsequent read-only plan](OLA-8-AVANCE.md#read-only-plan-for-december-14-2
 |---|---:|---:|---:|---:|
 | `faq` | 87 | 87 | 0 | 87 |
 | `policy` | 227 | 227 | 0 | 227 |
-| `USUARIO` | 12 | 0 | 12 | 12 |
+| `usuario` | 12 | 0 | 12 | 12 |
 | `session` | 4 | 0 | 4 | 4 |
 | `session_event` | 22 | 0 | 22 | 22 |
 | `customer_memory` | 1 | 0 | 1 | 1 |

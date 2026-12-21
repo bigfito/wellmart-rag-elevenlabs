@@ -12,7 +12,7 @@ El punto de partida es la etiqueta v1.2.0 (`59b392f`). Antes del corte de integr
 | P04 | Aceptado | Especificación | [word](../../wellmart-mongodb-rag-v1.docx) · [pdf](../../wellmart-mongodb-rag-v1.pdf) | E04 · 0.61, 90 páginas, 61 versiones documentales. |
 | P05 | Aceptado | Regresión | [regresion](../../evidencia-cierre/regresion.md) | E05 y E05T · IT-401 corregida en el candidato, separada de C. |
 | P06 | Aceptado | Integración continua | [ci](../../integracion-continua.md) | E06 · 6/6 en b5b01e7. Se retira el disparador temporal. |
-| P07 | Aceptado | Borrado por cliente | [prueba](../../evidencia-cierre/rf33/README.md) · [borrado](../../rf-33-borrado.md) | E07 · operadores en USUARIO y acceso comercial por seis vistas. |
+| P07 | Aceptado | Borrado por cliente | [prueba](../../evidencia-cierre/rf33/README.md) · [borrado](../../rf-33-borrado.md) | E07 · operadores en usuario y acceso comercial por seis vistas. |
 | P08 | Aceptado | Recuperación | [recuperacion](https://github.com/bigfito/wellmart-roc/blob/v1.3.0/docs/guia-tecnica.md#recuperación-por-perfil) | E08 · las tres modalidades se miden por separado. |
 | P09 | Aceptado | Evaluación | [evaluacion](https://github.com/bigfito/wellmart-roc/blob/v1.3.0/docs/guia-tecnica.md#evaluación-vigente) | E09 · se separan generación, rejuicio y conversación. |
 | P10 | Aceptado | Estudio en inglés | [caso](../../case-study.md) | Se distinguen plazo de entrega, evidencia e incertidumbre. |

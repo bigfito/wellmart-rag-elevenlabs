@@ -20,7 +20,7 @@ from migration.verificacion_posterior import (
 
 def _indices(nombre):
     base = {"status": "READY", "queryable": True}
-    if nombre in {"USUARIO", "session_event"}:
+    if nombre in {"usuario", "session_event"}:
         return []
     campo = {"type": "autoEmbed", "path": "content", "model": "voyage-4", "modality": "text"}
     if nombre in {"customer_memory", "session"}:
@@ -93,7 +93,7 @@ class AtlasPosteriorTests(unittest.TestCase):
                 case "consultable":
                     indices[0]["queryable"] = False
                 case "operadores":
-                    atlas["USUARIO"].list_search_indexes.return_value.append(indices[0])
+                    atlas["usuario"].list_search_indexes.return_value.append(indices[0])
             with self.subTest(accion=accion), self.assertRaises(ValueError):
                 verificar_indices(atlas)
 
@@ -116,7 +116,7 @@ class AtlasPosteriorTests(unittest.TestCase):
             atlas["customer_memory"].index_information.return_value["memoria_caducidad"].update(campo)
             with self.assertRaises(ValueError):
                 verificar_indices(atlas)
-        self.atlas["USUARIO"].index_information.return_value["extra"] = {"expireAfterSeconds": 0}
+        self.atlas["usuario"].index_information.return_value["extra"] = {"expireAfterSeconds": 0}
         with self.assertRaises(ValueError):
             verificar_indices(self.atlas)
 

@@ -5,7 +5,7 @@
 //
 // La base se toma de la variable de entorno WELLMART_DB (por omisión, "wellmart").
 //
-//   USUARIO  Un operador. Son los usuarios de la aplicación, no los de MongoDB:
+//   usuario  Un operador. Son los usuarios de la aplicación, no los de MongoDB:
 //            esos los crea 07-usuarios-y-roles.js.
 //
 // Este script no da de alta a nadie: MongoDB no calcula hashes BCrypt. De eso se
@@ -44,13 +44,17 @@ const validadorUsuario = {
   },
 };
 
-if (baseOperadores.getCollectionNames().includes("USUARIO")) {
-  baseOperadores.runCommand({ collMod: "USUARIO", validator: validadorUsuario, validationLevel: "strict", validationAction: "error" });
+const coleccionesOperadores = baseOperadores.getCollectionNames();
+if (coleccionesOperadores.includes("USUARIO")) {
+  throw new Error("Existe la colección anterior USUARIO. Migra los operadores antes de aprovisionar usuario. Consulta MODELO-OPERADORES-MONGODB.es.md.");
+}
+if (coleccionesOperadores.includes("usuario")) {
+  baseOperadores.runCommand({ collMod: "usuario", validator: validadorUsuario, validationLevel: "strict", validationAction: "error" });
 } else {
-  baseOperadores.createCollection("USUARIO", { validator: validadorUsuario, validationLevel: "strict", validationAction: "error" });
+  baseOperadores.createCollection("usuario", { validator: validadorUsuario, validationLevel: "strict", validationAction: "error" });
 }
 
-baseOperadores.USUARIO.createIndex({ username: 1 }, { name: "usuario_username", unique: true });
+baseOperadores.usuario.createIndex({ username: 1 }, { name: "usuario_username", unique: true });
 
 print("Base: " + NOMBRE_BASE_OPERADORES);
-print("Colección USUARIO lista, con " + baseOperadores.USUARIO.countDocuments({}) + " operadores.");
+print("Colección usuario lista, con " + baseOperadores.usuario.countDocuments({}) + " operadores.");

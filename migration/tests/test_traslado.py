@@ -21,7 +21,7 @@ def _permisos():
             "actions": ["find", "listIndexes", "listSearchIndexes"]
             + ([] if n in ("faq", "policy") else ["insert"]),
         }
-        for n in ("USUARIO", "session", "customer_memory", "session_event", "faq", "policy")
+        for n in ("usuario", "session", "customer_memory", "session_event", "faq", "policy")
     ]
 
 

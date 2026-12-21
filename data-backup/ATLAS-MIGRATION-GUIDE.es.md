@@ -53,11 +53,11 @@ Antes de ejecutar cualquier script, prepara el clúster cuidando estos puntos:
 
 | Usuario | Vigencia | Privilegios exactos (base `wellmart`) | Uso |
 |---|---|---|---|
-| **`wellmart_app`** | Permanente | Rol personalizado `wellmart_app`: `find` en `faq`, `policy`, `USUARIO`; `find`, `insert`, `update`, `remove` en `session`, `session_event`, `customer_memory`. | Aplicación Spring Boot (`MONGODB_ATLAS_URI`). No puede alterar políticas, FAQ, contraseñas de operadores, esquemas ni índices. |
-| **`wellmart_alta`** | Permanente | Rol personalizado `wellmart_alta`: `find`, `insert`, `update` **solo** en `USUARIO` (sin `remove`). | Exclusivamente el perfil `atlas,seed` para alta de operadores (`MONGODB_ATLAS_ALTA_URI`). Debe quedar vacía en operación normal. |
+| **`wellmart_app`** | Permanente | Rol personalizado `wellmart_app`: `find` en `faq`, `policy`, `usuario`; `find`, `insert`, `update`, `remove` en `session`, `session_event`, `customer_memory`. | Aplicación Spring Boot (`MONGODB_ATLAS_URI`). No puede alterar políticas, FAQ, contraseñas de operadores, esquemas ni índices. |
+| **`wellmart_alta`** | Permanente | Rol personalizado `wellmart_alta`: `find`, `insert`, `update` **solo** en `usuario` (sin `remove`). | Exclusivamente el perfil `atlas,seed` para alta de operadores (`MONGODB_ATLAS_ALTA_URI`). Debe quedar vacía en operación normal. |
 | **`wellmart_setup`** *(admin temporal)* | **Temporal — borrar al terminar** | `readWrite` + `dbAdmin` en `wellmart` (o `atlasAdmin` temporal si Atlas lo pide para crear índices Search). | Ejecutar scripts `01`, `04`, `08`, `mongorestore` y la limpieza `$unset`. **Nunca** ponerlo en el `.env` de la app. |
 | **`wellmart_pruebas`** *(opcional)* | Temporal | `readWrite` + `dbAdmin` restringidos **solo** a la base desechable `wellmart_prueba`. | Pruebas de humo opcionales (`03`, `06`, `09`). Sin acceso a `wellmart`. |
-| **`wellmart_migracion`** *(solo para `migration/traslado.py`)* | Temporal | `find`, `listIndexes`, `listSearchIndexes` en las 6 colecciones + `insert` solo en `USUARIO`, `session`, `session_event`, `customer_memory`. | No es necesario si sigues esta guía con el snapshot. Se elimina tras el corte. |
+| **`wellmart_migracion`** *(solo para `migration/traslado.py`)* | Temporal | `find`, `listIndexes`, `listSearchIndexes` en las 6 colecciones + `insert` solo en `usuario`, `session`, `session_event`, `customer_memory`. | No es necesario si sigues esta guía con el snapshot. Se elimina tras el corte. |
 
 ### Higiene de contraseñas
 
@@ -72,13 +72,13 @@ Antes de ejecutar cualquier script, prepara el clúster cuidando estos puntos:
 atlas customDbRoles create wellmart_app `
   --privilege FIND@wellmart.faq `
   --privilege FIND@wellmart.policy `
-  --privilege FIND@wellmart.USUARIO `
+  --privilege FIND@wellmart.usuario `
   --privilege FIND@wellmart.session --privilege INSERT@wellmart.session --privilege UPDATE@wellmart.session --privilege REMOVE@wellmart.session `
   --privilege FIND@wellmart.session_event --privilege INSERT@wellmart.session_event --privilege UPDATE@wellmart.session_event --privilege REMOVE@wellmart.session_event `
   --privilege FIND@wellmart.customer_memory --privilege INSERT@wellmart.customer_memory --privilege UPDATE@wellmart.customer_memory --privilege REMOVE@wellmart.customer_memory
 
 atlas customDbRoles create wellmart_alta `
-  --privilege FIND@wellmart.USUARIO --privilege INSERT@wellmart.USUARIO --privilege UPDATE@wellmart.USUARIO
+  --privilege FIND@wellmart.usuario --privilege INSERT@wellmart.usuario --privilege UPDATE@wellmart.usuario
 
 # 2. Crear los usuarios (inyecta las contraseñas desde tu gestor de secretos)
 atlas dbusers create --username wellmart_app   --role wellmart_app@admin   --password "<password-fuerte-app>"
@@ -90,10 +90,10 @@ atlas dbusers create --username wellmart_setup --role readWrite@wellmart --role 
 
 1. Ve a **Security → Database Access → Custom Roles → Add New Custom Role**:
    - Nombre: `wellmart_app`
-   - En la base `wellmart`: concede `find` en `faq`, `policy`, `USUARIO`; y `find`, `insert`, `update`, `remove` en `session`, `session_event`, `customer_memory`.
+   - En la base `wellmart`: concede `find` en `faq`, `policy`, `usuario`; y `find`, `insert`, `update`, `remove` en `session`, `session_event`, `customer_memory`.
 2. Repite para `wellmart_alta`:
    - Nombre: `wellmart_alta`
-   - En la base `wellmart`: concede `find`, `insert`, `update` únicamente en `USUARIO`.
+   - En la base `wellmart`: concede `find`, `insert`, `update` únicamente en `usuario`.
 3. Ve a **Database Access → Database Users → Add New Database User** (autenticación por contraseña):
    - Crea `wellmart_app` con el rol personalizado `wellmart_app`.
    - Crea `wellmart_alta` con el rol personalizado `wellmart_alta`.
@@ -145,7 +145,7 @@ docker compose run --rm --no-deps --entrypoint sh `
     mongorestore --uri="$SETUP_URI" \
       --gzip \
       --archive=/backup/mongodb-snapshot-2022612.archive.gz \
-      --nsInclude="wellmart.*" \
+      --nsInclude="wellmart.*" --nsFrom=wellmart.USUARIO --nsTo=wellmart.usuario \
       --noOptionsRestore \
       --noIndexRestore
   '
@@ -177,14 +177,14 @@ docker compose run --rm --no-deps --entrypoint sh `
   mongod -c '
     mongosh --quiet "$SETUP_URI" --eval "
       const w = db.getSiblingDB(\"wellmart\");
-      [\"faq\",\"policy\",\"session\",\"session_event\",\"customer_memory\",\"USUARIO\"].forEach(c => {
+      [\"faq\",\"policy\",\"session\",\"session_event\",\"customer_memory\",\"usuario\"].forEach(c => {
         print(c + \": \" + w.getCollection(c).countDocuments());
       });
     "
   '
 ```
 
-Conteos esperados: **`faq: 87`**, **`policy: 227`**, **`session: 6`**, **`session_event: 32`**, **`customer_memory: 2`**, **`USUARIO: 12`** (**`366` en total**).
+Conteos esperados: **`faq: 87`**, **`policy: 227`**, **`session: 6`**, **`session_event: 32`**, **`customer_memory: 2`**, **`usuario: 12`** (**`366` en total**).
 
 Luego abre **Atlas Console → Clusters → Search & Vector Search** y espera a que los **7 índices** estén en estado **`ACTIVE` / `READY` (`queryable: true`)** (suele tomar un par de minutos mientras Atlas calcula los embeddings `voyage-4` de `content` y `metadata.title`).
 
@@ -198,9 +198,9 @@ Remove-Item Env:SETUP_USER, Env:SETUP_PASS, Env:ATLAS_HOST -ErrorAction Silently
 Remove-Variable SETUP_URI -ErrorAction SilentlyContinue
 ```
 
-### Paso 6 — (Recomendado) Definir tus propias contraseñas de operador en `USUARIO`
+### Paso 6 — (Recomendado) Definir tus propias contraseñas de operador en `usuario`
 
-La colección `USUARIO` restaurada contiene 12 cuentas sintéticas de demostración y prueba (`maria.lopez`, `teresa.aguilar`, `raul.ceballos`, `ines.molinari` y 8 cuentas `prueba.it.*`) únicamente con hashes BCrypt. Para iniciar sesión con contraseñas conocidas por ti:
+La colección `usuario` restaurada contiene 12 cuentas sintéticas de demostración y prueba (`maria.lopez`, `teresa.aguilar`, `raul.ceballos`, `ines.molinari` y 8 cuentas `prueba.it.*`) únicamente con hashes BCrypt. Para iniciar sesión con contraseñas conocidas por ti:
 - Sigue el procedimiento `atlas,seed` de la [guía técnica](../docs/guia-tecnica.es.md#atlas-m10-desde-cero) usando **`wellmart_alta`** (`MONGODB_ATLAS_ALTA_URI`) y un JSON temporal ubicado **fuera** del repositorio.
 - Borra el JSON temporal y deja `MONGODB_ATLAS_ALTA_URI=` **vacía** en `.env` al terminar (`ValidacionAtlas` impide arrancar la app normal si tiene valor).
 
@@ -234,7 +234,7 @@ Abre `http://127.0.0.1:8081/login` e inicia sesión con tu cuenta de operador.
 - **Ojo con guion bajo vs. guion medio:** los scripts de `mongosh` (`01`, `04`) usan `WELLMART_VECTOR_MODE=atlas_autoembed` (**guion bajo**). Spring Boot (`application-atlas.yml`) usa `atlas-auto-embed` (**guiones medios**). No los mezcles.
 - **Umbrales ya calibrados para Atlas:** `application-atlas.yml` ya define los umbrales de `voyage-4` (`0,667` conocimiento, `0,70` historial, `0,68` memoria). No copies los umbrales locales de Community (`0,66` / `0,69` / `0,66`) hacia Atlas.
 - **Caducidad automática TTL en sesiones restauradas:** `session` y `session_event` tienen índice TTL de 30 días sobre `expires_at`, y `customer_memory` vence a los 12 meses. Como las conversaciones de ejemplo conservan la fecha del snapshot, el monitor TTL de Atlas las eliminará automáticamente pasados 30 días; es comportamiento esperado, no pérdida de datos.
-- **Sin índice Search en `session_event` ni en `USUARIO`:** es intencional por privacidad e higiene del modelo.
+- **Sin índice Search en `session_event` ni en `usuario`:** es intencional por privacidad e higiene del modelo.
 - **Respaldos y recuperación:** para un entorno académico, los respaldos continuos en la nube son opcionales. Si borras o pausas el clúster, conserva los archivos de `data-backup/` para reconstruirlo rápidamente en cualquier momento.
 
 ## 6. Solución rápida de problemas

@@ -33,19 +33,19 @@ class PreparacionTests(unittest.TestCase):
         antes = BSON.encode({"local": self.local, "atlas": self.atlas})
         altas = planificar(self.local, self.atlas, AHORA)
         self.assertEqual({k: len(v) for k, v in altas.items()}, {
-            "USUARIO": 1, "session": 1, "session_event": 2, "customer_memory": 1
+            "usuario": 1, "session": 1, "session_event": 2, "customer_memory": 1
         })
         self.assertEqual(BSON.encode({"local": self.local, "atlas": self.atlas}), antes)
         self.assertFalse(any(planificar(self.local, self.final, AHORA).values()))
 
     def test_solo_propone_faltantes_si_el_restante_coincide(self):
-        self.atlas["USUARIO"] = deepcopy(self.final["USUARIO"])
+        self.atlas["usuario"] = deepcopy(self.final["usuario"])
         altas = planificar(self.local, self.atlas, AHORA)
-        self.assertEqual(altas["USUARIO"], [])
+        self.assertEqual(altas["usuario"], [])
         self.assertEqual(len(altas["session_event"]), 2)
 
     def test_no_sobrescribe_discrepancias_de_usuario_o_conocimiento(self):
-        for nombre, campo in [("USUARIO", "username"), ("faq", "content"), ("policy", "content")]:
+        for nombre, campo in [("usuario", "username"), ("faq", "content"), ("policy", "content")]:
             with self.subTest(nombre=nombre):
                 atlas = deepcopy(self.final)
                 atlas[nombre][0][campo] = "valor divergente"
@@ -108,6 +108,6 @@ class PreparacionTests(unittest.TestCase):
             ensayar_altas(db, local=self.local, atlas=self.atlas)
         self.assertNotIn("privado", str(fallo.exception))
         sesion = db.client.start_session.return_value.__enter__.return_value
-        db["USUARIO"].insert_many.assert_called_once_with(self.local["USUARIO"], ordered=True, session=sesion)
+        db["usuario"].insert_many.assert_called_once_with(self.local["usuario"], ordered=True, session=sesion)
         db["session_event"].insert_many.assert_not_called()
         self.assertEqual(sesion.start_transaction.return_value.__exit__.call_args.args[0], OperationFailure)

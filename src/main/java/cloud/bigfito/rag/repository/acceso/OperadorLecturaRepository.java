@@ -6,7 +6,7 @@ import cloud.bigfito.rag.model.acceso.OperadorRegistrado;
 
 /**
  * Repositorio de solo lectura para consultar operadores autenticables en la colección
- * {@code USUARIO} con credenciales de aplicación ({@code wellmart_app}, RF-29).
+ * {@code usuario} con credenciales de aplicación ({@code wellmart_app}, RF-29).
  */
 public interface OperadorLecturaRepository {
 

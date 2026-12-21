@@ -21,7 +21,7 @@ El 14 de diciembre de 2026 se autorizó el corte de la opción B. La ventana de 
 |---|---:|---:|---:|
 | `faq` | 87 | 0 | 87 |
 | `policy` | 227 | 0 | 227 |
-| `USUARIO` | 0 | 12 | 12 |
+| `usuario` | 0 | 12 | 12 |
 | `session` | 0 | 6 | 6 |
 | `session_event` | 0 | 32 | 32 |
 | `customer_memory` | 0 | 2 | 2 |

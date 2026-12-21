@@ -125,7 +125,7 @@ class SeguridadRf09IT {
 
     @Test
     void wellmartAppSoloRecibeUnauthorizedEnEscriturasYBorrados() {
-        for (String coleccion : List.of("faq", "policy", "USUARIO")) {
+        for (String coleccion : List.of("faq", "policy", "usuario")) {
             MongoCollection<Document> objetivo = base.getCollection(coleccion);
             Document filtro = new Document("_id", "PRUEBA-RF09-ID-INEXISTENTE");
             Document invalido = new Document("_id", "PRUEBA-RF09-ID-INEXISTENTE").append("sinPermiso", true);
@@ -145,7 +145,7 @@ class SeguridadRf09IT {
         try (MongoClient alta = MongoClients.create(mongoAltaUri)) {
             MongoDatabase baseAlta = alta.getDatabase("wellmart");
             Document filtro = new Document("_id", "PRUEBA-RF09-ID-INEXISTENTE");
-            assertThatCode(() -> baseAlta.getCollection("USUARIO")
+            assertThatCode(() -> baseAlta.getCollection("usuario")
                     .updateOne(filtro, new Document("$set", new Document("displayName", "No se escribe"))))
                     .doesNotThrowAnyException();
         }
@@ -162,7 +162,7 @@ class SeguridadRf09IT {
 
     @Test
     void wellmartAppSoloLeeUsuarios() {
-        assertThatCode(() -> base.getCollection("USUARIO").find().limit(1).first()).doesNotThrowAnyException();
+        assertThatCode(() -> base.getCollection("usuario").find().limit(1).first()).doesNotThrowAnyException();
     }
 
     @Test

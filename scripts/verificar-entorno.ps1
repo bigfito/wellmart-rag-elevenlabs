@@ -118,7 +118,7 @@ print("FAQ=174 y policy=454.");
 Etapa -nombre "3B. MongoDB: validadores" {
     $resultado = Mongo @'
 const base = db.getSiblingDB("wellmart");
-for (const nombre of ["faq", "policy", "session", "session_event", "customer_memory", "USUARIO"]) {
+for (const nombre of ["faq", "policy", "session", "session_event", "customer_memory", "usuario"]) {
   const info = base.getCollectionInfos({ name: nombre })[0];
   if (!info || !info.options || !info.options.validator) throw new Error("Falta validador en " + nombre + ".");
 }
@@ -138,7 +138,7 @@ const normales = {
   session: ["session_caducidad", "session_cliente", "session_operador"],
   session_event: ["evento_orden", "evento_caducidad", "evento_compactacion"],
   customer_memory: ["memoria_caducidad", "memoria_dato_unico", "memoria_cliente"],
-  USUARIO: ["usuario_username"]
+  usuario: ["usuario_username"]
 };
 const faltantesNormales = [];
 Object.keys(normales).forEach(function(coleccion) {
@@ -216,7 +216,7 @@ Etapa -nombre "3G. MongoDB: prueba de humo 09" {
     $resultado = Nativo "Prueba 09" @("compose", "exec", "-T", "mongod", "sh", "-c", $comando)
     if ($resultado -notmatch "Todas las comprobaciones pasaron") { throw "La prueba 09 no pasó." }
     "09-prueba-operadores pasó en wellmart_prueba."
-} -correccion "Revisa el validador de USUARIO en la base desechable; no cambies la base wellmart."
+} -correccion "Revisa el validador de usuario en la base desechable; no cambies la base wellmart."
 
 Etapa -nombre "4A. PostgreSQL: esquema retail y vistas" {
     $resultado = Psql "SELECT count(*) FROM pg_views WHERE schemaname = 'retail' AND viewname IN ('v_cliente','v_orden_resumen','v_detalle_orden','v_pago','v_devolucion','v_precio_producto');"

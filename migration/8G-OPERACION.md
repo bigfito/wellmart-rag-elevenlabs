@@ -45,7 +45,7 @@ The lead must confirm the M10 host independently and restrict accounts to the in
 | Identity | Lifetime and scope |
 |---|---|
 | Local `wellmart_app` | Reads the source through a direct connection to the local `rs0` replica set. The tool leaves the source unchanged. |
-| `wellmart_migracion` on Atlas | Temporary, restricted to the M10. Requires exactly `find`, `listIndexes`, and `listSearchIndexes` on each of the six collections in `wellmart`, plus `insert` on `USUARIO`, `session`, `session_event`, and `customer_memory`. No updates, deletion, or administrative access. After verification or cancellation of the window, remove the user and verify that the role has no assignments before deleting it. |
+| `wellmart_migracion` on Atlas | Temporary, restricted to the M10. Requires exactly `find`, `listIndexes`, and `listSearchIndexes` on each of the six collections in `wellmart`, plus `insert` on `usuario`, `session`, `session_event`, and `customer_memory`. No updates, deletion, or administrative access. After verification or cancellation of the window, remove the user and verify that the role has no assignments before deleting it. |
 | `wellmart_app` on Atlas | Regular application with the [RF-09 role](MIGRATION-TO-ATLAS.md#34-security-least-privilege-roles-and-users-in-atlas-07-usuarios-y-rolesjs). It never receives the migration credential. |
 | `wellmart_alta` on Atlas | Separate registration of new operators with `atlas,seed`. Moving existing operators requires no registration step. |
 
@@ -56,7 +56,7 @@ The [MongoDB manual](https://www.mongodb.com/docs/manual/reference/operator/aggr
 All three modes accept `--indices-atlas-stdin`. For every run the operator must obtain a fresh reading from the authorized Atlas connector. In particular, query the M10 again after applying changes and before verification. The tool checks the content and age of the reading. JSON alone cannot establish who obtained it.
 
 1. Confirm the M10 in the project, match the connection’s cluster ID against the selected cluster, and extract the SRV DNS name. Record the UTC start time before querying indexes.
-2. On the same connection, query `collection_indexes` for every collection in `wellmart`. Retain the complete `searchIndexesCount` and `searchIndexes` fields, including empty lists for `USUARIO` and `session_event`.
+2. On the same connection, query `collection_indexes` for every collection in `wellmart`. Retain the complete `searchIndexesCount` and `searchIndexes` fields, including empty lists for `usuario` and `session_event`.
 3. Pass a single JSON object to the [selected operation](#command-interface) via standard input. Use `host` (DNS name without scheme), `database` (`wellmart`), `inicioUtc` (ISO 8601 with UTC zone), and `colecciones` (object keyed by collection name with the two fields above). Pass data in memory without credentials or intermediate files.
 4. At validation time the tool requires a matching host, all six collections, exact counts, and a reading at most five minutes old. It applies the same rules as the direct query to names, availability, types, model, and vectors. The migration account still verifies identity, privileges, TTL indexes, and content. The result identifies the source through `"indicesBusqueda": "conector-atlas"`.
 

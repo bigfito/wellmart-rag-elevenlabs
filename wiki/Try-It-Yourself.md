@@ -58,7 +58,7 @@ The repository ships with **ready-to-use database snapshots** in [`data-backup/`
 4. **Load the prebuilt MongoDB Community snapshot (366 documents), users, and 7 search indexes:**
    ```powershell
    docker compose cp data-backup/mongodb-snapshot-2022612.archive.gz mongod:/tmp/mdb.archive.gz
-   docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mdb.archive.gz --drop && rm -f /tmp/mdb.archive.gz'
+   docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mdb.archive.gz --nsFrom=wellmart.USUARIO --nsTo=wellmart.usuario --drop && rm -f /tmp/mdb.archive.gz'
 
    $env:WELLMART_APP_PASSWORD = "<same-password-as-in-MONGODB_URI>"
    $env:WELLMART_ALTA_PASSWORD = "<same-password-as-in-MONGODB_ALTA_URI>"

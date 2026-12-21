@@ -64,7 +64,7 @@ E1 y E4 son independientes. E2 empieza después de B2, y E3 empieza después de 
 
 ## Impacto conocido
 
-- **Privacidad.** El título se forma con los primeros 120 caracteres de la primera pregunta. La memoria es texto aprobado por el operador. `session_event` y `USUARIO` siguen sin vectorizarse (§2.4).
+- **Privacidad.** El título se forma con los primeros 120 caracteres de la primera pregunta. La memoria es texto aprobado por el operador. `session_event` y `usuario` siguen sin vectorizarse (§2.4).
 - **Retraso.** Una memoria recién aprobada o una conversación nueva no aparecen en la búsqueda semántica hasta que Atlas las indexa. La búsqueda por texto del historial las encuentra al instante.
 - **Dependencia.** Sin `embeddings`, el perfil `atlas` sigue funcionando. Un fallo de Voyage afecta a la vez al conocimiento, al historial y a la memoria.
 - **Costo desde B6.** Los índices nuevos vectorizan los textos existentes y los que `main` siga creando, aunque la rama aún no se haya fusionado.
@@ -145,7 +145,7 @@ Vectorizar `session_event`, cambiar el modelo `voyage-4` o modificar el perfil `
   | Índices nuevos | `session_autoembed_index` y `memory_autoembed_index` en `READY`, con `autoEmbed` de `voyage-4` y los filtros esperados |
   | Índices actuales | `session_text_index`, `session_vector_index` y `memory_vector_index` en `READY`, con la misma definición (vectores de 1024 dimensiones, coseno) |
   | Índices estándar | Los cuatro de `session` y los cuatro de `customer_memory`, sin cambios |
-  | Conteos | `faq` 87, `policy` 227, `USUARIO` 12, `session` 6, `session_event` 32 y `customer_memory` 2: los 366 documentos del corte. Los 6 títulos y las 2 memorias conservan su vector local |
+  | Conteos | `faq` 87, `policy` 227, `usuario` 12, `session` 6, `session_event` 32 y `customer_memory` 2: los 366 documentos del corte. Los 6 títulos y las 2 memorias conservan su vector local |
   | Búsqueda por significado | Los 6 títulos y las 2 memorias existentes aparecen en los índices nuevos. Una pregunta sobre envíos a domicilio, filtrada por cliente y vigencia, devuelve los tres títulos de envíos con puntajes de 0,78 a 0,79; los demás quedan bajo 0,72 |
 
   `main` sigue usando los índices actuales y no cambió. Desde este momento Atlas vectoriza los títulos y memorias que cree `main`. No se tomó un conteo justo antes de la aplicación; la comparación es contra el corte de 8H.
@@ -157,7 +157,7 @@ Vectorizar `session_event`, cambiar el modelo `voyage-4` o modificar el perfil `
   | Registro de la aplicación | Sin errores ni avisos. El turno recuperó 2 memorias con un puntaje superior al mínimo de 0,68 y respondió con 2 citas verificadas |
   | Conversación nueva | Tiene título y no tiene `title_embedding`. Las 6 anteriores conservan su vector |
   | Memoria nueva | Resumen guardado sin `memory_embedding`. Las 2 anteriores conservan su vector |
-  | Conteos | `session` 7, `session_event` 38 y `customer_memory` 3. `faq` 87, `policy` 227 y `USUARIO` 12, sin cambios |
+  | Conteos | `session` 7, `session_event` 38 y `customer_memory` 3. `faq` 87, `policy` 227 y `usuario` 12, sin cambios |
   | Búsqueda por significado, con el conector | La memoria nueva se recupera con un puntaje de 0,82. El título nuevo aparece en `session_autoembed_index` con 0,7216 para «reglas para mandar productos a casa» |
 
   **Sin cubrir en el recorrido.** El registro no muestra ninguna búsqueda en el historial desde la aplicación. La consulta equivalente se comprobó con el conector.
@@ -172,7 +172,7 @@ Vectorizar `session_event`, cambiar el modelo `voyage-4` o modificar el perfil `
   | Borrar `session_vector_index` y `memory_vector_index` | Borrados |
   | Quitar `title_embedding` de `session` | 6 documentos modificados; no queda ninguno con ese campo |
   | Quitar `memory_embedding` de `customer_memory` | 2 documentos modificados; no queda ninguno con ese campo |
-  | Conteos antes y después | Iguales: `faq` 87, `policy` 227, `USUARIO` 12, `session` 7, `session_event` 38 y `customer_memory` 3 |
+  | Conteos antes y después | Iguales: `faq` 87, `policy` 227, `usuario` 12, `session` 7, `session_event` 38 y `customer_memory` 3 |
   | Índices restantes | `session_text_index`, `session_autoembed_index` y `memory_autoembed_index` en `READY`; los índices estándar, sin cambios |
   | Búsqueda tras la retirada | Los títulos y las memorias del cliente 1 se recuperan con los mismos puntajes que antes |
 

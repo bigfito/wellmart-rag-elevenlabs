@@ -53,7 +53,7 @@ Each conversation has one document that identifies the operator handling it, the
 | `expires_at` | date and time | yes | 30 days after the last message. Updated on every turn |
 | `event_version` | long integer | yes | Increments with each write to the event log |
 | `last_seq` | long integer | yes | Last sequence number assigned to an event |
-| `metadata.principal_name` | string | yes | Operator who owns the conversation, identified by the `username` in `USUARIO` |
+| `metadata.principal_name` | string | yes | Operator who owns the conversation, identified by the `username` in `usuario` |
 | `metadata.customer_id` | long integer | no | Positive PostgreSQL `cliente_id`. Omitted for general inquiries. Always a `Long` in Java because the validator rejects 32-bit integers |
 | `metadata.title` | string | no | Beginning of the first question. Set once using `ponerTitulo` |
 | `title_embedding` | array of 1024 numbers | no | Title vector computed using the document prefix (RF-34) and stored with the title. In Atlas mode, the application neither computes nor stores it. Atlas embeds `metadata.title` |
@@ -326,7 +326,7 @@ The search applies the customer filter internally and enforces it again afterwar
 |---|---|---|
 | Conversation and its events | 30 days after the last message | TTL index on `expires_at` in both collections |
 | Customer memory | 12 months after last use | TTL index on `metadata.expires_at` |
-| A customer's memory | On authorized request (POL-PRIV-003) | [RF-33](../../docs/guia-tecnica.md#-deleting-a-customers-data) coordinates the transaction across session, session_event, and customer_memory. It verifies the receipt, indexes, and lock. It excludes operators in MongoDB's USUARIO collection and PostgreSQL business data, which is accessible only through 6 read-only SQL views. |
+| A customer's memory | On authorized request (POL-PRIV-003) | [RF-33](../../docs/guia-tecnica.md#-deleting-a-customers-data) coordinates the transaction across session, session_event, and customer_memory. It verifies the receipt, indexes, and lock. It excludes operators in MongoDB's usuario collection and PostgreSQL business data, which is accessible only through 6 read-only SQL views. |
 
 Each turn sets the same expiration date on the conversation and all its events. The two collections' TTL indexes operate independently. An event may remain on disk after its session is deleted until the next sweep.
 
@@ -373,7 +373,7 @@ Before running `06`, confirm that `WELLMART_PRUEBA_DB` points to a dedicated, di
 | [05-consultas-memoria.js](05-consultas-memoria.js) | Defines memory operations as functions without running them |
 | [06-prueba-memoria.js](06-prueba-memoria.js) | Runs all tests in the disposable `wellmart_prueba` database, then drops the database. Takes about a minute |
 | [07-usuarios-y-roles.js](07-usuarios-y-roles.js) | Creates least-privilege accounts for the application (`wellmart_app`), tests (`wellmart_pruebas`), and operator provisioning (`wellmart_alta`) |
-| [modelo-memoria.html](modelo-memoria.html) (Spanish) | Interactive diagram of all three collections and `USUARIO`. [Editable source](../../docs/diagramas/modelo-memoria.erd.json) |
+| [modelo-memoria.html](modelo-memoria.html) (Spanish) | Interactive diagram of all three collections and `usuario`. [Editable source](../../docs/diagramas/modelo-memoria.erd.json) |
 
 ```text
 mongosh "<uri>" 04-memoria-colecciones-e-indices.js
