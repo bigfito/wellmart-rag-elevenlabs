@@ -8,7 +8,7 @@ spring:
     default: atlas
   config:
     # Reutiliza las variables del .env del docker compose (misma carpeta raíz).
-    import: optional:file:.env[.properties]
+    import: optional:file:${WELLMART_ENV_FILE:.env}[.properties]
   datasource:
     url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:wellmart}
     # Rol de solo lectura del copiloto (data-models/postgresql-model/03-rol-solo-lectura.sql):
@@ -38,6 +38,25 @@ spring:
       type: none
 
 wellmart:
+  voz:
+    habilitado: ${WELLMART_VOZ_HABILITADO:true}
+    api-key: ${ELEVENLABS_APIKEY:}
+    webhook-secret: ${ELEVENLABS_WEBHOOK_SECRET:}
+    base-url: ${ELEVENLABS_BASE_URL:https://api.elevenlabs.io}
+    agent-id: ${ELEVENLABS_AGENT_ID:}
+    tiempo-maximo: 15s
+    tts:
+      modelo: ${ELEVENLABS_TTS_MODEL:eleven_flash_v2_5}
+      voice-id-es: ${ELEVENLABS_VOICE_ID_ES:}
+      voice-id-en: ${ELEVENLABS_VOICE_ID_EN:}
+      formato-salida: mp3_44100_128
+      pronunciation-dictionary-id-es: ${ELEVENLABS_DICT_ID_ES:}
+      pronunciation-dictionary-version-es: ${ELEVENLABS_DICT_VER_ES:}
+      pronunciation-dictionary-id-en: ${ELEVENLABS_DICT_ID_EN:}
+      pronunciation-dictionary-version-en: ${ELEVENLABS_DICT_VER_EN:}
+    scribe:
+      modelo: scribe_v3_live
+      estrategia-cierre: manual
   # Tiempos del driver de MongoDB. Spring Boot 4.2 no los ofrece junto a spring.mongodb.
   mongodb:
     seleccion-servidor: 3s
