@@ -1,0 +1,36 @@
+Wellmart
+Wellmart ROC
+Círculo Aura
+Bonos Aura
+Río Guía
+POL-DEVO
+POL-ENV
+POL-GAR
+POL-FID
+POL-PAGO
+POL-PRIV
+WM-
+SKU
+MXN
+COP
+CLP
+ARS
+PEN
+EUR
+USD
+FAQ
+ROC
+devoluciones
+envíos
+garantía
+fidelidad
+reembolso
+paquetería
+folio
+pedido
+producto
+preguntas frecuentes
+políticas
+escalamiento
+copiloto
+operador

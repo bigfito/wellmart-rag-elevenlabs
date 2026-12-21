@@ -47,7 +47,17 @@ public class MensajesCliente {
             login.faltaClave login.faltaUsuario login.mostrar login.ocultar login.verificando
             meta.categoria meta.idioma meta.mercado meta.origen meta.relevancia meta.seccion meta.tipo
             meta.verificacion meta.version meta.vigencia nav.politicas validar.correo validar.folio
-            validar.nombre validar.numero validar.telefono
+            validar.nombre validar.numero validar.telefono voz.agente.alertaEscalamiento
+            voz.agente.avisoCliente voz.agente.conectado voz.agente.conectando voz.agente.desconectado
+            voz.agente.detener voz.agente.error voz.agente.escuchando voz.agente.fuenteResaltada
+            voz.agente.hablando
+            voz.agente.iniciar voz.agente.noConfigurado voz.agente.productoMostrado
+            voz.agente.propuestaPendiente voz.agente.titulo voz.escuchar.conectando voz.escuchar.error
+            voz.escuchar.escribirEnSuLugar voz.escuchar.iniciar voz.escuchar.parcial
+            voz.escuchar.sinMicrofono voz.escuchar.terminarRevisar voz.escuchar.titulo voz.leer.cargando
+            voz.leer.completado voz.leer.detener voz.leer.error voz.leer.estadoInicial voz.leer.iniciar
+            voz.leer.irAFrase voz.leer.leyendo voz.leer.pausar voz.leer.reanudar voz.revisar.guia
+            voz.revisar.titulo
             """;
 
     private static final String ES = generar(Locale.forLanguageTag("es"));
