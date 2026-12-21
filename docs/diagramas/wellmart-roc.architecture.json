@@ -447,7 +447,7 @@
         160,
         70
       ],
-      "tag": "máx. 3 por turno",
+      "tag": "solo lectura",
       "sources": [
         {
           "path": "src/main/resources/application.yml",
