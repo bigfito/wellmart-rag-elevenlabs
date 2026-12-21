@@ -30,10 +30,10 @@ Sí: Docker Compose y Java 25 funcionan en Windows, macOS y Linux. Los comandos 
 
 **¿Dónde encuentro la documentación técnica completa?**
 
-- [Caso de estudio (ES-MX)](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/case-study.es.md)
-- [Guía técnica (ES-MX)](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/guia-tecnica.es.md)
-- [Snapshots y guía de migración a Atlas](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/data-backup/README.es.md)
-- [Decisiones de arquitectura (D1, D6, D7)](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/operacion-y-decisiones.es.md)
+- [Caso de estudio (ES-MX)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.es.md)
+- [Guía técnica (ES-MX)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.es.md)
+- [Snapshots y guía de migración a Atlas](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.es.md)
+- [Decisiones de arquitectura (D1, D6, D7)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/operacion-y-decisiones.es.md)
 
 **¿Este patrón se puede adaptar a una empresa real (salud, banca, retail, RH)?**
 

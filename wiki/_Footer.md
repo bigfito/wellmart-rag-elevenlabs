@@ -1,1 +1,1 @@
-Wellmart ROC · Academic portfolio project by Adolfo Orozco · [GitHub Repository](https://github.com/bigfito/rag-mongodb-atlas-11labs) · [Release v1.3.0](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0) · [English](Home.md) · [Español (México)](Inicio.md)
+Wellmart ROC · Academic portfolio project by Adolfo Orozco · [GitHub Repository](https://github.com/bigfito/wellmart-rag-elevenlabs) · [Release v1.3.0](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0) · [English](Home.md) · [Español (México)](Inicio.md)

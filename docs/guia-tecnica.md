@@ -2,7 +2,7 @@
 
 **English** · [Español (México)](guia-tecnica.es.md)
 
-[![CI](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml) [![Version v0.1.0](https://img.shields.io/badge/version-v0.1.0-294F72)](../pom.xml)
+[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Version v0.1.0](https://img.shields.io/badge/version-v0.1.0-294F72)](../pom.xml)
 
 [Project overview](../README.md) · [Contents](#-contents)
 

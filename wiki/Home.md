@@ -6,7 +6,7 @@
 
 > **Good to know up front:** Wellmart is a fictional company and every customer, order, and conversation in this project is **synthetic (made-up) test data**. This is an academic engineering portfolio project, not a live store.
 
-![Wellmart ROC showing a cited return policy next to its answer](https://raw.githubusercontent.com/bigfito/rag-mongodb-atlas-11labs/main/guided-demo/img/demo-01-plazo-politica.png)
+![Wellmart ROC showing a cited return policy next to its answer](https://raw.githubusercontent.com/bigfito/wellmart-rag-elevenlabs/main/guided-demo/img/demo-01-plazo-politica.png)
 
 ## Choose Your Path
 
@@ -26,4 +26,4 @@
 - **Core promise:** Helpful AI answers backed by real, verifiable sources—never guessing dates, prices, or policies.
 - **Tested results (synthetic data):** **30/30** questions passed (including **9/9** critical safety checks) and **0** outdated policy citations.
 - **Cost transparency:** Total AI usage for the final evaluation round was **$6.06 USD** (excluding cloud database hosting).
-- **Ready for deep dives:** Technical readers can jump straight to the [full Case Study](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/case-study.md) or [Technical Guide](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/guia-tecnica.md).
+- **Ready for deep dives:** Technical readers can jump straight to the [full Case Study](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) or [Technical Guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md).

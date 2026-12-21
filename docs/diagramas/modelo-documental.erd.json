@@ -12,7 +12,7 @@
       "legend.erd.uk": "Índice único"
     },
     "repository": {
-      "url": "https://github.com/bigfito/rag-mongodb-atlas-11labs.git",
+      "url": "https://github.com/bigfito/wellmart-rag-elevenlabs.git",
       "revision": "cb72a71e1555456612754f584df8e3b63e42d67b"
     }
   },

@@ -12,7 +12,7 @@ Imagina que Wellmart ROC es un **asistente de soporte cuidadoso que trabaja detr
 
 El modelo de IA (**Claude**) ayuda a leer la pregunta y redactar una respuesta clara, **pero nunca tiene las llaves de ninguna carpeta**.
 
-![Diagrama que muestra cómo una pregunta en Wellmart ROC recorre la app, las bases de datos, el modelo de IA y el verificador](https://raw.githubusercontent.com/bigfito/rag-mongodb-atlas-11labs/main/docs/img/arquitectura.png)
+![Diagrama que muestra cómo una pregunta en Wellmart ROC recorre la app, las bases de datos, el modelo de IA y el verificador](https://raw.githubusercontent.com/bigfito/wellmart-rag-elevenlabs/main/docs/img/arquitectura.png)
 
 ## Paso a paso: siguiendo una pregunta
 

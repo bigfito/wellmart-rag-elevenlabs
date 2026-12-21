@@ -10,7 +10,7 @@ Elige la opción que mejor se ajuste al tiempo que tengas disponible.
 
 Si solo quieres ver cómo se siente Wellmart ROC:
 
-1. Entra a [github.com/bigfito/rag-mongodb-atlas-11labs](https://github.com/bigfito/rag-mongodb-atlas-11labs), haz clic en **Code → Download ZIP** y descomprime la carpeta.
+1. Entra a [github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs), haz clic en **Code → Download ZIP** y descomprime la carpeta.
 2. Haz doble clic en `frontend-mockups/v2/index.html` para abrirlo en tu navegador.
 3. Explora cualquiera de las **23 pantallas de ejemplo** (acceso, conversación de Ana Solís, pedido `WM-0016`, políticas citadas, estados de actividad y pantallas de error).
 
@@ -20,7 +20,7 @@ Si solo quieres ver cómo se siente Wellmart ROC:
 
 ## Opción 2 · Levantar la aplicación real en tu computadora (Docker + datos precargados)
 
-El repositorio incluye **snapshots listos para usar** en [`data-backup/`](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/data-backup/README.es.md) para que arranques la aplicación real en local con PostgreSQL 18 y MongoDB Community Server — **sin necesitar una cuenta en la nube**.
+El repositorio incluye **snapshots listos para usar** en [`data-backup/`](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.es.md) para que arranques la aplicación real en local con PostgreSQL 18 y MongoDB Community Server — **sin necesitar una cuenta en la nube**.
 
 ### Qué necesitas
 - **Git** (o el archivo ZIP descargado)
@@ -98,6 +98,6 @@ docker compose stop
 ---
 
 ## Opción 3 · Conectar a tu propio clúster de MongoDB Atlas (en la nube)
-¿Prefieres probar la versión en la nube? Sigue nuestra guía paso a paso para principiantes: [ATLAS-MIGRATION-GUIDE.es.md](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/data-backup/ATLAS-MIGRATION-GUIDE.es.md).
+¿Prefieres probar la versión en la nube? Sigue nuestra guía paso a paso para principiantes: [ATLAS-MIGRATION-GUIDE.es.md](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/ATLAS-MIGRATION-GUIDE.es.md).
 
 Siguiente: [Preguntas frecuentes y glosario →](Preguntas-Frecuentes-y-Glosario.md)

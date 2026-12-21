@@ -7,7 +7,7 @@ Esta guía describe el workflow [`.github/workflows/ci.yml`](../.github/workflow
 El flujo se ejecuta automáticamente en `main` (6/6 trabajos en verde), tras la [validación histórica de la rama de prueba](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213). Las insignias de la portada y la guía técnica siguen a `main`:
 
 ```markdown
-[![CI](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/rag-mongodb-atlas-11labs/actions/workflows/ci.yml)
+[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml)
 ```
 
 El control de protección de `main` debe exigir el job `Resumen`. Ese job no vuelve a descargar el repositorio: recibe el resultado y los totales de cada job por sus salidas. Imprime la URL de la ejecución, `github.sha`, clases y pruebas Java, archivos y casos Node de Linux y de Windows, pruebas de cada grupo Python y documentos revisados. Falla si un job no termina en `success` o si cualquiera de esos nueve totales llega vacío, en cero o con un valor que no es un entero positivo. Los contratos PowerShell no aportan un total al resumen, porque su ausencia es legítima antes de P07. Cuando P07 está en el inventario, sus contratos son obligatorios y su fallo, ausencia o falta de recuento hace fallar el job Windows.

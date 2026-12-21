@@ -145,11 +145,11 @@ test("blob/main inexistente falla y un commit fijo comprueba la línea", () => {
   const fuera = pom.replace(/\n$/, "").split("\n").length + 5;
   const raiz = repositorio({
     "docs/Nota.md": [
-      `[falta](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/No.md)`,
-      `[linea](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/${historia.sha}/pom.xml#L1)`,
-      `[fuera](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/${historia.sha}/pom.xml#L${fuera})`,
-      `[ancla](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/${historia.sha}/pom.xml#no-existe-esta-ancla)`,
-      `[dir](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/${historia.sha}/src)`,
+      `[falta](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/No.md)`,
+      `[linea](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/${historia.sha}/pom.xml#L1)`,
+      `[fuera](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/${historia.sha}/pom.xml#L${fuera})`,
+      `[ancla](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/${historia.sha}/pom.xml#no-existe-esta-ancla)`,
+      `[dir](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/${historia.sha}/src)`,
     ].join("\n"),
   }, {}, historia);
   const texto = verificar(raiz).problemas.join("\n");
@@ -162,14 +162,14 @@ test("blob/main inexistente falla y un commit fijo comprueba la línea", () => {
 
 test("sin la historia local, un commit fijo es falta de evidencia y no un aprobado", () => {
   const { sha } = historiaPublica();
-  const raiz = repositorio({ "docs/Nota.md": `[x](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/${sha}/pom.xml#L1)\n` });
+  const raiz = repositorio({ "docs/Nota.md": `[x](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/${sha}/pom.xml#L1)\n` });
   assert.match(verificar(raiz).problemas.join("\n"), /sin evidencia local/);
 });
 
 test("un archivo mayor a 1 MB en blob/main se valida sin desbordar maxBuffer", () => {
   const raiz = repositorio({
     "docs/grande.html": `${"a".repeat(1200 * 1024)}\n`,
-    "wiki/Demo.md": "[diagrama](https://github.com/bigfito/rag-mongodb-atlas-11labs/blob/main/docs/grande.html)\n",
+    "wiki/Demo.md": "[diagrama](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/grande.html)\n",
   });
   execFileSync("git", ["-c", "user.name=CI", "-c", "user.email=ci@example.com", "commit", "-q", "-m", "grande"], { cwd: raiz });
   const resultado = verificar(raiz);
