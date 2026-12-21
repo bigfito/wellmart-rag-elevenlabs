@@ -1,18 +1,18 @@
-# RF-64 · Preparing the move to MongoDB Atlas
+# RF-64 · Preparación del traslado a MongoDB Atlas
 
-**English** · [Español (México)](8G-PREPARACION.es.md)
+**Español (México)** · [English (US)](8G-PREPARACION.en.md)
 
-**Rehearsal on December 14, 2026.** The [8H report](8H-VERIFICACION.md#cutover-results) documents the subsequent cutover.
+**Ensayo previo del 14 de diciembre de 2026.** El [informe de 8H](8H-VERIFICACION.md#resultado-del-corte) documenta el corte posterior.
 
-The project owner accepted the [8F rollback rehearsal](8F-REVERSION.md) and authorized preparation for 8G. The regular application kept its profile and connections throughout the trial. Access to the M10 was read-only. All trial writes went to a disposable local replica set.
+El responsable aprobó el cierre del [ensayo de reversión de 8F](8F-REVERSION.md) y autorizó preparar 8G. Durante el ensayo la aplicación habitual conservó su perfil y sus conexiones. El M10 se consultó en modo de lectura. Todo el ensayo de escritura se realizó en una réplica local desechable.
 
-The [8G operations guide](8G-OPERACION.md) documents the second rehearsal between independent replica sets and the pre-cutover checks. [8H acceptance](8H-VERIFICACION.md) followed the migration.
+La [guía operativa de 8G](8G-OPERACION.md) documenta el segundo ensayo entre réplicas independientes y los controles previos al corte. La [aceptación de 8H](8H-VERIFICACION.md) se completó tras la migración.
 
-The [subsequent read-only plan](OLA-8-AVANCE.md#read-only-plan-for-december-14-2026) identified 52 inserts. The table below describes the initial rehearsal.
+El [plan posterior de solo lectura](OLA-8-AVANCE.md#plan-de-solo-lectura-del-14-de-diciembre-de-2026) calculó 52 altas. La tabla siguiente corresponde al ensayo inicial.
 
-## Inventory and decision
+## Inventario y decisión
 
-| Collection | Local source | M10 before and after | Lab inserts | Lab result |
+| Colección | Origen local | M10 antes y después | Altas en el laboratorio | Resultado en el laboratorio |
 |---|---:|---:|---:|---:|
 | `faq` | 87 | 87 | 0 | 87 |
 | `policy` | 227 | 227 | 0 | 227 |
@@ -22,18 +22,18 @@ The [subsequent read-only plan](OLA-8-AVANCE.md#read-only-plan-for-december-14-2
 | `customer_memory` | 1 | 0 | 1 | 1 |
 | **Total** | **353** | **314** | **39** | **353** |
 
-The corpora matched after excluding only the manually computed knowledge vectors from the local source. The projected 39 operational records reflect this read and may change with activity and expiration. Cutover preparation will recalculate the differences.
+El corpus coincidió después de excluir únicamente los vectores manuales de conocimiento del origen local. Los 39 registros operativos son una previsión de esta lectura, sujeta a actividad y caducidad. Al preparar el corte se volverán a calcular las diferencias.
 
-Option B remains in effect. Atlas uses `voyage-4` and `autoEmbed` for FAQ and policy content. Title and memory embedding generation, PostgreSQL, and the application remain local.
+Se mantiene la opción B. Atlas usa `voyage-4` y `autoEmbed` para el contenido de FAQ y políticas. El cálculo de vectores de títulos y memoria, PostgreSQL y la aplicación permanecen en local.
 
-## Parallel work and checks
+## Trabajo en paralelo y controles
 
-| Owner | Verified result |
+| Responsable | Resultado comprobado |
 |---|---|
-| Workstream 1 · Inventory | [In-memory reads](inventario.py) of all six collections. Comparison detects changes in ID, BSON type, and content between reads. |
-| Workstream 2 · Configuration | [Spring Boot tests and guide](8G-CONFIGURACION.md). The first trial passed five new cases and 28 in the targeted suite. Operational preparation expanded the suite to 33. Only the separate registration process uses the registration account. |
-| Workstream 3 · Acceptance | [Independent comparison](aceptacion_traslado.py) by ID and BSON type. Preserves list order and allows differences in key order. Checks integrity, dates, relationships, and operational vectors. |
-| Coordination · Rehearsal | [Planning and transaction](preparacion_traslado.py) in `wellmart_prueba` on an isolated replica set. The rehearsal code rejects `wellmart`, remote servers, the regular port, and connections without a direct target. |
+| Frente 1 · Inventario | [Lecturas en memoria](inventario.py) de las seis colecciones. La comparación detecta cambios por identificador, tipo BSON y contenido entre lecturas. |
+| Frente 2 · Configuración | [Pruebas y guía de Spring Boot](8G-CONFIGURACION.md). En el primer ensayo pasaron cinco casos nuevos y 28 del conjunto dirigido. La preparación operativa amplió el conjunto a 33. La cuenta de alta solo corresponde al proceso separado de alta. |
+| Frente 3 · Aceptación | [Comparación independiente](aceptacion_traslado.py) por identificador y tipo BSON. Mantiene el orden de las listas y admite diferencias de orden de claves. Comprueba integridad, fechas, relaciones y vectores operativos. |
+| Coordinación · Ensayo | [Planificación y transacción](preparacion_traslado.py) en `wellmart_prueba` de una réplica aislada. El código de ensayo rechaza `wellmart`, servidores remotos, el puerto habitual y conexiones sin destino directo. |
 
 ```mermaid
 flowchart LR
@@ -45,19 +45,19 @@ flowchart LR
     F --> G[Verificar integridad]
 ```
 
-## Rehearsal scope
+## Alcance del ensayo
 
-1. The team verified that the local source was stopped, mounted its directory read-only, and started an authenticated in-memory copy without external networking. Source file sizes and modification times stayed unchanged. The team extracted six BSON streams with `mongodump` and checked validity in UTC.
-2. The team counted all six Atlas collections. Two ordered reads of the knowledge corpus through the connector matched. A type-aware comparison confirmed equivalence with local knowledge under option B.
-3. The original rehearsal used two temporary encrypted files and removed them afterward. Version 0.57 eliminated this step and its custody requirement.
-4. The team reproduced the pilot state in a disposable replica set with in-memory storage, validators, and standard indexes. A transaction inserted only new operational records. Checks ran inside the transaction and after it completed.
-5. Repeating the inventory yielded zero inserts and left every document unchanged. The team removed the test containers, networks, and volumes. The final M10 inventory remained at 314 documents.
+1. Se comprobó que el origen local estaba detenido. Se montó su directorio en modo de solo lectura y se inició una copia en memoria, sin red externa, con autenticación. Los tamaños y fechas de modificación del origen se conservaron. Se extrajeron seis flujos BSON con `mongodump` y se validó la vigencia en UTC.
+2. Se contaron las seis colecciones en Atlas. Dos lecturas ordenadas del conocimiento por el conector coincidieron. La comparación por tipos confirmó su equivalencia con el conocimiento local bajo la opción B.
+3. El ensayo original usó dos archivos cifrados temporales, eliminados al terminar. La versión 0.57 retiró este paso y su requisito de custodia.
+4. Se reprodujo el estado del piloto en una réplica desechable con almacenamiento en memoria, validadores e índices convencionales. Se insertaron únicamente las altas operativas en una transacción y se verificaron los resultados dentro y después de ella.
+5. Al repetir el inventario se calcularon cero altas y no cambió ningún documento. Se retiraron los contenedores, redes y volúmenes de ensayo. El inventario final del M10 se mantuvo en 314 documentos.
 
-Reading files, planning, running the transaction, and checking acceptance locally took **303 ms** in one run. This excludes provisioning, capture, network traffic to the M10, application checks, and restoration of the previous environment. That measurement cannot establish the required maintenance window.
+La operación local de lectura de los archivos, planificación, transacción y aceptación tardó **303 ms** en una ejecución. Excluye el aprovisionamiento, la captura, la red hacia el M10, las comprobaciones de la aplicación y el regreso al entorno anterior. No permite fijar la duración de la ventana de mantenimiento.
 
-## Reproducing the rehearsal
+## Reproducción
 
-From the project root, use Python 3.13 and a separate virtual environment. If the 8F environment already exists, skip the first command and update its dependencies.
+En la raíz del proyecto, usar Python 3.13 y un entorno virtual independiente. Si ya existe el entorno de 8F, omitir la primera orden y actualizar sus dependencias.
 
 ```powershell
 uv venv --python 3.13 target/venv8f
@@ -65,9 +65,9 @@ uv pip install --python target/venv8f/Scripts/python.exe -r migration/requiremen
 target/venv8f/Scripts/python.exe -B -m unittest discover -s migration/tests
 ```
 
-The migration suite passed **97/97** tests, including the 30 from 8F. The original [operational preparation](8G-OPERACION.md) rehearsal also passed **1094/1094** Java tests in 92 classes, **58/58** JavaScript tests, and **11/11** Python loading tests. The 33 targeted configuration tests are part of the Java regression suite.
+La suite de migración pasó **97/97** pruebas de migración, incluidas las 30 de 8F. En el ensayo original de la [preparación operativa](8G-OPERACION.md) pasaron también **1094/1094** pruebas Java en 92 clases, **58/58** pruebas JavaScript y **11/11** de carga en Python. Las 33 pruebas dirigidas de configuración forman parte de la regresión Java.
 
-To repeat integration testing, prepare a disposable local `rs0` replica set with a direct connection to `127.0.0.1`, an alternate port, and timezone-aware UTC dates. In `wellmart_prueba` create the six collections with the option B validators and load the pilot’s initial state. Use an isolated lab with no other writers. The function accepts the test database and two in-memory inventories, each containing a list of documents per collection.
+Para repetir la integración, preparar una réplica local desechable `rs0` con conexión directa a `127.0.0.1`, puerto alternativo y fechas UTC conscientes. En `wellmart_prueba` crear las seis colecciones con los validadores de la opción B y cargar el estado inicial del piloto. Usar un laboratorio aislado sin otros escritores. La función recibe la base de ensayo y dos inventarios en memoria, cada uno con una lista de documentos por colección.
 
 ```python
 from migration.preparacion_traslado import ensayar_altas
@@ -75,16 +75,16 @@ from migration.preparacion_traslado import ensayar_altas
 ensayar_altas(laboratorio, local=datos_locales, atlas=datos_piloto)
 ```
 
-## Pre-cutover checks
+## Controles previos al corte
 
-- [x] The owner authorized a 45-minute maintenance window. The team rechecked the data before cutover.
-- [x] Verify the M10, all three identities, and their effective permissions. The team confirmed cluster restrictions and separation of duties.
-- [x] Run read-only planning with the search index definitions supplied by the connector.
-- [x] Extend [connector reads](8G-OPERACION.md#search-indexes-through-the-connector) to `aplicar` and `verificar` without changing permissions. Both modes ran in isolated replica sets.
-- [x] Review the effective [configuration](8G-CONFIGURACION.md) with the selected accounts. Keep administrative credentials out of Spring Boot. Configuration tests use fictitious targets.
-- [x] The owner authorized the RF-41 budget for [8H](8H-VERIFICACION.md#rf-41-after-cutover). No Claude calls ran in 8G.
-- [x] The owner expressly authorized cutover. The [local rehearsal](preparacion_traslado.py) remains restricted to the lab. The [operations tool](traslado.py) was tested on isolated replica sets and only calculates inserts by default.
+- [x] Se autorizó una ventana de mantenimiento de 45 minutos y se repitió la comprobación de los datos antes del corte.
+- [x] Verificar el M10, las tres identidades y sus permisos efectivos. Se comprobó su restricción al clúster y la separación de funciones.
+- [x] Ejecutar la planificación de solo lectura con los índices de búsqueda suministrados por el conector.
+- [x] Extender la [lectura del conector](8G-OPERACION.md#índices-de-búsqueda-con-el-conector) a `aplicar` y `verificar` sin cambiar permisos. Los dos modos se ensayaron en réplicas aisladas.
+- [x] Revisar los valores efectivos de [configuración](8G-CONFIGURACION.md) con las cuentas elegidas. No introducir credenciales de administración en Spring Boot. Las pruebas de configuración usan destinos ficticios.
+- [x] Se autorizó el presupuesto de RF-41 para [8H](8H-VERIFICACION.md#rf-41-después-del-corte). No se usó Claude en 8G.
+- [x] Se obtuvo autorización expresa para el corte. El [ensayo local](preparacion_traslado.py) sigue restringido al laboratorio. La [herramienta de operación](traslado.py) se probó en réplicas aisladas y solo calcula altas por omisión.
 
-Only after authorization should you suspend writes at both ends and repeat planning with current data. Stop before changing the target if you find content discrepancies, deletions, expired data, or unresolved identities. Never delete or replace M10 records automatically.
+Solo después de la autorización se suspenden las escrituras en ambos extremos y se repite el plan con los datos actuales. Ante diferencias de contenido, bajas, datos caducados o identidades sin conciliar, detenerse antes de modificar el destino. No borrar ni sustituir registros del M10 automáticamente.
 
-The [cutover and rollback procedure](MIGRATION-TO-ATLAS.md#5-rollback-to-the-local-environment-without-losing-changes) keeps the local source available. RF-64 closure requires checking all six collections, seven search indexes, access, the interface, and acceptance tests on an isolated copy of the migrated state.
+El [procedimiento de corte y reversión](MIGRATION-TO-ATLAS.md#5-estrategia-de-reversión-al-entorno-local-sin-pérdida-de-cambios) mantiene el origen local disponible. Para cerrar RF-64 se requiere comprobar las seis colecciones, los siete índices de búsqueda, los accesos, la interfaz y las pruebas de aceptación sobre una copia aislada del estado migrado.

@@ -1,16 +1,16 @@
-# Wellmart ROC · Frontend mockups
+# Wellmart ROC · Maquetas del frontend
 
-**English** · [Español (México)](README.es.md)
+**Español (México)** · [English (US)](README.en.md)
 
-This directory organizes the static frontend mockups by version so visual design can evolve cleanly without breaking historical references.
+Este directorio organiza las maquetas estáticas del frontend por versión para que el diseño gráfico evolucione de forma ordenada sin perder trazabilidad.
 
-| Version | Status | Catalog | Notes |
+| Versión | Estado | Catálogo | Notas |
 |---|---|---|---|
-| [v2](v2/README.md) | Current (integrated) | [v2/index.html](v2/index.html) | All 23 operational views with the active visual direction already integrated into `src/main/resources/`, plus a future voice concept without backend |
+| [v2](v2/README.md) | Vigente (integrada) | [v2/index.html](v2/index.html) | Las 23 vistas operativas con la dirección visual vigente ya integradas en `src/main/resources/`, más un concepto futuro de voz sin backend |
 
-*(The historical `v1` series was removed from the active tree after completing the migration to `v2` and remains preserved in Git history.)*
+*(La serie histórica `v1` fue retirada del árbol activo tras completar la migración a `v2` y se conserva en el historial de Git.)*
 
-To export a browsable snapshot of the 23 current production views into `target/mockups-v2/` (without overwriting `v2`):
+Para exportar una copia navegable de las 23 vistas productivas actuales hacia `target/mockups-v2/` (sin sobreescribir `v2`):
 
 ```powershell
 .\mvnw.cmd -q -Pexportar-mockups test-compile exec:java

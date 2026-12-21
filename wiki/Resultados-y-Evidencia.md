@@ -1,4 +1,4 @@
-[English](Results-and-Evidence.md) · **Español (México)**
+**Español (México)** · [English (US)](Results-and-Evidence.md)
 
 # Resultados y evidencia
 
@@ -15,7 +15,7 @@
 | PostgreSQL | **56/56** reglas de integridad cumplidas, 0 violaciones |
 | Navegador real · M1–M9 | **257** casos en `--sin-llm` o **278** en `--completo` |
 
-La [suite de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.es.md) cubre acceso, identificación, pedidos, preguntas frecuentes, políticas, historial, conversación, idioma y voz. Ambos planes comparten casos. Las pruebas en vivo usaron Claude Opus 5.5 para la conversación (M7) y los turnos bilingües (M8). M8 aprobó **21/21** sin modelo y **26/26** en modo completo. M9 cubre la sesión de ElevenAgents, el flujo Escuchar / Revisar / Leer la respuesta y los contratos de `/api/elevenlabs`. El M9 sin conexión usa simuladores locales y **0 créditos**. El humo en vivo es opcional, requiere autorización aparte y queda fuera del camino predeterminado `--sin-llm`. El texto de la suite está en `e2e-agent/suites/M9-voz-elevenlabs.md`.
+La [suite de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) cubre acceso, identificación, pedidos, preguntas frecuentes, políticas, historial, conversación, idioma y voz. Ambos planes comparten casos. Las pruebas en vivo usaron Claude Opus 5.5 para la conversación (M7) y los turnos bilingües (M8). M8 aprobó **21/21** sin modelo y **26/26** en modo completo. M9 cubre la sesión de ElevenAgents, el flujo Escuchar / Revisar / Leer la respuesta y los contratos de `/api/elevenlabs`. El M9 sin conexión usa simuladores locales y **0 créditos**. El humo en vivo es opcional, requiere autorización aparte y queda fuera del camino predeterminado `--sin-llm`. El texto de la suite está en `e2e-agent/suites/M9-voz-elevenlabs.md`.
 
 **Entorno de pruebas.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) y PostgreSQL 18.7. MongoDB Atlas M10 ejecuta MongoDB 8.0 con `voyage-4` mediante `autoEmbed` en `cluster-gcp-mx.dehxap.mongodb.net`. El laboratorio local usa Community 9.0.8, `mongot` 1.79.1 y `voyage-4-nano`. La voz usa ElevenLabs con el modelo `eleven_flash_v2_5`.
 
@@ -34,6 +34,6 @@ La [suite de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/
 
 **¿Por qué se volvió a evaluar Q02?** El evaluador emitió siete veredictos para seis frases. Un único rejuicio de las respuestas guardadas confirmó el respaldo de las seis frases. El copiloto no generó respuestas nuevas.
 
-Consulta los métodos y límites en el [caso de estudio](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.es.md) y la [matriz de 68 requerimientos](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.es.md). Un despliegue real aún requeriría opiniones de operadores, evaluación independiente y seguimiento de latencia y costos.
+Consulta los métodos y límites en el [caso de estudio](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) y la [matriz de 68 requerimientos](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md). Un despliegue real aún requeriría opiniones de operadores, evaluación independiente y seguimiento de latencia y costos.
 
 [Siguiente · Pruébalo tú mismo →](Pruebalo-Tu-Mismo.md)

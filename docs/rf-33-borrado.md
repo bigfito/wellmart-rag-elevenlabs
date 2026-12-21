@@ -1,332 +1,330 @@
-# RF-33 · Delete the data the copilot stores about a customer
+# RF-33 · Eliminar lo que el copiloto guarda de un cliente
 
-**English** · [Español (México)](rf-33-borrado.es.md)
+**Español (México)** · [English (US)](rf-33-borrado.en.md)
 
-The right to deletion (POL-PRIV-003) applies to all three MongoDB memory collections, `customer_memory`, `session`, and `session_event`. An operator runs [`scripts/eliminar-datos-cliente.ps1`](../scripts/eliminar-datos-cliente.ps1). The copilot has no tool that invokes it. A test scans `src/main` and fails if any `@Tool` method or server code can reach the deletion logic.
+Derecho de eliminación (POL-PRIV-003) sobre las tres colecciones de memoria de MongoDB: `customer_memory`, `session` y `session_event`. Lo ejecuta un operador con [`scripts/eliminar-datos-cliente.ps1`](../scripts/eliminar-datos-cliente.ps1). El copiloto no tiene ninguna herramienta que lo invoque: una prueba recorre `src/main` y falla si alguna herramienta `@Tool` o código del servidor llega a la eliminación.
 
-| Component | Role |
+| Pieza | Papel |
 |---|---|
-| [`eliminar-datos-cliente.ps1`](../scripts/eliminar-datos-cliente.ps1) | Validates the request and target, coordinates the phases, maintains the receipt, and maps the result to an exit code |
-| [`10-eliminar-datos-cliente.js`](../data-models/mongodb-model/10-eliminar-datos-cliente.js) | Checks the target, identity, and scope. Supports `conteo`, `bloqueo`, `captura`, `eliminacion`, `verificacion`, and `liberacion` modes |
-| [`05-consultas-memoria.js`](../data-models/mongodb-model/05-consultas-memoria.js) | Implements the per-customer lock, the write fence, and `eliminarDatosDeCliente`, which handles the transaction, ownership checks, and retries |
-| [`ExclusionBorradoCliente.java`](../src/main/java/cloud/bigfito/rag/repository/memoria/ExclusionBorradoCliente.java) | Implements the same fence for application writers |
+| [`eliminar-datos-cliente.ps1`](../scripts/eliminar-datos-cliente.ps1) | Valida la petición y el destino, dirige las fases, mantiene el comprobante y traduce el resultado a un código de salida |
+| [`10-eliminar-datos-cliente.js`](../data-models/mongodb-model/10-eliminar-datos-cliente.js) | Comprueba destino, identidad y alcance. Modos `conteo`, `bloqueo`, `captura`, `eliminacion`, `verificacion` y `liberacion` |
+| [`05-consultas-memoria.js`](../data-models/mongodb-model/05-consultas-memoria.js) | Cerrojo por cliente, valla de los escritores y `eliminarDatosDeCliente`: la transacción, la titularidad y los reintentos |
+| [`ExclusionBorradoCliente.java`](../src/main/java/cloud/bigfito/rag/repository/memoria/ExclusionBorradoCliente.java) | La misma valla en los escritores de la aplicación |
 
-## Usage
+## Uso
 
-Without `-Confirmar`, the script only counts documents. The count includes expired documents that TTL has yet to remove. The output also reports the lock status.
+Sin `-Confirmar` solo cuenta. El conteo incluye lo caducado que el TTL aún no retiró y el estado del cerrojo.
 
 ```powershell
 .\scripts\eliminar-datos-cliente.ps1 -ClienteId 7
 .\scripts\eliminar-datos-cliente.ps1 -ClienteId 7 -Confirmar 7 -Identidad wellmart_app
 ```
 
-**Changes to local invocation.** Until D0, `-ClienteId 7 -Confirmar 7` deleted data as the lab administrator. Deletion now always requires `-Identidad` with a restricted account. The launcher prompts for the password without echoing it or reads it from standard input. In the lab, that account is `wellmart_app`, which already has the necessary permissions ([07-usuarios-y-roles.js](../data-models/mongodb-model/07-usuarios-y-roles.js)). The old command exits with code 1 without changing anything. Counting still works as before.
+**Transición de la invocación local.** Hasta D0, `-ClienteId 7 -Confirmar 7` borraba como administrador del laboratorio. Ahora borrar exige siempre `-Identidad` con una cuenta restringida, y el lanzador pide su contraseña sin eco o la lee de la entrada estándar. En el laboratorio esa cuenta es `wellmart_app`, que ya tiene los permisos necesarios ([07-usuarios-y-roles.js](../data-models/mongodb-model/07-usuarios-y-roles.js)). El comando anterior termina con código 1 sin tocar nada. El conteo sigue funcionando como antes.
 
-| Target | Parameters | Label for `-ConfirmarDestino` |
+| Destino | Parámetros | Etiqueta para `-ConfirmarDestino` |
 |---|---|---|
-| Lab Compose `mongod` service | None | `local-compose/<base>`, optional for `wellmart` |
-| Explicit container | `-Contenedor <nombre> -Base wellmart_<sufijo>` | `local-contenedor:<nombre>/<base>` |
+| Servicio `mongod` del Compose del laboratorio | ninguno | `local-compose/<base>`; no se pide con `wellmart` |
+| Contenedor explícito | `-Contenedor <nombre> -Base wellmart_<sufijo>` | `local-contenedor:<nombre>/<base>` |
 | Atlas | `-Perfil atlas -HostAtlas <cluster>.mongodb.net -Identidad <usuario> -Base <base>` | `atlas:<host>/<base>` |
 
-- **Target confirmation.** To delete data or release a lock on any target other than the default, supply the exact label in `-ConfirmarDestino`. An explicit confirmation that does not match is always rejected, even for the default target. The Compose service and a container named `compose` have distinct labels.
-- **Atlas.** The launcher prompts for the `mongodb+srv` URI without echoing it or reads it from standard input.
-- **Secrets.** The URI and password never appear in arguments, output, or the receipt. They pass only through an environment variable inherited by the Docker process and are cleared when it exits.
+- **Confirmación del destino.** Al borrar o liberar fuera del destino predeterminado, `-ConfirmarDestino` debe repetir la etiqueta exacta. Una confirmación explícita que no coincide se rechaza siempre, incluso con el destino predeterminado. El Compose y un contenedor llamado `compose` tienen etiquetas distintas.
+- **Atlas.** La URI `mongodb+srv` se pide sin eco o se lee de la entrada estándar.
+- **Secretos.** La URI y la contraseña nunca van en argumentos, en la salida ni en el comprobante. Solo viajan como variable de entorno heredada por el proceso de Docker, que las retira al terminar.
 
-### Exit codes
+### Salidas
 
-| Code | Meaning | Action |
+| Código | Significado | Qué hacer |
 |---:|---|---|
-| 0 | Count completed, deletion verified and lock released, verification successful, or lock released successfully | Keep the receipt for as long as the request requires, then delete it |
-| 1 | Request, target, identity, or receipt rejected. No writes occurred | Correct the request |
-| 2 | No commit occurred (`no_confirmado`, `concurrencia`, `propiedad_ajena`, `propiedad_incierta`, `bloqueado_por_otra`, or `colision_coordinacion`). Nothing was deleted, and the operation released its own lock if it acquired one | Resolve the cause and retry with a new operation |
-| 3 | Deletion committed, with verification or lock release pending. **The lock remains in place** | **Do not repeat the deletion.** Run `-SoloVerificar`, then `-LiberarBloqueo` once verification succeeds |
-| 4 | Commit outcome unknown because the response was missing, belonged to another operation, or was inconsistent after deletion began. **The lock remains in place** | **Do not repeat the deletion.** Run `-SoloVerificar` first |
+| 0 | Conteo, eliminación verificada con el cerrojo liberado, verificación correcta o liberación correcta | Conservar el comprobante mientras lo exija la solicitud y después borrarlo |
+| 1 | Petición, destino, identidad o comprobante rechazados. No se escribió nada | Corregir la petición |
+| 2 | No se confirmó: `no_confirmado`, `concurrencia`, `propiedad_ajena`, `propiedad_incierta`, `bloqueado_por_otra` o `colision_coordinacion`. No se borró nada y el cerrojo propio, si se tomó, se liberó | Resolver la causa y repetir con una operación nueva |
+| 3 | Borrado confirmado con la verificación o la liberación pendientes. **El cerrojo se mantiene** | **No repetir el borrado.** `-SoloVerificar` y, cuando quede verificado, `-LiberarBloqueo` |
+| 4 | Se desconoce si se confirmó la transacción: respuesta ausente, ajena o contradictoria tras empezar a borrar. **El cerrojo se mantiene** | **No repetir el borrado.** `-SoloVerificar` primero |
 
-A blind retry cannot delete the same data twice. The previous operation owns the retained lock, so a new `-Confirmar` ends with `bloqueado_por_otra` (code 2) before capture.
+Un reintento ciego no puede borrar dos veces. El cerrojo retenido pertenece a la operación anterior, así que un nuevo `-Confirmar` termina en `bloqueado_por_otra` (código 2) antes de capturar.
 
-## Pre-write checks
+## Barreras antes de escribir
 
-- **Customer.** A positive 64-bit integer with no spaces. The confirmation must repeat the same number.
-- **Profile and database.** `-Perfil` accepts only `local` or `atlas`. The database must be `wellmart` or `wellmart_<sufijo>`.
-- **Ambiguous targets.** The launcher rejects the following combinations and configurations.
-  - An Atlas host or URI in the local profile, or `-Contenedor` in Atlas.
-  - A URI with a scheme other than `mongodb+srv`, a different host or database, or any of `directConnection`, `tls=false`, or `tlsAllowInvalid*`.
-  - Nodes outside `*.mongodb.net` in Atlas, or nodes in that domain in the local profile.
-  - A target without a replica set.
-- **Container and data model.** An explicitly specified container must be running and use `mongodb/mongodb-community-server`. The database must contain all three collections in the model.
-- **Restricted identity.** Both profiles require an identity for `bloqueo`, `captura`, `eliminacion`, and `liberacion`. Atlas requires one in every mode. The authenticated identity must match exactly. Its effective privileges, obtained from `connectionStatus` with `showPrivileges`, must satisfy two conditions.
-  - Write access (`insert`, `update`, `remove`) is limited to the three memory collections in the target database. Read access to other specific collections is allowed.
-  - The launcher rejects cluster or `anyResource` privileges, wildcard access to any database or collection, writes to another collection or database, database-wide write or administrative access, and collection administration privileges.
+- **Cliente.** Entero positivo de 64 bits, sin espacios. La confirmación repite el mismo número.
+- **Perfil y base.** `-Perfil` admite solo `local` o `atlas`. La base, solo `wellmart` o `wellmart_<sufijo>`.
+- **Destinos ambiguos.** Se rechazan:
+  - un host de Atlas o una URI en el perfil local, y `-Contenedor` en Atlas;
+  - una URI que no sea `mongodb+srv`, que apunte a otro host u otra base, o con `directConnection`, `tls=false` o `tlsAllowInvalid*`;
+  - nodos que no sean `*.mongodb.net` en Atlas, o que lo sean en local;
+  - un destino sin replica set.
+- **Contenedor y modelo.** Un contenedor explícito debe estar en ejecución y ser `mongodb/mongodb-community-server`. La base debe contener las tres colecciones del modelo.
+- **Identidad restringida.** `bloqueo`, `captura`, `eliminacion` y `liberacion` exigen la identidad en ambos perfiles; en Atlas, siempre. La identidad autenticada debe coincidir exactamente. Su alcance efectivo, tomado de `connectionStatus` con `showPrivileges`, cumple dos condiciones:
+  - Solo puede escribir (`insert`, `update`, `remove`) en las tres colecciones de memoria de la base de destino. Puede leer en otras colecciones concretas.
+  - Se rechazan los privilegios de clúster o `anyResource`, sobre cualquier base o colección (comodines), la escritura en otra colección u otra base, la escritura o administración de toda una base y la administración de colecciones.
 
-  The identity must also have the privileges required for each mode. If the launcher cannot read the privileges, it rejects the identity. No new operational privileges are necessary. `wellmart_app` already meets the requirements.
-- **Output.** One line with counts and statuses, free of titles, content, URIs, and credentials. Only capture returns identifiers, and only to the launcher.
+  Debe tener además lo necesario para cada modo. Si los privilegios no se pueden leer, se rechaza. No se requieren privilegios operativos adicionales: `wellmart_app` ya cumple.
+- **Salida.** Una sola línea con conteos y estados, sin títulos, contenidos, URI ni credenciales. Solo la captura devuelve identificadores, y solo al lanzador.
 
-## Preventing concurrent writes
+## Exclusión de escrituras concurrentes
 
-**Per-customer lock.** The lock is a `session_event` document whose `_id` and `session_id` both equal `rf33-cerrojo-<cliente>`. Its type is `RF33_CERROJO`, and it expires in the year 9999, so TTL never removes it. It satisfies the current validator. Application reads never return it because they all filter by the `session_id` of an actual conversation or by `MESSAGE` events containing text. The `bloqueo` mode acquires it **before** capture. Only `liberacion` for the same operation (UUID) removes it.
+**Cerrojo por cliente.** Es un documento de `session_event` con `_id` y `session_id` `rf33-cerrojo-<cliente>`, tipo `RF33_CERROJO` y caducidad en el año 9999, así que el TTL nunca lo retira. Cumple el validador actual y ninguna lectura de la aplicación lo devuelve: todas filtran por el `session_id` de una conversación real o por eventos `MESSAGE` con texto. Lo toma el modo `bloqueo` **antes** de capturar y lo retira `liberacion`, solo para la misma operación (UUID).
 
-**Write fence.** Every writer that creates or moves customer data inserts and removes that same key within its own transaction. Once the lock commits, the insert fails with a duplicate key error and the write is rejected (`ClienteEnEliminacionException` in Java, `cliente_en_eliminacion` in `05`). If the insert races with lock acquisition, MongoDB detects the write conflict and orders the two transactions. Each write either commits before the lock and appears in the capture or is rejected. The fence leaves no documents behind.
+**Valla de los escritores.** Todo escritor que crea o mueve datos de un cliente inserta y retira esa misma clave dentro de su propia transacción. Con el cerrojo confirmado, la inserción falla por clave duplicada y la escritura se rechaza (`ClienteEnEliminacionException` en Java, `cliente_en_eliminacion` en `05`). Si coincide con la adquisición del cerrojo, MongoDB detecta el conflicto de escritura y ordena ambas transacciones. Así cada escritura queda confirmada antes del cerrojo, y entonces está en la captura, o se rechaza. La valla no deja documentos.
 
-| Writer | Covered by |
+| Escritor | Cubierto en |
 |---|---|
-| Creating a conversation for a customer (`save`, `saveIfAbsent`) | `MongoSessionRepository` and `crearSesion` |
-| Reassigning a conversation to another customer (`save`), which affects both the previous and new customers | `MongoSessionRepository` |
-| Events for a conversation linked to a customer (`appendEvent`, `appendEvents`) | `MongoSessionRepository` and `agregarEventos` |
-| Creating a summary and inserting or replacing a fact, with or without a vector | `MongoMemoriaClienteRepository` and `guardarMemoria` |
-| General conversation with no customer | Bypasses the fence |
+| Alta de conversación con cliente (`save`, `saveIfAbsent`) | `MongoSessionRepository` y `crearSesion` |
+| Reasignación de una conversación a otro cliente (`save`), que toca al cliente anterior y al nuevo | `MongoSessionRepository` |
+| Eventos de una conversación con cliente (`appendEvent`, `appendEvents`) | `MongoSessionRepository` y `agregarEventos` |
+| Alta de resumen y alta o reemplazo de dato, con o sin vector | `MongoMemoriaClienteRepository` y `guardarMemoria` |
+| Conversación general sin cliente | No pasa por la valla |
 
-`ponerTitulo` and `renovarUso` modify only existing documents. They conflict with a simultaneous deletion and cannot create new customer data. Other customers can continue working while the lock is held because each customer has a separate key.
+`ponerTitulo` y `renovarUso` solo modifican documentos existentes: chocan con el borrado si coinciden y no pueden crear datos nuevos del cliente. Otro cliente sigue operando durante el cerrojo, porque cada cliente tiene su propia clave.
 
-**Separating coordination from data.**
+**Coordinación separada de los datos.**
 
-- The `RF33_CERROJO` type identifies coordination documents. All conversation data operations exclude this type, including RF-33 event deletion, `delete` and the expired conversation sweep in `MongoSessionRepository`, counts, and verification. All coordination operations require it when acquiring, inspecting, marking, or releasing the lock.
-- The fence removes only the document it inserted, with type `RF33_CERROJO` and status `escritura`. Lock release also requires a matching operation.
-- Before inserting the fence document, the writer checks the key. If a document other than a lock occupies `rf33-cerrojo-<cliente>`, such as a legacy event with that `_id`, the system leaves it untouched and makes no assumptions about it. Any attempt to write, lock, or delete data for that customer stops with `colision_coordinacion` (code 2). The case requires manual review.
-- The `rf33-cerrojo-` prefix is reserved. Both Java and `05` reject it in new conversation and event IDs.
-- A legacy conversation whose ID matches another customer's key can be deleted without affecting that customer's lock.
+- Los documentos de coordinación se distinguen por su tipo `RF33_CERROJO`. Toda operación sobre datos de conversación lo excluye: borrar eventos en RF-33, `delete` y el barrido de caducadas de `MongoSessionRepository`, conteos y verificación. Toda operación de coordinación lo exige: tomar, consultar, marcar y liberar el cerrojo.
+- La valla solo retira el documento que ella misma insertó, de tipo `RF33_CERROJO` y estado `escritura`. La liberación exige además la operación.
+- Antes de insertar la valla se mira la clave. Si un documento que no es un cerrojo ocupa `rf33-cerrojo-<cliente>`, por ejemplo un evento heredado con ese `_id`, no se interpreta ni se toca: escribir, bloquear o borrar ese cliente se detiene con `colision_coordinacion` (código 2). El caso requiere revisión manual.
+- El prefijo `rf33-cerrojo-` queda reservado: no se admite como identificador de conversación ni de evento nuevo, ni en Java ni en `05`.
+- Una conversación heredada cuyo identificador coincida con la clave de otro cliente se puede borrar sin afectar al cerrojo de ese otro cliente.
 
-**Coverage of concurrent operations.**
+**Alcance frente a operaciones concurrentes.**
 
-- The fence orders application writes.
-- Competing lock releases or acquisitions conflict with the transaction's lock update. The transaction retries and no longer sees the lock.
-- Operations on one customer leave other customers' locks and events untouched, even when identifiers match.
-- Direct database writes and legacy documents occupying the reserved namespace are outside this coverage. The system detects direct writes as described below and rejects collisions with legacy documents.
+- Escrituras de la aplicación: ordenadas por la valla.
+- Liberaciones o adquisiciones simultáneas: chocan con el marcado del cerrojo dentro de la transacción, que se repite y deja de verlo.
+- Operaciones sobre un cliente: no tocan el cerrojo ni los eventos de otro, ni siquiera con identificadores coincidentes.
+- Fuera del alcance: escrituras directas en la base, que se detectan (siguiente párrafo), y documentos heredados que ocupen el espacio reservado, que se rechazan por colisión.
 
-**Dependency identified but not implemented.** A separate coordination collection would eliminate the need for a reserved prefix and type exclusions. This would require changes to the schema (`04-memoria-colecciones-e-indices.js`), roles (`07-usuarios-y-roles.js` and Atlas roles), and Atlas setup. The work exceeds the P07 allocation and requires a management decision.
+**Dependencia identificada, no aplicada.** La separación física, con una colección propia para la coordinación, haría innecesaria la reserva de prefijo y la exclusión por tipo. Requiere cambiar el esquema (`04-memoria-colecciones-e-indices.js`), los roles (`07-usuarios-y-roles.js` y los roles de Atlas) y la preparación de Atlas: queda fuera de la reserva de P07 y es decisión de dirección.
 
-**Direct writes.** Writes that bypass the application, such as writes from a database console, bypass the fence. Before committing, the transaction checks against writes committed by others and aborts with `concurrencia` if any new data appears for the customer. If data arrives later, verification runs with the lock still held, treats it as residual data (`no_capturados`), and remains pending. The system never certifies a purge while residual data remains.
+**Escrituras directas.** Las que no pasan por la aplicación, como una consola de base de datos, no tocan la valla. La transacción las compara con lo confirmado por otros antes de confirmar y, si aparece algo del cliente, aborta con `concurrencia`. Si algo entra después, la verificación, hecha con el cerrojo aún puesto, lo trata como residuo (`no_capturados`) y deja la verificación pendiente. Nunca se certifica una purga con residuos.
 
-**Recovery after an interruption.** The system fails closed by keeping the lock in place. The application cannot write data for that customer until the issue is resolved. Run `-SoloVerificar` with the receipt. Once verification succeeds, run `-LiberarBloqueo` with the same receipt and identity. The count reports which operation owns a lock. Repeating `bloqueo` with the same operation resumes it.
+**Recuperación tras una interrupción.** El cerrojo se mantiene activo por seguridad. La aplicación no puede escribir datos del cliente hasta que se resuelva el problema. Para resolverlo, se ejecuta `-SoloVerificar` con el comprobante y, cuando quede verificado, `-LiberarBloqueo` con el mismo comprobante e identidad. El conteo muestra la operación dueña de un cerrojo. Repetir `bloqueo` con la misma operación lo reanuda.
 
-**Subsequent inserts.** After lock release, a new conversation or memory for the customer is legitimate. Verification reports these records separately (`altas_posteriores`) and excludes them from residual data. Residual data always refers to captured documents, including conversations, memories, and events with a captured `session_id`.
+**Altas posteriores.** Tras liberar, una conversación o memoria nueva del cliente es legítima. La verificación la informa aparte (`altas_posteriores`) y no la cuenta como residuo. Los residuos son siempre los documentos capturados: conversaciones, memorias y eventos con un `session_id` capturado.
 
-## Transaction and ownership
+## Transacción y titularidad
 
-The transaction uses `readConcern: snapshot` and `writeConcern: majority`. All checks and deletions below run within that transaction.
+La transacción usa `readConcern: snapshot` y `writeConcern: majority`. Antes de borrar, dentro de ella:
 
-1. It requires and marks the operation's lock (`sin_bloqueo` if missing). When called as a library without an operation, it uses the transient fence.
-2. It selects conversations that belong to the customer in that snapshot. A customer conversation missing from the capture triggers `concurrencia`.
-3. It checks each captured reference.
-   - If the conversation still belongs to the customer, it is deleted.
-   - If it exists with a different customer or with no customer, the result is `propiedad_ajena`.
-   - If the conversation no longer exists but events with its `session_id` remain, the transaction makes no assumptions about ownership and returns `propiedad_incierta`.
-   - If neither the conversation nor its events exist, there is nothing to delete.
-4. It checks **whether each event belongs to the current conversation** (see the next section). A single event whose ownership cannot be established triggers `propiedad_incierta`.
-5. It deletes the customer's memories, events for conversations verified as belonging to that customer, and those conversations, applying the customer filter again. This includes expired documents awaiting TTL cleanup. It never deletes a coordination document.
+1. Exige y marca el cerrojo de la operación (`sin_bloqueo` si falta). Usada como biblioteca sin operación, toca la valla transitoria.
+2. Toma las conversaciones que en esa instantánea son del cliente. Una conversación del cliente que no estaba capturada da `concurrencia`.
+3. Comprueba cada referencia capturada:
+   - si sigue siendo del cliente, se borra;
+   - si existe con otro cliente o sin cliente, da `propiedad_ajena`;
+   - si ya no existe pero quedan eventos con su `session_id`, la propiedad no se infiere y da `propiedad_incierta`;
+   - si no existe y no tiene eventos, no hay nada que borrar.
+4. Comprueba la **pertenencia de cada evento** a la conversación actual (véase el apartado siguiente). Un solo evento sin pertenencia demostrada da `propiedad_incierta`.
+5. Borra las memorias del cliente, los eventos de las conversaciones verificadas como suyas y esas conversaciones, con el filtro de cliente repetido. Incluye lo caducado pendiente de TTL. Nunca borra un documento de coordinación.
 
-Any of these error statuses aborts the transaction before it deletes anything. A concurrent reassignment or event modifies the conversation and conflicts with deletion. The transaction retries from a fresh snapshot and detects the change in ownership. The system makes up to three attempts on `TransientTransactionError`. A commit with an unknown outcome is retried. If the outcome remains unknown, the status is `desconocido`.
+Cualquiera de esos estados aborta antes de borrar nada. Una reasignación o un evento concurrente modifica la conversación y entra en conflicto con el borrado. La transacción se repite a partir de una nueva instantánea y detecta que la conversación pertenece a otro cliente. Hay hasta tres intentos ante `TransientTransactionError`. Si se desconoce el resultado de la confirmación, se vuelve a intentar y, si sigue sin saberse, el estado es `desconocido`.
 
-### Event ownership
+### Pertenencia de los eventos
 
-A matching `session_id` alone cannot establish that an event belongs to a customer's conversation. A conversation ID can be reused after the previous conversation expires, and TTL removes the conversation and its events at different times. An event belongs to the current conversation only if it meets all three conditions.
+Que un evento tenga el `session_id` de una conversación del cliente no basta. Un identificador de conversación puede reutilizarse después de que la anterior caducara, y el TTL no retira a la vez la conversación y sus eventos. Un evento solo pertenece a la conversación actual si cumple las tres condiciones:
 
-1. Its `seq` is an integer from 1 through the conversation's `last_seq` because the conversation reserves those numbers when appending events.
-2. No other event in the conversation has the same `seq`.
-3. Its `timestamp` is no earlier than the conversation's `created_at`.
+1. su `seq` es un entero de 1 a `last_seq` de la conversación, porque esos números los reserva la propia conversación al agregar eventos;
+2. ese `seq` no se repite entre sus eventos;
+3. su `timestamp` no es anterior a `created_at` de la conversación.
 
-If any event fails any check, the entire deletion stops with `propiedad_incierta` (code 2). The operation deletes nothing, certifies nothing, and releases its own lock. It does not guess who owns the event. The event may belong to an earlier conversation with the same ID for this customer or another one.
+Si un evento no cumple alguna, la eliminación completa se detiene con `propiedad_incierta` (código 2). Nada se borra, nada se certifica y el cerrojo propio se libera. No se intenta adivinar a quién pertenece el evento. Puede corresponder a una conversación anterior con el mismo identificador, ya sea del mismo cliente o de otro.
 
-**Limits of the guarantee.**
+**Dónde termina la garantía.**
 
-- The documents themselves supply the evidence. History written by the application satisfies these checks because it always reserves `seq` and updates `last_seq` in the same transaction. History altered outside the application with consistent sequence numbers and dates would be indistinguishable from legitimate history.
-- The date check relies on the clock that supplied each timestamp. If a legitimate event predates the creation of its conversation, for example because of clock skew, deletion stops. Preserving data takes priority over deletion, and the case requires manual review.
-- Uncaptured orphan events and events from anonymous conversations still cannot be attributed to a customer.
+- La evidencia procede de los propios documentos. Un historial escrito por la aplicación, que siempre reserva `seq` y renueva `last_seq` en la misma transacción, la cumple. Un historial manipulado fuera de la aplicación con números y fechas coherentes no se distinguiría del legítimo.
+- La comprobación de fecha se basa en el reloj que puso cada marca. Si un evento legítimo lleva una marca anterior a la creación de su conversación (por ejemplo, por desfase de reloj), la eliminación se detiene: la conservación prevalece sobre el borrado, y el caso exige revisión manual.
+- Los eventos huérfanos no capturados y los de conversaciones anónimas siguen sin poderse atribuir.
 
-## Launcher phases and receipt
+## Fases del lanzador y comprobante
 
-1. **`bloqueo`.** Acquires the lock with a new operation UUID.
-2. **`captura`.** Returns `session_id` values, memory `_id` values, counts, and a fingerprint of the actual target computed as the SHA-256 hash of the profile, replica set name, nodes, and database. If the capture is inconsistent or belongs to another request, the launcher releases the lock and deletes nothing.
-3. **Receipt.** The launcher creates the receipt exclusively (`CreateNew`) and keeps it open without sharing write access for the entire run so no one can replace it. Validation and writing resolve the path against the same PowerShell working location. If someone creates a file between the check and creation, the launcher overwrites nothing, releases the lock, and exits with code 1.
-4. **`eliminando`.** Records this status before deletion.
-5. **`eliminacion`.** Deletes and verifies with the lock held.
-6. **Result.** Saves the result in the receipt. If saving fails after a committed deletion or one with an uncertain outcome, the exit code is 3 or 4 (never 2). The receipt remains in `eliminando` with its references intact, and the lock stays in place. `-SoloVerificar` recovers the result without a second deletion.
-7. **`liberacion`.** Releases the lock only if the status is `verificado` or nothing was deleted. Otherwise, the lock stays in place.
+1. **`bloqueo`.** Toma el cerrojo con un UUID nuevo de operación.
+2. **`captura`.** Devuelve `session_id`, `_id` de memorias, conteos y la huella del destino real: SHA-256 del perfil, el nombre del replica set, los nodos y la base. Si es incoherente o ajena, se libera el cerrojo y no se borra nada.
+3. **Comprobante.** Se crea en exclusiva (`CreateNew`) y queda abierto sin compartir escritura durante toda la corrida, de modo que nadie lo sustituye. La ruta se resuelve según la ubicación de PowerShell, la misma para validar y para escribir. Una colisión con un archivo creado entre la comprobación y la creación no sobrescribe nada: se libera el cerrojo y se sale con 1.
+4. **`eliminando`.** Se anota antes de borrar.
+5. **`eliminacion`.** Borra y verifica con el cerrojo puesto.
+6. **Resultado.** Se guarda en el comprobante. Si guardarlo falla tras un borrado confirmado o incierto, la salida es 3 o 4 (nunca 2): el comprobante queda en `eliminando` con sus referencias y el cerrojo se mantiene. `-SoloVerificar` lo recupera sin un segundo borrado.
+7. **`liberacion`.** Solo si quedó `verificado` o no se borró nada. En otro caso el cerrojo se retiene.
 
-**Response validation.** Each response must match the request and meet all three requirements.
+**Validación de respuestas.** Cada respuesta debe corresponder a la petición:
 
-- A single result line with the same customer, profile, phase, and database.
-- A valid status for that phase.
-- A native process exit code of 0, checked separately.
+- una sola línea de resultado, con el mismo cliente, perfil, fase y base;
+- un estado posible para esa fase;
+- el código nativo del proceso, que se comprueba por separado y debe ser 0.
 
-Before deletion, a mismatched or contradictory response results in code 2 without capture or deletion. During deletion, the same response results in code 4 because the transaction may have committed and the outcome remains uncertain.
+Antes de borrar, una respuesta ajena o contradictoria termina en 2 sin capturar ni borrar. Durante la eliminación, en 4: se conserva la incertidumbre, porque la transacción pudo haberse confirmado.
 
-**Receipt v2.** The receipt contains the following information.
+**Comprobante v2.** Contiene:
 
-- `requisito` and `version`
-- Operation, customer, profile, database, and target
-- Actual container ID and target fingerprint
-- Identity
-- Conversation and memory references with pre-deletion counts
-- Operation status and lock status
-- Result and verification history
-- `integridad`, the SHA-256 hash of the fixed fields
+- `requisito` y `version`;
+- la operación, el cliente, el perfil, la base y el destino;
+- el ID real del contenedor y la huella del destino;
+- la identidad;
+- las referencias de conversaciones y memorias, con los conteos previos;
+- el estado y el estado del cerrojo;
+- el resultado y el historial de verificaciones;
+- la `integridad`: SHA-256 de los campos fijos.
 
-`-SoloVerificar` and `-LiberarBloqueo` reject the following with code 1 and leave the target untouched.
+`-SoloVerificar` y `-LiberarBloqueo` rechazan, con código 1 y sin tocar el destino:
 
-- An incomplete receipt, a receipt from another version, or one that fails its integrity check
-- Duplicate references or a reference count that differs from the capture (for example, zero references for three conversations)
-- A different customer, profile, database, or target
-- A different underlying container at the same target
+- un comprobante incompleto, de otra versión o con la integridad alterada;
+- referencias repetidas, o cuyo número no coincide con lo capturado (por ejemplo, cero referencias con tres conversaciones);
+- otro cliente, perfil, base o destino;
+- otro contenedor real detrás del mismo destino.
 
-Verification also compares the actual target fingerprint and certifies nothing if it differs.
+La verificación también compara la huella del destino real y no certifica nada si difiere.
 
-## Post-deletion verification and how to repeat it
+## Verificación posterior y cómo repetirla
 
-Verification runs separately from the commit. A verification failure neither rolls back nor repeats the deletion. Verification remains pending with code 3.
+La verificación se ejecuta por separado después de confirmar la transacción. Un fallo en ella no deshace ni repite el borrado: deja la verificación pendiente, con código 3.
 
-- **Collections.** No captured conversation or memory may remain, nor may any event with a captured `session_id`, even if the conversation no longer exists. While the operation holds the lock, no uncaptured customer data may remain either. Once the lock is gone, such records count as subsequent inserts.
-- **Search indexes.** The profile determines which indexes to verify.
+- **Colecciones.** No debe quedar ninguna conversación ni memoria capturadas, ni ningún evento con un `session_id` capturado, aunque la conversación ya no exista. Con el cerrojo de la operación puesto, tampoco ningún dato del cliente sin capturar. Sin él, esos datos son altas posteriores.
+- **Índices de búsqueda.** Se verifican, según el perfil:
 
-| Profile | Indexes |
+| Perfil | Índices |
 |---|---|
 | `local` | `session_text_index`, `session_vector_index`, `memory_vector_index` |
 | `atlas` | `session_text_index`, `session_autoembed_index`, `memory_autoembed_index` |
 
-  - For each index, the verifier attempts to read its status (`listo`, `ausente`, `no_consultable`, `sin_permiso`). It uses a **positive control**, an unexpired document belonging to another customer that the index must find using the document's own text or vector and its filter.
-  - A search for the customer whose data was deleted must return no captured documents and, while the lock is held, no other documents either. Text search uses `exists` on the title. For vector searches, the customer filter returns that customer's documents for any query.
-  - `-EsperaBusqueda` limits the wait (60 s by default, maximum 600) with polling every 2 s. Once the control appears, the result is definitive.
-- **No positive control.** If no other customer has data (`sin_candidato`), the status is `sin_control` and **verification remains pending**. An empty result cannot establish that search works. The same applies if the control fails to appear before the timeout. Run verification again once another customer has data, or retry with an operational index. Repeating the deletion removes zero documents and leaves verification pending for the same reason, preserving idempotency.
-- **Diagnostics.** The report counts the conversations referenced by orphan events, excluding locks. An uncaptured orphan event cannot be attributed to anyone.
+  - Para cada índice se intenta leer su estado (`listo`, `ausente`, `no_consultable`, `sin_permiso`). Hay un **control positivo**: un documento vigente de otro cliente que el índice debe encontrar con su propio texto o vector y su filtro.
+  - El objetivo es que el cliente eliminado no devuelva ningún documento capturado ni, con el cerrojo puesto, ningún otro. En texto se usa `exists` sobre el título. En las vectoriales, el filtro por cliente devuelve sus documentos con cualquier consulta.
+  - La espera está acotada por `-EsperaBusqueda` (60 s de forma predeterminada, máximo 600) y sondea cada 2 s. Con el control encontrado, el resultado es definitivo.
+- **Sin control positivo.** Si no hay ningún otro cliente con datos (`sin_candidato`), el estado es `sin_control` y **la verificación queda pendiente**: que no queden documentos no demuestra que la búsqueda funcione. Lo mismo ocurre si el control no aparece dentro de la espera. En ese caso hay que verificar de nuevo cuando exista otro cliente, o repetir con un índice operativo. Repetir el borrado elimina cero y sigue pendiente por la misma causa: la idempotencia se conserva.
+- **Diagnóstico.** Se informa a cuántas conversaciones hacen referencia los eventos huérfanos, sin contar los cerrojos. No se puede atribuir a nadie un evento huérfano que no se capturó.
 
-To repeat **only** verification, use the same customer and target with the receipt. This operation never deletes data.
+Para repetir **solo** la verificación hay que usar el mismo cliente y destino con el comprobante. Nunca borra.
 
 ```powershell
 .\scripts\eliminar-datos-cliente.ps1 -ClienteId 7 -SoloVerificar -Comprobante <ruta> [-Perfil atlas -HostAtlas <host> -Base <base> -Identidad <usuario>] [-EsperaBusqueda 120]
 .\scripts\eliminar-datos-cliente.ps1 -ClienteId 7 -LiberarBloqueo -Comprobante <ruta> -Identidad <usuario> [mismo destino]
 ```
 
-Keep the receipt private. It contains the customer number and captured IDs. The default location is `%LOCALAPPDATA%\WellmartROC\rf33\`. Delete it when the request is closed.
+El comprobante es privado: contiene el número de cliente y los identificadores capturados. De forma predeterminada, se guarda en `%LOCALAPPDATA%\WellmartROC\rf33\`. Borrarlo cuando la solicitud quede cerrada.
 
-## Evidence
+## Evidencia
 
-[Closeout evidence in `docs/evidencia-cierre/rf33/`](historico/evidencia-cierre/rf33/README.md).
+[Evidencia de cierre en `docs/evidencia-cierre/rf33/`](historico/evidencia-cierre/rf33/README.md).
 
-| Environment | Tests |
+| Entorno | Pruebas |
 |---|---|
-| Test doubles, no server | [`rf33.test.cjs`](../data-models/mongodb-model/tests/rf33.test.cjs), [`eliminar-datos-cliente.pruebas.ps1`](../scripts/tests/eliminar-datos-cliente.pruebas.ps1), [`rf33-laboratorio.pruebas.ps1`](../scripts/tests/rf33-laboratorio.pruebas.ps1), [`rf33-laboratorio.test.cjs`](../scripts/tests/rf33-laboratorio.test.cjs) (Atlas and local harness with simulated `mongosh --nodb`), and Java tests for the repositories and `ExclusionBorradoCliente` |
-| Isolated Community 9.0.8 + mongot 1.79.1 | [`rf33-laboratorio.ps1`](../scripts/tests/rf33-laboratorio.ps1) |
-| Disposable Atlas environment | Trial run by the project lead on December 16, 2026, on the M10 using the disposable database and synthetic customers. See the next section and the aggregate results in the [evidence index](historico/evidencia-cierre/rf33/README.md#atlas) |
+| Dobles, sin servidor | [`rf33.test.cjs`](../data-models/mongodb-model/tests/rf33.test.cjs), [`eliminar-datos-cliente.pruebas.ps1`](../scripts/tests/eliminar-datos-cliente.pruebas.ps1), [`rf33-laboratorio.pruebas.ps1`](../scripts/tests/rf33-laboratorio.pruebas.ps1), [`rf33-laboratorio.test.cjs`](../scripts/tests/rf33-laboratorio.test.cjs) (el arnés en Atlas y en local, con `mongosh --nodb` simulado) y las pruebas Java de los repositorios y de `ExclusionBorradoCliente` |
+| Community 9.0.8 + mongot 1.79.1 aislado | [`rf33-laboratorio.ps1`](../scripts/tests/rf33-laboratorio.ps1) |
+| Atlas desechable | Ensayo de dirección del 16 de diciembre de 2026 en el M10, con la base desechable y clientes sintéticos: apartado siguiente y agregados en el [índice de evidencias](historico/evidencia-cierre/rf33/README.md#atlas) |
 
-The Community lab creates an internal network, volumes, and containers with a 128-bit run label. Before creating anything, it checks that none of the planned names exist. If any name exists, it stops without creating or deleting anything. Once creation is verified, the lab records each resource by its immutable ID. It also detects when `volume create` silently reuses an existing volume. At the end of the run, it removes only its own resources by ID after rechecking ownership. Anonymous volumes are removed with their containers. Any remaining anonymous volume is removed only if a container owned by the lab mounted it, the volume carries the anonymous label, and nobody still uses it. The lab never removes resources based on a name match or an inventory difference. It publishes no ports, bypasses the default Compose setup, and never reads user credentials.
+El laboratorio Community crea una red interna, volúmenes y contenedores con una etiqueta de ejecución de 128 bits. Antes de crear nada comprueba que ningún nombre previsto existe; si alguno existe, se detiene sin crear ni borrar. Registra cada recurso por su ID inmutable cuando la creación se comprueba, y detecta también un `volume create` que reutiliza en silencio un volumen existente. Al terminar retira solo lo suyo, por ID y tras comprobar de nuevo la propiedad. Los volúmenes anónimos salen con su contenedor o, si quedan, solo cuando los montaba un contenedor propio, llevan la marca de anónimo y ya nadie los usa. Nunca retira por coincidencia de nombre ni por diferencia de inventario. No publica puertos, no usa la configuración predeterminada de Compose ni lee credenciales del usuario.
 
-## Trial in a disposable Atlas environment
+## Ensayo en Atlas desechable
 
-The project lead or another authorized person runs this trial. P07 does not operate on Atlas. The goal is to verify the same criteria on the M10 using the disposable `wellmart_prueba` database and synthetic customers.
+Lo ejecuta el director, o quien tenga la autorización. P07 no opera sobre Atlas. El objetivo es comprobar los mismos criterios en el M10 con la base desechable `wellmart_prueba` y clientes sintéticos.
 
-**Status.** The project lead ran the trial on December 16, 2026, from 18:05 to 18:14 (UTC−6) on the integration trial revision, using the same functional inputs as the current revision. The trial validated P07.3 and P07.4. Integration into the closeout branch still awaits action by the project lead. The initial deliverables are historical records. The trial is no longer suspended or pending. This section distinguishes observations on the M10 from checks performed only with test doubles.
+**Estado.** Dirección ejecutó el ensayo el 16 de diciembre de 2026, entre las 18:05 y las 18:14 (UTC−6), sobre la revisión del ensayo de integración, con las mismas entradas funcionales que la revisión vigente. Con él acreditó P07.3 y P07.4. La integración en la rama de cierre sigue pendiente de dirección. Las primeras entregas son históricas: el ensayo ya no está suspendido ni pendiente. Este apartado distingue lo observado en el M10 de lo comprobado solo con dobles.
 
-### Outstanding authorizations and permissions
+### Autorizaciones y permisos que faltan
 
-1. The owner's authorization to write and delete data in `wellmart_prueba` on the M10. Only aggregate counts may be read from `wellmart`.
-2. A provisioning identity to create collections and indexes in `wellmart_prueba` using `04` in `atlas_autoembed` mode and to create and remove the temporary role and user.
-3. A temporary custom role, `wellmart_rf33_ensayo`, on the three memory collections in `wellmart_prueba`. Grant only `find`, `insert`, `update`, `remove`, and `listSearchIndexes`. The verifier rejects any write privileges outside those collections, wildcards, and cluster privileges. A temporary user with the same name must have this role.
-4. The trial computer's IP address must be on the access list. The local `mongodb/mongodb-community-server:9.0.8-ubi9` image supplies only `mongosh`.
+1. Autorización del responsable para escribir y borrar en `wellmart_prueba` del M10. En `wellmart` solo se permite leer conteos agregados.
+2. Una identidad de aprovisionamiento para crear las colecciones e índices de `wellmart_prueba` con `04` en modo `atlas_autoembed`, y para dar de alta y retirar el rol y el usuario temporales.
+3. Rol personalizado temporal `wellmart_rf33_ensayo`, sobre las tres colecciones de memoria de `wellmart_prueba`: `find`, `insert`, `update`, `remove` y `listSearchIndexes`. Nada más: el verificador rechaza cualquier escritura fuera de esas colecciones, los comodines y los privilegios de clúster. Usuario temporal del mismo nombre con ese rol.
+4. La IP del equipo del ensayo en la lista de acceso. La imagen local `mongodb/mongodb-community-server:9.0.8-ubi9`, que solo aporta `mongosh`.
 
-### Atlas test harness
+### Arnés en Atlas
 
-[`rf33-laboratorio.js`](../scripts/tests/rf33-laboratorio.js) runs with `mongosh --nodb`. In the `atlas` profile, it never reads `db` or opens a fallback connection. With `--nodb`, reading `db`, even with `typeof`, throws `SHAPI-10004`.
+[`rf33-laboratorio.js`](../scripts/tests/rf33-laboratorio.js) se ejecuta con `mongosh --nodb`. En el perfil `atlas` nunca lee `db` ni abre una conexión de respaldo: con `--nodb`, leer `db`, incluso con `typeof`, lanza `SHAPI-10004`.
 
-| Variable | Value |
+| Variable | Contenido |
 |---|---|
-| `RF33_LAB_PERFIL` · `RF33_LAB_BASE` | `atlas` · `wellmart_prueba`, the only database allowed |
-| `RF33_LAB_URI` | Temporary user's `mongodb+srv` URI. Required. Removed from the environment before any checks |
-| `RF33_LAB_HOST` | Cluster DNS SRV host. The URI must point to it |
-| `RF33_LAB_IDENTIDAD` | Temporary user, who must be the authenticated identity |
-| `RF33_LAB_CORRIDA` | A new UUID for each trial, required for every step except `huella`. It determines the document provenance marker, the lock operations for `casos`, and the binding of references to the run |
-| `RF33_LAB_FASE`, `RF33_LAB_REFERENCIA`, and `RF33_LAB_ESPERA` | Used by `evidencia` (next section) |
+| `RF33_LAB_PERFIL` · `RF33_LAB_BASE` | `atlas` · `wellmart_prueba`, la única base admitida |
+| `RF33_LAB_URI` | URI `mongodb+srv` del usuario temporal. Obligatoria. Sale del entorno antes de cualquier comprobación |
+| `RF33_LAB_HOST` | DNS SRV del clúster. La URI debe apuntar a él |
+| `RF33_LAB_IDENTIDAD` | El usuario temporal, que debe ser la identidad autenticada |
+| `RF33_LAB_CORRIDA` | UUID nuevo por ensayo, obligatorio en todos los pasos salvo `huella`. De él salen la marca de procedencia de los documentos, las operaciones de los cerrojos de `casos` y la vinculación de las referencias |
+| `RF33_LAB_FASE`, `RF33_LAB_REFERENCIA` y `RF33_LAB_ESPERA` | Para `evidencia` (apartado siguiente) |
 
-Before each step, the harness checks the following.
+Antes de cualquier paso, el arnés comprueba:
 
-- The URI meets the same requirements as in 10. It uses `mongodb+srv` and the specified host, points to no other database, omits `directConnection`, and keeps TLS enabled.
-- The target is a replica set with all nodes in `*.mongodb.net`, and the effective database is correct.
-- The authenticated identity and its scope meet the rule in 10. Writes are limited to the three collections in `wellmart_prueba`, with no wildcards or cluster privileges.
-- The identity has the permissions required for the step.
+- la URI, con las mismas reglas de 10: `mongodb+srv`, el host indicado, ninguna otra base, sin `directConnection` ni TLS desactivado;
+- un replica set con todos sus nodos en `*.mongodb.net` y la base efectiva;
+- la identidad autenticada y su alcance, con la regla de 10: escritura solo en las tres colecciones de `wellmart_prueba`, sin comodines ni privilegios de clúster;
+- los permisos necesarios para el paso.
 
-If any check fails, the harness stops without writing. A failure displays only the error name and never exposes the URI or password.
+Si alguna comprobación falla, se detiene sin escribir. Un fallo solo muestra el nombre del error, nunca la URI ni la contraseña.
 
-The local profile rejects Atlas URIs, hosts, identities, and connections with Atlas nodes. Atlas does not support `buscar`, `usuarios`, `soltar_indice`, or `retraso`.
+El perfil local rechaza una URI, un host o una identidad de Atlas, y también una conexión cuyos nodos sean de Atlas. En Atlas no se admiten `buscar`, `usuarios`, `soltar_indice` ni `retraso`.
 
-In `casos`, verification through 10 receives the profile, host, identity, and the harness's existing authenticated connection. This keeps it from taking the local path or opening a second connection. If 10 rejects verification because of authorization, identity, or scope, or if the connection fails, the cases stop. The output identifies the phase, and the harness releases only locks belonging to the run. Case fingerprints exclude expired data because TTL may remove it between reads.
+En `casos`, la verificación con 10 recibe el perfil, el host, la identidad y la misma conexión autenticada del arnés. Así no cae en la ruta local ni abre una segunda conexión. Si 10 rechaza la verificación, por autorización, identidad o alcance, o hay un fallo de conexión, los casos se detienen. La salida da la fase y libera solo los cerrojos de la corrida, nunca otros. Las huellas de los casos ignoran lo caducado, que el TTL puede retirar entre dos lecturas.
 
-**Indexes under the restricted identity.** Two separate observations are required. Neither requires additional permissions.
+**Índices con la identidad restringida.** Son dos observaciones distintas, y no hace falta ampliar ningún permiso:
 
-- The restricted identity may receive `sin_permiso` when listing indexes and still be able to query them. Evidence collection accepts an index with a listing status of `sin_permiso` only if search works and B appears as the positive control.
-- The provisioning identity verifies in step 1 that all three indexes are `READY` and queryable.
+- Al enumerar los índices, la identidad restringida puede recibir `sin_permiso` y, aun así, consultarlos. La evidencia acepta un índice con listado `sin_permiso` solo si la búsqueda funciona y B aparece como control positivo.
+- Que los tres índices estén `READY` y consultables lo comprueba la identidad de aprovisionamiento en el paso 1.
 
-### Evidence protocol
+### Protocolo de evidencia
 
-`evidencia` is read-only. It searches by customer, applying customer and validity filters to all three indexes in the profile. In Atlas these are `session_text_index`, `session_autoembed_index`, and `memory_autoembed_index`. It also counts each group of documents in all three collections.
+`evidencia` solo lee. Busca por cliente, con el filtro de cliente y de vigencia, en los tres índices del perfil: `session_text_index`, `session_autoembed_index` y `memory_autoembed_index` en Atlas. Cuenta además cada grupo de documentos en las tres colecciones.
 
-| Phase | Searches on each index | Collections |
+| Fase | Búsquedas, en cada índice | Colecciones |
 |---|---|---|
-| `antes` | Searches for both A and B find documents | A and B have unexpired data in all three collections |
-| `despues` | A returns zero results and B matches the reference | No documents for A, whether expired or unexpired. Counts and fingerprints for B and unlinked data remain unchanged |
-| `sin_cambios` | Both A and B match the reference | All groups match the reference |
+| `antes` | A y B encuentran documentos | A y B tienen datos vigentes en las tres colecciones |
+| `despues` | A da cero y B encuentra lo mismo que en la referencia | Ningún documento de A, ni vigente ni caducado. B y los datos no vinculados con el mismo conteo y la misma huella |
+| `sin_cambios` | A y B encuentran lo mismo que en la referencia | Todos los grupos iguales a la referencia |
 
-- **Positive control.** B is the control. If B fails to appear in an index (`sin_control`), a zero for A proves nothing and evidence remains pending, even during `antes`.
-- **Wait time and lag.** `RF33_LAB_ESPERA` limits the wait (120 s by default, maximum 600). The harness polls every 2 s because mongot indexes and removes entries asynchronously.
-- **Per-index statuses.** The report gives the poll count, elapsed seconds, and status. Possible statuses are `ok`, `indisponible` (missing, not queryable, building, or in an error state), `sin_control`, `sin_resultados`, `con_resultados`, `cambio`, and `control_cambiado`. An unavailable index never counts as evidence that data is absent.
-- **Expiration.** The fingerprint includes only unexpired data. Expired documents are counted separately so TTL removal of A's expired documents does not register as a change. After deletion the expired count must also be zero.
-- **Provenance.** If a synthetic customer group contains documents without the run marker, evidence remains pending.
-- **Reference.** `referencia` (version 2) provides the `RF33_LAB_REFERENCIA` input for `despues` and `sin_cambios`. It contains the following data.
-  - Counts, truncated fingerprints, and search results.
-  - An opaque fingerprint of the effective target, computed as the SHA-256 hash of the profile, replica set, nodes, and database.
-  - An opaque fingerprint of the run.
-  - An HMAC-SHA256 integrity value computed using the run ID as the key over a serialization with sorted keys, so reordering the keys does not invalidate it.
+- **Control positivo.** B es el control. Si B no aparece en un índice (`sin_control`), un cero de A no demuestra nada y la evidencia queda pendiente, también en la fase `antes`.
+- **Espera y retraso.** La espera está acotada por `RF33_LAB_ESPERA` (120 s de forma predeterminada, máximo 600) y sondea cada 2 s, porque mongot indexa y retira de forma asíncrona.
+- **Estados por índice.** Se informan los sondeos, los segundos y el estado: `ok`, `indisponible` (ausente, no consultable, en construcción o con error), `sin_control`, `sin_resultados`, `con_resultados`, `cambio` o `control_cambiado`. Un índice indisponible nunca se toma como ausencia.
+- **Caducidad.** La huella solo incluye lo vigente y lo caducado se cuenta aparte. Así, que el TTL retire lo vencido de A no parece un cambio. Después del borrado se exige cero también en lo caducado.
+- **Procedencia.** Si un grupo de cliente sintético tiene documentos sin la marca de la corrida, la evidencia queda pendiente.
+- **Referencia.** `referencia` (versión 2) es la entrada `RF33_LAB_REFERENCIA` de las fases `despues` y `sin_cambios`. Contiene:
+  - conteos, huellas truncadas y búsquedas;
+  - la huella opaca del destino efectivo: SHA-256 del perfil, el replica set, los nodos y la base;
+  - la huella opaca de la corrida;
+  - una integridad HMAC-SHA256 calculada con la corrida como clave sobre una serialización de claves ordenadas, así que reordenarlas no la invalida.
 
-  Neither fingerprint contains connection details or raw identifiers.
-- **Reference rejection.** The harness rejects a missing, incomplete, tampered, or wrong-version reference without writing anything. It also rejects a reference from another run or target, even another cluster with the same profile and database.
-- **Result.** The status is `ok` or `pendiente`, accompanied by the reasons. The output includes the UTC timestamp and total elapsed seconds. It omits titles, content, and identifiers.
+  Ninguna de las dos huellas lleva datos de conexión ni identificadores sin procesar.
+- **Rechazo de la referencia.** Se rechaza, sin escribir nada, si está ausente, incompleta o es de otra versión; si es de otro destino, aunque sea otro clúster con el mismo perfil y base; si es de otra corrida; o si está manipulada.
+- **Resultado.** El estado es `ok` o `pendiente` y lleva sus motivos. La salida incluye el momento UTC y los segundos totales. Sin títulos, contenidos ni identificadores.
 
-`conciliar` is also read-only. It counts the following items.
+`conciliar` también solo lee. Cuenta:
 
-- Documents in the harness inventory found by exact `_id` with the run marker (`conocidos`).
-- Inventory documents with a different provenance (`otra_corrida`).
-- Unknown residual documents outside the inventory that have the `lab-` prefix, a synthetic customer, or the run marker.
-- Locks classified as belonging to the run, of uncertain ownership, or belonging to others.
+- los documentos del inventario del arnés, buscados por `_id` exacto y con la marca de la corrida (`conocidos`);
+- los del inventario con otra procedencia (`otra_corrida`);
+- los restos desconocidos: con prefijo `lab-`, con un cliente sintético o con la marca pero fuera del inventario;
+- los cerrojos, clasificados en propios de la corrida, inciertos o ajenos.
 
-| Status | Meaning |
+| Estado | Significado |
 |---|---|
-| `limpio` | Nothing from the harness remains |
-| `residuos` | Only documents or locks belonging to the run remain |
-| `propiedad_incierta` | There are unknown residual documents, inventory documents from a different run, a synthetic customer's lock that does not belong to the run, or an unrelated document occupying its key |
-| `cerrojos_ajenos` | There are locks for other customers |
+| `limpio` | No queda nada del arnés |
+| `residuos` | Solo quedan documentos o cerrojos propios de la corrida |
+| `propiedad_incierta` | Hay restos desconocidos, documentos del inventario de otra corrida, un cerrojo de un cliente sintético que no es de la corrida o un documento ajeno en su clave |
+| `cerrojos_ajenos` | Hay cerrojos de otros clientes |
 
-`sembrar` requires `limpio`. `casos` requires intact seed data for C through G, with the run marker and no locks. Both operations stop without writing if their prerequisites are unmet.
+`sembrar` exige `limpio`. `casos` exige la siembra de C a G intacta, con la marca de la corrida y sin cerrojos. En los dos casos, si no se cumple, se detiene sin escribir.
 
-The M-01 regression test checks the following safety rule verbatim in Spanish.
+La prueba de regresión M-01 comprueba el texto literal de la siguiente regla de seguridad.
 
-> `limpiar` se detiene sin tocar nada ante `propiedad_incierta` o `cerrojos_ajenos`.
+`limpiar` se detiene sin tocar nada ante `propiedad_incierta` o `cerrojos_ajenos`: no libera, no actualiza y no borra, y termina con estado `detenido` y error. Si puede seguir:
 
-`limpiar` stops on `propiedad_incierta` or `cerrojos_ajenos` without releasing locks, updating data, or deleting anything. It returns status `detenido` and an error. When it can proceed, it performs the following actions.
+- libera solo los cerrojos de su corrida;
+- retira el inventario por `_id` exacto y con la marca de la corrida, sin comodines;
+- termina con error si la base no queda `limpio`.
 
-- Releases only locks belonging to its run.
-- Removes inventory documents by exact `_id` and run marker, without wildcards.
-- Returns an error unless the database ends in `limpio`.
+Repetirla retira cero. Nunca libera ni borra un cerrojo ajeno.
 
-Repeating cleanup removes zero documents. Cleanup never releases or deletes a lock owned by another operation.
+### Procedencia y sus límites
 
-### Provenance and its limits
-
-| What the harness verifies | What depends on an empty database with a single writer |
+| Qué se comprueba | Qué depende de una base vacía con un único escritor |
 |---|---|
-| Each document the harness creates carries a run marker derived by hashing `RF33_LAB_CORRIDA`. It uses existing schema fields for conversations (`metadata.principal_name`), memories (`metadata.approved_by`), and events (`payload.rf33_lab`) | The marker and run ID are ordinary data. Anyone who can write to `wellmart_prueba` and knows the run ID can reproduce them. Treat the run ID as private trial data |
-| If a document has an inventory `_id` but lacks the run marker, the harness treats it as outside the run (`otra_corrida`) and stops cleanup. Removal filters on both `_id` and marker | The harness uses fixed `_id` values. Two simultaneous runs in the same database conflict. Seeding requires `limpio`, but two simultaneous seed operations can interleave. In that case, `conciliar` reports uncertain ownership and neither run removes anything |
-| References are valid only for the same effective target and run and must pass the integrity check | The target fingerprint includes the nodes. If Atlas changes them during maintenance or scaling, prior references are rejected and pre-deletion evidence must be collected again. The check fails closed |
-| Locks from `casos` carry an operation ID derived from the run, and only that run releases them | Local runs without `RF33_LAB_CORRIDA` use a fixed run ID because the Community lab creates a new, dedicated database with a single writer |
+| Cada documento que crea el arnés lleva la marca de su corrida, que es una huella de `RF33_LAB_CORRIDA`: en `metadata.principal_name` (conversaciones), `metadata.approved_by` (memorias) o `payload.rf33_lab` (eventos). Son campos del esquema actual | La marca y la corrida son datos ordinarios: quien escriba en `wellmart_prueba` y conozca la corrida puede imitarlos. La corrida se trata como un dato privado del ensayo |
+| Un `_id` del inventario sin la marca de la corrida no se atribuye a ella (`otra_corrida`) y detiene la limpieza. La retirada filtra por `_id` y por marca | Los `_id` del arnés son fijos. Dos corridas a la vez en la misma base chocan: la siembra exige `limpio`, pero dos siembras simultáneas pueden mezclarse. En ese caso `conciliar` lo muestra como propiedad incierta y nadie retira nada |
+| Las referencias solo valen en el mismo destino efectivo y en la misma corrida, con su integridad | La huella del destino incluye los nodos: si Atlas los cambia (mantenimiento o escalado), las referencias anteriores se rechazan y hay que repetir la evidencia previa. En caso de falla, se bloquea la operación |
+| Los cerrojos de `casos` llevan una operación derivada de la corrida, y solo esa corrida los libera | En local sin `RF33_LAB_CORRIDA` se usa una corrida fija: el laboratorio Community crea una base nueva y exclusiva con un único escritor |
 
-### Steps
+### Pasos
 
-Prepare a temporary folder containing `05-consultas-memoria.js`, `10-eliminar-datos-cliente.js`, and `scripts/tests/rf33-laboratorio.js`, and a private folder for receipts outside the repository. Run everything from the repository root in an interactive PowerShell console. Tests with doubles covered the harness's `atlas` mode, and the project lead ran it with the actual `mongosh` during the December 16 trial. The checks in this guide (`Confirm-Rf33*`) have been tested only with doubles.
+Preparar una carpeta temporal con `05-consultas-memoria.js`, `10-eliminar-datos-cliente.js` y `scripts/tests/rf33-laboratorio.js`, y una carpeta privada para los comprobantes, fuera del repositorio. Ejecutar todo desde la raíz del repositorio, en una consola interactiva de PowerShell. El modo `atlas` del arnés está probado con dobles, y dirección lo ejecutó con `mongosh` real en el ensayo del 16 de diciembre. Las comprobaciones de la guía (`Confirm-Rf33*`) solo se han probado con dobles.
 
-**Keeping the URI private.**
+**Manejo privado de la URI.**
 
-- The harness receives the URI in `RF33_LAB_URI`, which `Set-Rf33UriPrivada` sets by prompting without echo.
-- Each launcher command prompts again for the same URI without echoing it.
-- Never pass the URI in arguments, save it in a file, or redirect it to the launcher.
-- At completion or after a stop, remove `RF33_LAB_URI` and `RF33_LAB_CORRIDA` from the environment.
+- El arnés la recibe en `RF33_LAB_URI`, que fija `Set-Rf33UriPrivada` pidiéndola sin eco.
+- Cada comando del lanzador vuelve a pedir la misma URI sin eco.
+- No va nunca en argumentos ni en un archivo, y no se redirige al lanzador.
+- Al terminar, o tras una parada, se retiran del entorno `RF33_LAB_URI` y `RF33_LAB_CORRIDA`.
 
-The following setup opens no connections.
+Configuración (no se conecta a nada):
 
 ```powershell
 $carpeta = "<carpeta temporal>"
@@ -449,7 +447,7 @@ function Confirm-Rf33Paso12Arnes($R, [string]$RefDespues, $Confirmacion, $Moment
 }
 ```
 
-Run the walkthrough one command at a time. Each `Confirm-Rf33*` check stops the walkthrough if the response differs from the expected result.
+Recorrido. Se ejecuta un comando a la vez: cada `Confirm-Rf33*` detiene el recorrido si la respuesta no es la esperada.
 
 ```powershell
 # RF-33 · recorrido en Atlas (pasos 3 a 13; 0 a 2 y las barreras del 6, aparte)
@@ -495,48 +493,48 @@ $r = Invoke-Rf33Atlas conciliar; Confirm-Rf33Arnes $r 'limpio' '13'
 Remove-Item -Path env:RF33_LAB_URI, env:RF33_LAB_CORRIDA -ErrorAction SilentlyContinue
 ```
 
-| # | Step | Command or action | Required check |
+| # | Paso | Comando o acción | Control que debe cumplirse |
 |---:|---|---|---|
-| 0 | Initial inventory | Count documents in all three collections in `wellmart` and `wellmart_prueba`. Inventory the search indexes | Record the counts for `wellmart` |
-| 1 | Provision | Set `WELLMART_VECTOR_MODE=atlas_autoembed` and `WELLMART_DB=wellmart_prueba`. Run `04` with the provisioning identity | Use that identity to verify that all three indexes are `READY` and queryable |
-| 2 | Temporary identity | Create the role and user described above | — |
-| 3 | Reconcile | Run the walkthrough | Require `limpio`. Otherwise, skip seeding |
-| 4 | Seed | Run the walkthrough | Code 0. Synthetic customers A=910071 through G=910077, an anonymous conversation, and an orphan event, all with the run marker |
-| 5 | Pre-deletion evidence | Run `evidencia antes` and count A and B with `@atlas` as shown in the walkthrough | Require `ok`. A and B appear in all three indexes and have unexpired data in all three collections. No locks or documents from other sources. Both counts return code 0 |
-| 6 | Safeguards | Run the launcher with `@atlas -ClienteId 910071 -Confirmar 910071`, introducing a different error each time. Use a `-ConfirmarDestino` value for another database or a conflicting value, a different `-HostAtlas`, `-Identidad wellmart_app`, and a URI with `directConnection=true`. Then collect `sin_cambios` evidence as shown in the walkthrough | Code 1 for every attempt. Evidence status `ok` |
-| 7 | Failures, ownership, and write exclusion (optional) | Run `casos` as shown in the walkthrough | Require `completado` and `perfil_verificacion` equal to `atlas` for E and G. Failures return `no_confirmado` with an identical fingerprint. Reassignment returns `propiedad_ajena`. An orphan returns `propiedad_incierta`. A blocked writer returns `rechazado`. A direct write race returns `concurrencia`. A missing lock returns `sin_bloqueo`. At least 1 subsequent insert. Zero locks |
-| 8 | Delete A's data | Run the launcher as shown with `@atlas`, `-ClienteId 910071 -Confirmar 910071`, `-ConfirmarDestino atlas:<host>/wellmart_prueba`, receipt A, and `-EsperaBusqueda 120` | Code 0, status `verificado`, and lock `liberado`. All three indexes report `ok` with the control found and 0 captured documents returned. Record elapsed seconds |
-| 9 | Post-deletion evidence | Run `evidencia despues` as shown with the reference from step 5 | Require `ok`. A has zero results in all three indexes and all three collections, including expired data. B appears as before with the same count and fingerprint. Unlinked data remains unchanged. No locks |
-| 10 | Repeat | Repeat step 8 with receipt A2 and collect `sin_cambios` evidence using the reference from step 9 | Code 0 and zero documents deleted. Evidence status `ok` |
-| 11 | Verify only | Run the launcher as shown with `@atlas -ClienteId 910071 -SoloVerificar`, the original receipt A, and `-EsperaBusqueda 120`. Then collect `sin_cambios` evidence | Code 0. Evidence status `ok` |
-| 12 | Unavailable index (optional) | The provisioner removes `memory_autoembed_index` and supplies confirmation. Then repeat step 11 as shown with `-EsperaBusqueda 10` and collect `sin_cambios` evidence with `RF33_LAB_ESPERA = '10'` | Exactly one record per required index in each source. The launcher returns code 3 with a new verification for this attempt, status `verificacion_pendiente`, the lock released, and `memory_autoembed_index: indisponible` as the sole reason. The harness reports `pendiente`, collections `ok`, B matching the step 9 reference, session indexes `ok`, and memory `indisponible` or `sin_control` corroborated by the provisioner. See the next section |
-| 13 | Cleanup | Run `limpiar` and `conciliar` as shown with the same run ID. Remove the temporary user and role and the trial indexes or collections | Both return `limpio`. Counts for `wellmart` match step 0. Receipts and private folder deleted |
+| 0 | Inventario previo | Conteos de las tres colecciones en `wellmart` y en `wellmart_prueba`. Índices de búsqueda | Anotar los conteos de `wellmart` |
+| 1 | Aprovisionar | `WELLMART_VECTOR_MODE=atlas_autoembed`, `WELLMART_DB=wellmart_prueba`, `04` con la identidad de aprovisionamiento | Los tres índices `READY` y consultables, comprobados con esa identidad |
+| 2 | Identidad temporal | Crear el rol y el usuario anteriores | — |
+| 3 | Conciliar | Recorrido | `limpio`. En otro caso no se siembra |
+| 4 | Sembrar | Recorrido | Código 0. Clientes sintéticos A=910071 a G=910077, conversación anónima y evento huérfano, con la marca de la corrida |
+| 5 | Evidencia previa | Recorrido: `evidencia antes` y conteo de A y de B con `@atlas` | `ok`: A y B encontrados en los tres índices y con datos vigentes en las tres colecciones, sin cerrojos ni documentos de otra procedencia. Conteos con código 0 |
+| 6 | Barreras | Lanzador con `@atlas -ClienteId 910071 -Confirmar 910071` y, cada vez, un fallo distinto: `-ConfirmarDestino` de otra base o contradictorio, otro `-HostAtlas`, `-Identidad wellmart_app` y una URI con `directConnection=true`. Después, la evidencia `sin_cambios` del recorrido | Código 1 en todos. Evidencia `ok` |
+| 7 | Fallos, titularidad y exclusión (opcional) | Recorrido: `casos` | `completado` y `perfil_verificacion` igual a `atlas` en E y en G. Fallos: `no_confirmado` con huella idéntica. Reasignada: `propiedad_ajena`. Huérfana: `propiedad_incierta`. Escritor bloqueado: `rechazado`. Carrera directa: `concurrencia`. Sin cerrojo: `sin_bloqueo`. Altas posteriores mayor o igual que 1. Cero cerrojos |
+| 8 | Borrar A | Recorrido: lanzador con `@atlas`, `-ClienteId 910071 -Confirmar 910071`, `-ConfirmarDestino atlas:<host>/wellmart_prueba`, el comprobante A y `-EsperaBusqueda 120` | Código 0, `verificado` y cerrojo `liberado`. Los tres índices `ok`, con control encontrado y 0 capturados. Anotar los segundos |
+| 9 | Evidencia posterior | Recorrido: `evidencia despues` con la referencia del paso 5 | `ok`: A en cero en los tres índices y en las tres colecciones, también lo caducado. B encontrado como antes, con el mismo conteo y huella. Datos no vinculados iguales. Sin cerrojos |
+| 10 | Repetir | Recorrido: el paso 8 con el comprobante A2 y la evidencia `sin_cambios` con la referencia del paso 9 | Código 0 y cero eliminados. Evidencia `ok` |
+| 11 | Solo verificar | Recorrido: lanzador con `@atlas -ClienteId 910071 -SoloVerificar`, el comprobante A original y `-EsperaBusqueda 120`. Después, la evidencia `sin_cambios` | Código 0. Evidencia `ok` |
+| 12 | Índice no disponible (opcional) | El aprovisionador retira `memory_autoembed_index` y deja su confirmación. Después, recorrido: el paso 11 con `-EsperaBusqueda 10` y la evidencia `sin_cambios` con `RF33_LAB_ESPERA = '10'` | En cada fuente, exactamente un registro por índice obligatorio. Lanzador: código 3 con una verificación nueva de este intento, `verificacion_pendiente`, cerrojo liberado y como único motivo `memory_autoembed_index: indisponible`. Arnés: `pendiente`, colecciones `ok`, B igual a la referencia del paso 9, índices de sesión `ok`, y memoria `indisponible` o `sin_control` corroborado por el aprovisionador. Ver el apartado siguiente |
+| 13 | Limpieza | Recorrido: `limpiar` y `conciliar` con la misma corrida. Retirar el usuario y el rol temporales, y los índices o colecciones de ensayo | `limpio` en las dos. Conteos de `wellmart` iguales al paso 0. Comprobantes y carpeta privada borrados |
 
-**Step 12 and its three sources of evidence.** Step 12 relies on three distinct sources of evidence. Each has its own role and cannot replace the others.
+**Paso 12: tres fuentes de evidencia.** El paso 12 se juzga con tres evidencias distintas, que no se sustituyen entre sí:
 
-| Source | What it provides | Requirements |
+| Fuente | Qué aporta | Qué se exige |
 |---|---|---|
-| Launcher with `-SoloVerificar` | Output and receipt from step 8 | Code 3 and a new verification for this attempt in the receipt. There must be one more verification than before the command and exactly one timestamp after the command started, regardless of list position. That verification must have exactly one record for each of the three indexes. Status `verificacion_pendiente`, lock `liberado`, only one reason, `memory_autoembed_index: indisponible`, and both session indexes `ok`. Never repeat the deletion |
-| Harness with `evidencia sin_cambios` | Searches and collection checks under the trial identity | Status always `pendiente`. Collections `ok`. Counts and fingerprints for B match the step 9 reference. Exactly one record per session index with status `ok` and B greater than zero. Exactly one memory index record with `indisponible`, or `sin_control` under the conditions below |
-| Provisioner | Index inventory obtained with the provisioner's own identity in a separate console | Only for `sin_control`, the `confirmacion-paso12.json` file in the private folder |
+| Lanzador con `-SoloVerificar` | La salida y el comprobante del paso 8 | Código 3 y, en el comprobante, una verificación nueva de este intento: una más que antes del comando y una sola con momento posterior a su inicio, sea cual sea su posición en la lista. En ella, un único registro de cada uno de los tres índices. Estado `verificacion_pendiente`, cerrojo `liberado`, un único motivo, `memory_autoembed_index: indisponible`, y los dos índices de sesión `ok`. Nunca se repite el borrado |
+| Arnés con `evidencia sin_cambios` | Búsquedas y colecciones con la identidad de ensayo | Estado `pendiente` siempre. Colecciones `ok`. B con los mismos conteos y huellas que la referencia del paso 9. Un único registro de cada índice de sesión, `ok` y con B mayor que cero. Un único registro de memoria: `indisponible`, o `sin_control` con las condiciones de abajo |
+| Aprovisionador | El inventario de índices con su propia identidad, en otra consola | Solo para `sin_control`: el archivo `confirmacion-paso12.json` en la carpeta privada |
 
-**Index identity.** Each source is evaluated by exact, case-sensitive name. The total row count is irrelevant. Each required name must have exactly one record, and that record must meet its condition. A duplicate, an omission, or two contradictory records stop the walkthrough even if the total appears correct, for example when one session index appears twice and the other is missing. The order of rows and of verifications in the receipt does not affect the decision. Only the three required indexes are evaluated.
+**Identidad de los índices.** Cada fuente se juzga por nombre exacto, distinguiendo mayúsculas y minúsculas. El total de filas no cuenta. Para cada nombre obligatorio debe haber exactamente un registro, y ese registro debe cumplir su condición. Un duplicado, una omisión o dos registros contradictorios detienen el recorrido aunque el total parezca correcto, por ejemplo dos copias de un índice de sesión sin el otro. El orden de las filas y de las verificaciones del comprobante no altera la decisión. Los índices ajenos a los tres obligatorios no se juzgan.
 
-The trial identity cannot list indexes (`sin_permiso`). When an index is missing, Atlas returns zero results without an error, and the harness correctly and safely classifies the result as `sin_control`. Zero results alone cannot establish absence, so the walkthrough accepts that outcome only when all the following conditions hold.
+La identidad de ensayo no puede enumerar los índices (`sin_permiso`). Si el índice no existe, Atlas devuelve cero resultados sin error, y el arnés lo clasifica `sin_control`, lo que es correcto y seguro. Un cero no demuestra la ausencia, así que esa variante solo se admite si se cumplen todas estas condiciones a la vez:
 
-- Listing the memory index returns `sin_permiso`, with A=0 and B=0.
-- In the step 9 reference, B had a positive result count for the memory index.
-- B and the collections remain unchanged, and both session indexes remain operational, each with exactly one record.
-- The provisioner's confirmation meets all the following requirements.
-  - It covers `wellmart_prueba` on the same host.
-  - Its timestamp is later than the step 9 evidence and is not in the future.
-  - It includes `memory_autoembed_index` exactly once in `ausentes` and omits it from the index listing.
-  - It declares no session index absent and never lists a name as both present and absent.
-  - It lists each session index exactly once, `READY` and queryable.
+- el listado de memoria es `sin_permiso`, con A=0 y B=0;
+- en la referencia del paso 9, B era positivo en memoria;
+- B y las colecciones se conservan, y los índices de sesión siguen operativos, cada uno con un único registro;
+- la confirmación del aprovisionador:
+  - es de `wellmart_prueba` y del mismo host;
+  - es posterior a la evidencia del paso 9 y no está en el futuro;
+  - pone `memory_autoembed_index` una sola vez en `ausentes` y no lo lista;
+  - no declara ausente ningún índice de sesión, ni lista y declara ausente a la vez ningún nombre;
+  - lista una sola vez cada índice de sesión, `READY` y consultable.
 
-Any omission or contradiction stops the walkthrough. Corroboration does not turn the result into a success. Step 12 ends in `pendiente` by design. Corroboration establishes only that the missing index is the cause. The check uses the files and output from the sequence. Neither the harness nor the launcher receives provisioning credentials.
+Ante cualquier omisión o contradicción, el recorrido se detiene. La variante corroborada no convierte el resultado en éxito: el paso 12 termina `pendiente` por diseño, y la variante solo acredita que la causa es la ausencia del índice. La comprobación sale de los archivos y salidas de la secuencia: ni el arnés ni el lanzador reciben credenciales de aprovisionamiento.
 
-The confirmation is a JSON document containing no credentials or URI.
+La confirmación es un JSON sin credenciales ni URI:
 
 ```json
 {
@@ -552,62 +550,62 @@ The confirmation is a JSON document containing no credentials or URI.
 }
 ```
 
-**Timeout.** The documented timeout for step 12 is 10 s. Tests with doubles verify that the command includes it. When the index is missing, the launcher's positive control fails to appear before the timeout and the index status remains `indisponible`. A longer timeout only makes the command take longer.
+**Espera.** La espera documentada del paso 12 es de 10 s, y las pruebas con dobles comprueban que el comando la incluye. Con el índice ausente, el control positivo del lanzador no aparece dentro de la espera y el índice queda `indisponible`; una espera mayor solo prolonga la ejecución del comando.
 
-**Observations on the M10 and checks with test doubles.**
+**Observado en el M10 y comprobado con dobles.**
 
-| Source | Observed by the project lead on December 16, 2026 | Verified only with test doubles |
+| Fuente | Observado por dirección el 16 de diciembre de 2026 | Comprobado solo con dobles |
 |---|---|---|
-| Launcher | `-SoloVerificar` with `-EsperaBusqueda 120` returned code 3. The receipt showed `verificacion_pendiente`, the lock was released, the memory index was `indisponible` after 58 polls and 120.5 s, and both session indexes were `ok` | The documented 10 s timeout and all checks in `Confirm-Rf33Paso12Lanzador`, including index identity and uniqueness |
-| Harness | `evidencia sin_cambios` with a 10 s timeout returned `pendiente`. Collections were `ok`. Memory returned `sin_control` with listing status `sin_permiso`, A=0 and B=0 after 6 polls. Both session indexes were `ok` with B=2 | The checks in `Confirm-Rf33Paso12Arnes` and rejection of duplicate, missing, or contradictory rows |
-| Provisioner | The inventory obtained with the provisioner's own identity showed `memory_autoembed_index` removed and both session indexes `READY` and queryable | The format of `confirmacion-paso12.json` and its rejection cases, because the trial predates that format |
+| Lanzador | `-SoloVerificar` con `-EsperaBusqueda 120`: código 3, comprobante en `verificacion_pendiente`, cerrojo liberado, índice de memoria `indisponible` tras 58 sondeos y 120,5 s, y los dos de sesión `ok` | La espera documentada de 10 s y todas las comprobaciones de `Confirm-Rf33Paso12Lanzador`, incluidas la identidad y la unicidad de los índices |
+| Arnés | `evidencia sin_cambios` con espera de 10 s: `pendiente`, colecciones `ok`, memoria `sin_control` con listado `sin_permiso`, A=0 y B=0 tras 6 sondeos, y los dos índices de sesión `ok` con B=2 | Las comprobaciones de `Confirm-Rf33Paso12Arnes` y los rechazos ante filas duplicadas, omitidas o contradictorias |
+| Aprovisionador | Inventario con su propia identidad: `memory_autoembed_index` retirado y los dos índices de sesión `READY` y consultables | El formato de `confirmacion-paso12.json` y sus rechazos, porque el ensayo es anterior a ese formato |
 
-The checks in this guide were added after the trial. Replaying them against the project lead's sanitized aggregate results yields `sin_control_corroborado`.
+Las comprobaciones de la guía son posteriores al ensayo. Reproducidas con los agregados saneados de dirección, dan `sin_control_corroborado`.
 
-**Responses that stop the walkthrough.**
+**Respuestas que detienen el recorrido.**
 
-| Response | Action |
+| Respuesta | Qué hacer |
 |---|---|
-| Launcher returns code 1 in step 5, 8, 10, or 11 | The request, target, identity, or receipt was rejected. No writes occurred. Correct the command and repeat that step |
-| Launcher returns code 2 | Nothing was committed or deleted. Resolve the cause (`propiedad_ajena`, `propiedad_incierta`, `bloqueado_por_otra`, `concurrencia`, or `colision_coordinacion`) and reconcile before proceeding |
-| Launcher returns code 3 outside step 12 | Deletion committed and verification is pending with the lock retained. Do not repeat the deletion. Run `-SoloVerificar` with the same receipt. Once verified, run `-LiberarBloqueo` with `@atlas` |
-| Step 12 returns a code other than 3, or returns 3 without a new verification for this attempt, with another cause besides the memory index, or with the lock still held | Stop without repeating the deletion. Code 3 without a new verification can indicate identity rejection, an invalid response, or an error. Correct the cause and repeat only verification |
-| In step 12, evidence has a status other than `pendiente`, the collections or B changed, session indexes are unavailable, or `sin_control` fails any required condition | Stop and reconcile. Zero results alone cannot establish absence |
-| In step 12, any of the three sources has a duplicate, missing, or contradictory required index record or declares a session index absent | Stop without repeating the deletion or accepting the outcome, even if the row count looks correct. Rerun the affected source and reconcile |
-| Launcher returns code 4 | The commit outcome is unknown. Do not repeat the deletion. First run `-SoloVerificar` with the same receipt |
-| Harness returns a code other than 0 or status `detenido` | Reconcile with the same run ID |
-| Evidence is `pendiente` in any step except step 12, which expects this result | Do not proceed with any write steps. For an index issue (`indisponible`, `sin_control`, or `con_resultados`), collect that evidence again with a longer timeout. For collection or provenance issues, reconcile |
+| Lanzador con código 1 en los pasos 5, 8, 10 u 11 | Petición, destino, identidad o comprobante rechazados: nada se escribió. Corregir el comando y repetir ese paso |
+| Lanzador con código 2 | No se confirmó y no se borró nada. Resolver la causa (`propiedad_ajena`, `propiedad_incierta`, `bloqueado_por_otra`, `concurrencia` o `colision_coordinacion`) y conciliar antes de seguir |
+| Lanzador con código 3, salvo en el paso 12 | Borrado confirmado y verificación pendiente, con el cerrojo retenido. No repetir el borrado: `-SoloVerificar` con el mismo comprobante y, cuando quede verificado, `-LiberarBloqueo` con `@atlas` |
+| Paso 12: código distinto de 3, o código 3 sin verificación nueva de este intento, con otra causa además del índice de memoria o con el cerrojo no liberado | Parar sin repetir el borrado. Un código 3 sin verificación nueva puede ser un rechazo de identidad, una respuesta inválida o un error: corregir la causa y repetir solo la verificación |
+| Paso 12: evidencia que no queda `pendiente`, colecciones o B cambiados, índices de sesión no operativos, o `sin_control` sin todas sus condiciones | Parar y conciliar. No dar por demostrada la ausencia con un cero |
+| Paso 12: en cualquiera de las tres fuentes, un índice obligatorio duplicado, omitido o contradictorio, o un índice de sesión declarado ausente | Parar sin repetir el borrado ni dar por buena la variante, aunque el total de filas parezca correcto. Repetir la fuente afectada y conciliar |
+| Lanzador con código 4 | Se desconoce si se confirmó la transacción. No repetir el borrado: `-SoloVerificar` con el mismo comprobante primero |
+| Arnés con código distinto de 0 o estado `detenido` | Conciliar con la misma corrida |
+| Evidencia `pendiente`, salvo en el paso 12, donde es el resultado esperado | No seguir con pasos de escritura. Si el motivo es de un índice (`indisponible`, `sin_control` o `con_resultados`), repetir esa evidencia con más espera. Si es de colecciones o de procedencia, conciliar |
 
-**When to reconcile.** Always use the same `RF33_LAB_CORRIDA` at the start (step 3), after any stop or interruption, and at the end (step 13).
+**Cuándo conciliar.** Siempre con la misma `RF33_LAB_CORRIDA`: al empezar (paso 3), tras cualquier parada o interrupción y al final (paso 13).
 
-- With `residuos`, `limpiar` removes only the run's own data and releases only its locks.
-- With `propiedad_incierta` or `cerrojos_ajenos`, `limpiar` stops without touching anything. Review the case manually. The harness never deletes by pattern or releases locks belonging to others.
-- A lock for A left behind by an interrupted launcher execution does not belong to the harness run and appears as uncertain. Resolve it using the launcher's receipt with `-SoloVerificar` and `-LiberarBloqueo`. Never use the harness for this.
+- `residuos`: `limpiar` retira lo propio y libera solo los cerrojos de la corrida.
+- `propiedad_incierta` o `cerrojos_ajenos`: `limpiar` se detiene sin tocar nada. Se revisa a mano y el arnés no borra por patrón ni libera cerrojos ajenos.
+- Un cerrojo de A que quedó de una ejecución del lanzador interrumpida no es de la corrida y aparece como incierto. Se resuelve con el comprobante del lanzador, con `-SoloVerificar` y `-LiberarBloqueo`, nunca con el arnés.
 
-Record only aggregate information, including exit codes, statuses, counts, truncated fingerprints, poll counts, and elapsed seconds. Using the December 16 evidence from the M10, the project lead validated P07.3 and P07.4. Integration still awaits action by the project lead.
+Registrar solo agregados: códigos de salida, estados, conteos, huellas truncadas, sondeos y segundos. Con la evidencia del M10 del 16 de diciembre, dirección acreditó P07.3 y P07.4. La integración sigue pendiente de dirección.
 
-## Stated limitations
+## Límites declarados
 
-| Area | What RF-33 does not cover |
+| Ámbito | Qué no cubre RF-33 |
 |---|---|
-| Anonymous conversations | A conversation without `customer_id` is not associated with the customer even if it discusses that customer. TTL expires it after 30 days |
-| Orphan events | An event whose conversation was never captured cannot be attributed to a customer. It expires according to its own TTL |
-| Event ownership | An event whose ownership cannot be established stops the entire deletion (`propiedad_incierta`) pending review. The evidence cannot distinguish a manipulated history with consistent numbers and dates from a legitimate one |
-| Coordination namespace | A legacy document occupying `rf33-cerrojo-<cliente>` without being a lock blocks deletion for that customer (`colision_coordinacion`) pending review |
-| Writes outside the application | These writes bypass the fence. The system detects them before commit or during verification and never certifies a deletion with residual writes. It cannot prevent them |
-| Availability | Application writes for the customer fail while the lock is held. If the lock stays in place, writes continue to fail until verification succeeds and the lock is released |
-| Excluded data | RF-33 does not delete operator accounts from the MongoDB `usuario` collection or modify customers, orders, or other business data in PostgreSQL. The copilot has read-only access to business data through 6 SQL views |
-| Application logs | Logs may retain conversation or customer IDs according to their retention policy. The deletion process leaves logs intact |
-| Copies | M10 backups and snapshots, lab volumes, and trial replicas retain the data until they expire or are removed |
-| Providers | Text sent to Anthropic is subject to its retention policy. In Atlas, `autoEmbed` vectors (Voyage AI through Atlas) disappear from the index when mongot synchronizes the deletion. The local `voyage-4-nano` service stores nothing |
-| Search indexes | mongot removes entries asynchronously. The wait is bounded. Verification remains pending if the timeout is too short or the positive control is missing |
-| Receipt | The receipt contains identifiers and the customer number. The operator is responsible for keeping it private and deleting it when the request closes |
+| Conversaciones anónimas | Una conversación sin `customer_id` no se asocia al cliente aunque hable de él. Caduca por TTL a los 30 días |
+| Eventos huérfanos | Un evento cuya conversación no se capturó no se puede atribuir. Caduca por su propio TTL |
+| Pertenencia de eventos | Un evento sin pertenencia demostrada detiene la eliminación completa (`propiedad_incierta`) hasta revisarlo. La evidencia no distingue un historial manipulado con números y fechas coherentes |
+| Espacio de coordinación | Un documento heredado que ocupe `rf33-cerrojo-<cliente>` sin ser un cerrojo bloquea la eliminación de ese cliente (`colision_coordinacion`) hasta revisarlo |
+| Escrituras fuera de la aplicación | No pasan por la valla. Se detectan antes de confirmar o en la verificación, y nunca se certifican, pero no se impiden |
+| Disponibilidad | Mientras dura el cerrojo, las escrituras de la aplicación para ese cliente fallan. Si el cerrojo queda retenido, fallan hasta que se verifique y se libere |
+| Datos excluidos | RF-33 no elimina las cuentas de operadores de la colección `usuario` de MongoDB ni modifica clientes, pedidos u otros datos comerciales de PostgreSQL. El copiloto solo tiene acceso de lectura a los datos comerciales mediante 6 vistas SQL |
+| Registros de la aplicación | Pueden conservar identificadores de conversación o de cliente según su retención. No se depuran |
+| Copias | Los respaldos y las instantáneas del M10, los volúmenes del laboratorio y las réplicas de ensayo conservan los datos hasta que caducan o se retiran |
+| Proveedores | Los textos enviados a Anthropic siguen su política de retención. En Atlas, los vectores `autoEmbed` (Voyage AI vía Atlas) desaparecen del índice cuando mongot sincroniza el borrado. El servicio local `voyage-4-nano` no guarda nada |
+| Índices de búsqueda | mongot retira las entradas de forma asíncrona. El tiempo de espera es limitado y, si resulta insuficiente o falta el control positivo, la verificación queda pendiente |
+| Comprobante | Contiene identificadores y el número de cliente. Es responsabilidad del operador guardarlo en privado y borrarlo al cerrar la solicitud |
 
-## Documents that must reflect this change
+## Documentos que deben reflejar este cambio
 
-These documents fall outside P07's scope. The team responsible for each work package will update them.
+Quedan fuera del alcance de P07. El equipo responsable de cada paquete actualizará los siguientes documentos:
 
-- The RF-33 row in the [traceability matrix](matriz-trazabilidad.md) (P02).
-- The RF-33 notice in the README, which currently says that the requirement does not cover Atlas.
-- The «Caducidad y eliminación» section of [MODELO-MEMORIA-MONGODB.md](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md), which must describe the lock and the write fence.
-- The Atlas guide (P03) and the base document (P04).
+- La fila RF-33 de la [matriz de trazabilidad](matriz-trazabilidad.md) (P02).
+- El aviso de RF-33 en el README, que hoy dice que no alcanza Atlas.
+- La sección «Caducidad y eliminación» de [MODELO-MEMORIA-MONGODB.md](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md), que debe añadir el cerrojo y la valla.
+- La guía de Atlas (P03) y el documento base (P04).

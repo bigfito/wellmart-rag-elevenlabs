@@ -1,4 +1,4 @@
-[English](How-It-Works.md) · **Español (México)**
+**Español (México)** · [English (US)](How-It-Works.md)
 
 # Cómo funciona
 
@@ -10,7 +10,7 @@
 4. **Redacta y comprueba.** Claude Opus 5.5 recibe instrucciones específicas en español o inglés. El verificador determinista `RF-08` comprueba citas y cifras en ambos idiomas. Consulta [Seguridad, privacidad y confianza](Seguridad-Privacidad-y-Confianza.md).
 5. **Abre la evidencia.** Selecciona una frase en el **Hilo de Evidencia**. El pasaje citado aparece a un lado en escritorio o debajo en pantallas pequeñas. Un botón `producto:<SKU>` abre los detalles del producto que respaldan la respuesta.
 
-[Ver el diagrama de arquitectura](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/img/arquitectura.png) · [Explorar la guía de diseño v2](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/branding/BRANDING.es.md)
+[Ver el diagrama de arquitectura](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/img/arquitectura.png) · [Explorar la guía de diseño v2](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/branding/BRANDING.md)
 
 La página interactiva de arquitectura está en `docs/wellmart-roc-architecture.html` del repositorio e incluye ahora la capa de voz ElevenLabs debajo del turno existente.
 
@@ -18,7 +18,7 @@ La página interactiva de arquitectura está en `docs/wellmart-roc-architecture.
 
 El selector `ES | EN` envía `POST /idioma` con protección CSRF. La cookie `wellmart_lang` guarda `es` o `en` durante 30 días. Sin una cookie válida, se elige inglés si la primera preferencia de peso positivo del navegador en `Accept-Language` es `en` o `en-*`. En los demás casos se usa español.
 
-`GET /js/i18n/{es|en}.js` entrega al navegador las 192 claves que exporta `MensajesCliente`. Cada idioma tiene 809 claves únicas en `messages*.properties`, incluidas 38 claves `voz.*`, más 48 de validación. La [matriz de trazabilidad](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.es.md) relaciona la implementación bilingüe con sus pruebas.
+`GET /js/i18n/{es|en}.js` entrega al navegador las 192 claves que exporta `MensajesCliente`. Cada idioma tiene 809 claves únicas en `messages*.properties`, incluidas 38 claves `voz.*`, más 48 de validación. La [matriz de trazabilidad](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md) relaciona la implementación bilingüe con sus pruebas.
 
 ## Cómo funciona la voz bilingüe
 
@@ -50,6 +50,6 @@ En Community, los dos índices vectoriales de memoria se llaman `session_vector_
 
 La búsqueda textual usa `lucene.spanish` por defecto y `lucene.english` mediante `multi.en`. Para la búsqueda semántica, Atlas genera vectores con `autoEmbed` y `voyage-4`. El laboratorio local usa `voyage-4-nano`.
 
-**PostgreSQL 18.7** conserva pedidos y datos del catálogo. Las tablas `pais`, `categoria` y `producto` tienen columnas `*_en`. Cuatro de las seis vistas de solo lectura exponen 11 columnas en inglés en total. El [snapshot](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.es.md) superó 56/56 controles de integridad.
+**PostgreSQL 18.7** conserva pedidos y datos del catálogo. Las tablas `pais`, `categoria` y `producto` tienen columnas `*_en`. Cuatro de las seis vistas de solo lectura exponen 11 columnas en inglés en total. El [snapshot](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.md) superó 56/56 controles de integridad.
 
 [Siguiente · Ver las demos →](Ver-las-Demos.md)

@@ -1,12 +1,12 @@
-# Run report
+# Informe de la corrida
 
-**English** · [Español (México)](_PLANTILLA.es.md)
+**Español (México)** · [English (US)](_PLANTILLA.en.md)
 
-- ID, SHA tested, date, owner, and working copy status
-- Environment, profiles, setup data, browser, and viewport widths
-- Model configuration without secrets, calls, duration, and observed cost if available
+- ID, SHA probado, fecha, responsable y estado de la copia
+- Entorno, perfiles, datos de preparación, navegador y anchos
+- Configuración del modelo sin secretos, llamadas, duración y costo observado, si está disponible
 
-| Block | Passed | Failed | Blocked | Pending | Evidence |
+| Bloque | Pasan | Fallan | Bloqueadas | Pendientes | Evidencia |
 |---|---:|---:|---:|---:|---|
 | P | | | | | |
 | A | | | | | |
@@ -14,13 +14,13 @@
 | C | | | | | |
 | S | | | | | |
 
-## Supporting tests
+## Pruebas de apoyo
 
-Report Node, Surefire, and Failsafe separately. List simulations and exclusions. Identify what you verified with the live model.
+Separa los resultados de Node, Surefire y Failsafe. Enumera las simulaciones y exclusiones. Identifica qué se comprobó con el modelo real.
 
-## Decisions
+## Decisiones
 
-| Item | Observed result | Evidence | Follow-up and owner |
+| Tema | Resultado observado | Evidencia | Pendiente y responsable |
 |---|---|---|---|
 | INC-001 | | | |
 | INC-002 | | | |
@@ -29,10 +29,10 @@ Report Node, Surefire, and Failsafe separately. List simulations and exclusions.
 | RF-66 | | | |
 | RF-67 | | | |
 
-## Findings and retesting
+## Hallazgos y repetición
 
-For each issue, specify the case, severity, steps, expected and observed results, frequency, impact, affected test, owner, and next action. Record the final state of services and data.
+Para cada incidencia, indica el caso, gravedad, pasos, resultado esperado y observado, frecuencia, impacto, prueba afectada, responsable y siguiente acción. Registra el estado final de los servicios y los datos.
 
-## Coordinator’s assessment
+## Dictamen de coordinación
 
-Candidate for 7B, requires a fix, or pending due to a blocker. Include the rationale and the next check.
+Candidato para 7B, requiere corrección o pendiente por bloqueo. Agrega la justificación y la siguiente comprobación.

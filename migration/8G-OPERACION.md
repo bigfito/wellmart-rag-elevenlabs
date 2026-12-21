@@ -1,64 +1,64 @@
-# RF-64 · Migration runbook
+# RF-64 · Operación preparada para el traslado
 
-**English** · [Español (México)](8G-OPERACION.es.md)
+**Español (México)** · [English (US)](8G-OPERACION.en.md)
 
-**Procedure rehearsed on December 14, 2026.** After the rehearsal between replica sets, the team obtained authorization and performed the [Atlas cutover](8H-VERIFICACION.md#cutover-results). This procedure remains available for a future authorized window.
+**Procedimiento ensayado el 14 de diciembre de 2026.** Tras el ensayo entre réplicas se autorizó y ejecutó el [corte a Atlas](8H-VERIFICACION.md#resultado-del-corte). El procedimiento se conserva como referencia para una futura ventana autorizada.
 
-Version 0.57 excludes backups from RF-64. The tool compares the two databases in memory on every run. There is no need to choose a directory, create files, or retain backup keys.
+El alcance de RF-64 en la versión 0.57 excluye las copias de seguridad. La herramienta compara las dos bases en memoria durante cada ejecución. No se necesita elegir carpeta, generar archivos ni custodiar claves de respaldo.
 
-## Preparation
+## Qué se preparó
 
-| Workstream | Deliverable | Verification |
+| Frente | Entrega | Comprobación |
 |---|---|---|
-| Synchronization | [Migration tool](traslado.py) and [insert transaction](sincronizacion_atlas.py) | The default mode produces a plan. Applying it allows only new operational records. The tool checks both snapshots and rejects conflicts. |
-| Configuration | [Spring Boot check](8G-CONFIGURACION.md) | An explicit host enables validation of the target, identities, TLS, database, and vector mode. Without that value the pilot configuration remains in effect. |
-| Acceptance | [8H guide](8H-VERIFICACION.md) and [verifier](verificacion_posterior.py) | Checks inventories, search indexes, expiration, and RF-41 evidence. All 30 cases passed the subsequent evaluation. |
+| Sincronización | [Herramienta de traslado](traslado.py) y [transacción de altas](sincronizacion_atlas.py) | El modo por omisión planifica. Solo permite altas operativas al aplicar. Comprueba ambas capturas y rechaza conflictos. |
+| Configuración | [Control de Spring Boot](8G-CONFIGURACION.md) | El host explícito activa la comprobación del destino, las identidades, TLS, la base y el modo vectorial. Se conserva la configuración del piloto cuando falta ese valor. |
+| Aceptación | [Guía de 8H](8H-VERIFICACION.md) y [verificador](verificacion_posterior.py) | Comprueba inventarios, índices de búsqueda, caducidades y evidencia de RF-41. La evaluación posterior aprobó los 30 casos. |
 
-## Rehearsal
+## Ensayo de la operación
 
-The team used two single-node replica sets on separate local ports with in-memory data. The source came from an in-memory copy of the local directory mounted read-only. Source file sizes and modification times stayed unchanged. The test target started with the knowledge corpus from that copy, excluding its manually computed vectors, and empty operational collections. The [previous rehearsal](8G-PREPARACION.md) had already checked that content against the M10.
+Se utilizaron dos conjuntos de réplica de un nodo, vinculados a puertos locales distintos y con datos en memoria. Se obtuvo el origen a partir de una copia en memoria del directorio local montado en modo de solo lectura. Los tamaños y fechas de modificación del origen permanecieron iguales. El destino de prueba se construyó con el conocimiento de esa copia sin sus vectores manuales y las colecciones operativas vacías. El [ensayo anterior](8G-PREPARACION.md) ya había comprobado ese contenido frente al M10.
 
-The trial used the project’s validators and standard indexes. Offline tests simulated the SRV connection and Atlas index inspection. The team first checked that host validation rejected a local replica set. To exercise the transaction between the two replica sets, it replaced that check only in the test process. The lab used real MongoDB operations, authentication, permission separation, and file encryption (removed in version 0.57).
+Se usaron los validadores y los índices convencionales del proyecto. Se simuló la conexión SRV y la inspección de los índices de Atlas, cubiertas por pruebas sin conexión. Se comprobó primero que la protección de host rechazara una réplica local. Para ejercitar la transacción entre ambas réplicas se sustituyó esa comprobación solo en el proceso de pruebas. Las operaciones de MongoDB, la autenticación, la separación de permisos y el cifrado de archivos (función retirada desde la versión 0.57) se ejecutaron realmente en el laboratorio.
 
-| Test | Result |
+| Prueba | Resultado |
 |---|---|
-| Administrative account instead of the expected identities | Rejected before transferring data. |
-| Plan based on 314 knowledge documents | 39 expected inserts covering 12 operators, 4 sessions, 22 events, and 1 memory. |
-| Event validation error after inserting operators and sessions | The transaction aborted. The entire target matched the previous snapshot, with no partial writes. |
-| Retry with the normal validator | The team reconciled 353 documents in six collections. IDs, types, versions, and expiration dates remained unchanged. |
-| New plan after the trial migration | The new plan found zero inserts. |
+| Cuenta administrativa en lugar de las identidades previstas | Rechazada antes de transferir datos. |
+| Plan sobre 314 documentos de conocimiento | 39 altas previstas, con 12 operadores, 4 sesiones, 22 eventos y 1 memoria. |
+| Error de validación de eventos después de insertar operadores y sesiones | La transacción abortó. Se cotejó el destino íntegro con la captura anterior y no quedaron escrituras parciales. |
+| Reintento con el validador normal | Se conciliaron 353 documentos en seis colecciones. Se conservaron identificadores, tipos, versiones y vencimientos. |
+| Nueva planificación tras el traslado de prueba | El nuevo plan calculó cero altas. |
 
-The original rehearsal passed 90/90 Python migration tests, 1094/1094 Java tests, 58/58 JavaScript tests, and 11/11 Python loading tests. The team removed the test files and all lab containers, networks, and volumes. These counts describe this snapshot. The actual window may involve a different number of documents.
+En el ensayo original pasaron 90/90 pruebas de migración en Python, 1094/1094 pruebas Java, 58/58 de JavaScript y 11/11 de carga en Python. Los archivos de ensayo se eliminaron. Tampoco quedan contenedores, redes o volúmenes de ese laboratorio. Las cifras corresponden a esta lectura. No fijan el número de documentos que se trasladarán en la ventana real.
 
-After the scope change, **82/82 migration tests** passed in an isolated environment with PyMongo. The suite checks in-memory data handling and rejects retired options before connecting. This last check ran without external services.
+Tras el cambio de alcance pasaron **82/82 pruebas de migración** en un entorno aislado con PyMongo. La suite comprueba el uso de datos en memoria y rechaza las opciones retiradas antes de conectar. Esta última comprobación se realizó sin servicios externos.
 
-In a separate read-only check, the Atlas connector reported all seven M10 search indexes as `READY` and queryable. The check confirmed `autoEmbed` with `voyage-4` on `content` for FAQs and policies, plus 1024-dimensional operational vectors with cosine similarity. The names and fields of the three expiration indexes matched. The connector did not expose `expireAfterSeconds` or the partial filters on those indexes. A subsequent check with the temporary identity confirmed all three expiration settings at zero seconds with no partial filters.
+En una comprobación aparte, el conector de Atlas devolvió en modo de lectura los siete índices de búsqueda del M10 en estado `READY` y consultables. Se confirmaron `autoEmbed` con `voyage-4` en `content` para FAQ y políticas, y los vectores operativos de 1024 dimensiones con similitud coseno. Los tres índices de caducidad coincidieron por nombre y campo. El conector no expuso `expireAfterSeconds` ni los filtros parciales de esos índices. La comprobación posterior con la identidad temporal confirmó las tres caducidades, con cero segundos y sin filtros parciales.
 
-The [read-only connector plan](OLA-8-AVANCE.md#read-only-plan-for-december-14-2026) confirmed 52 expected inserts. The migration suite passed **97/97** after [rehearsing all three modes](OLA-8-AVANCE.md#isolated-rehearsal-of-all-three-modes).
+La [planificación de solo lectura con el conector](OLA-8-AVANCE.md#plan-de-solo-lectura-del-14-de-diciembre-de-2026) confirmó 52 altas previstas. La suite de migración pasó **97/97** tras el [ensayo de los tres modos](OLA-8-AVANCE.md#ensayo-aislado-de-los-tres-modos).
 
-## Identities and limits
+## Identidades y límites
 
-**Status after [8H completion](8H-VERIFICACION.md#configuration-and-closeout).** The team removed the Atlas user and custom role `wellmart_migracion`. The table records the verified permissions for recreating them only if another migration is authorized. Regular operation uses `wellmart_app`.
+**Estado tras el [cierre de 8H](8H-VERIFICACION.md#configuración-y-cierre).** El usuario y el rol personalizado `wellmart_migracion` se eliminaron de Atlas. La tabla conserva los permisos verificados para reconstruirlos únicamente si se autoriza otro traslado. La operación habitual utiliza `wellmart_app`.
 
-The lead must confirm the M10 host independently and restrict accounts to the intended cluster. Check the actions allowed by the [custom role](https://www.mongodb.com/docs/atlas/security-add-mongodb-roles/) in the Atlas administration console. The tool verifies the authenticated identity and effective privileges through [connectionStatus](https://www.mongodb.com/docs/manual/reference/command/connectionstatus/). If permissions are missing, additional grants appear, or the provider returns an unexpected response, stop and review the role before writing.
+El responsable debe confirmar el host del M10 por una fuente independiente y restringir las cuentas al clúster previsto. Comprobar en el plano de administración de Atlas qué acciones admite el [rol personalizado](https://www.mongodb.com/docs/atlas/security-add-mongodb-roles/). La herramienta verifica la identidad autenticada y los privilegios efectivos mediante [connectionStatus](https://www.mongodb.com/docs/manual/reference/command/connectionstatus/). Si faltan permisos, se detectan asignaciones adicionales o la respuesta del proveedor difiere de lo previsto, detenerse y revisar el rol antes de escribir.
 
-| Identity | Lifetime and scope |
+| Identidad | Vigencia y ámbito |
 |---|---|
-| Local `wellmart_app` | Reads the source through a direct connection to the local `rs0` replica set. The tool leaves the source unchanged. |
-| `wellmart_migracion` on Atlas | Temporary, restricted to the M10. Requires exactly `find`, `listIndexes`, and `listSearchIndexes` on each of the six collections in `wellmart`, plus `insert` on `usuario`, `session`, `session_event`, and `customer_memory`. No updates, deletion, or administrative access. After verification or cancellation of the window, remove the user and verify that the role has no assignments before deleting it. |
-| `wellmart_app` on Atlas | Regular application with the [RF-09 role](MIGRATION-TO-ATLAS.md#34-security-least-privilege-roles-and-users-in-atlas-07-usuarios-y-rolesjs). It never receives the migration credential. |
-| `wellmart_alta` on Atlas | Separate registration of new operators with `atlas,seed`. Moving existing operators requires no registration step. |
+| `wellmart_app` local | Lectura del origen por conexión directa a la réplica local `rs0`. La herramienta no modifica el origen. |
+| `wellmart_migracion` en Atlas | Temporal, solo en el M10. Se requieren exactamente `find`, `listIndexes` y `listSearchIndexes` sobre cada una de las seis colecciones de `wellmart`, más `insert` en `usuario`, `session`, `session_event` y `customer_memory`. Sin actualización, borrado ni administración. Al terminar la verificación o cancelar la ventana, retirar el usuario y comprobar que el rol no tiene asignaciones antes de eliminarlo. |
+| `wellmart_app` en Atlas | Aplicación habitual con el [rol de RF-09](MIGRATION-TO-ATLAS.md#34-seguridad-roles-de-privilegios-mínimos-y-usuarios-en-atlas-07-usuarios-y-rolesjs). No recibe la credencial de migración. |
+| `wellmart_alta` en Atlas | Alta separada de nuevos operadores con `atlas,seed`. Para trasladar los operadores existentes no se necesita ejecutar el alta. |
 
-### Search indexes through the connector
+### Índices de búsqueda con el conector
 
-The [MongoDB manual](https://www.mongodb.com/docs/manual/reference/operator/aggregation/listsearchindexes/#access-control) describes collection-level or database-level permission. On this M10, [MongoDB 8.0.40 checks the permission at database level](https://github.com/mongodb/mongo/blob/r8.0.40/src/mongo/db/pipeline/search/document_source_list_search_indexes.h#L62-L65). Although `connectionStatus` shows `listSearchIndexes` on all six collections, a direct query with the migration identity returned error 13. Collection-level permissions remain in place.
+El [manual de MongoDB](https://www.mongodb.com/docs/manual/reference/operator/aggregation/listsearchindexes/#access-control) describe el permiso por colección o base. En este M10, [MongoDB 8.0.40 comprueba el permiso sobre la base](https://github.com/mongodb/mongo/blob/r8.0.40/src/mongo/db/pipeline/search/document_source_list_search_indexes.h#L62-L65). Aunque `connectionStatus` muestra `listSearchIndexes` en las seis colecciones, la consulta directa con la identidad de migración devolvió el error 13. Se mantienen los permisos por colección.
 
-All three modes accept `--indices-atlas-stdin`. For every run the operator must obtain a fresh reading from the authorized Atlas connector. In particular, query the M10 again after applying changes and before verification. The tool checks the content and age of the reading. JSON alone cannot establish who obtained it.
+Los tres modos admiten `--indices-atlas-stdin`. El operador debe obtener una lectura nueva del conector autorizado de Atlas para cada ejecución. En particular, después de aplicar hay que consultar otra vez el M10 antes de verificar. La herramienta verifica el contenido y la vigencia de la lectura. El JSON por sí solo no acredita quién lo obtuvo.
 
-1. Confirm the M10 in the project, match the connection’s cluster ID against the selected cluster, and extract the SRV DNS name. Record the UTC start time before querying indexes.
-2. On the same connection, query `collection_indexes` for every collection in `wellmart`. Retain the complete `searchIndexesCount` and `searchIndexes` fields, including empty lists for `usuario` and `session_event`.
-3. Pass a single JSON object to the [selected operation](#command-interface) via standard input. Use `host` (DNS name without scheme), `database` (`wellmart`), `inicioUtc` (ISO 8601 with UTC zone), and `colecciones` (object keyed by collection name with the two fields above). Pass data in memory without credentials or intermediate files.
-4. At validation time the tool requires a matching host, all six collections, exact counts, and a reading at most five minutes old. It applies the same rules as the direct query to names, availability, types, model, and vectors. The migration account still verifies identity, privileges, TTL indexes, and content. The result identifies the source through `"indicesBusqueda": "conector-atlas"`.
+1. Confirmar el M10 en el proyecto, comprobar que el identificador del clúster de la conexión coincide con el seleccionado y extraer el nombre DNS del SRV. Registrar el inicio UTC antes de consultar los índices.
+2. Con la misma conexión, consultar `collection_indexes` para cada colección de `wellmart`. Conservar los campos `searchIndexesCount` y `searchIndexes` completos, incluidas las listas vacías de `usuario` y `session_event`.
+3. Enviar un único objeto JSON por la entrada estándar de la [operación elegida](#interfaz-de-operación). Usar `host` (DNS sin esquema), `database` (`wellmart`), `inicioUtc` (ISO 8601 con zona UTC) y `colecciones` (objeto por nombre de colección con los dos campos anteriores). Pasar los datos en memoria, sin credenciales ni archivos intermedios.
+4. La herramienta exige el mismo host, las seis colecciones, recuentos exactos y una antigüedad máxima de cinco minutos al validar. Comprueba nombres, disponibilidad, tipos, modelo y vectores con las mismas reglas de la consulta directa. La cuenta de migración sigue acreditando identidad, privilegios, índices TTL y contenido. El resultado identifica la fuente mediante `"indicesBusqueda": "conector-atlas"`.
 
 ```mermaid
 flowchart TD
@@ -75,38 +75,38 @@ flowchart TD
     J -->|No| L[Abortar]
 ```
 
-Without the explicit option the tool uses a direct query. If MongoDB denies `$listSearchIndexes`, the operation fails. The tool never skips the index check or switches sources automatically.
+Sin la opción explícita se mantiene la consulta directa. Si MongoDB deniega `$listSearchIndexes`, la operación termina con error. La herramienta nunca omite la comprobación de índices ni cambia automáticamente de fuente.
 
-## Command interface
+## Interfaz de operación
 
-Run from the repository root using the [migration Python environment](8G-PREPARACION.md#reproducing-the-rehearsal). Viewing help requires no database connection.
+Ejecutar desde la raíz con el entorno de [Python de migración](8G-PREPARACION.md#reproducción). La ayuda se puede consultar sin conectar a ninguna base.
 
 ```powershell
 target/venv8f/Scripts/python.exe -B -m migration.traslado --help
 ```
 
-The process environment supplies the target and credentials. The tool loads no environment file. Inject credentials through a private channel. Keep them out of arguments, screenshots, project files, meeting notes, and messages.
+El destino y las credenciales se leen del entorno del proceso. No carga archivo de entorno. Inyectar las credenciales mediante un canal privado. No incluirlas en argumentos, capturas, archivos del proyecto, actas ni mensajes.
 
-| Process parameter | Use |
+| Parámetro del proceso | Uso |
 |---|---|
-| `WELLMART_ATLAS_HOST` | Confirmed M10 SRV DNS name without credentials, port, path, or parameters. The remote client uses TLS and database `wellmart`. |
-| `MONGO_PORT` | Source port on `127.0.0.1`. Defaults to 27017. |
-| `WELLMART_LOCAL_PASSWORD`, `WELLMART_MIGRACION_PASSWORD` | Separate credentials for the local source and temporary Atlas account. |
+| `WELLMART_ATLAS_HOST` | Nombre DNS SRV confirmado del M10, sin credenciales, puerto, ruta o parámetros. El cliente remoto usa TLS y la base `wellmart`. |
+| `MONGO_PORT` | Puerto del origen en `127.0.0.1`. Valor por omisión 27017. |
+| `WELLMART_LOCAL_PASSWORD`, `WELLMART_MIGRACION_PASSWORD` | Credenciales distintas para el origen local y la cuenta temporal de Atlas. |
 
-| Mode | Effect |
+| Modo | Efecto |
 |---|---|
-| `plan --indices-atlas-stdin` | Calculates inserts per collection without writing. The default remains `plan`. |
-| `aplicar --indices-atlas-stdin --confirmar-corte` | Only after explicit authorization and suspension of writes. Recalculates inserts and checks freshness before starting the transaction, before inserting, and before committing. If the reading expires during the batch, the transaction aborts. |
-| `verificar --indices-atlas-stdin` | Read-only. Returns all six reconciled totals. Checks indexes using a fresh post-migration reading and rechecks its age after comparison. |
+| `plan --indices-atlas-stdin` | Calcula altas por colección sin escribir. El modo por omisión sigue siendo `plan`. |
+| `aplicar --indices-atlas-stdin --confirmar-corte` | Exclusivamente tras autorización expresa y con las escrituras suspendidas. Recalcula las altas y comprueba la vigencia antes de abrir la transacción, antes de insertar y antes de confirmar. Si la lectura caduca durante el lote, aborta la transacción. |
+| `verificar --indices-atlas-stdin` | Solo lectura. Obtiene los seis totales conciliados. Revisa los índices con una lectura nueva posterior al traslado y vuelve a comprobar su vigencia al finalizar el cotejo. |
 
-If the reading expires, get a new one from the connector. If the commit outcome is uncertain, keep writes suspended and reconcile both databases before retrying.
+Ante una lectura vencida, obtener una nueva del conector. Si hay incertidumbre sobre la confirmación de la transacción, mantener las escrituras suspendidas y conciliar ambas bases antes de reintentar.
 
-Each mode rereads both databases. Output from `plan` is advisory and does not serve as input to `aplicar`. The [local rehearsal](preparacion_traslado.py) remains restricted to a disposable replica set.
+Cada modo vuelve a leer ambas bases. El resultado de `plan` es orientativo y no se pasa a `aplicar`. El [ensayo local](preparacion_traslado.py) sigue limitado a una réplica desechable.
 
-## Decision sequence
+## Orden de decisión
 
-1. **Before the window.** Confirm M10 identity and permissions, validate the effective Spring configuration, and agree on the maximum downtime and subsequent budget. Run `plan` against the actual endpoints only with authorized access.
-2. **After cutover authorization.** Suspend writes at both endpoints and rerun the plan. Stop if any changes, deletions, expirations, or discrepancies remain unresolved. Keep the local source available.
-3. **During migration.** Run `aplicar` with confirmation. The Atlas transaction uses snapshot reads and majority write concern. Keep writes suspended because no shared transaction spans the two servers. If the commit outcome is uncertain, reconcile both databases before deciding whether to retry.
-4. **Before resuming.** Verify data, index status, and retrieval of recent documents. Check application configuration and permissions. If a criterion fails, keep access closed and follow the [rollback procedure](MIGRATION-TO-ATLAS.md#5-rollback-to-the-local-environment-without-losing-changes).
-5. **Acceptance.** Complete [8H](8H-VERIFICACION.md) with the walkthroughs and authorized live run. Remove the temporary account and role according to the [permissions guide](#identities-and-limits). RF-64 closure requires post-migration evidence.
+1. **Antes de la ventana.** Confirmar identidad y permisos del M10, validar la configuración efectiva de Spring y acordar la duración máxima de la interrupción y el presupuesto posterior. Ejecutar `plan` contra los extremos reales solo con acceso autorizado.
+2. **Tras la autorización del corte.** Suspender las escrituras en ambos extremos y repetir el plan. Detenerse si hay cambios, bajas, caducidades o discrepancias sin conciliar. Mantener disponible el origen local.
+3. **Durante el traslado.** Ejecutar `aplicar` con confirmación. La transacción en Atlas usa lectura de instantánea y confirmación por mayoría. Mantener las escrituras suspendidas porque no existe una transacción común entre ambos servidores. Ante una confirmación incierta, conciliar ambas bases antes de decidir si procede otro intento.
+4. **Antes de reanudar.** Verificar los datos, el estado de los índices y la recuperación de documentos recientes. Comprobar configuración y permisos de la aplicación. Si falla un criterio, detener la apertura y seguir el [procedimiento de reversión](MIGRATION-TO-ATLAS.md#5-estrategia-de-reversión-al-entorno-local-sin-pérdida-de-cambios).
+5. **Aceptación.** Completar [8H](8H-VERIFICACION.md) con los recorridos y la corrida real autorizada. Retirar la cuenta y el rol temporales según la [guía de permisos](#identidades-y-límites). El cierre de RF-64 requiere la evidencia posterior al traslado.

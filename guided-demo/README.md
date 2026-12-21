@@ -1,23 +1,23 @@
-# Guided demo · Wellmart ROC
+# Demostración guiada · Wellmart ROC
 
-**English** · [Español (México)](README.es.md)
+**Español (México)** · [English (US)](README.en.md)
 
-This directory contains the public demo materials for **Wellmart ROC** (`RF-42`). It includes an overview of both silent demos, accessible text guides, a step-by-step script, read-only Compass Web queries, and screenshots from the masters.
+Este directorio reúne los materiales públicos de la demostración de **Wellmart ROC** (`RF-42`): la ficha de las dos demostraciones silenciosas, sus guías textuales accesibles, el guion paso a paso, las consultas de solo lectura de Compass Web y las capturas extraídas de los archivos maestros.
 
-[Back to the project overview](../README.md)
+[Volver a la portada del proyecto](../README.md)
 
-Both silent MP4 videos (Spanish) (`117 s` and `592 s`, `H.264 / 1920×1080 / 30 fps`, **`0` audio tracks**) are distributed outside Git in the [public `v1.3.0` release](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0). The [demo overview](demos.md) lists their verified SHA-256 hashes.
+Los dos videos MP4 sin audio (`117 s` y `592 s`, `H.264 / 1920×1080 / 30 fps`, **`0` pistas de audio**) se distribuyen fuera de Git en la [versión pública `v1.3.0`](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0), con sus huellas SHA-256 verificadas en [demos.md](demos.md).
 
-## Contents
+## Contenido
 
-| File | Purpose |
+| Archivo | Propósito |
 |---|---|
-| [Demo overview](demos.md) | Both silent demos, decisions `D1`/`D6`/`D7`, official results, thumbnails, `8` screenshots, and SHA-256 hashes |
-| [Executive text guide](guia-textual-ejecutiva.md) | Accessible text guide to the executive video (`117 s`, `14` shots `E01–E13`) |
-| [Technical text guide](guia-textual-tecnica.md) | Accessible text guide to the technical video (`592 s`, `50` shots `T01–T44` + `SC1–SC2`) |
-| [Demo script](guion-demo.md) | Step-by-step live demo script (MongoDB Atlas profile and local `7D` lab) |
-| [7D Compass Web queries](compass-7d.md) | Eight read-only aggregation views in Compass Web (`C01–C08` and the Atlas variant) |
+| [demos.md](demos.md) | Ficha general de las dos demostraciones sin audio, decisiones `D1`/`D6`/`D7`, resultados oficiales, miniaturas, `8` capturas y huellas SHA-256 |
+| [guia-textual-ejecutiva.md](guia-textual-ejecutiva.md) | Guía textual accesible del video ejecutivo (`117 s`, `14` planos `E01–E13`) |
+| [guia-textual-tecnica.md](guia-textual-tecnica.md) | Guía textual accesible del video técnico (`592 s`, `50` planos `T01–T44` + `SC1–SC2`) |
+| [guion-demo.md](guion-demo.md) | Guion paso a paso para demostración en vivo (perfil MongoDB Atlas y laboratorio local `7D`) |
+| [compass-7d.md](compass-7d.md) | Ocho vistas de agregación de solo lectura en Compass Web (`C01–C08` y variante para Atlas) |
 
-## Screenshots and thumbnails (`img/`)
+## Capturas y miniaturas (`img/`)
 
-The `img/` directory contains `12` PNG images (`1920×1080`, free of personal data and secrets). These include `4` thumbnails (`miniatura-ejecutiva-*.png`, `miniatura-tecnica-*.png`) and `8` numbered screenshots (`demo-01-plazo-politica.png` through `demo-08-acceso-pedidos.png`).
+La carpeta `img/` contiene `12` imágenes PNG (`1920×1080`, sin datos personales ni secretos): `4` miniaturas (`miniatura-ejecutiva-*.png`, `miniatura-tecnica-*.png`) y `8` capturas numeradas (`demo-01-plazo-politica.png` a `demo-08-acceso-pedidos.png`).

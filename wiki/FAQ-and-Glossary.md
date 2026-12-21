@@ -1,4 +1,4 @@
-**English** · [Español (México)](Preguntas-Frecuentes-y-Glosario.md)
+[Español (México)](Preguntas-Frecuentes-y-Glosario.md) · **English (US)**
 
 # FAQ and Glossary
 
@@ -18,7 +18,7 @@ The same 87 FAQs are available in Spanish and English. The 55 policies likewise 
 
 **What costs money?**
 
-The mockups, local sign-in, catalog, orders and local search need no paid AI calls. Atlas hosting, live Claude usage and live ElevenLabs voice can incur charges. Offline M9 uses local simulators and 0 credits. The [browser guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) explains how to isolate the provider in `--sin-llm` mode.
+The mockups, local sign-in, catalog, orders and local search need no paid AI calls. Atlas hosting, live Claude usage and live ElevenLabs voice can incur charges. Offline M9 uses local simulators and 0 credits. The [browser guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.en.md) explains how to isolate the provider in `--sin-llm` mode.
 
 **What does 30/30 mean?**
 
@@ -26,7 +26,7 @@ It is the historical `v1.3.0` score for `RF-41`, including 9/9 critical cases. T
 
 **Why two databases?**
 
-PostgreSQL exposes commercial records through read-only views. MongoDB stores searchable sources, operator accounts, conversation history and approved memories. The Atlas host remains `cluster-gcp-mx.dehxap.mongodb.net`. See the [technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md).
+PostgreSQL exposes commercial records through read-only views. MongoDB stores searchable sources, operator accounts, conversation history and approved memories. The Atlas host remains `cluster-gcp-mx.dehxap.mongodb.net`. See the [technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.en.md).
 
 **Does voice skip the citation check?**
 
@@ -53,4 +53,4 @@ No. The Custom LLM streams the same verified copilot sentences. `RF-08` still ch
 | sessionToken | An opaque voice-session value. Order lookup uses it instead of a free customer id from the model. |
 | Keyterms | Public catalog words sent to Scribe. They contain 0 PII. |
 
-← [Back to the wiki home](Home.md)
+← [Back to the wiki home](Home-EN.md)

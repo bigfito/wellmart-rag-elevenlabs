@@ -1,4 +1,4 @@
-**English** · [Español (México)](Que-Es-Wellmart-ROC.md)
+[Español (México)](Que-Es-Wellmart-ROC.md) · **English (US)**
 
 # What Is Wellmart ROC?
 
@@ -21,6 +21,6 @@ The v2 workspace is for support staff at a fictional retailer. The copilot can l
 
 Adolfo Orozco kept commercial records in **PostgreSQL** behind read-only views (D1), used **Spring AI** for one traceable sequence of steps in Java (D6) and chose **MongoDB Atlas** for searchable policies, conversation history and approved memories (D7). Voice reuses that same verified turn: citations still go through `RF-08`, and order lookup still uses the customer bound to the session.
 
-[Read the design decisions](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/operacion-y-decisiones.md)
+[Read the design decisions](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/operacion-y-decisiones.en.md)
 
 [Next · How It Works →](How-It-Works.md)

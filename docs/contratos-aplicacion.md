@@ -1,179 +1,179 @@
-# Wellmart ROC application contracts
+# Contratos de Wellmart ROC
 
-**English** · [Español (México)](contratos-aplicacion.es.md)
+**Español (México)** · [English (US)](contratos-aplicacion.en.md)
 
-This guide covers the 32 Wellmart ROC MVC routes and the two form submissions
-that Spring Security handles. The browser uses forms and Thymeleaf HTML views,
-plus JSON and server-sent events (SSE) to track a turn. Table inputs are form
-or query parameters except for path segments in braces and the headers
-specified below. Both profiles use the same HTTP contract.
+Esta guía describe las 32 rutas MVC de Wellmart ROC y los dos envíos que
+gestiona Spring Security. El navegador usa formularios y vistas HTML de Thymeleaf,
+con JSON y eventos del servidor (SSE) para seguir un turno. Las entradas de las tablas
+son parámetros de formulario o de consulta, excepto los segmentos entre llaves y las
+cabeceras indicadas. Los dos perfiles mantienen el mismo contrato HTTP.
 
-The [shared configuration](../src/main/resources/application.yml) selects
-[`atlas`](../src/main/resources/application-atlas.yml) by default. To use
-Community, select [`local`](../src/main/resources/application-local.yml).
-The [tests](../src/test/resources/config/application.properties) use the lab by default.
+La [configuración común](../src/main/resources/application.yml) selecciona
+[`atlas`](../src/main/resources/application-atlas.yml) por omisión. Para usar
+Community selecciona [`local`](../src/main/resources/application-local.yml).
+Las [pruebas](../src/test/resources/config/application.properties) usan el laboratorio por omisión.
 
-## Sign-in and sessions
+## Acceso y sesión
 
-[SeguridadConfig](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java)
-and [LoginController](../src/main/java/cloud/bigfito/rag/controller/acceso/LoginController.java) implement RF-29, RF-36, and RF-39.
-The sign-in page and assets under `/css/`, `/js/`, and `/assets/` are public.
-All other screens require authentication. POST forms include the
-CSRF token. The local session uses the `JSESSIONID` cookie with `HttpOnly` and
-`SameSite=Lax`. The session ID changes at sign-in. The session expires after eight hours of inactivity.
-The `Secure` attribute is configurable and defaults to off for local HTTP.
-The `wellmart_lang` cookie stores `es` or `en` for 30 days (`Path=/`, `HttpOnly`,
-`SameSite=Lax`; `Secure` follows `wellmart.acceso.cookie-segura`) and takes priority
-over `Accept-Language`, including on `/login`.
+RF-29, RF-36 y RF-39 se aplican en [SeguridadConfig](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java)
+y [LoginController](../src/main/java/cloud/bigfito/rag/controller/acceso/LoginController.java).
+El acceso inicial y los recursos bajo `/css/`, `/js/` y `/assets/` son públicos.
+El resto de las pantallas requiere autenticación. Los formularios POST incluyen el
+token CSRF. La sesión local viaja en la cookie `JSESSIONID` con `HttpOnly` y
+`SameSite=Lax`. Su identificador cambia al entrar y vence tras ocho horas de inactividad.
+El atributo `Secure` depende de la configuración y está desactivado por omisión en HTTP local.
+La cookie `wellmart_lang` guarda `es` o `en` durante 30 días (`Path=/`, `HttpOnly`,
+`SameSite=Lax`; `Secure` depende de `wellmart.acceso.cookie-segura`) y tiene prioridad
+sobre `Accept-Language`, también en `/login`.
 
-| Request | Inputs | Typical result |
+| Solicitud | Entradas | Resultado habitual |
 |---|---|---|
-| `GET /login` | Flags `error`, `locked`, `expired`, or `logout` | Sign-in form and the corresponding notice. |
-| `POST /login` | `username`, `password` | Redirects to `/home` or returns to sign-in with `error` or `locked`. |
-| `POST /logout` | Session | Invalidates the session, deletes the cookie, and redirects to `/login?logout`. |
-| `GET /` | None | Redirects to `/home`. |
-| `POST /idioma` | `lang` (`es` or `en`), optional `redirect` | Public. Requires CSRF, writes `wellmart_lang`, and returns `303` to a safe internal path, or to `/home` or `/login`. |
-| `GET /js/i18n/{idioma}.js` | `idioma` equal to `es` or `en` | Public JavaScript dictionary for the interface. |
+| `GET /login` | Indicadores `error`, `locked`, `expired` o `logout` | Formulario de acceso y aviso correspondiente. |
+| `POST /login` | `username`, `password` | Redirige a `/home` o vuelve al acceso con `error` o `locked`. |
+| `POST /logout` | Sesión | Invalida la sesión, elimina la cookie y redirige a `/login?logout`. |
+| `GET /` | Ninguna | Redirige a `/home`. |
+| `POST /idioma` | `lang` (`es` o `en`), `redirect` opcional | Público. Exige CSRF, escribe `wellmart_lang` y responde `303` a una ruta interna segura, o a `/home` o `/login`. |
+| `GET /js/i18n/{idioma}.js` | `idioma` en `es` o `en` | Diccionario JavaScript público de la interfaz. |
 
-Unauthenticated browsers go to the sign-in page. If the session expired, the
-redirect includes `expired`. Background requests identified by
-`Accept: application/json` or a nonempty `X-Requested-With` receive 401 when authentication
-is required. A submission without CSRF protection may return 403. A 401 response or a
-redirect to sign-in does not indicate a completed turn. See
-[SeguridadBaseTests](../src/test/java/cloud/bigfito/rag/config/acceso/SeguridadBaseTests.java) and
+Ante falta de autenticación, el navegador se dirige al acceso. Si la sesión caducó, la
+redirección incluye `expired`. Las peticiones de fondo identificadas por
+`Accept: application/json` o `X-Requested-With` no vacío reciben 401 al requerir
+autenticación. Un envío sin protección CSRF puede devolver 403. Un 401 o una redirección
+al acceso no equivale a un turno completado. Véanse
+[SeguridadBaseTests](../src/test/java/cloud/bigfito/rag/config/acceso/SeguridadBaseTests.java) y
 [SesionSeguridadTests](../src/test/java/cloud/bigfito/rag/config/acceso/SesionSeguridadTests.java).
-Language switching and the dictionary live in
+El cambio de idioma y el diccionario están en
 [IdiomaController](../src/main/java/cloud/bigfito/rag/controller/idioma/IdiomaController.java),
-[MensajesCliente](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java), and
+[MensajesCliente](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java) e
 [IdiomaWebTests](../src/test/java/cloud/bigfito/rag/controller/idioma/IdiomaWebTests.java).
 
-## Customers and orders
+## Cliente y pedidos
 
 [ClienteController](../src/main/java/cloud/bigfito/rag/controller/cliente/ClienteController.java)
-and [PedidoController](../src/main/java/cloud/bigfito/rag/controller/pedido/PedidoController.java)
-read the customer from the session. All four POST requests return to `/home`.
+y [PedidoController](../src/main/java/cloud/bigfito/rag/controller/pedido/PedidoController.java)
+toman al cliente de la sesión. Los cuatro POST vuelven a `/home`.
 
-| Request | Inputs | Effect or response |
+| Solicitud | Entradas | Efecto o respuesta |
 |---|---|---|
-| `POST /clientes/identificar` | `campo` and `criterio` | Searches only by `nombre`, `correo`, `numero`, `telefono`, or `folio`. A single match selects the customer. Multiple matches produce a list. |
-| `POST /clientes/seleccionar` | `clienteId` | Revalidates the number before switching context. A connection failure preserves the previous context. |
-| `POST /clientes/cambiar` | Session | Clears the customer, active and completed conversations, and pending close proposal. |
-| `POST /clientes/quitar` | Session | Performs the same cleanup and leaves the agent disconnected until the operator identifies a customer and clicks Connect. |
-| `GET /pedidos` | Session | Lists orders for the revalidated customer or displays an identification prompt or error notice. |
-| `GET /pedidos/{folio}` | Order number and session | Returns order details for the customer. The same notice covers an unknown order number and an order belonging to someone else. |
+| `POST /clientes/identificar` | `campo` y `criterio` | Busca solo por `nombre`, `correo`, `numero`, `telefono` o `folio`. Una coincidencia selecciona al cliente. Con varias se ofrece una lista. |
+| `POST /clientes/seleccionar` | `clienteId` | Revalida el número antes de cambiar el contexto. Un fallo de conexión conserva el contexto anterior. |
+| `POST /clientes/cambiar` | Sesión | Retira cliente, conversación activa y finalizada y propuesta de cierre. |
+| `POST /clientes/quitar` | Sesión | Aplica la misma limpieza y deja al agente desconectado hasta identificar a otro cliente y pulsar Conectar. |
+| `GET /pedidos` | Sesión | Lista pedidos del cliente revalidado o muestra el aviso de identificación o de fallo. |
+| `GET /pedidos/{folio}` | Folio y sesión | Devuelve el detalle del cliente. El mismo aviso cubre un folio inexistente y uno ajeno. |
 
-For tests of RF-25, RF-32, RF-44, and RF-57, see
-[ClienteControllerTests](../src/test/java/cloud/bigfito/rag/controller/cliente/ClienteControllerTests.java) and
+Pruebas de RF-25, RF-32, RF-44 y RF-57 en
+[ClienteControllerTests](../src/test/java/cloud/bigfito/rag/controller/cliente/ClienteControllerTests.java) y
 [PedidoControllerTests](../src/test/java/cloud/bigfito/rag/controller/pedido/PedidoControllerTests.java).
 
-## Conversation and memory
+## Conversación y memoria
 
 [ConversacionController](../src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java)
-manages connection and closure. Per-turn memory decisions go through
+controla la conexión y el cierre. Las decisiones de memoria de un turno pasan por
 [PropuestaMemoriaController](../src/main/java/cloud/bigfito/rag/controller/memoriacliente/PropuestaMemoriaController.java).
 
-| Request | Inputs | Effect or response |
+| Solicitud | Entradas | Efecto o respuesta |
 |---|---|---|
-| `GET /home` | Optional `conversacionId`, `cierre`, `cierreInline` | Displays the chat. Only the user’s own current, open conversation can resume. Completed conversations and legacy threads without a customer remain read-only. |
-| `POST /home/conectar` | Session | Checks the session customer before reserving a connection or calling the model. If verification fails, shows a notice and stays disconnected. Otherwise reserves the connection and confirms the greeting before activating the conversation. If the greeting fails, the agent stays disconnected. |
-| `POST /home` | `consulta`, `modo`, `conversacionId`, `envioId` | Standard submission with an HTML view. Without a valid customer, clears the active thread and displays a notice without processing the turn. Send the active conversation ID. A blank query triggers a notice. A concurrent turn or stale context may return 409. |
-| `POST /home/desconectar` | `conversacionId` | Records the farewell and closes the conversation. Returns to `/home?cierreInline=1` if a summary awaits approval. Allows a retry if recording fails. |
-| `POST /home/desconectar/guardar` | `conversacionId`, `version` | Approves and saves the pending summary for that version. A stale or previously processed proposal cannot authorize a different save. |
-| `POST /home/desconectar/sin-guardar` | `conversacionId`, `version` | Discards the matching proposal without saving the summary. |
-| `POST /home/terminar` | Session | Compatibility route. Prepares to close and may redirect to `/home?cierre=1`. |
-| `POST /home/terminar/guardar` | Proposal in session | Compatibility route for approving the summary and completing closure. |
-| `POST /home/terminar/sin-guardar` | Session | Compatibility route for closing without saving. |
-| `POST /memoria-cliente/decision` | `turnId`, `decision` | `approved` or `discarded` resolves a memory proposal. Redirects to `/home` with the result or notice. |
+| `GET /home` | `conversacionId`, `cierre`, `cierreInline` opcionales | Presenta el chat. Solo se reanuda una conversación propia, vigente y abierta. Las finalizadas y las antiguas sin cliente son de solo lectura. |
+| `POST /home/conectar` | Sesión | Revalida el cliente de sesión antes de reservar o llamar al modelo. Sin confirmación muestra un aviso y queda desconectado. Si se confirma, reserva la conexión y valida el saludo antes de activar la conversación. Un fallo del saludo deja al agente desconectado. |
+| `POST /home` | `consulta`, `modo`, `conversacionId`, `envioId` | Envío clásico con vista HTML. Sin cliente válido descarta la conversación activa y muestra un aviso sin procesar el turno. Enviar el identificador de la conversación activa. Una consulta vacía da un aviso. Un turno simultáneo o un contexto desactualizado puede devolver 409. |
+| `POST /home/desconectar` | `conversacionId` | Registra la despedida y cierra. Si hay propuesta de resumen vuelve a `/home?cierreInline=1`. Si falla el registro permite reintentar. |
+| `POST /home/desconectar/guardar` | `conversacionId`, `version` | Aprueba y guarda el resumen pendiente de esa versión. Una propuesta antigua o consumida no autoriza guardar otra. |
+| `POST /home/desconectar/sin-guardar` | `conversacionId`, `version` | Descarta la propuesta coincidente sin grabar el resumen. |
+| `POST /home/terminar` | Sesión | Ruta de compatibilidad. Prepara el cierre y puede redirigir a `/home?cierre=1`. |
+| `POST /home/terminar/guardar` | Propuesta en sesión | Ruta de compatibilidad para aprobar el resumen y completar el cierre. |
+| `POST /home/terminar/sin-guardar` | Sesión | Ruta de compatibilidad para cerrar sin guardar. |
+| `POST /memoria-cliente/decision` | `turnId`, `decision` | `approved` o `discarded` decide una propuesta de memoria. Redirige a `/home` con el resultado o el aviso. |
 
-Chat uses hybrid search except when `modo=texto` applies. Retries must preserve the
-`envioId` UUID, query, mode, and conversation. If the UUID is missing or
-invalid, the server assigns a new one. The current close buttons must submit the version
-of the card the operator saw, even if another tab switches conversations.
+El chat usa búsqueda híbrida salvo con `modo=texto`. Un reintento debe conservar el
+UUID de `envioId`, la consulta, la modalidad y la conversación. Si el UUID falta o es
+inválido, el servidor asigna otro. Los botones de cierre actuales deben enviar la versión
+de la tarjeta que vio el operador, incluso si otra pestaña cambia de conversación.
 
-For tests of RF-04 and RF-51 through RF-53, see
+Pruebas de RF-04 y RF-51 a RF-53 en
 [ConexionAgenteControllerTests](../src/test/java/cloud/bigfito/rag/controller/conversacion/ConexionAgenteControllerTests.java)
-and [MemoriaClientePantallaTests](../src/test/java/cloud/bigfito/rag/controller/conversacion/MemoriaClientePantallaTests.java).
+y [MemoriaClientePantallaTests](../src/test/java/cloud/bigfito/rag/controller/conversacion/MemoriaClientePantallaTests.java).
 
-### Activity and recovery
+### Actividad y recuperación
 
-| Request | Inputs | Result |
+| Solicitud | Entradas | Resultado |
 |---|---|---|
-| `POST /home/ejecuciones` | Standard submission parameters | 202 with IDs, status, and a repeat flag. Without a valid customer returns 409 `cliente_requerido` without starting SSE. |
-| `GET /home/ejecuciones/{executionId}/eventos` | Optional `Last-Event-ID` header | 200 with `text/event-stream`. A 410 requires fetching the result. |
-| `GET /home/ejecuciones/{executionId}` | Execution | 202 while running. 200 with the final status and available result. |
-| `POST /home/ejecuciones/{executionId}/cancelacion` | Execution | 202 when the server acknowledges the flag. On 409, check context and status. |
+| `POST /home/ejecuciones` | Parámetros del envío clásico | 202 con identificadores, estado e indicador de repetición. Sin cliente válido devuelve 409 `cliente_requerido` sin iniciar SSE. |
+| `GET /home/ejecuciones/{executionId}/eventos` | Cabecera opcional `Last-Event-ID` | 200 con `text/event-stream`. Un 410 exige recuperar el resultado. |
+| `GET /home/ejecuciones/{executionId}` | Ejecución | 202 durante el trabajo. 200 con el estado final y el resultado disponible. |
+| `POST /home/ejecuciones/{executionId}/cancelacion` | Ejecución | 202 al confirmar la marca. Ante un 409, comprobar el contexto y el estado. |
 
-Tracking routes accept `conversacionId`. Authorization uses execution
-and session data. The [RF-63 contract](rf-63-actividad-agente.md#server-events)
-describes events, expiration, and errors. Activity updates contain no
-answer fragments. See [ActividadAgenteTests](../src/test/java/cloud/bigfito/rag/service/actividad/ActividadAgenteTests.java).
+Las rutas de seguimiento admiten `conversacionId`. La autorización usa los datos de
+la ejecución y de la sesión. El [contrato RF-63](rf-63-actividad-agente.md#eventos-del-servidor)
+detalla eventos, caducidad y errores. Las actividades se transmiten sin fragmentos de
+respuesta. Véanse [ActividadAgenteTests](../src/test/java/cloud/bigfito/rag/service/actividad/ActividadAgenteTests.java).
 
-## Sources and history
+## Fuentes e historial
 
-The catalogs share `consulta`, `tipo`, `orden`, `direccion`, `tamano`, and `pagina`.
-Detail views accept the same parameters to preserve navigation. Listings
-include documents outside their validity period. Retrieval for answers uses only
-current sources. History accepts the same parameters except `direccion`. It reads the customer
-from the session even when the URL contains `cliente`.
+Los catálogos comparten `consulta`, `tipo`, `orden`, `direccion`, `tamano` y `pagina`.
+El detalle también acepta esos parámetros para conservar la navegación. El listado
+incluye documentos no vigentes. La recuperación para responder se limita a fuentes
+vigentes. El historial usa los mismos parámetros salvo `direccion` y toma al cliente
+de la sesión aunque se envíe `cliente` en la URL.
 
-| Request | Response | Implementation |
+| Solicitud | Respuesta | Implementación |
 |---|---|---|
-| `GET /fuentes` | Redirects to `/faqs` without running a search. | [FuentesController](../src/main/java/cloud/bigfito/rag/controller/fuentes/FuentesController.java) |
-| `GET /faqs` | FAQ list or search. | [FaqsController](../src/main/java/cloud/bigfito/rag/controller/catalogo/FaqsController.java) |
-| `GET /faqs/{id}` | FAQ details or a notice. | FaqsController |
-| `GET /politicas` | Policy list or search. | [PoliticasController](../src/main/java/cloud/bigfito/rag/controller/catalogo/PoliticasController.java) |
-| `GET /politicas/{id}` | Policy details with sections or a notice. | PoliticasController |
-| `GET /historial` | List or search for the selected customer. | [HistorialController](../src/main/java/cloud/bigfito/rag/controller/historial/HistorialController.java) |
-| `GET /historial/panel` | HTML history fragment. | HistorialController |
-| `GET /historial/{conversacionId}` | Displays turns and traces. Shows a notice if no customer is selected. Returns 404 if a customer is selected and the conversation cannot be found. | HistorialController |
+| `GET /fuentes` | Redirige a `/faqs` sin buscar. | [FuentesController](../src/main/java/cloud/bigfito/rag/controller/fuentes/FuentesController.java) |
+| `GET /faqs` | Lista o búsqueda de preguntas frecuentes. | [FaqsController](../src/main/java/cloud/bigfito/rag/controller/catalogo/FaqsController.java) |
+| `GET /faqs/{id}` | Detalle de una FAQ o aviso. | FaqsController |
+| `GET /politicas` | Lista o búsqueda de políticas. | [PoliticasController](../src/main/java/cloud/bigfito/rag/controller/catalogo/PoliticasController.java) |
+| `GET /politicas/{id}` | Detalle de política con sus secciones o aviso. | PoliticasController |
+| `GET /historial` | Lista o búsqueda del cliente seleccionado. | [HistorialController](../src/main/java/cloud/bigfito/rag/controller/historial/HistorialController.java) |
+| `GET /historial/panel` | Fragmento HTML del historial. | HistorialController |
+| `GET /historial/{conversacionId}` | Lectura de turnos y rastros. Sin cliente presenta aviso. Con cliente, si la lectura no encuentra la conversación, devuelve 404. | HistorialController |
 
-For tests of RF-23, RF-30, and RF-58 through RF-62, see
+Pruebas de RF-23, RF-30 y RF-58 a RF-62 en
 [FaqsControllerTests](../src/test/java/cloud/bigfito/rag/controller/catalogo/FaqsControllerTests.java),
 [PoliticasControllerTests](../src/test/java/cloud/bigfito/rag/controller/catalogo/PoliticasControllerTests.java)
-and [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/historial/HistorialControllerTests.java).
+y [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/historial/HistorialControllerTests.java).
 
-## Constraints on copilot answers
+## Límites de la respuesta del copiloto
 
 1. [CopilotoService](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java)
-   loads the [identity](../src/main/resources/prompts/identidad-agente.md) and
-   [rules](../src/main/resources/prompts/instrucciones-sistema.txt) at startup.
-   The service requests plain text for greetings and farewells. If the farewell fails, it uses
-   a local fallback. Only model queries include the structured output contract.
-2. The application can handle pleasantries, capability questions, and clarification requests locally
-   without searching policies or FAQs. This also applies to recall requests when there are no earlier turns
-   in the conversation. The application may already have read memory.
-3. Only current sources qualify. For semantic and hybrid search, the document
-   relevance threshold is **0.667 on Atlas** and **0.66 locally**. Hybrid search checks
-   the source’s semantic score. If only the contextualized question reaches
-   the threshold, the system must detect a follow-up before accepting that signal. Other signals include
-   relevant memories, recall requests with prior history, and a query matching the
-   ID of a current retrieved source or document. A price lookup by SKU
-   or a request for the previous order’s tracking number may proceed through tools
-   even when the document score is too low. See the [8E cases](../migration/8E-EVALUACION.md#targeted-test-with-claude-opus-55).
-4. The [order](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java)
-   and [product](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java) tools
-   have no per-turn cap with `wellmart.copiloto.maximo-herramientas=0` (default)
-   or a negative value. A positive integer sets a shared cap. The customer associated with an order
-   comes from server-controlled context.
+   carga la [identidad](../src/main/resources/prompts/identidad-agente.md) y las
+   [reglas](../src/main/resources/prompts/instrucciones-sistema.txt) al arrancar.
+   El saludo y la despedida se solicitan en texto plano. Si falla la despedida se usa
+   una fórmula local. Solo las consultas al modelo añaden el contrato de salida estructurada.
+2. Las intenciones de cortesía, capacidades y aclaración se pueden resolver localmente
+   sin buscar políticas o FAQs. Lo mismo ocurre al pedir un recuerdo sin turnos previos
+   en la conversación. La lectura de memoria puede haberse realizado antes.
+3. Solo se usan fuentes vigentes. En búsqueda semántica e híbrida, el umbral de
+   relevancia documental es **0,667 en Atlas** y **0,66 en local**. La híbrida evalúa
+   el puntaje semántico de la fuente. Si solo la pregunta contextualizada alcanza
+   el umbral, hace falta detectar seguimiento para aceptar esa señal. También cuentan
+   las memorias útiles, los recuerdos con historia y la consulta que coincide con el
+   identificador de una fuente o documento vigente recuperado. La consulta de precio
+   por SKU o de la guía del pedido anterior puede continuar mediante herramientas
+   aunque el puntaje documental sea insuficiente. Véanse los [casos de 8E](../migration/8E-EVALUACION.md#prueba-dirigida-con-claude-opus-55).
+4. Las herramientas de [pedidos](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java)
+   y [productos](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java)
+   no tienen tope por turno con `wellmart.copiloto.maximo-herramientas=0` (predeterminado)
+   o un valor negativo. Un entero positivo fija un máximo compartido. El cliente de un pedido
+   procede del contexto controlado por el servidor.
 5. [VerificadorRespuesta](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java)
-   checks supporting evidence, citations, and figures before displaying the answer. These
-   programmatic checks complement the behavioral instructions. See
+   comprueba respaldo, citas y cifras antes de presentar la respuesta. Las comprobaciones
+   en código complementan las instrucciones de conducta. Consultar
    [CopilotoServiceTests](../src/test/java/cloud/bigfito/rag/service/copiloto/CopilotoServiceTests.java)
-   and [VerificadorRespuestaTests](../src/test/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuestaTests.java).
+   y [VerificadorRespuestaTests](../src/test/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuestaTests.java).
 
-## Voice · `/api/elevenlabs/**` and `/voz/**`
+## Voz · `/api/elevenlabs/**` y `/voz/**`
 
-[`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) owns `/api/elevenlabs/**` at `@Order(0)`: stateless, CSRF off, constant-time comparison of `Authorization: Bearer` or `X-ElevenLabs-Secret`, and 401 JSON when the secret is missing or wrong. Operator routes under `/voz/**` stay on the web chain at `@Order(2)` with `JSESSIONID` and CSRF. [`SeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java) keeps `@Order(1)` and `@Order(2)`.
+[`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) cubre `/api/elevenlabs/**` en `@Order(0)`: stateless, CSRF desactivado, comparación en tiempo constante de `Authorization: Bearer` o `X-ElevenLabs-Secret`, y 401 JSON si el secreto falta o es incorrecto. Las rutas del operador bajo `/voz/**` permanecen en la cadena web `@Order(2)` con `JSESSIONID` y CSRF. [`SeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java) conserva `@Order(1)` y `@Order(2)`.
 
-| Request | Inputs | Typical result |
+| Solicitud | Entradas | Resultado habitual |
 |---|---|---|
-| `POST /api/elevenlabs/tools/politicas` | Query and locale | Hybrid bilingual search (`es`/`en`) under `Mensajes.conIdioma`. |
-| `POST /api/elevenlabs/tools/pedido` | Folio and opaque `sessionToken` | Order rows for the customer bound to that token. A free `customer_id` is ignored (D1, RF-28). Without a valid voice session the body is `REQUIERE_CLIENTE`. Reads use `CopilotoPedidoRepository` and the read-only `*_en` views. |
-| `POST /api/elevenlabs/tools/precio` | SKU and country | List price with reference `producto:<SKU>`. |
-| `POST /api/elevenlabs/v1/chat/completions` | OpenAI-style messages; optional `stream` | Default SSE: `Content-Type: text/event-stream; charset=UTF-8`, `X-Accel-Buffering: no`, `data: {json}` chunks, then `data: [DONE]`. The turn uses `CopilotoService` and RF-08 verification in ES/EN. |
-| `POST /voz/agente-sesion` | Operator session and CSRF | Without a valid customer returns 409 `cliente_requerido` without requesting a URL or issuing a session. On success returns `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}` without a raw `clienteId`, PII, or secrets. |
-| `POST /voz/scribe-token` | Operator session and CSRF | `realtime_scribe` token, base ES/EN keyterms, and the active customer's `WM-*` folios, SKUs, and localized product names, with 0 PII. |
-| `POST /voz/sintetizar` | Conversation id and turn index | RF-44 ownership via `obtenerConversacionVigentePropia`. Verified sentences plus `[inicioMs, finMs]` from TTS Stream with Timestamps, with a deterministic proportional fallback when PLS expands the spoken text. |
-| `POST /api/elevenlabs/webhooks/post-call` | Conversation id, session token, summary | Atomically revokes the `sessionToken`. Privacy uses `MemoriaClienteService.motivoDeRechazoDelResumen`. Stores only a pending RF-04 proposal (`guardadaEnMemoria: false`) and makes 0 calls to `guardarAprobada`. |
+| `POST /api/elevenlabs/tools/politicas` | Consulta e idioma | Búsqueda híbrida bilingüe (`es`/`en`) bajo `Mensajes.conIdioma`. |
+| `POST /api/elevenlabs/tools/pedido` | Folio y `sessionToken` opaco | Filas del pedido del cliente ligado a ese token. Un `customer_id` libre se ignora (D1, RF-28). Sin sesión de voz válida el cuerpo es `REQUIERE_CLIENTE`. Las lecturas usan `CopilotoPedidoRepository` y las vistas `*_en` de solo lectura. |
+| `POST /api/elevenlabs/tools/precio` | SKU y país | Precio de lista con la referencia `producto:<SKU>`. |
+| `POST /api/elevenlabs/v1/chat/completions` | Mensajes al estilo OpenAI; `stream` opcional | SSE predeterminado: `Content-Type: text/event-stream; charset=UTF-8`, `X-Accel-Buffering: no`, fragmentos `data: {json}` y cierre `data: [DONE]`. El turno usa `CopilotoService` y la verificación RF-08 en ES/EN. |
+| `POST /voz/agente-sesion` | Sesión del operador y CSRF | Sin cliente válido devuelve 409 `cliente_requerido` sin solicitar URL ni emitir sesión. Con cliente devuelve `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}` sin `clienteId` en claro, PII ni secretos. |
+| `POST /voz/scribe-token` | Sesión del operador y CSRF | Token `realtime_scribe`, keyterms base ES/EN y folios `WM-*`, SKU y nombres localizados del cliente activo, con 0 PII. |
+| `POST /voz/sintetizar` | Identificador de conversación e índice de turno | Propiedad RF-44 mediante `obtenerConversacionVigentePropia`. Oraciones verificadas más `[inicioMs, finMs]` de TTS Stream with Timestamps, con respaldo proporcional determinista cuando el PLS expande el texto hablado. |
+| `POST /api/elevenlabs/webhooks/post-call` | Identificador de conversación, token de sesión y resumen | Revoca de forma atómica el `sessionToken`. La privacidad usa `MemoriaClienteService.motivoDeRechazoDelResumen`. Guarda solo una propuesta pendiente de RF-04 (`guardadaEnMemoria: false`) y hace 0 llamadas a `guardarAprobada`. |
 
-See [`ElevenAgentsToolsController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java), [`CustomLlmController`](../src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java), [`VozAgenteSesionController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java), [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java), and [`ElevenLabsWebhookController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java). The longer notes are in `docs/elevenlabs-voz.md`.
+Véanse [`ElevenAgentsToolsController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java), [`CustomLlmController`](../src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java), [`VozAgenteSesionController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java), [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) y [`ElevenLabsWebhookController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java). Las notas más largas están en `docs/elevenlabs-voz.md`.

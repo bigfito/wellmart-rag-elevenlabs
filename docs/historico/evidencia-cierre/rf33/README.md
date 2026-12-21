@@ -1,110 +1,110 @@
-# RF-33 closeout evidence
+# Evidencia de cierre · RF-33
 
-**English** · [Español (México)](README.es.md)
+**Español (México)** · [English (US)](README.en.md)
 
-See [docs/rf-33-borrado.md](../../../rf-33-borrado.md) for the procedure. All data is synthetic. The files contain only aggregate data consisting of counts, truncated fingerprints, statuses, exit codes, and timings. They contain no document IDs or text. Customers appear as A and B.
+Consulta el [docs/rf-33-borrado.md](../../../rf-33-borrado.md). Todos los datos son sintéticos. Los archivos solo contienen datos agregados, como conteos, huellas truncadas, estados, códigos de salida y tiempos. No contienen identificadores de documentos ni texto. Los clientes figuran como A y B.
 
-The working revision is calculated from the manifest of changes relative to base `4d1aea6`, excluding this directory and internal coordination files.
+La revisión de trabajo se calcula con el manifiesto de cambios frente a la base `4d1aea6`, sin esta carpeta ni los archivos internos de coordinación.
 
-## Status
+## Estado
 
-- **Atlas.** Project management ran the test on the M10 on December 16, 2026, confirming P07.3 and P07.4. The [Atlas section](#atlas) lists the aggregate results.
-- **Integration.** The merge into the closeout branch is pending action by project management.
-- **Background.** The original deliveries (D0, R1, and R2) and their Community evidence are historical. Subsequent recovery work preserved the functional inputs tested on Atlas.
-- **Step 12 checks.** The checks in the guide require exactly one entry for each required index in each source. They were added after the test run and have only been tested with doubles.
+- **Atlas.** La dirección ejecutó el ensayo en el M10 el 16 de diciembre de 2026 y con él acreditó P07.3 y P07.4. Los agregados están en el [apartado Atlas](#atlas).
+- **Integración.** La dirección aún tiene pendiente integrar los cambios en la rama de cierre.
+- **Antecedentes.** Las entregas originales (D0, R1 y R2) y su evidencia en Community son históricas. Los rescates posteriores conservaron intactas las entradas funcionales que se ensayaron en Atlas.
+- **Comprobaciones del paso 12.** Las de la guía, con su exigencia de un único registro por índice obligatorio en cada fuente, son posteriores al ensayo. Solo se han probado con dobles.
 
-## R2 · Unit tests with in-memory doubles (historical)
+## R2 · Pruebas unitarias con dobles en memoria (histórico)
 
-Revision `4d1aea6+8088c3ee69e9ce4b`. R2 fixes P07-A (event ownership) and P07-D (separation of coordination from data). It allows only unit tests with synthetic data and local in-memory doubles. The tests ran without Docker, Community, Atlas, or PostgreSQL.
+Revisión `4d1aea6+8088c3ee69e9ce4b`. R2 corrige P07-A (pertenencia de los eventos) y P07-D (coordinación separada de los datos) y solo admite pruebas unitarias con datos ficticios y dobles locales en memoria. No se ejecutaron Docker, Community, Atlas ni PostgreSQL.
 
-| Suite | Result |
+| Suite | Resultado |
 |---|---|
-| `node --test data-models/mongodb-model/tests/rf33.test.cjs` | 40/40, including 7 R2 tests. Of these, 5 fail with the R1 code |
+| `node --test data-models/mongodb-model/tests/rf33.test.cjs` | 40/40, con 7 pruebas R2. Con el código de R1 fallan 5 de ellas |
 | `powershell -File scripts/tests/eliminar-datos-cliente.pruebas.ps1` | 100/100 |
-| `powershell -File scripts/tests/rf33-laboratorio.pruebas.ps1` (Docker test double, no Docker) | 33/33 |
-| Java unit tests in `ExclusionBorradoClienteTests`, `MongoSessionRepositoryTests`, and `MongoMemoriaCliente*Tests` | 9 + 15 + 6 + 6 = 36, 0 failures |
-| `node --test` for the models and data loading, and for the frontend | 25/25 and 42/42 |
+| `powershell -File scripts/tests/rf33-laboratorio.pruebas.ps1` (doble de Docker, sin Docker) | 33/33 |
+| Pruebas unitarias de Java con `ExclusionBorradoClienteTests`, `MongoSessionRepositoryTests` y `MongoMemoriaCliente*Tests` | 9 + 15 + 6 + 6 = 36, 0 fallos |
+| `node --test` de los modelos y la carga, y del frontend | 25/25 y 42/42 |
 
-The team retains the detailed test log as internal evidence.
+El registro detallado de la prueba se conserva como evidencia interna.
 
-Server integration tests **did not run** on this revision. They require a separate, authorized phase. The historical Community evidence below covers the R1 code.
+La prueba de integración con servidor **no se ejecutó** en esta revisión. Se reservó para una etapa independiente con autorización. La siguiente evidencia de Community corresponde al código de R1 y es histórica.
 
-## R1 · Isolated Community 9.0.8 + mongot 1.79.1 environment (historical since R2)
+## R1 · Community 9.0.8 + mongot 1.79.1, aislado (histórico desde R2)
 
 [`community-r1-20261216T132458.json`](community-r1-20261216T132458.json)
 
-| Field | Value |
+| Dato | Valor |
 |---|---|
-| Result | 58 of 58 checks |
-| Time | 13:24:58 to 13:28:08 (UTC−6), 189.7 s |
+| Resultado | 58 de 58 comprobaciones |
+| Horario | De 13:24:58 a 13:28:08 (UTC−6), 189,7 s |
 | SHA-256 | `1b6511e58d0c3ceb48432c0eee768aab28d14f4f8ad9a9e17e42d2ddce7866d3` |
-| Revision | Ran on `4d1aea6+ab53385f848c3910` |
+| Revisión | Ejecutado sobre `4d1aea6+ab53385f848c3910` |
 
-The results also apply to the final revision `4d1aea6+e39a16833df61c07`. The only subsequent change was to `data-models/mongodb-model/tests/rf33.test.cjs`, which the lab does not use.
+El resultado también es válido para la revisión final `4d1aea6+e39a16833df61c07`: después solo cambió `data-models/mongodb-model/tests/rf33.test.cjs`, que el laboratorio no usa.
 
-The test used the command `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/rf33-laboratorio.ps1 -Evidencia <ruta>`
+Se utilizó el comando `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/rf33-laboratorio.ps1 -Evidencia <ruta>`
 
-| Area | Result |
+| Aspecto | Resultado |
 |---|---|
-| Resource ownership and isolation (P07-J) | No preexisting conflicts. An `--internal` network, 3 volumes, and 3 containers carried a 128-bit run label. The lab also tracked 3 anonymous volumes by mount and published no ports. Cleanup used resource IDs to remove 10 resources belonging to the run, with 0 issues and 0 resources left behind. The host inventory was identical before and after the run at 8 containers, 140 volumes, and 6 networks |
-| Safeguards (P07.1, P07-B, P07-C) | Exit code 1 for an invalid customer, confirmation for a different customer, an unconfirmed target or one confirmed for a different database, deletion without a restricted identity, deletion as the lab administrator, and a database with no data model. Counts for A and B returned code 0. With real identities, the lock requires `remove`. The checks flag `dropDatabase` or write access to another collection as excessive privileges, reject an unexpected identity, and allow the identity with exactly the required permissions to count documents. The fingerprint stays the same |
-| Failures (P07.2) | Both a failure before commit and a failure midway through the operation returned `no_confirmado` with an unchanged fingerprint |
-| Ownership (P07-A) | A captured conversation reassigned to another customer with an event belonging to that customer returned `propiedad_ajena`. A missing captured conversation with existing events returned `propiedad_incierta`. Neither case deleted any data |
-| Mutual exclusion (P07-D) | While the lock is held, the system rejects the application writer (`agregarEventos`), an untitled conversation, and a memory without a vector. Deletion commits on the first attempt and verification runs while the lock is still held. Another customer can still write and leaves no fences behind. A direct write without a fence returns `concurrencia` without deleting data. Without its own lock, the operation returns `sin_bloqueo`. After release, a legitimate insert is recorded as a subsequent insert and verification returns `verificado`. The run ends with 0 locks |
-| Deletion for A (P07.3, P07.4) | Exit code 0, `verificado`, and lock released. The initial counts were 3 memories, 4 conversations, and 10 events. The transaction committed those same counts in 1 attempt. The transaction took 182 ms and the launcher took 7.2 s. All three indexes returned `ok`, with the control found and 0 captured items remaining |
-| After deletion | A had zero results across all three collections and in text, semantic, and memory searches. B retained the same counts, fingerprints, and search results. The anonymous conversation and orphan record remained intact. No locks remained. Neither the output nor the receipt contained titles or content |
-| Rerun, verification only, and missing index | The rerun returned code 0 with zero deletions. Verification alone returned code 0 with no writes. Without `memory_vector_index`, the operation returned code 3 without retrying deletion |
-| Observed delay | `session_text_index` took 2 polls (2.1 s) to reach `verificado` |
-| Regression | `06-prueba-memoria.js` passed 66 of 66 checks against the modified version of `05` |
+| Propiedad y aislamiento (P07-J) | Sin colisiones previas. Red `--internal`, 3 volúmenes y 3 contenedores con etiqueta de corrida de 128 bits, más 3 volúmenes anónimos registrados por montaje; ningún puerto publicado. Al final se retiraron 10 recursos propios por ID, con 0 incidencias y 0 restos. Inventario del equipo igual antes y después: 8 contenedores, 140 volúmenes y 6 redes |
+| Barreras (P07.1, P07-B, P07-C) | Código 1 en estos casos: cliente inválido, confirmación de otro cliente, destino sin confirmar o confirmado con otra base, eliminación sin identidad restringida, eliminación como administrador del laboratorio y base sin modelo. Conteos de A y B: código 0. Con identidades reales: sin `remove` no se puede bloquear; con `dropDatabase` o con escritura en otra colección, permisos indebidos; una identidad distinta de la esperada se rechaza; la identidad con los permisos mínimos requeridos puede contar documentos. La huella no cambia |
+| Fallos (P07.2) | Fallo antes de confirmar y fallo a mitad: `no_confirmado` con huella idéntica |
+| Titularidad (P07-A) | Conversación capturada reasignada a otro cliente con un evento suyo: `propiedad_ajena`, nada borrado. Conversación capturada inexistente con eventos: `propiedad_incierta`, nada borrado |
+| Exclusión (P07-D) | Con el cerrojo puesto se rechazan el escritor de la aplicación (`agregarEventos`), una conversación sin título y una memoria sin vector. El borrado confirma en un intento y verifica con la exclusión activa. Otro cliente sigue escribiendo y no deja vallas. Una escritura directa sin valla da `concurrencia` sin borrar. Sin cerrojo propio: `sin_bloqueo`. Tras liberar, una alta legítima figura como alta posterior y la verificación queda `verificado`. Al final, 0 cerrojos |
+| Borrado de A (P07.3, P07.4) | Código 0, `verificado` y cerrojo liberado. Antes había 3 memorias, 4 conversaciones y 10 eventos; se confirmaron los mismos en 1 intento. Transacción de 182 ms, lanzador de 7,2 s. Los tres índices quedaron `ok`, con control encontrado y 0 capturados |
+| Después | A en cero en las tres colecciones y en las búsquedas de texto, semántica y memoria. B conserva los conteos, huellas y búsquedas. La conversación anónima y el registro huérfano siguen intactos. Sin cerrojos. Salida y comprobante sin títulos ni contenidos |
+| Repetición, solo verificar e índice ausente | Repetir: código 0 y cero eliminados. Solo verificar: código 0 sin escrituras. Sin `memory_vector_index`: código 3, sin repetir el borrado |
+| Retraso real | `session_text_index` necesitó 2 sondeos (2,1 s) y terminó `verificado` |
+| Regresión | `06-prueba-memoria.js`: 66 de 66 sobre la versión modificada de `05` |
 
-### Tests on the final revision without a server
+### Pruebas sin servidor sobre la revisión final
 
-| Suite | Result |
+| Suite | Resultado |
 |---|---|
 | `node --test data-models/mongodb-model/tests/rf33.test.cjs` | 33/33 |
 | `powershell -File scripts/tests/eliminar-datos-cliente.pruebas.ps1` | 98/98 |
 | `powershell -File scripts/tests/rf33-laboratorio.pruebas.ps1` | 33/33 |
-| `mvnw -q -B verify` | 1165 tests across 97 classes, 0 failures, and 0 skipped |
-| `node --test` for the models and data loading | 25/25 |
-| `node --test` for the frontend | 42/42 |
+| `mvnw -q -B verify` | 1165 pruebas en 97 clases, 0 fallos y 0 omitidas |
+| `node --test` de los modelos y la carga | 25/25 |
+| `node --test` del frontend | 42/42 |
 
-`mvnw` ran on `ab53385f`. The Java code did not change afterward.
+`mvnw` se ejecutó en `ab53385f`. El código Java no cambió después.
 
-## D0 · Historical
+## D0 · histórico
 
 [`community-20261216T122946.json`](community-20261216T122946.json)
 
-| Field | Value |
+| Dato | Valor |
 |---|---|
-| Result | 53 of 53 |
+| Resultado | 53 de 53 |
 | SHA-256 | `3bbf23446c689a9d349424a85e5b98383a74e9ac7f6a9f37377729d8eae4b259` |
-| Revision | `4d1aea6+8453063c57368ba4` |
+| Revisión | `4d1aea6+8453063c57368ba4` |
 
-This evidence does not validate R1. An independent review identified defects P07-A through P07-J in the revision under review.
+Esta evidencia no acredita la revisión R1. La revisión independiente detectó los defectos P07-A a P07-J en la versión evaluada.
 
 ## Atlas
 
-Project management ran the [test on a disposable Atlas database](../../../rf-33-borrado.md#trial-in-a-disposable-atlas-environment) on December 16, 2026, from 18:05 to 18:14 (UTC−6). The test ran on the M10 with the disposable test database, a temporary restricted identity, and synthetic customers, using recovery revision R1-F2. Its functional inputs match those of the current revision. Project management keeps the full diagnostics internal. Only sanitized aggregate results appear here.
+El [ensayo en Atlas desechable](../../../rf-33-borrado.md#ensayo-en-atlas-desechable) lo ejecutó la dirección el 16 de diciembre de 2026, de 18:05 a 18:14 (UTC−6). Se hizo en el M10, con la base desechable de ensayo, la identidad temporal restringida y clientes sintéticos, sobre la revisión R1-F2 del rescate. Esa revisión tiene las mismas entradas funcionales que la vigente. El diagnóstico completo es de uso interno de la dirección. Aquí solo se presentan datos agregados depurados.
 
-### Observations on the M10
+### Observado en el M10
 
-| Step | Result |
+| Paso | Resultado |
 |---|---|
-| Initial reconciliation | `limpio`, with no locks, unidentified leftovers, or documents from another run |
-| Seeding | Exit code 0. After seeding, the test database contained 12 conversations, 33 events, and 15 memories, all synthetic |
-| Pre-deletion evidence | `ok`. All three indexes returned results for A and B, with `sin_permiso` for the index listing. Counts for A and B returned code 0 |
-| Safeguards | Exit code 1 for a different database, a different host, a missing identity, a different identity, and a direct connection. The subsequent evidence still showed `ok` |
-| Failures, ownership, and mutual exclusion | `completado` with verification under the `atlas` profile. Results included `no_confirmado` failures with an unchanged fingerprint, `propiedad_ajena`, `propiedad_incierta`, writer status `rechazado`, `concurrencia`, `sin_bloqueo`, and 0 locks at the end |
-| Deletion for A | Exit code 0. The operation deleted 2 memories, 3 conversations, and 9 events, leaving 0 records |
-| Post-deletion evidence | `ok`. A had zero results in all three indexes and all three collections. B retained 2 conversations, 6 events, and 2 memories with their fingerprints and 2 results per index. Unrelated data remained intact |
-| Rerun and verification only | Exit code 0 with no deletions. Evidence remained stable (`ok`) in both cases |
-| Step 12 · Launcher | `-SoloVerificar` with `-EsperaBusqueda 120` returned code 3, left the receipt in `verificacion_pendiente` status, and released the lock. `memory_autoembed_index` was `indisponible` after 58 polls and 120.5 s. Both session indexes returned `ok` |
-| Step 12 · Test harness | A 10 s wait across two readings yielded `pendiente`, collections `ok`, memory `sin_control` (listing `sin_permiso`, A=0 and B=0 after 6 polls), and both session indexes `ok` with B=2 |
-| Step 12 · Provisioner | `memory_autoembed_index` was removed. Both session indexes were `READY` and queryable, each listed once |
-| Cleanup | Removed 27 documents comprising 7 conversations, 14 events, and 6 memories. Final reconciliation returned `limpio` with no locks |
+| Conciliación inicial | `limpio`, sin cerrojos, restos desconocidos ni documentos de otra corrida |
+| Siembra | Código 0. Tras la siembra, la base de ensayo tiene 12 conversaciones, 33 eventos y 15 memorias, todos sintéticos |
+| Evidencia previa | `ok`: A y B encontrados en los tres índices, con listado `sin_permiso`. Conteos de A y B con código 0 |
+| Barreras | Código 1 con otra base, otro host, sin identidad, con otra identidad y con conexión directa. La evidencia posterior sigue `ok` |
+| Fallos, titularidad y exclusión | `completado`, con la verificación en el perfil `atlas`. Fallos `no_confirmado` con huella idéntica, `propiedad_ajena`, `propiedad_incierta`, escritor `rechazado`, `concurrencia`, `sin_bloqueo` y 0 cerrojos al final |
+| Borrado de A | Código 0. Se eliminaron 2 memorias, 3 conversaciones y 9 eventos, y quedaron 0 |
+| Evidencia posterior | `ok`. A en cero en los tres índices y las tres colecciones. B conserva 2 conversaciones, 6 eventos y 2 memorias, con sus huellas y 2 resultados en cada índice. Datos no vinculados intactos |
+| Repetición y solo verificación | Código 0 sin eliminar nada. Evidencia estable (`ok`) en los dos casos |
+| Paso 12 · lanzador | `-SoloVerificar` con `-EsperaBusqueda 120`: código 3, comprobante en `verificacion_pendiente` y cerrojo liberado. `memory_autoembed_index` quedó `indisponible` tras 58 sondeos y 120,5 s, y los dos índices de sesión `ok` |
+| Paso 12 · arnés | Espera de 10 s, en dos tomas: `pendiente`, colecciones `ok`, memoria `sin_control` (listado `sin_permiso`, A=0 y B=0 tras 6 sondeos) y los dos índices de sesión `ok` con B=2 |
+| Paso 12 · aprovisionador | `memory_autoembed_index` retirado y los dos índices de sesión `READY` y consultables, cada uno una vez |
+| Limpieza | 27 documentos retirados: 7 conversaciones, 14 eventos y 6 memorias. Conciliación final `limpio`, sin cerrojos |
 
-### Verified only with test doubles
+### Comprobado solo con dobles
 
-- The launcher variant with the documented 10 s wait.
-- The guide’s `Confirm-Rf33Paso12*` checks and the `confirmacion-paso12.json` format, both introduced after the test run. Reconstructing the aggregate results above in memory yields `sin_control_corroborado`.
-- Rejection of duplicate, missing, or conflicting indexes in the inventory, test harness, and receipt, and independence from row order, covered by `node --test scripts/tests/rf33-laboratorio.test.cjs`.
+- La variante del lanzador con la espera documentada de 10 s.
+- Las comprobaciones `Confirm-Rf33Paso12*` de la guía y el formato `confirmacion-paso12.json`, que son posteriores al ensayo. Con los agregados anteriores, reconstruidos en memoria, dan `sin_control_corroborado`.
+- Los rechazos ante índices duplicados, omitidos o contradictorios en el inventario, el arnés y el comprobante, y la independencia del orden de las filas: `node --test scripts/tests/rf33-laboratorio.test.cjs`.

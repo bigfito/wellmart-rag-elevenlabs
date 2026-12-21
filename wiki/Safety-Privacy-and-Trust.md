@@ -1,4 +1,4 @@
-**English** · [Español (México)](Seguridad-Privacidad-y-Confianza.md)
+[Español (México)](Seguridad-Privacidad-y-Confianza.md) · **English (US)**
 
 # Safety, Privacy, and Trust
 
@@ -36,6 +36,6 @@ Operator accounts live in `usuario`. Passwords are hashed with BCrypt. Five cons
 
 [DiagnosticoEsperasAtlas](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/src/main/java/cloud/bigfito/rag/config/DiagnosticoEsperasAtlas.java) (`57d546e`) distinguishes timeouts from connection failures. It limits repeated monitor connection warnings per node for one minute. A successful heartbeat resets only that node. These diagnostics omit server names and document contents. The Atlas host remains `cluster-gcp-mx.dehxap.mongodb.net`.
 
-[Technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md) · [Bilingual browser tests](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md)
+[Technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.en.md) · [Bilingual browser tests](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.en.md)
 
 [Next · Results and Evidence →](Results-and-Evidence.md)

@@ -1,21 +1,13 @@
-# RF-63 · Real-time agent activity
+# RF-63 · Actividad del agente en tiempo real
 
-**English** · [Español (México)](encargos-rf-63.es.md)
+**Español (México)** · [English (US)](encargos-rf-63.en.md)
 
-**Historical wave 6 assignments.** The server changes landed in `44931ba` and the UI changes in
-`1b206da`. The original line numbers refer to `d1cb301`. See the
-[implemented contract](rf-63-actividad-agente.md#server-events) and the
-[traceability matrix](matriz-trazabilidad.md) to review the delivery.
+**Encargos históricos de la ola 6.** El servidor se integró en `44931ba` y la interfaz en
+`1b206da`. Las líneas de los encargos originales corresponden a `d1cb301`. Consulta el
+[contrato implementado](rf-63-actividad-agente.md#eventos-del-servidor) y la
+[matriz de trazabilidad](matriz-trazabilidad.md) para revisar la entrega.
 
-## 1. Server events
-
-The blocks preserve the original Spanish assignments verbatim. Both asked for a prompt, concise response regardless of effort. For the server, read lines 37–85 and 97–104 of the RF-63 specification. The source references below use the Java package root as `J`.
-
-1. Start a turn with POST, return `executionId`, stream SSE via GET and `SseEmitter`, and cancel with POST. Capture the operator, customer, and conversation before delegation. Reserve one thread per turn until it ends, fails, or is canceled. Keep the standard POST. Reject duplicate submissions and prevent other operators from accessing or canceling a turn.
-2. Emit only real operations through an interface. Retain `.call()`, RF-08, and the RF-10 trace. Exclude partial text, sensitive data, and new dependencies. Use a bounded in-memory queue and resume with `Last-Event-ID`. Disconnection does not cancel a turn. On cancellation, retain the flagged question, discard the result, and skip subsequent steps.
-3. Test duplicates, reconnection, two tabs, isolation, failures, cancellation during a model call, and unsupported figures. Supply the routes, payloads, and saved result to the UI team.
-
-Limit changes to server code and tests. Run focused tests first and the test command below once at the end. Avoid Git writes, private configuration, Docker, live Claude, and integration runs. Report in six lines. The lead checks deliberate breakages and integration.
+## 1. Eventos del servidor
 
 ```markdown
 RF-63 · Ola 6 · Servidor. Prioriza ahorrar tokens y responde rápido con cualquier esfuerzo.
@@ -28,17 +20,9 @@ Lee docs/rf-63-actividad-agente.md:37-85,97-104. J = src/main/java/cloud/bigfito
 Solo servidor y pruebas. Dirigidas y al final una vez .\mvnw.cmd test. Sin Git de escritura, configuración privada, Docker, Claude real ni integración. Reporte de seis líneas. El líder verifica las roturas y la integración.
 ```
 
-## 2. Chat component
+## 2. Componente del chat
 
-Use the routes and contract verified when the first assignment was accepted.
-
-Read lines 13–35, 52–85, and 106–119 of the RF-63 specification. The original assignment lists the visual references and uses `R` for the resources directory.
-
-1. Show activity immediately on submission. Connect to the first assignment’s SSE contract. Default to the compact view and support expansion by mouse or keyboard. Announce only changes. Drive all five mockup states with actual events, without timers.
-2. Deduplicate by `eventId` and update by `activityId`. Recover events or the saved result on reconnection. Distinguish a dropped connection from cancellation and prevent a second submission. Display the complete answer only after RF-08 and retain the RF-10 trace. Preserve submission without JavaScript, focus, reduced motion, and support for widths down to 320 px.
-3. Test both views, duplicate events, recoverable errors, cancellation, and rejected answers. Check that activities expose neither customer data nor partial text.
-
-Limit changes to the UI and tests. Follow the same testing and reporting restrictions as the server team. The lead checks deliberate breakages and browser behavior.
+Usar las rutas y el contrato verificados al aceptar el primer encargo.
 
 ```markdown
 RF-63 · Ola 6 · Chat. Prioriza ahorrar tokens y responde rápido con cualquier esfuerzo.

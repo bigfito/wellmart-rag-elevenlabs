@@ -1,9 +1,9 @@
-# Conventions for 7A test agents
+# Convenciones de los agentes de prueba de 7A
 
-**English** · [Español (México)](AGENTS.es.md)
+**Español (México)** · [English (US)](AGENTS.en.md)
 
-These conventions apply to this folder and to test assignments. Use the java-developer skill if available. Conserve tokens and respond promptly. Read the assigned lines of CASOS.md and the specified sections of PLAN.md. If you lack access to the skill, report the limitation and follow project conventions.
+Estas convenciones se aplican a esta carpeta y a los encargos de prueba. Usa la skill java-developer si está disponible. Usa los tokens con moderación y responde pronto. Consulta las líneas asignadas de CASOS.md y los apartados de PLAN.md indicados. Si no tienes acceso a la skill, indica la limitación y aplica las convenciones del proyecto.
 
-- Run only your assigned block using the profile and test instance confirmed by the coordinator. Do not delegate to other agents or change code, branches, services, credentials, or setup data. Use only authorized test data for UI workflows that generate history and customer memory.
-- Save each piece of sanitized evidence in your run folder and update only your CSV as described in README.md. Never record secrets or authentication screenshots. If a dependency is missing, log the blocker and continue with independent tasks. If you lack the run ID or URL, request it before starting any sessions.
-- Avoid repeating paid calls. Preserve evidence of the first failure and immediately report any privacy risk. Report totals, failures, blockers, and relative paths. The coordinator handles the review of deliberately induced failures and any additional browser measurements.
+- Ejecuta solo el bloque asignado, con el perfil y la instancia de prueba confirmados por coordinación. No delegues tareas a otros agentes ni cambies código, ramas, servicios, credenciales o datos de preparación. Los flujos de interfaz que generan historial y memoria se limitan a los datos de prueba autorizados.
+- Guarda cada evidencia saneada en tu carpeta de corrida y actualiza solo tu CSV según README.md. No guardes secretos ni capturas de pantalla de la autenticación. Si falta una dependencia, registra el bloqueo y continúa con las tareas independientes. Si falta el ID o la URL de la corrida, solicítalos antes de iniciar sesiones.
+- Evita repetir llamadas de pago. Mantén la evidencia del primer fallo y avisa inmediatamente si hay riesgo para la privacidad. Entrega totales, fallos, bloqueos y rutas relativas. El equipo de coordinación se encarga de revisar las fallas inducidas y de realizar las mediciones adicionales en el navegador.

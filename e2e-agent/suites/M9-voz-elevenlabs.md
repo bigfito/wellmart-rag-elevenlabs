@@ -1,6 +1,6 @@
 # M9 · Voz ElevenLabs ES y EN
 
-Seguir el [contrato de ejecución](../AGENTS.md) y el [arranque](../README.es.md#arranque). Ejecutar los ocho casos comunes en orden, en navegador real y con **0 créditos**. `--completo` añade un noveno caso sujeto a autorización independiente. Mantener los ocho primeros en local en ambos modos. Las dimensiones de la tabla son las del viewport en píxeles CSS.
+Seguir el [contrato de ejecución](../AGENTS.md) y el [arranque](../README.md#arranque). Ejecutar los ocho casos comunes en orden, en navegador real y con **0 créditos**. `--completo` añade un noveno caso sujeto a autorización independiente. Mantener los ocho primeros en local en ambos modos. Las dimensiones de la tabla son las del viewport en píxeles CSS.
 
 ## Arranque aislado
 

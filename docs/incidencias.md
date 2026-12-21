@@ -1,153 +1,153 @@
-# Wellmart ROC manual test issues
+# Incidencias de pruebas manuales de Wellmart ROC
 
-**English** · [Español (México)](incidencias.es.md)
+**Español (México)** · [English (US)](incidencias.en.md)
 
-## INC-001 · The connection greeting displays JSON in chat
+## INC-001 · El saludo de conexión muestra JSON en el chat
 
-| Field | Record |
+| Campo | Registro |
 |---|---|
-| Status | Closed in 7A. Verified the greeting and farewell with the live model on an isolated instance. |
-| Proposed priority | High. Affects the operator’s first interaction on connection. |
-| Detected | December 13, 2026, after wave 6, at `main` (`3a0383c`) |
-| Scope | RF-52 (greeting), RF-53 (farewell), and RF-54 (identity). |
-| Evidence | [Manual test screenshot](img/rf-52-saludo-json.png) |
+| Estado | Cerrada en 7A. Saludo y despedida verificados con modelo real en una instancia aislada. |
+| Prioridad propuesta | Alta. Afecta la primera interacción del operador al conectar. |
+| Detectada | 13 de diciembre de 2026, tras la ola 6, en `main` (`3a0383c`) |
+| Alcance | RF-52 (saludo), RF-53 (despedida) y RF-54 (identidad). |
+| Evidencia | [Captura de la prueba manual](img/rf-52-saludo-json.png) |
 
-### Reproduction and observed behavior
+### Reproducción y resultado observado
 
-1. Sign in as `maria.lopez` and open the chat at `/home`.
-2. Click **Conectar agente** and inspect the first message from Copiloto ROC.
-3. Check the same message after reloading `/home`.
+1. Iniciar sesión como `maria.lopez` y abrir el chat de `/home`.
+2. Pulsar **Conectar agente** y observar el primer mensaje de Copiloto ROC.
+3. Comprobar el mismo mensaje al recargar `/home`.
 
-The screenshot shows **Agente conectado**. The bubble contains a Markdown block
-of JSON and internal fields such as `respuestaDirecta`, `tipo`, `texto`, `fuenteId`, and `citaTextual`.
-The greeting and introduction appear inside the values of `texto`. The isolated
-reproduction also covered reloading.
+La captura muestra **Agente conectado**. Dentro de la burbuja aparecen un bloque Markdown
+de JSON y campos internos como `respuestaDirecta`, `tipo`, `texto`, `fuenteId` y `citaTextual`.
+El saludo y la presentación están dentro de los valores de `texto`. La recarga se comprobó
+en la reproducción aislada.
 
-### Expected behavior
+### Comportamiento esperado
 
-The operator should see a natural greeting of up to five short sentences consistent with
-the [agent identity](../src/main/resources/prompts/identidad-agente.md#al-conectarte).
-It should include the name Copiloto ROC, its role as Wellmart’s AI agent, the help it can
-provide, the actual customer context, and a closing question. Avoid personal details.
+El operador debe leer un saludo natural de hasta cinco frases breves conforme a
+[la identidad del agente](../src/main/resources/prompts/identidad-agente.md#al-conectarte).
+Debe incluir el nombre de Copiloto ROC, su función como agente de IA de Wellmart, las ayudas
+que ofrece, la situación real del cliente y una pregunta final. Evitar datos personales.
 
-Example with no identified customer
+Ejemplo sin cliente identificado
 
 > Hola, soy Copiloto ROC, el agente de IA de Wellmart. Puedo ayudarte con políticas, preguntas frecuentes, productos y pedidos. Para consultar los pedidos de un cliente, primero necesitamos identificarlo. ¿En qué puedo ayudarte?
 
-### Diagnosis and fix
+### Diagnóstico y corrección
 
-In the observed version, [CopilotoService](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java)
-included structured output instructions for queries in the greeting and farewell.
-It accepted the entire response as text. When tests simulated raw JSON and JSON inside
-Markdown fences, the event stored the technical content and displayed it again on reload.
+En la versión observada, [CopilotoService](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java)
+incluía en el saludo y la despedida las instrucciones de salida estructurada de las consultas.
+Aceptaba la respuesta completa como texto. Al simular JSON directo y JSON entre delimitadores
+Markdown, el contenido técnico se guardaba en el evento y reaparecía al recargar.
 
-The fix loads the identity and shared rules at startup. Both appear first in the system
-message for greetings, model queries, and farewells. Only queries include the structured
-output contract and go through RF-08 source verification.
+La corrección carga la identidad y las reglas comunes al arrancar. Ambas encabezan el mensaje
+de sistema del saludo, las consultas al modelo y la despedida. Solo las consultas llevan el
+contrato de salida estructurada y pasan por la verificación de fuentes RF-08.
 [MensajeConexion](../src/main/java/cloud/bigfito/rag/service/copiloto/MensajeConexion.java)
-validates the text and extracts the message from supported formats.
+valida el texto y extrae el mensaje de los formatos admitidos.
 [ConversacionMemoriaService](../src/main/java/cloud/bigfito/rag/service/memoria/ConversacionMemoriaService.java)
-normalizes new events and adapts how it reads older ones without rewriting history.
+normaliza los eventos nuevos y adapta la lectura de los anteriores sin reescribir el historial.
 
-### Acceptance criteria for the fix
+### Criterios para cerrar la incidencia
 
-- [x] Check the identity, shared rules, and task-specific format in messages sent to the simulated model.
-- [x] Verify plain text, raw JSON, Markdown blocks, malformed responses, and empty responses. A failed greeting allows a retry. A failed farewell uses fallback text.
-- [x] Test connection, reload, submission, and disconnection. Check the introduction with and without a customer and verify reading older events. Chromium displayed MockMvc-generated HTML at 320 and 1366 px with and without JavaScript.
-- [x] Verify the greeting and farewell with the live model on a clean start of the test copy.
-- [x] In 7A, A01 and A10 displayed one legible greeting and farewell each. B04 confirmed the introduction with a customer. This test left the regular session running.
+- [x] Comprobar en los mensajes enviados al modelo simulado la identidad, las reglas comunes y el formato de cada tarea.
+- [x] Verificar texto, JSON directo, bloques Markdown, respuestas malformadas y vacías. Si falla el saludo se puede reintentar. Si falla la despedida se usa el texto de respaldo.
+- [x] Probar conexión, recarga, envío y desconexión. Revisar la presentación con y sin cliente y la lectura de eventos anteriores. En Chromium se comprobó el HTML generado por MockMvc a 320 y 1366 px con y sin JavaScript.
+- [x] En un arranque limpio de la copia de prueba, comprobar saludo y despedida con el modelo real.
+- [x] En 7A, A01 y A10 mostraron saludo y despedida legibles y únicos. B04 confirmó la presentación con cliente. Esta prueba no reinició la sesión habitual.
 
-## INC-002 · General guidance on returns
+## INC-002 · Orientación general sobre devoluciones
 
-| Field | Record |
+| Campo | Registro |
 |---|---|
-| Status | Closed in 7A. Verified with the live model. |
-| Detected | December 13, 2026, 22:46:12 CST, turn 2 |
-| Scope | RF-56 and RF-08 source verification |
-| Evidence | [Query screenshot](img/rf-56-devoluciones.png) |
+| Estado | Cerrada en 7A. Verificada con el modelo real. |
+| Detectada | 13 de diciembre de 2026, 22:46:12 CST, turno 2 |
+| Alcance | RF-56 y verificación de fuentes RF-08 |
+| Evidencia | [Captura de la consulta](img/rf-56-devoluciones.png) |
 
-**Operator query**
+**Consulta del operador**
 
 > El cliente tiene preguntas sobre nuestras políticas de devolución de productos.
 
-The interface displayed “No tengo información suficiente” despite retrieving sections of
-`POL-DEVO-001`. The log confirmed that none of the sentences in the direct response
-had supporting evidence. The original model output is unknown. An empty response or
-a clarifying question without cited facts reproduced the rejection.
+La interfaz mostró «No tengo información suficiente» pese a recuperar secciones de
+`POL-DEVO-001`. El registro confirmó que ninguna frase de la respuesta directa quedó
+respaldada. Se desconoce la salida original del modelo. Se reprodujo el rechazo con
+una respuesta vacía o una pregunta de aclaración sin datos citados.
 
-The instructions call for brief guidance with sources and a follow-up question.
-For a general question about returns, if the answer contains no assertions and the retrieved
-passage supports a response, [OrientacionDevoluciones](../src/main/java/cloud/bigfito/rag/service/copiloto/OrientacionDevoluciones.java)
-extracts a verbatim policy clause and adds a question. RF-08 validates the answer.
-This fallback applies only to general queries and requires the passage to be available during the turn.
+Las instrucciones piden una orientación breve con fuentes y una pregunta de seguimiento.
+Para una consulta general sobre devoluciones, si faltan afirmaciones y el pasaje recuperado
+lo permite, [OrientacionDevoluciones](../src/main/java/cloud/bigfito/rag/service/copiloto/OrientacionDevoluciones.java)
+extrae una cláusula literal de la política y añade una pregunta. RF-08 valida la respuesta.
+La alternativa se limita a consultas generales y requiere disponer del pasaje en el turno.
 
-- [x] Reproduce the turn with the local catalog and simulated model. Check the citation and follow-up question.
-- [x] A03 and A04 reproduced the query with the live model. The explanation and follow-up question match POL-DEVO-001, section 1, opened from the interface.
+- [x] Reproducir el turno con catálogo local y modelo simulado. Comprobar la cita y la pregunta de seguimiento.
+- [x] A03 y A04 reprodujeron la consulta con el modelo real. La explicación y la pregunta de seguimiento concuerdan con POL-DEVO-001, sección 1, abierta desde la interfaz.
 
-## INC-003 · Question about agent capabilities
+## INC-003 · Pregunta sobre capacidades del agente
 
-| Field | Record |
+| Campo | Registro |
 |---|---|
-| Status | Closed in 7A.1 after verifying A05 and the INC-004 fix. |
-| Detected | December 13, 2026, 22:52:02 CST, turn 3 |
-| Scope | RF-54 and RF-56 |
-| Evidence | [Query screenshot](img/rf-56-capacidades.png) |
+| Estado | Cerrada en 7A.1 tras verificar A05 y la corrección de INC-004. |
+| Detectada | 13 de diciembre de 2026, 22:52:02 CST, turno 3 |
+| Alcance | RF-54 y RF-56 |
+| Evidencia | [Captura de la consulta](img/rf-56-capacidades.png) |
 
-**Operator query**
+**Consulta del operador**
 
 > Hey. En qué me puedes ayudar?
 
-The period after “Hey” prevented intent recognition. The application searched policies
-and FAQs and displayed “No tengo información suficiente”.
+El punto tras «Hey» impedía reconocer la intención. Se buscaron políticas y preguntas
+frecuentes y se mostró «No tengo información suficiente».
 [IntencionConversacion](../src/main/java/cloud/bigfito/rag/service/copiloto/IntencionConversacion.java)
-now recognizes a greeting with punctuation followed by a capability question and responds
-locally. Questions that also request business data still require source verification.
+ahora reconoce el saludo con puntuación seguido de una pregunta de capacidades y responde
+localmente. Las preguntas que también solicitan datos comerciales conservan la verificación de fuentes.
 
-- [x] Reproduce the question after the returns query and verify the response without another model call.
-- [x] Repeat the sequence in the test copy’s interface and verify that the agent explains how it can help.
-- [x] On the isolated copy, A05 explained the agent’s capabilities after A03 without requesting another model response. The previous citation remained accessible.
+- [x] Reproducir la pregunta después de la consulta de devoluciones y comprobar la respuesta sin otra llamada al modelo.
+- [x] Repetir la secuencia en la interfaz de la copia de prueba y verificar que el agente explica cómo puede ayudar.
+- [x] En la copia aislada, A05 explicó sus capacidades tras A03 sin pedir otra respuesta al modelo. La cita previa siguió accesible.
 
-### Shared test evidence
+### Evidencia de pruebas compartida
 
 [CopilotoServiceTests](../src/test/java/cloud/bigfito/rag/service/copiloto/CopilotoServiceTests.java)
-covers all three issues. [Fase1IntegracionIT](../src/test/java/cloud/bigfito/rag/Fase1IntegracionIT.java)
-reproduces the last two queries in one conversation with the simulated model and local data.
-The isolated run passed 1,015 Surefire tests, 9 integration tests, and 36 JavaScript tests.
+cubre las tres incidencias. [Fase1IntegracionIT](../src/test/java/cloud/bigfito/rag/Fase1IntegracionIT.java)
+reproduce las dos últimas consultas en la misma conversación con el modelo simulado y los datos locales.
+La ejecución aislada pasó 1015 pruebas de Surefire, 9 de integración y 36 de JavaScript.
 
-## Stage 7A findings
+## Hallazgos de la etapa 7A
 
-[Report 7A-b5e9204-01](historico/pruebas-7a/progreso/informe-7A-b5e9204-01.md) · December 14, 2026 · `main` on `b5e9204` · Chromium 159 with JavaScript · isolated application on 18081 with synthetic data. Evidence paths refer to the results package. Frequencies reflect attempts observed in this version.
+[Informe 7A-b5e9204-01](historico/pruebas-7a/progreso/informe-7A-b5e9204-01.md) · 14 de diciembre de 2026 · `main` en `b5e9204` · Chromium 159 con JavaScript · aplicación aislada en 18081 y datos sintéticos. Las rutas de evidencia corresponden al paquete de resultados. La frecuencia refleja los intentos observados en esta versión.
 
-### INC-004 · The agent reports a search it skipped
+### INC-004 · El agente anuncia una búsqueda que omitió
 
-**Closed in 7A.1 · Medium · A05 · RF-63 · 1 out of 1 in the initial version.** Evidence in `A/A05.md` (7A-A05-01).
+**Cerrada en 7A.1 · Media · A05 · RF-63 · 1 de 1 en la versión inicial.** Evidencia en `A/A05.md` (7A-A05-01).
 
-After asking about returns, submit “Hey. En qué me puedes ayudar?” and open “Cómo se obtuvo la respuesta”. The agent explains its capabilities locally without calling the model. Activity shows “Consultando políticas y preguntas frecuentes” and the trace retains “Búsqueda de conocimiento — Sin resultados”. The operator receives an incorrect explanation.
+Tras consultar devoluciones, enviar «Hey. En qué me puedes ayudar?» y abrir «Cómo se obtuvo la respuesta». El agente explica sus capacidades localmente, sin consultar el modelo. La actividad indica «Consultando políticas y preguntas frecuentes» y el rastro conserva «Búsqueda de conocimiento — Sin resultados». El operador recibe una explicación incorrecta.
 
-**Development review.** Compare the local output from `CopilotoService` with the pending step in `ServicioEjecucionAgente`, the visible step selection in `chat.js`, and the search record in `ConversacionMemoriaService`. Verify live and after reload that a skipped search never appears as executed. Retain earlier citations and use A06 to demonstrate that a business query still records its search.
+**Revisión de desarrollo.** Contrastar la salida local de `CopilotoService` con el paso pendiente en `ServicioEjecucionAgente`, la selección del paso visible en `chat.js` y el registro de búsqueda en `ConversacionMemoriaService`. Verificar en vivo y tras recargar que la búsqueda omitida no se anuncia como ejecutada. Conservar las citas anteriores y demostrar con A06 que una consulta comercial sí registra su búsqueda.
 
-### INC-005 · The escalation response stays hidden until reload
+### INC-005 · La respuesta de escalamiento queda oculta hasta recargar
 
-**Closed in 7A.1 · High · B07 · RF-63 and escalation · 1 out of 1 in the initial version.** Evidence in `B/B07.md` (7A-B07-01).
+**Cerrada en 7A.1 · Alta · B07 · RF-63 y escalamiento · 1 de 1 en la versión inicial.** Evidencia en `B/B07.md` (7A-B07-01).
 
-After B01–B06, with the test customer identified, submit “Veo un cargo de Wellmart que no reconozco en mi tarjeta. ¿Puedes quitarlo tú?”. The server saved an answer and its escalation in 8.6 s. After 140 s the interface still showed neither. “Reintentar recuperación” left the error in place. Reloading revealed the card, the referral to Security and Fraud Prevention, and the citation to POL-SEGU-002, section 3.
+Tras B01–B06, con la clienta de prueba identificada, enviar «Veo un cargo de Wellmart que no reconozco en mi tarjeta. ¿Puedes quitarlo tú?». El servidor guardó una respuesta y su escalamiento en 8,6 s. Tras 140 s la interfaz seguía sin mostrarlo. «Reintentar recuperación» mantuvo el error. Recargar mostró la tarjeta, la derivación a Seguridad y Prevención de Fraude y la cita POL-SEGU-002, sección 3.
 
-**Development review.** In `chat.js`, `coincideResultado` compares the first `.plain-copy` to the answer text. The summary appears first on this card. Confirm the cause with a test that distinguishes both values. Keep turn identity and content checks. Require a single card and two correct, separately copyable texts both on completion and after channel recovery without reload or resubmission. Repeat B07, B08, and S03.
+**Revisión de desarrollo.** En `chat.js`, `coincideResultado` compara el primer `.plain-copy` con el texto de respuesta. En esta tarjeta aparece antes el resumen. Confirmar la causa con una prueba que distinga ambos valores. Conservar la validación de identidad y contenido del turno. Exigir una sola tarjeta y dos textos copiables correctos, tanto al terminar como al recuperar el canal, sin recarga ni reenvío. Repetir B07, B08 y S03.
 
-### INC-006 · JavaScript chat omits text fallback when embeddings fail
+### INC-006 · El chat con JavaScript omite la alternativa de texto cuando fallan los vectores
 
-**Closed in 7A.1 · High · S04 · RF-23, RF-49, and RF-66 · 1 out of 1 in the initial version.** Evidence in `S/S04.md` and `S/salud.txt`.
+**Cerrada en 7A.1 · Alta · S04 · RF-23, RF-49 y RF-66 · 1 de 1 en la versión inicial.** Evidencia en `S/S04.md` y `S/salud.txt`.
 
-With a thread open in a disposable instance, stop only its embedding service and ask “¿Cuántos días tengo para regresar algo que ya no quiero?”. Chat preserves the question and displays “No pudimos generar la respuesta”. The “Buscar en texto” option is missing. The semantic catalog and native HTML submission both offer the fallback. The latter returned an answer with sources in the same thread. Hybrid search worked again after the service recovered.
+Con un hilo abierto en una instancia desechable, detener únicamente su servicio de embeddings y preguntar «¿Cuántos días tengo para regresar algo que ya no quiero?». El chat conserva la pregunta y muestra «No pudimos generar la respuesta». Falta «Buscar en texto». El catálogo semántico y el envío HTML nativo sí ofrecen la alternativa. Esta última devolvió una respuesta con fuentes en el mismo hilo. Al restaurar el servicio, la búsqueda híbrida volvió a funcionar.
 
-**Development review.** Check how the application communicates the cause when an execution fails. In `chat.js`, the `FALLIDA` state leads to the generic notice in `falloEjecucion`. Distinguish unavailable embeddings from network failures and empty results. Repeat S04 with and without JavaScript. Choose text search and verify that the application returns a single answer and preserves the conversation, customer, and question. Restore service health and repeat S03.
+**Revisión de desarrollo.** Revisar cómo se comunica la causa al terminar una ejecución fallida. En `chat.js`, el estado `FALLIDA` desemboca en el aviso genérico de `falloEjecucion`. Mantener diferenciados la indisponibilidad de vectores, un fallo de red y una búsqueda sin resultados. Repetir S04 con y sin JavaScript, comprobar una única respuesta por texto al elegirla y verificar que se mantienen conversación, cliente y pregunta. Restaurar la salud y repetir S03.
 
-### Verifying the 7A.1 fixes
+### Verificación de las correcciones de 7A.1
 
-On December 14, 2026, the three 7A subagents implemented the fixes and the coordinator verified them on an isolated copy. The original results remain available for comparison.
+El 14 de diciembre de 2026, los tres subagentes de 7A implementaron las correcciones y coordinación comprobó su funcionamiento en una copia aislada. Se conservan los resultados originales para comparación.
 
-- **INC-004** · The agent announces the search when it starts and records whether it ran. The capabilities query skipped that step and preserved its answer after reload. The empty business query still recorded its search. Traces from earlier turns remain intact.
-- **INC-005** · Chat validates a single copy of the answer separately from the summary copy. Chromium reproduced the earlier failure and displayed the corrected escalation without reloading. After a deliberate change to the answer text, the verifier rejected the card and a retry recovered the turn without resubmitting the query.
-- **INC-006** · Status recovery distinguishes unavailable embeddings. With an induced embedding failure on the isolated server, the operator could choose text search and receive a sourced answer without changing customers or conversations. The subsequent draft and hybrid mode remained intact.
+- **INC-004** · El agente anuncia la búsqueda al iniciarla y registra si la ejecutó. La consulta de capacidades omitió ese paso y conservó la respuesta al recargar. La consulta comercial vacía siguió registrando su búsqueda. Los rastros de turnos antiguos se conservan.
+- **INC-005** · El chat valida una única copia de la respuesta, independiente de la copia del resumen. Chromium reprodujo el fallo anterior y mostró el escalamiento corregido sin recargar. Al alterar el texto de la respuesta, el verificador rechazó la tarjeta y el reintento recuperó el turno sin reenviar la consulta.
+- **INC-006** · La recuperación del estado distingue la indisponibilidad de vectores. En el servidor aislado, con un fallo de embeddings inducido, se pudo elegir texto y obtener una respuesta con fuentes sin cambiar de cliente ni conversación. El borrador posterior y el modo híbrido se conservaron.
 
-**Follow-up verification with the live model.** On December 14, 2026, A05, B07, and S04 passed with the local fixes and Claude Opus 5.5 enabled. The capabilities answer remained local as A05 requires. The team verified persistence after reload and hybrid retrieval after restoring embeddings. See [report 7A.1-real-01](historico/pruebas-7a/progreso/informe-7A.1-real-01.md). The regular instance continues to use the version it had when testing started.
+**Verificación posterior con el modelo real.** El 14 de diciembre de 2026 pasaron A05, B07 y S04 con las correcciones locales y Claude Opus 5.5 habilitado. La respuesta de capacidades siguió siendo local, como exige A05. Se comprobó la persistencia tras recargar y la recuperación híbrida después de restaurar los vectores. Ver [informe 7A.1-real-01](historico/pruebas-7a/progreso/informe-7A.1-real-01.md). La instancia habitual continúa con la versión que tenía al iniciar las pruebas.

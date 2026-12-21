@@ -1,162 +1,162 @@
-# Running Wellmart ROC on Atlas or in the local lab
+# Operar Wellmart ROC con Atlas o en el laboratorio local
 
-**English** · [Español (México)](operacion-y-decisiones.es.md)
+**Español (México)** · [English (US)](operacion-y-decisiones.en.md)
 
-The [Atlas cutover](../migration/8H-VERIFICACION.md#cutover-results) made the M10 the operational target. The [v1.0.2 lab](historico/estabilizacion-v1.0.2/README.md) provides the pre-migration baseline. Follow the [technical guide](guia-tecnica.md#-getting-started) to set up a new machine. See the [MVC and SSE contracts](contratos-aplicacion.md) for parameters, HTTP status codes, and turn events.
+El [corte a Atlas](../migration/8H-VERIFICACION.md#resultado-del-corte) estableció el M10 como destino operativo. El [laboratorio v1.0.2](historico/estabilizacion-v1.0.2/README.md) es la referencia previa a la migración. Para preparar un equipo nuevo sigue la [guía técnica](guia-tecnica.md#-puesta-en-marcha). Para consultar parámetros, estados HTTP o eventos de un turno usa los [contratos MVC y SSE](contratos-aplicacion.md).
 
-## Choosing the target
+## Elegir el destino
 
-Start the application from the repository root so it can read the environment file. Check the active profile and the target before you proceed. Both databases are named `wellmart`. Switching profiles does not synchronize their data.
+Inicia la aplicación desde la raíz para que lea el archivo de entorno. Comprueba el perfil efectivo y el destino antes de operar. Las dos bases se llaman `wellmart`. La selección de perfil no sincroniza los datos.
 
-| Run | MongoDB | Compose services |
+| Ejecución | MongoDB | Servicios de Compose |
 |---|---|---|
-| Application without an explicit profile or with `atlas` | M10 over TLS. The [configuration](../docs/guia-tecnica.md#-getting-started) builds `MONGODB_ATLAS_URI` from the Atlas DNS name, username, and password. | `postgres` and `fechas`. Atlas generates embeddings with `autoEmbed` |
-| Application with `local` | Community through `MONGODB_URI`. | `postgres`, `fechas`, `embeddings`, `mongod`, and `mongot` |
-| [Tests and evaluations](../src/test/resources/config/application.properties) | Local by default. Check any explicit profile selection. | Depends on test scope |
+| Aplicación sin perfil explícito o con `atlas` | M10 por TLS. La [configuración](../docs/guia-tecnica.md#-puesta-en-marcha) compone `MONGODB_ATLAS_URI` con el DNS, el usuario y la contraseña de Atlas. | `postgres` y `fechas`. Atlas genera los vectores con `autoEmbed` |
+| Aplicación con `local` | Community mediante `MONGODB_URI`. | `postgres`, `fechas`, `embeddings`, `mongod` y `mongot` |
+| [Pruebas y evaluaciones](../src/test/resources/config/application.properties) | Local por omisión. Revisar cualquier selección explícita de perfil. | Según el alcance de la prueba |
 
-The [launcher](../scripts/iniciar-atlas.ps1) prompts for the password if MONGODB_ATLAS_PASSWORD is empty and the URI still contains its placeholder. A direct start requires the password to be available beforehand. Do not combine the two profiles. Reserve `atlas,seed` or `local,seed` for authorized registration with the corresponding account. See the [configuration guide](../migration/8G-CONFIGURACION.md#runtime-profiles). To resume operation on Community after writing to Atlas, follow the [rollback procedure](../migration/MIGRATION-TO-ATLAS.md#5-rollback-to-the-local-environment-without-losing-changes).
+El [lanzador](../scripts/iniciar-atlas.ps1) solicita la contraseña si MONGODB_ATLAS_PASSWORD está vacía y la URI conserva el marcador de esa variable. El inicio directo requiere que ya esté disponible. No combines ambos perfiles. Reserva `atlas,seed` o `local,seed` para el alta autorizada con la cuenta correspondiente. Consulta la [guía de configuración](../migration/8G-CONFIGURACION.md#perfiles-de-ejecución). Para volver a operar con Community después de escribir en Atlas, aplica el [procedimiento de reversión](../migration/MIGRATION-TO-ATLAS.md#5-estrategia-de-reversión-al-entorno-local-sin-pérdida-de-cambios).
 
-## Profiles, indexes, and thresholds
+## Perfiles, índices y umbrales
 
-The table distinguishes combinations that pass startup validation from those with verified support. See `application.yml`, `application-atlas.yml`, and `application-local.yml` for effective values. See `ValidacionLocal`, `ValidacionAtlas`, and `PerfilesMongoTests` for startup behavior. Those tests check whether the context starts or rejects the configuration. They neither connect to MongoDB nor measure retrieval.
+Esta tabla distingue una combinación que el arranque acepta de una combinación con soporte probado. La fuente de los valores efectivos es `application.yml`, `application-atlas.yml` y `application-local.yml`. La fuente del comportamiento de arranque es `ValidacionLocal`, `ValidacionAtlas` y `PerfilesMongoTests`. Esas pruebas no abren MongoDB: solo comprueban que el contexto arranca o se rechaza. No miden recuperación.
 
-[Per-profile measurements](guia-tecnica.md#retrieval-by-profile) confirmed the thresholds. The following sources document each measured value at revision `4d1aea6a6d31706a6ebd6b1ef7e8d6f221d529c1`.
+La [medición por perfil](guia-tecnica.md#recuperación-por-perfil) confirmó los umbrales. Cada umbral ya medido tiene su propia fuente, en la revisión `4d1aea6a6d31706a6ebd6b1ef7e8d6f221d529c1`:
 
-| Threshold | Profile | Evidence |
+| Umbral | Perfil | Fuente que lo acredita |
 |---|---|---|
-| History 0.70 | `atlas` | [Subphase B log](../migration/SUBFASE-B-PLAN.md) and `application-atlas.yml` |
-| Customer memory 0.68 | `atlas` | The same subphase B log and `application-atlas.yml` |
-| Semantic and hybrid 0.667 | `atlas` | [Retrieval and relevance](../migration/OLA-8-AVANCE.md#retrieval-and-relevance). The lowest business score was 0.66803 and the highest unrelated score was 0.66544 |
-| History 0.69, memory 0.66, and copilot 0.66 | `local` | Measurements from December 11, 2026 in `application.yml` |
+| Historial 0,70 | `atlas` | [Registro de la Subfase B](../migration/SUBFASE-B-PLAN.md) y `application-atlas.yml` |
+| Memoria del cliente 0,68 | `atlas` | El mismo registro de la Subfase B y `application-atlas.yml` |
+| Semántico e híbrido 0,667 | `atlas` | [Recuperación y relevancia](../migration/OLA-8-AVANCE.md#recuperación-y-relevancia). El mínimo de negocio fue 0,66803 y el máximo ajeno 0,66544 |
+| Historial 0,69, memoria 0,66 y copiloto 0,66 | `local` | Mediciones del 11 dic 2026 en `application.yml` |
 
-| Profile | Search | Title and customer memory | Indexes the mode ensures are present | History threshold | Memory threshold | Semantic and hybrid threshold | Command |
+| Perfil | Búsqueda | Memoria de títulos y cliente | Índices que el modo asegura | Umbral de historial | Umbral de memoria | Umbral semántico e híbrido | Comando |
 |---|---|---|---|---|---|---|---|
-| `local` | `local` | `local` | `faq_search_index`, `faq_vector_index`, `policy_search_index`, `policy_vector_index`, `session_text_index`, `session_vector_index`, `memory_vector_index` | 0.69 | 0.66 | 0.66 | `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"` |
-| `atlas` (default) | `atlas-auto-embed` | `atlas-auto-embed` | `faq_search_index`, `faq_vector_index` and `policy_search_index`, `policy_vector_index` with an `autoEmbed` definition on `content`, plus `session_text_index`, `session_autoembed_index`, `memory_autoembed_index` | 0.70 | 0.68 | 0.667 | `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.address=127.0.0.1"` or `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=atlas" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"` |
+| `local` | `local` | `local` | `faq_search_index`, `faq_vector_index`, `policy_search_index`, `policy_vector_index`, `session_text_index`, `session_vector_index`, `memory_vector_index` | 0,69 | 0,66 | 0,66 | `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"` |
+| `atlas`, también el predeterminado | `atlas-auto-embed` | `atlas-auto-embed` | `faq_search_index`, `faq_vector_index` y `policy_search_index`, `policy_vector_index` con definición `autoEmbed` sobre `content`; `session_text_index`, `session_autoembed_index`, `memory_autoembed_index` | 0,70 | 0,68 | 0,667 | `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.address=127.0.0.1"` o `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=atlas" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"` |
 
-The copilot’s text search threshold remains 0 in both profiles. The local model is `voyage-4-nano`. Atlas uses `voyage-4`.
+El umbral de texto del copiloto permanece en 0 en ambos perfiles. El modelo local es `voyage-4-nano`. El de Atlas es `voyage-4`.
 
-The commands in the table bind only to the local machine, as in the [technical guide](guia-tecnica.md#mongodb-community--local-lab) for the `local` profile. The default profile is already `atlas`, so the first Atlas command omits the profile and sets `--server.address=127.0.0.1`. The second specifies it with `-Dspring-boot.run.profiles=atlas`. The [launcher](../scripts/iniciar-atlas.ps1) starts the JAR directly with `SPRING_PROFILES_ACTIVE=atlas` and `SERVER_ADDRESS=127.0.0.1` instead of using the wrapper.
+Las dos órdenes de la tabla escuchan solo en el equipo local, igual que la [guía técnica](guia-tecnica.md#mongodb-community--laboratorio-local) en el arranque con perfil `local`. El perfil predeterminado ya es `atlas`, así que la primera orden de Atlas no repite el perfil y sí fija `--server.address=127.0.0.1`. La segunda lo hace explícito con `-Dspring-boot.run.profiles=atlas`. El [lanzador](../scripts/iniciar-atlas.ps1) no usa el wrapper: arranca el JAR con `SPRING_PROFILES_ACTIVE=atlas` y `SERVER_ADDRESS=127.0.0.1`.
 
-**Verified configurations.** The lab uses the `local` profile with both modes set to `local`. The `atlas` profile with both modes set to `atlas-auto-embed` matches the subphase B deployment, including the B9 cleanup. In that mode, script `04` does not recreate `session_vector_index` or `memory_vector_index`. The validator still accepts `title_embedding` and `memory_embedding` for compatibility. The application omits both fields on write.
+**Soporte probado.** El perfil `local` con ambos modos en `local` es el laboratorio. El perfil `atlas` con ambos modos en `atlas-auto-embed` es la operación descrita en la Subfase B, incluida la retirada B9. En ese modo el script `04` no recrea `session_vector_index` ni `memory_vector_index`. El validador sigue admitiendo `title_embedding` y `memory_embedding` por compatibilidad, y la aplicación no los escribe.
 
-**Allowed at startup but unverified.** Under the `atlas` profile, `PerfilesMongoTests` allows `wellmart.memoria.modo-vector=local` and `atlas-auto-embed` to start. `ValidacionAtlas` accepts the value `local`. After B9 the operational database lacks the local vector indexes, so this combination cannot retrieve titles or memories by local vector. Using it again would require rebuilding those indexes and repopulating the vectors, as documented in subphase B. Do not use it for normal operation.
+**Aceptado por configuración, sin soporte probado.** Con el perfil `atlas`, `PerfilesMongoTests` deja arrancar `wellmart.memoria.modo-vector=local` y `atlas-auto-embed`. `ValidacionAtlas` no rechaza el valor `local`. Después de B9 la base operativa ya no tiene los índices vectoriales locales, así que esa combinación no recupera títulos ni memorias por vector local. Volver a usarla exige recrear esos índices y rehidratar los vectores, como registra la Subfase B. No es una combinación de operación.
 
-**Rejected.** The `local` profile does not allow `atlas-auto-embed` for search or memory. Activating `local` and `atlas` together also prevents startup. If `WELLMART_ATLAS_HOST` is set, the `atlas` profile must use `atlas-auto-embed` for search.
+**Rechazado.** El perfil `local` no admite `atlas-auto-embed` ni en la búsqueda ni en la memoria. `local` y `atlas` juntos tampoco arrancan. Si `WELLMART_ATLAS_HOST` está definido, la búsqueda del perfil `atlas` tiene que ser `atlas-auto-embed`.
 
-The memory script runs independently of the Spring profile. In the lab, the [technical guide](guia-tecnica.md#-creating-and-testing-the-collections) runs it through mongosh inside Compose without setting `WELLMART_VECTOR_MODE` (the effective value is `local`). On Atlas, `migration/aplicar_subfase_b.ps1` sets `WELLMART_VECTOR_MODE=atlas_autoembed` without opening an application session.
+El script de memoria se aplica aparte del perfil de Spring. En el laboratorio, la [guía técnica](guia-tecnica.md#-crear-las-colecciones-y-probarlas) lo ejecuta con mongosh dentro de Compose y sin `WELLMART_VECTOR_MODE` (el valor efectivo es `local`). En Atlas, `migration/aplicar_subfase_b.ps1` fija `WELLMART_VECTOR_MODE=atlas_autoembed` y no abre una sesión de la aplicación:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\migration\aplicar_subfase_b.ps1 -Base wellmart_prueba
 ```
 
-The launcher defaults to `wellmart_prueba`. `wellmart` requires explicit confirmation. The launcher does not replace an old `04` script. Before connecting, it checks that the file in this checkout defines `session_autoembed_index`.
+La base por omisión del lanzador es `wellmart_prueba`. `wellmart` pide una confirmación explícita. El lanzador no sustituye un script `04` antiguo: comprueba que el archivo de esta copia defina `session_autoembed_index` antes de conectar.
 
-## Before a demo
+## Antes de una demostración
 
-1. Identify the checkout with `git rev-parse --short HEAD`. Check that `docker context show` points to the intended engine. From the root, inspect `docker compose ps -a` and `docker compose config --services`. Never publish the expanded configuration because it may contain credentials.
-2. Determine whether this is a fresh installation or a restart. On restart, preserve local data, users, and secrets. The [Compose file](../docker-compose.yml) defines project `rag-mongodb-atlas-11labs`. A different branch or worktree does not isolate its ports, databases, or volumes.
-3. Check the write target in the table below. Reserve an isolated environment with no concurrent activity for integration tests. If you cannot confirm the target, stop before running the command.
-4. For an existing installation, start services as described in the [technical guide](guia-tecnica.md#-starting-the-application). Bind the application to the local machine only. Check sign-in and both catalogs before connecting the agent. The greeting and provider requests consume quota. For a demo without new calls, use [historical results](cierre-rf41.md).
+1. Identifica la copia con `git rev-parse --short HEAD`. Comprueba que `docker context show` apunta al motor previsto. Desde la raíz revisa `docker compose ps -a` y `docker compose config --services`. Evita publicar la configuración expandida porque puede contener credenciales.
+2. Distingue una primera instalación de una reanudación. En la segunda conserva los datos, usuarios y secretos locales. El [archivo de Compose](../docker-compose.yml) define el proyecto `rag-mongodb-atlas-11labs`. Una rama o un worktree distinto no aísla sus puertos, bases ni volúmenes.
+3. Comprueba el destino de las escrituras en la tabla siguiente. Reserva un entorno independiente y sin actividad concurrente para las pruebas de integración. Si no puedes confirmar el destino, detente antes de ejecutar el comando.
+4. Para una instalación ya configurada, levanta los servicios según la [guía técnica](guia-tecnica.md#-cómo-arrancar-la-aplicación). Abre la aplicación con la dirección de escucha limitada al equipo local. Comprueba el acceso y los dos catálogos antes de conectar al agente. El saludo y las consultas al proveedor consumen cuota. Para una demostración sin llamadas nuevas utiliza los [resultados históricos](cierre-rf41.md).
 
-## What each operation can change
+## Qué puede cambiar cada operación
 
-Administration scripts select their target independently of the Spring profile. RF-47 uses Compose. [RF-33](guia-tecnica.md#-deleting-a-customers-data) requires an explicit local or Atlas target and a restricted identity. Tests ran in isolated Community and Atlas environments without authorization to delete operational data. MongoDB stores operators in usuario. Business access in PostgreSQL is read-only through 6 SQL views. [8H](../migration/8H-VERIFICACION.md#service-and-isolation-checks) verified RF-33 on Atlas by count only and tested deletion on an isolated copy. For [loading](../knowledge-base/carga/mongosh_runner.py), check `CARGA_MONGODB_URI`, `WELLMART_DB`, and `CARGA_EMBEDDINGS` separately. On Atlas, the last value must be `atlas_autoembed`.
+Los scripts de administración no seleccionan el destino mediante el perfil de Spring. RF-47 usa Compose. [RF-33](guia-tecnica.md#-eliminar-los-datos-de-un-cliente) exige elegir local o atlas e identidad restringida. Se probó en Community y Atlas aislados, sin permiso de borrado operativo. Los operadores están en usuario de MongoDB y el acceso comercial en PostgreSQL es de solo lectura sobre 6 vistas SQL. En [8H](../migration/8H-VERIFICACION.md#controles-de-servicio-y-aislamiento) se verificó RF-33 en Atlas solo por recuento y se probó el borrado en una copia aislada. Para la [carga](../knowledge-base/carga/mongosh_runner.py), verifica por separado `CARGA_MONGODB_URI`, `WELLMART_DB` y `CARGA_EMBEDDINGS`. En Atlas este último debe ser `atlas_autoembed`.
 
-| Operation | Affected data and precautions | Verification |
+| Operación | Datos afectados y precaución | Comprobación |
 |---|---|---|
-| [RF-47](../scripts/verificar-entorno.ps1) | Preserves application data. Tests [03](../data-models/mongodb-model/03-prueba-indices.js), [06](../data-models/mongodb-model/06-prueba-memoria.js), and [09](../data-models/mongodb-model/09-prueba-operadores.js) create and drop a dedicated disposable database, including at startup. This permission excludes all other data. | In the container, confirm the effective value of `WELLMART_PRUEBA_DB` or its default `wellmart_prueba`. Reserve a database separate from the application with no data to retain. Check each stage and compare business data before and after the run in the isolated copy. |
-| [Corpus](../knowledge-base/README.md) | Loading replaces documents and removes missing entries in `wellmart.faq` and `wellmart.policy`. The repeatability check reloads by default. | Compare PDFs without MongoDB using `python knowledge-base/verificar_corpus.py`. Use `python knowledge-base/carga/verificar_mongodb.py --skip-repeat` to skip reloading. This leaves repeatability untested. |
-| [RF-33 deletion](../scripts/eliminar-datos-cliente.ps1) | Counting and deleting have different effects. Remain in count mode until you confirm the customer, instance, and authorization. | Check the receipt, counts, indexes, and lock. For code 3 or 4, use -SoloVerificar without repeating deletion. Verify that other customers’ conversations and order data remain unchanged. |
-| [Dates](../data-models/postgresql-model/06-actualizar-fechas.sql) | The `fechas` service adjusts order dates. A concurrent update can distort comparisons between copies. | Compare the same snapshot of `retail.control_fechas` and run the [56 rules](../data-models/postgresql-model/05-verificar-datos.sql) with the verification account. |
+| [RF-47](../scripts/verificar-entorno.ps1) | Preserva los datos de la aplicación. Las pruebas [03](../data-models/mongodb-model/03-prueba-indices.js), [06](../data-models/mongodb-model/06-prueba-memoria.js) y [09](../data-models/mongodb-model/09-prueba-operadores.js) crean y eliminan una base desechable exclusiva, también al comenzar. El resto de los datos queda fuera de ese permiso. | Confirmar en el contenedor el valor efectivo de `WELLMART_PRUEBA_DB` o el valor por omisión `wellmart_prueba`. Debe ser una base reservada sin datos que conservar y distinta de la aplicación. Verificar el resultado de cada etapa y comparar los datos de negocio antes y después en la copia aislada. |
+| [Corpus](../knowledge-base/README.md) | La carga reemplaza documentos y elimina los ausentes en `wellmart.faq` y `wellmart.policy`. La comprobación de repetibilidad vuelve a cargar por omisión. | Contrastar los PDF sin MongoDB con `python knowledge-base/verificar_corpus.py`. Para omitir la recarga usar `python knowledge-base/carga/verificar_mongodb.py --skip-repeat`. La prueba de repetibilidad queda sin ejecutar. |
+| [Borrado RF-33](../scripts/eliminar-datos-cliente.ps1) | El recuento y la eliminación tienen efectos distintos. Mantener el modo de conteo hasta confirmar cliente, instancia y autorización. | Verificar comprobante, recuentos, índices y cerrojo. Ante código 3 o 4, usar -SoloVerificar sin repetir el borrado. Verificar que las conversaciones de otros clientes y los pedidos no cambien. |
+| [Fechas](../data-models/postgresql-model/06-actualizar-fechas.sql) | El servicio `fechas` ajusta las fechas de pedidos. Un cambio concurrente altera una comparación de dos copias. | Comparar el mismo corte de `retail.control_fechas` y ejecutar las [56 reglas](../data-models/postgresql-model/05-verificar-datos.sql) con la cuenta de verificación. |
 
-RF-47 requires operational isolation. A configurable name alone cannot guarantee an empty database. An interruption can leave test data behind. If the target is uncertain, do not rerun the command to clean up.
+El aislamiento de RF-47 es una condición operativa. El nombre configurable por sí solo no garantiza que la base esté vacía. Una interrupción puede dejar datos de prueba. Si el destino es dudoso, no repitas la ejecución para intentar limpiarlo.
 
-## Troubleshooting and recovery
+## Diagnóstico y recuperación
 
-| Symptom | Check first | Confirm recovery |
+| Síntoma | Qué revisar primero | Cómo confirmar la recuperación |
 |---|---|---|
-| Sign-in fails | On Atlas check DNS, network access, TLS, and the application account. Locally check `mongod`. In both cases check operator registration and the lockout or expiration message. Diagnose before repeating registration or sign-in attempts. | The authorized operator can open the conversation screen and sign out. |
-| No greeting | Provider configuration, availability, and permission to use the service. Keep the key and local file private. | The catalog works independently. With authorization, verify that connecting and reloading produce only one greeting. |
-| Semantic search fails | On Atlas inspect the `autoEmbed` indexes for FAQs, policies, history, and memories. A Voyage failure affects knowledge, history, and memory together. On Community check `embeddings`, `mongot`, and the indexes. Distinguish service unavailability from an empty list. | Try text search and repeat the semantic query once the service recovers. |
-| Customer or order lookups fail | PostgreSQL status and permissions on all six views. The copilot account has read-only access. | Repeat the query with a synthetic customer and confirm that the context persists. |
-| Events stop arriving | Check the existing execution as described in [RF-63](rf-63-actividad-agente.md). Avoid resubmitting the turn. | Retrieve the result once and verify that there are no duplicates. |
+| No se puede iniciar sesión | En Atlas, comprobar DNS, acceso de red, TLS y cuenta de aplicación. En local, comprobar `mongod`. En ambos casos revisar el alta del operador y el mensaje de bloqueo o caducidad. Evitar repetir el alta y los intentos de acceso sin diagnóstico. | El operador autorizado entra en Conversación y puede cerrar la sesión. |
+| No aparece el saludo | Configuración del proveedor, disponibilidad y permiso de consumo. No compartir la clave ni el archivo local. | El catálogo funciona por separado. Con autorización, comprobar un único saludo al conectar y al recargar. |
+| Falla la búsqueda semántica | En Atlas, revisar los índices `autoEmbed` de FAQ, políticas, historial y memorias. Un fallo de Voyage afecta a la vez al conocimiento, al historial y a la memoria. En Community revisar `embeddings`, `mongot` y los índices. Distinguir indisponibilidad de una lista vacía. | Probar la alternativa de texto y repetir la consulta semántica una vez recuperado el servicio. |
+| Fallan clientes o pedidos | Estado de PostgreSQL y permisos sobre las seis vistas. La cuenta del copiloto es de lectura. | Repetir la consulta con un cliente sintético y confirmar que se mantiene el contexto. |
+| Se interrumpen los eventos | Consultar la ejecución existente según [RF-63](rf-63-actividad-agente.md). Evitar enviar dos veces el turno. | Recuperar el resultado una vez y comprobar que no hay duplicados. |
 
-The [log](../src/main/resources/application.yml) goes to `target/logs/rag-mongodb-atlas-11labs.log`. Before cleanup, keep only the evidence you need outside the repository, without personal information or credentials. When reporting a failure, include the revision, time, stage, error category, and verification result. Omit the customer’s question and debug profile contents.
+El [registro](../src/main/resources/application.yml) se escribe en `target/logs/rag-mongodb-atlas-11labs.log`. Antes de una limpieza, conserva fuera del repositorio solo las evidencias necesarias, sin datos personales ni credenciales. Para comunicar un fallo usa la revisión, la hora, la etapa, la categoría de error y el resultado de la comprobación. No copies la pregunta del cliente ni el contenido del perfil de depuración.
 
-Stop the application from the console or run configuration that started it. In a dedicated copy, run `docker compose down` from its root without deleting volumes. Check with `docker compose ps -a` and confirm that the application port is free. Keep the data directories and secrets volume for the next session.
+Para detener la aplicación usa la consola o la configuración de ejecución que la inició. En una copia de uso exclusivo ejecuta `docker compose down` desde su raíz, sin borrar volúmenes. Confirma con `docker compose ps -a` y comprueba que se liberó el puerto de la aplicación. Mantén los directorios de datos y el volumen de secretos para la siguiente sesión.
 
-## Current decisions and diagram scope
+## Decisiones vigentes y alcance de los diagramas
 
-This record summarizes decisions documented in the repository. The original references preserve the historical details.
+El siguiente registro resume decisiones acreditadas en el repositorio. Las referencias originales conservan el detalle histórico.
 
-| Decision | Need and alternative | Consequence and source |
+| Decisión | Necesidad y alternativa | Consecuencia y fuente |
 |---|---|---|
-| D1. Orders in PostgreSQL | Show how the agent decides whether to call an external tool to answer a question. Avoid duplicating orders and the relational catalog in MongoDB. | Parameterized queries and a role limited to views. The [order model](../data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.md) describes the eleven business tables and the auxiliary table. The [rationale](#d1--postgresql-as-an-agent-tool) explains the intent. |
-| D2. Retrieval by profile | Combine text and meaning with per-collection indexes. The generic single-collection vector store cannot cover all four fields. | Atlas uses `voyage-4` with `autoEmbed` for knowledge, titles, and memories ([subphase B](../migration/SUBFASE-B-PLAN.md)). The lab uses `voyage-4-nano` locally for all four fields. [Knowledge queries](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md) and [memory queries](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md) use different filters for different purposes. A model change requires reviewing indexes and thresholds. |
-| D3. Data separation | Separate screen views from results available to model tools. | The application preserves operator-entered free text and can send it to the model. [RF-28](matriz-trazabilidad.md) does not automatically anonymize that text. |
-| D4. Independent migrations | Change one engine at a time to identify the cause of observed differences. | [RF-64](rf-64-mongodb-atlas.md) keeps the application and PostgreSQL 18 local after the Atlas migration. |
-| D5. Optional RF-68 (December 14, 2026) | Focus the project on MongoDB services. | [RF-68](matriz-trazabilidad.md#rf-68-optional-migration-to-cloud-sql) is approved as optional, with no implementation planned. The team removed the wave 9 preparation resources. |
-| D6. Spring AI orchestration (December 15, 2026) | Add an agent with retrieval to a Java and Spring Boot application while limiting complexity. The challenge requested LangGraph as the alternative. | A turn follows a fixed sequence with an optional tool call limit and no agent graph. The [rationale](#d6--spring-ai-instead-of-langgraph) covers the choice and when to revisit it. |
-| D7. MongoDB Atlas for memory and knowledge (December 15, 2026) | Manage semistructured data, conversation memory, and business knowledge with text and vector search. The original local Community Server remains available as a lab. | Memory and knowledge share a platform, and Atlas generates embeddings. Orders stay in PostgreSQL (D1). See the [rationale](#d7--mongodb-atlas-for-memory-and-knowledge). |
+| D1. Pedidos en PostgreSQL | Mostrar cómo el agente decide consultar una herramienta externa para responder. Evitar duplicar en MongoDB los pedidos y el catálogo relacional. | Consultas parametrizadas y rol limitado a vistas. El [modelo de pedidos](../data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.md) explica las once tablas de negocio y la tabla auxiliar. El [detalle](#d1--postgresql-como-herramienta-del-agente) recoge la intención. |
+| D2. Recuperación por perfil | Combinar texto y significado con índices por colección. El almacén de vectores genérico de una sola colección no cubre los cuatro campos. | Atlas usa `voyage-4` con `autoEmbed` para conocimiento, títulos y memorias ([Subfase B](../migration/SUBFASE-B-PLAN.md)). El laboratorio usa `voyage-4-nano` en local para todos. Las [consultas de conocimiento](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md) y las de [memoria](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md) tienen filtros y usos distintos. Un cambio de modelo exige revisar índices y umbrales. |
+| D3. Separación de datos | Separar las vistas de pantalla de los resultados que reciben las herramientas del modelo. | El texto libre del operador se conserva y puede enviarse al modelo. La regla de [RF-28](matriz-trazabilidad.md) no equivale a anonimización automática del texto. |
+| D4. Migraciones independientes | Variar un motor por vez para atribuir los cambios observados. | [RF-64](rf-64-mongodb-atlas.md) mantiene la aplicación y PostgreSQL 18 en local tras la migración a Atlas. |
+| D5. RF-68 opcional (14 dic 2026) | Concentrar el proyecto en los servicios de MongoDB. | [RF-68](matriz-trazabilidad.md#rf-68-migración-opcional-a-cloud-sql) queda aprobado como opcional, sin implementación prevista. Se retiraron los recursos de preparación de la ola 9. |
+| D6. Orquestación con Spring AI (15 dic 2026) | Incorporar un agente con recuperación a una aplicación Java y Spring Boot sin añadir complejidad que el caso no requiere. La alternativa era LangGraph, solicitado en el reto. | El turno sigue una secuencia fija con un tope opcional de llamadas a herramientas, sin grafo de agentes. El [detalle](#d6--spring-ai-en-lugar-de-langgraph) recoge el motivo y cuándo revisarlo. |
+| D7. MongoDB Atlas para la memoria y el conocimiento (15 dic 2026) | Gestionar información semiestructurada, memoria conversacional y conocimiento empresarial con búsqueda textual y vectorial. La opción anterior, Community Server en local, se conserva como laboratorio. | La memoria y el conocimiento comparten plataforma y Atlas genera los vectores. Los pedidos siguen en PostgreSQL (D1). El [detalle](#d7--mongodb-atlas-para-la-memoria-y-el-conocimiento) recoge el motivo. |
 
-The [architecture diagram](wellmart-roc-architecture.html) (Spanish) shows a turn that calls the model. Greetings, locally resolved turns, and the activity channel follow different paths. Data diagrams show selected fields and relationships. For all validators and constraints, see the scripts linked from each model.
+El [diagrama de arquitectura](wellmart-roc-architecture.html) representa un turno que consulta al modelo. El saludo, los turnos resueltos en local y el canal de actividad tienen recorridos diferentes. En los diagramas de datos, los campos y las relaciones dibujados son una selección. Para los validadores y restricciones completos consulta los scripts enlazados en cada modelo.
 
-### D1 · PostgreSQL as an agent tool
+### D1 · PostgreSQL como herramienta del agente
 
-Current decision. The project owner confirmed the intent on December 15, 2026.
+Decisión vigente. El responsable del proyecto confirmó la intención el 15 de diciembre de 2026.
 
-- **Intent.** The relational order and product catalog database illustrates how an agent works. The model reasons about the customer’s question and decides whether it needs an external tool. PostgreSQL provides that extra source of information to help answer the question accurately.
-- **Implementation.** The [copilot service](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) makes four order and product tools available to the model during a turn. The [configuration](../src/main/java/cloud/bigfito/rag/config/copiloto/CopilotoAiConfig.java) leaves the choice to the model. When it requests a tool, the application runs a fixed, parameterized query with a read-only role and returns the result to the model.
-- **Scope.** This example uses one read-only external source with no call limit by default. The model decides when to ask. The application controls which tools exist, which SQL runs, and which customer owns the order.
+- **Intención.** La base relacional de pedidos y del catálogo de productos da una pequeña noción de cómo trabaja un agente. A partir de la consulta del cliente, el modelo razona y determina si necesita una herramienta externa para responder. PostgreSQL es esa herramienta adicional, que le ayuda a entregar la mejor respuesta a quien lo consulta.
+- **Uso en el código.** El [servicio del copiloto](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) ofrece al modelo las cuatro herramientas de pedidos y productos en la llamada del turno. La [configuración](../src/main/java/cloud/bigfito/rag/config/copiloto/CopilotoAiConfig.java) no fuerza su uso, así que el modelo decide si las pide. La aplicación ejecuta entonces una consulta fija y parametrizada con el rol de solo lectura, y devuelve el resultado al modelo.
+- **Alcance.** Es una muestra acotada: una fuente externa de solo lectura sin tope de llamadas por defecto. El modelo decide cuándo consultar. La aplicación decide qué herramientas existen, qué SQL se ejecuta y a qué cliente pertenece el pedido.
 
-### D6 · Spring AI instead of LangGraph
+### D6 · Spring AI en lugar de LangGraph
 
-Current decision. The project owner confirmed the rationale on December 15, 2026.
+Decisión vigente. El responsable del proyecto confirmó el motivo el 15 de diciembre de 2026.
 
-- **Context.** Wellmart ROC adds agentic RAG capabilities to an enterprise architecture built on Java and Spring Boot. The challenge called for agent orchestration with LangGraph.
-- **Alternative.** LangGraph offers advanced orchestration, state persistence, and multi-agent coordination. The initial requirements did not call for that level of sophistication.
-- **Rationale.** For this use case, Spring AI offered a better balance of functionality, integration with the existing stack, architectural simplicity, and maintainability. The decision makes no claim of general superiority over LangGraph.
-- **Implementation.** Spring AI 2.1.1 provides the [model client and tool loop](../src/main/java/cloud/bigfito/rag/config/copiloto/CopilotoAiConfig.java), with a per-turn limit only when `wellmart.copiloto.maximo-herramientas` is positive. Its annotations declare the four [order](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java) and [product](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java) tools that read PostgreSQL. Its session module manages conversation memory, which a [custom repository](../src/main/java/cloud/bigfito/rag/repository/memoria/MongoSessionRepository.java) stores in MongoDB. Knowledge, history, and customer memory retrieval use the custom aggregations from D2. The Spring AI vector store is disabled.
-- **Consequences.** The [copilot service](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) runs turn steps in a fixed order. There is no declared graph, multi-agent coordination, or branch-specific state. MongoDB retains state between turns.
-- **When to revisit.** Reconsider if the use case comes to require multi-agent coordination or the state persistence available in LangGraph.
+- **Contexto.** Wellmart ROC incorpora capacidades de Agentic RAG a una arquitectura empresarial basada en Java y Spring Boot. El reto pedía orquestar el agente con LangGraph.
+- **Alternativa.** LangGraph ofrece orquestación avanzada, persistencia de estados y coordinación de varios agentes. El proyecto no requería inicialmente ese nivel de sofisticación.
+- **Motivo.** Spring AI no se eligió por ser superior a LangGraph. Ofrecía un mejor equilibrio entre capacidades funcionales, integración tecnológica, simplicidad arquitectónica y mantenibilidad para este caso de uso.
+- **Uso en el código.** Spring AI 2.1.1 aporta el [cliente del modelo y el ciclo de herramientas](../src/main/java/cloud/bigfito/rag/config/copiloto/CopilotoAiConfig.java), con un tope por turno solo si `wellmart.copiloto.maximo-herramientas` es positivo. Con sus anotaciones se declaran las cuatro herramientas de [pedidos](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/PedidoHerramientas.java) y [productos](../src/main/java/cloud/bigfito/rag/service/copiloto/herramientas/ProductoHerramientas.java), que leen PostgreSQL. Su módulo de sesiones gestiona la memoria de la conversación, que se guarda en MongoDB con un [repositorio propio](../src/main/java/cloud/bigfito/rag/repository/memoria/MongoSessionRepository.java). La recuperación de conocimiento, historial y memorias del cliente usa las agregaciones propias de D2. El almacén de vectores de Spring AI está desactivado.
+- **Consecuencias.** El [servicio del copiloto](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) ejecuta los pasos del turno en un orden fijo. No hay un grafo declarado, varios agentes ni ramas con estado propio. El estado entre turnos se conserva en MongoDB.
+- **Revisión.** La decisión se revisaría si el caso llegara a necesitar la coordinación de varios agentes o la persistencia de estados que ofrece LangGraph.
 
-### D7 · MongoDB Atlas for memory and knowledge
+### D7 · MongoDB Atlas para la memoria y el conocimiento
 
-Current decision. The project owner confirmed the rationale on December 15, 2026. [RF-64](rf-64-mongodb-atlas.md#confirmed-target) records target authorizations.
+Decisión vigente. El responsable del proyecto confirmó el motivo el 15 de diciembre de 2026. Las autorizaciones del destino constan en [RF-64](rf-64-mongodb-atlas.md#destino-confirmado).
 
-- **Context.** The agentic RAG system manages semistructured data, conversation memory, and business knowledge. It needs a platform for document storage and knowledge retrieval.
-- **Rationale.** This design combines document flexibility, persistent context, and semantic retrieval in a coherent, maintainable architecture. The document model stores conversations, messages, customer preferences, FAQs, and policies without imposing a rigid relational schema. Atlas supports text and vector search for both keyword matches and semantic similarity.
-- **Alternative.** Before the cutover, the application used MongoDB Community Server with a local search engine. That setup remains available as a lab. It supports the same search modes and requires local maintenance of the search engine and embedding service.
-- **Implementation.** The `wellmart` database has six collections covering knowledge (`faq` and `policy`), conversations (`session` and `session_event`), customer memories (`customer_memory`), and operators (`usuario`). Each document collection has a schema validator defined in the [knowledge](../data-models/mongodb-model/01-colecciones-e-indices.js), [memory](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js), and [operator](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js) scripts. Searches under D2 use `$search`, `$vectorSearch`, and `$rankFusion`. Atlas generates embeddings with `autoEmbed`. Application repositories use Spring Data MongoDB and the MongoDB driver. The custom repository from D6 stores Spring AI conversation memory.
-- **Consequences.** Memory and knowledge share one platform. With the `atlas` profile, the application needs neither a local search engine nor a local embedding service. Orders and the product catalog remain in PostgreSQL (D1). The application depends on connectivity to Atlas. The local lab remains available for comparison and [rollback](../migration/MIGRATION-TO-ATLAS.md#5-rollback-to-the-local-environment-without-losing-changes).
+- **Contexto.** El sistema Agentic RAG gestiona información semiestructurada, memoria conversacional y conocimiento empresarial. Necesita una plataforma de persistencia documental y de recuperación de conocimiento.
+- **Motivo.** La decisión responde a la necesidad de combinar flexibilidad documental, persistencia de contexto y recuperación semántica dentro de una arquitectura coherente y mantenible. El modelo documental almacena conversaciones, mensajes, preferencias de clientes, FAQ y políticas sin imponer un esquema relacional rígido. Atlas incorpora búsqueda textual y vectorial, que permiten recuperar por palabras clave y por similitud semántica.
+- **Alternativa.** Antes del corte, la aplicación usaba MongoDB Community Server con su motor de búsqueda en local. Ese entorno se conserva como laboratorio. Ofrece las mismas modalidades de búsqueda, pero exige mantener en local el motor de búsqueda y el servicio que calcula los vectores.
+- **Uso en el repositorio.** La base `wellmart` tiene seis colecciones: conocimiento (`faq` y `policy`), conversaciones (`session` y `session_event`), memorias del cliente (`customer_memory`) y operadores (`usuario`). El modelo es documental, y cada colección tiene además un validador de esquema, definido en los scripts de [conocimiento](../data-models/mongodb-model/01-colecciones-e-indices.js), [memoria](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js) y [operadores](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js). Las búsquedas de D2 usan `$search`, `$vectorSearch` y `$rankFusion`. Atlas genera los vectores con `autoEmbed`. Los repositorios de la aplicación acceden con Spring Data MongoDB y el controlador de MongoDB, y la memoria de la conversación de Spring AI se guarda con el repositorio propio de D6.
+- **Consecuencias.** La memoria y el conocimiento se consolidan en una misma plataforma. Con el perfil `atlas`, la aplicación no necesita en local el motor de búsqueda ni el servicio de vectores. Los pedidos y el catálogo de productos siguen en PostgreSQL (D1). La aplicación depende de la conexión con Atlas. El laboratorio local queda disponible para comparar y para la [reversión](../migration/MIGRATION-TO-ATLAS.md#5-estrategia-de-reversión-al-entorno-local-sin-pérdida-de-cambios).
 
-### Monitoring the Atlas history threshold
+### Seguimiento del umbral del historial en Atlas
 
-On December 15, 2026, the title threshold remained at **0.70**. The team recalculated [B2 results](../migration/b2-puntajes.csv) and the [two-topic title measurements](../migration/umbral-historial-dos-temas.csv) by comparing each score to the inclusive minimum. The data is synthetic.
+El 15 de diciembre de 2026 se mantuvo el mínimo de **0,70** para los títulos. Se recalcularon los resultados de [B2](../migration/b2-puntajes.csv) y de la [medición con títulos de dos temas](../migration/umbral-historial-dos-temas.csv) comparando cada puntaje con el mínimo inclusivo. Los datos son sintéticos.
 
-| Query type | Single-topic titles | Two-topic titles |
+| Tipo de consulta | Títulos de un tema | Títulos de dos temas |
 |---|---:|---:|
-| Valid paraphrases | 20/20 | 20/20 |
-| Valid short searches | 10/10 | 9/10 |
-| Unrelated to retail | 0/20 | 0/20 |
-| Retail-related with no expected match | 2/15 | 0/15 |
+| Paráfrasis válidas | 20/20 | 20/20 |
+| Búsquedas cortas válidas | 10/10 | 9/10 |
+| Ajenas al comercio | 0/20 | 0/20 |
+| Cercanas al comercio sin coincidencia esperada | 2/15 | 0/15 |
 
-The fractions show how many queries reached the semantic threshold. The short query “puntos Aura” fell below it with a two-topic title. Hybrid search recovered the match through text search. See the [subphase B log](../migration/SUBFASE-B-PLAN.md#activity-log) for the decision and other values tested.
+Estas fracciones indican cuántas consultas alcanzaron el umbral semántico. El término corto «puntos Aura» quedó por debajo con un título de dos temas. La búsqueda híbrida lo recuperó por texto. Para la decisión y los otros valores ensayados, consulta el [registro de la Subfase B](../migration/SUBFASE-B-PLAN.md#registro).
 
-The threshold still needs comparison against actual usage. When reviewing history searches, distinguish search mode, query length, and whether the title covers one or several topics. Count irrelevant results and missing expected conversations separately. Keep only aggregates, excluding questions, titles, identifiers, and customer data. Compare both errors on the same cases before adjusting the threshold. RF-41 evaluates copilot answers and customer memory, whose Atlas threshold is **0.68**. History requires a separate measurement.
+Queda pendiente contrastar el valor con el uso real. En las revisiones del historial, distinguir la modalidad, la longitud de la consulta y si el título trata uno o varios temas. Contar por separado los resultados irrelevantes y las conversaciones esperadas que faltan. Conservar solo agregados, sin preguntas, títulos, identificadores ni datos de clientes. Antes de ajustar el umbral, comparar ambos errores sobre los mismos casos. RF-41 evalúa las respuestas del copiloto y la memoria del cliente, cuyo umbral en Atlas es **0,68**. El historial requiere una medición distinta.
 
-### Editable diagram sources
+### Fuentes editables de los diagramas
 
-| Diagram | Editable source | Interactive view |
+| Diagrama | Fuente editable | Vista interactiva |
 |---|---|---|
-| Architecture | [wellmart-roc.architecture.json](diagramas/wellmart-roc.architecture.json) | [Turn flow](wellmart-roc-architecture.html) (Spanish) |
-| MongoDB | [modelo-documental.erd.json](diagramas/modelo-documental.erd.json) | [Policies and FAQs](../data-models/mongodb-model/modelo-documental.html) (Spanish) |
-| MongoDB | [modelo-memoria.erd.json](diagramas/modelo-memoria.erd.json) | [Memory and operators](../data-models/mongodb-model/modelo-memoria.html) (Spanish) |
-| PostgreSQL | [modelo-relacional.erd.json](diagramas/modelo-relacional.erd.json) | [Orders](../data-models/postgresql-model/modelo-relacional.html) (Spanish) |
+| Arquitectura | [wellmart-roc.architecture.json](diagramas/wellmart-roc.architecture.json) | [Flujo de un turno](wellmart-roc-architecture.html) |
+| MongoDB | [modelo-documental.erd.json](diagramas/modelo-documental.erd.json) | [Políticas y preguntas frecuentes](../data-models/mongodb-model/modelo-documental.html) |
+| MongoDB | [modelo-memoria.erd.json](diagramas/modelo-memoria.erd.json) | [Memoria y operadores](../data-models/mongodb-model/modelo-memoria.html) |
+| PostgreSQL | [modelo-relacional.erd.json](diagramas/modelo-relacional.erd.json) | [Pedidos](../data-models/postgresql-model/modelo-relacional.html) |
 
-Edit the corresponding JSON and regenerate the view from the repository root. The `meta.output` field identifies the target HTML. Git ignores the `.archify/` working directory and generation receipts, which may contain local paths. Check staged files with `git diff --cached --name-only` before publishing.
+Edita el JSON correspondiente y regenera la vista desde la raíz del repositorio. El campo `meta.output` identifica el HTML de destino. Git ignora el directorio de trabajo `.archify/` y los recibos de generación, que pueden contener rutas locales. Comprueba los archivos preparados con `git diff --cached --name-only` antes de publicar.
 
-## Maintaining evidence
+## Mantener las evidencias
 
-When a path or rule changes, update the contracts, tests, and [matrix](matriz-trazabilidad.md) in the same delivery. Link approved scope changes to the specification. Retain the commit, exclusions, and environment for every run. If a diagram changes, update its editable source and verify that the HTML view, README image, and copy in the specification all reflect the same revision.
+Cuando cambie una ruta o una regla, actualiza los contratos, las pruebas y la [matriz](matriz-trazabilidad.md) en la misma entrega. Relaciona cualquier cambio de alcance aprobado con el documento base. Conserva el commit de cada corrida, sus exclusiones y su entorno. Si se modifica un diagrama, actualiza la fuente editable y comprueba que la vista HTML, la imagen del README y la copia del documento base correspondan a la misma revisión.

@@ -1,59 +1,59 @@
-# RF-63 · Real-time agent activity
+# RF-63 · Actividad del agente en tiempo real
 
-**English** · [Español (México)](rf-63-actividad-agente.es.md)
+**Español (México)** · [English (US)](rf-63-actividad-agente.en.md)
 
-**Closed · Optional · High priority · Wave 6**
+**Cerrado · Opcional · Prioridad alta · Ola 6**
 
-[Base document, section 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.md)
+[Documento base, sección 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.md)
 
-The support operator can follow each turn in the chat. The full answer appears once it passes RF-08. RF-63 was approved on December 13, 2026, and enabled as an optional feature in Wave 6.
+El operador de soporte puede seguir el turno en el chat. La respuesta aparece completa tras superar RF-08. RF-63 se aprobó el 13 de diciembre de 2026 y se activó como opcional en la ola 6.
 
-**Functional dependencies**
+**Dependencias funcionales**
 
-RF-02, RF-03, RF-07, RF-08, RF-10, RF-24, RF-28, RF-36, RF-44, RF-49, RF-51, RF-52, and RF-53.
+RF-02, RF-03, RF-07, RF-08, RF-10, RF-24, RF-28, RF-36, RF-44, RF-49, RF-51, RF-52 y RF-53.
 
-## Chat interface mockup
+## Maqueta de la interfaz de chat
 
-| View | What to check |
+| Vista | Qué se puede comprobar |
 |---|---|
-| [Working (Spanish)](../frontend-mockups/v2/home-actividad-trabajando.html) | The compact view shows the current activity. |
-| [Expanded (Spanish)](../frontend-mockups/v2/home-actividad-expandido.html) | The view distinguishes completed steps, the step in progress, and the pending check. |
-| [Failed activity (Spanish)](../frontend-mockups/v2/home-actividad-fallida.html) | A recoverable failure stays flagged as the turn continues. |
-| [Canceled (Spanish)](../frontend-mockups/v2/home-actividad-cancelado.html) | The question retains its cancellation marker. The operator can type again. |
-| [Reconnecting (Spanish)](../frontend-mockups/v2/home-actividad-reconectando.html) | The last confirmed state remains visible while the connection recovers. |
+| [Trabajando](../frontend-mockups/v2/home-actividad-trabajando.html) | La vista compacta muestra la actividad actual. |
+| [Expandido](../frontend-mockups/v2/home-actividad-expandido.html) | Se distingue lo que terminó, el paso en curso y la comprobación pendiente. |
+| [Actividad fallida](../frontend-mockups/v2/home-actividad-fallida.html) | Un fallo recuperable queda marcado mientras el turno continúa. |
+| [Cancelado](../frontend-mockups/v2/home-actividad-cancelado.html) | La pregunta conserva su marca. Se puede volver a escribir. |
+| [Reconectando](../frontend-mockups/v2/home-actividad-reconectando.html) | Se conserva el último estado confirmado mientras se recupera el canal. |
 
-These views are static examples with local controls. The sample order number appears only in the operator's message. No activity includes the order number.
+Las vistas son ejemplos estáticos con controles locales. El folio del ejemplo solo aparece en el mensaje del operador. Ninguna actividad incluye el folio.
 
-## Turn flow
+## Flujo del turno
 
-1. As soon as the operator sends a message, the chat indicates that the agent is working.
-2. The server processes the turn and sends one event per actual operation using Server-Sent Events (SSE).
-3. The chat updates the activities without reloading the page.
-4. The answer appears **in full after it passes the RF-08 check**.
-5. When the turn ends, the live list closes and the usual trace, «Cómo se obtuvo la respuesta» (RF-10), remains.
+1. Al enviar un mensaje, el chat muestra de inmediato que el agente está trabajando.
+2. El servidor ejecuta el turno y envía un evento por cada operación real, por Server-Sent Events (SSE).
+3. El chat actualiza las actividades sin recargar la página.
+4. La respuesta aparece **completa, después de pasar la comprobación de RF-08**.
+5. Al terminar, la lista en vivo se cierra y queda el rastro de siempre, «Cómo se obtuvo la respuesta» (RF-10).
 
-The component has two views. The default **compact** view shows only the current activity. The **expanded** view shows all activities and their statuses. Switching views does not interrupt the agent.
+El componente tiene dos vistas. La vista **compacta** es la predeterminada y muestra solo la actividad actual. La **expandida** muestra todas con su estado. Cambiar de vista no interrumpe al agente.
 
-For example, the operator asks «¿Dónde está el pedido WM-0016 y qué puede hacer si ya se retrasó?». The [expanded view (Spanish)](../frontend-mockups/v2/home-actividad-expandido.html) shows that the order lookup is complete while the agent drafts the answer. Validation is still pending.
+Por ejemplo, el operador pregunta «¿Dónde está el pedido WM-0016 y qué puede hacer si ya se retrasó?». En la [vista expandida](../frontend-mockups/v2/home-actividad-expandido.html) se ve la consulta del pedido terminada mientras se redacta la respuesta. La comprobación aún está pendiente.
 
-## Activities
+## Actividades
 
-Activities use the identifiers from the [RF-10 trace](../src/main/java/cloud/bigfito/rag/service/memoria/ConversacionMemoriaService.java). Drafting appears only in the live view.
+Se usan los identificadores del [rastro de RF-10](../src/main/java/cloud/bigfito/rag/service/memoria/ConversacionMemoriaService.java). La redacción solo se muestra en vivo.
 
-| Activity | Trace step | When it appears |
+| Actividad | Paso del rastro | Cuándo aparece |
 |---|---|---|
-| Reading the conversation | `short_term_memory` | Always |
-| Retrieving customer memories | `long_term_memory` | When the customer has been identified |
-| Looking up policies and FAQs | `knowledge_search` | Whenever a search runs |
-| Drafting the answer | `drafting`, live only | When the model is called |
-| Looking up orders or products | `order_tool` | Only when the model requests a tool |
-| Validating the answer | `validity_check` | When the model returns an answer |
+| Leyendo la conversación | `short_term_memory` | Siempre |
+| Buscando memorias del cliente | `long_term_memory` | Con cliente identificado |
+| Consultando políticas y preguntas frecuentes | `knowledge_search` | Siempre que se busque |
+| Redactando la respuesta | `drafting`, solo en vivo | Cuando se llama al modelo |
+| Consultando pedidos o productos | `order_tool` | Solo si el modelo pide una herramienta |
+| Comprobando la respuesta | `validity_check` | Cuando hay respuesta del modelo |
 
-The statuses are `PENDING`, `RUNNING`, `COMPLETED`, `FAILED`, `SKIPPED`, and `CANCELLED`. Only fixed steps can appear as pending. Knowledge retrieval appears when it starts. If the agent answers locally without searching, the saved trace also omits that step. A search that runs but finds no matches retains «Sin resultados». A tool appears when the model requests it. Successive calls appear as separate activities.
+Los estados son `PENDING`, `RUNNING`, `COMPLETED`, `FAILED`, `SKIPPED` y `CANCELLED`. Solo los pasos fijos pueden anunciarse como pendientes. La búsqueda de conocimiento se anuncia al comenzar. Si el agente responde localmente sin buscar, se omite también en el rastro guardado. Una búsqueda sin coincidencias conserva «Sin resultados». Una herramienta se muestra cuando el modelo la solicita. Las llamadas sucesivas se distinguen por actividad.
 
-## Server events
+## Eventos del servidor
 
-The implemented contract includes `AGENT_STARTED`, `AGENT_ACTIVITY`, `RESPONSE_COMPLETED`, `AGENT_COMPLETED`, `AGENT_FAILED`, and `AGENT_CANCELLED`. Each event carries `eventId`, `executionId`, `conversationId`, `eventType`, and a UTC `timestamp`. Activity events also include `activityId`, `activityType`, `status`, and `message`.
+El contrato implementado incluye `AGENT_STARTED`, `AGENT_ACTIVITY`, `RESPONSE_COMPLETED`, `AGENT_COMPLETED`, `AGENT_FAILED` y `AGENT_CANCELLED`. Cada evento lleva `eventId`, `executionId`, `conversationId`, `eventType` y `timestamp` en UTC. Los de actividad añaden `activityId`, `activityType`, `status` y `message`.
 
 ```json
 {
@@ -69,52 +69,77 @@ The implemented contract includes `AGENT_STARTED`, `AGENT_ACTIVITY`, `RESPONSE_C
 }
 ```
 
-### Routes and recovery
+### Rutas y recuperación
 
-All routes require an operator session. POST requests include CSRF protection. The server validates the operator, conversation, and customer before granting access.
+Todas las rutas requieren sesión de operador. Los POST incluyen la protección CSRF. El servidor
+valida el operador, la conversación y el cliente antes de permitir el acceso.
 
-| Request | Result |
+| Solicitud | Resultado |
 |---|---|
-| `POST /home/ejecuciones` | Accepts `consulta`, `modo`, `conversacionId`, and `envioId`. Returns 202 with `executionId`, `conversationId`, `envioId`, `estado`, and `repetido`. A new execution reports `RUNNING`. An active duplicate may report `EN_CURSO`. |
-| `GET /home/ejecuciones/{executionId}/eventos` | SSE stream. On reconnection, `Last-Event-ID` indicates the last event received. On 410, look up the execution by ID. |
-| `GET /home/ejecuciones/{executionId}` | While running, returns 202 with `executionId` and `estado=RUNNING`. When finished, returns 200 with `COMPLETADA`, `FALLIDA`, or `CANCELADA`. Includes `turno` if available, or `marca` after cancellation. If vector retrieval fails, returns `motivo=VECTORES_NO_DISPONIBLES` and `mensaje` without a turn. |
-| `POST /home/ejecuciones/{executionId}/cancelacion` | A 202 confirms cancellation. On a 409 due to a pending decision or a result already recorded, check the execution. If the context has changed, discard the previous channel. |
+| `POST /home/ejecuciones` | Recibe `consulta`, `modo`, `conversacionId` y `envioId`. Devuelve 202 con `executionId`, `conversationId`, `envioId`, `estado` y `repetido`. Un inicio nuevo indica `RUNNING`. Un duplicado activo puede indicar `EN_CURSO`. |
+| `GET /home/ejecuciones/{executionId}/eventos` | Flujo SSE. Al reconectar, `Last-Event-ID` indica el último evento recibido. Con 410, consultar la ejecución por su identificador. |
+| `GET /home/ejecuciones/{executionId}` | Mientras trabaja devuelve 202 con `executionId` y `estado=RUNNING`. Al finalizar devuelve 200 con `COMPLETADA`, `FALLIDA` o `CANCELADA`. Incluye `turno` si está disponible, o `marca` tras cancelar. Si fallan los vectores, devuelve `motivo=VECTORES_NO_DISPONIBLES` y `mensaje` sin turno. |
+| `POST /home/ejecuciones/{executionId}/cancelacion` | Un 202 confirma la cancelación. Ante un 409 por decisión pendiente o resultado ya registrado, consultar la ejecución. Si cambió el contexto, descartar el canal anterior. |
 
-Submitting an empty query to start an execution returns 400. An unknown execution ID returns 404 on tracking routes. If the server detects a different operator, it returns 403. A context change, disconnection, or concurrent turn may return 409. If the server cannot validate the conversation in MongoDB or start processing, it returns 503. See the [application contracts](contratos-aplicacion.md) for authentication and retries.
+Al iniciar, una consulta vacía devuelve 400. Un identificador de ejecución desconocido devuelve
+404 en las rutas de seguimiento. Si el servidor detecta a otro operador, devuelve 403. Un cambio
+de contexto, una desconexión o un turno concurrente pueden devolver 409. Si no se puede
+validar la conversación en MongoDB o iniciar el trabajo, la respuesta es 503. Consulta los
+[contratos de la aplicación](contratos-aplicacion.md) para la autenticación y los reintentos.
 
-The chat uses `fetch` to read named events and check the HTTP status. It preserves the turn across network outages. Once automatic retries run out, **Reintentar recuperación** checks the same execution. When rendering again, the chat verifies the conversation and compares the question, timestamp, and result. If multiple matches are indistinguishable, it offers to recover the turn and avoids assigning it another answer.
+El chat usa `fetch` para leer eventos nombrados y consultar el estado HTTP. Un corte de red
+conserva el turno. Al agotar los reintentos automáticos, **Reintentar recuperación** consulta
+la misma ejecución. Al actualizar la vista, el chat verifica la conversación y compara pregunta, instante
+y resultado. Si hay varias coincidencias indistinguibles, ofrece recuperar el turno y evita
+atribuirle otra respuesta.
 
-For escalations, the card contains two sections of text that can be copied. To recover a turn, the chat verifies that exactly one text element is marked with `data-copia-respuesta` and that it matches the execution result. The summary for the receiving team can be copied separately.
+Si hay escalamiento, la tarjeta incluye dos textos copiables. Para recuperar el turno se
+comprueba que exista un único texto marcado con `data-copia-respuesta` y que coincida con
+el resultado de la ejecución. El resumen para el equipo de destino se copia por separado.
 
-When a search requires vectors and the service fails, the status GET returns `estado=FALLIDA`, `motivo=VECTORES_NO_DISPONIBLES`, and a message for the operator. The chat offers **Buscar en texto**. Selecting it sends the original query in the same context with `modo=texto` and a new `envioId`. The chat preserves any edits to the draft, and the next query uses its usual search mode. Network, model, and text search failures do not trigger this option.
+Cuando la búsqueda requiere vectores y el servicio falla, el GET de estado devuelve
+`estado=FALLIDA`, `motivo=VECTORES_NO_DISPONIBLES` y un mensaje para el operador.
+El chat ofrece **Buscar en texto**. Al elegirlo se envía la consulta original en el mismo
+contexto con `modo=texto` y un `envioId` nuevo. Un borrador editado se conserva y la
+siguiente consulta mantiene su modalidad habitual. Los fallos de red, del modelo y de una
+búsqueda por texto no activan esta alternativa.
 
-## Acceptance criteria
+## Criterios de aceptación
 
-The check marks indicate local checks with a simulated model. The [7A progress log](historico/pruebas-7a/progreso/INDICE.md) covers workflows with the real model.
+Las marcas indican comprobaciones locales con modelo simulado. El [seguimiento de 7A](historico/pruebas-7a/progreso/INDICE.md) recoge los recorridos con el modelo real.
 
-- [x] The indicator appears on submission, before the server responds.
-- [x] Each activity corresponds to an actual operation. The interface never simulates activities or invents durations.
-- [x] The team compared the shared steps against the RF-10 trace for real queries about capabilities, policies, and orders. Drafting appears only in the live view.
-- [x] A failed activity appears as failed. The turn continues if possible.
-- [x] No part of the answer appears until it passes validation.
-- [x] The operator can expand and collapse the list with the mouse or keyboard.
-- [x] A duplicate event does not duplicate an activity.
-- [x] If the connection drops, the chat reconnects and receives the missing events. If they are no longer available, it displays the saved result.
-- [x] Cancellation prevents subsequent steps from running, discards the answer, and saves the question with its cancellation marker.
-- [x] The chat continues to reject a second message during a turn.
-- [x] Operators cannot subscribe to events from another operator's execution or cancel it.
-- [x] Events contain no personal data, order numbers, tool content, queries, instructions, or model reasoning.
-- [x] Without JavaScript, submission still works with a page reload.
-- [x] The interface works at widths of 320 px and above and respects the reduced motion preference.
+- [x] El indicador aparece al enviar, antes de que responda el servidor.
+- [x] Cada actividad corresponde a una operación ejecutada. No hay actividades simuladas ni con tiempos inventados.
+- [x] Se cotejaron los pasos comunes con el rastro de RF-10 en consultas reales de capacidades, políticas y pedidos. La redacción solo se muestra en vivo.
+- [x] Una actividad que falla se muestra como fallida. Si el turno puede seguir, sigue.
+- [x] La respuesta nunca se muestra, ni en parte, antes de pasar la comprobación.
+- [x] El operador puede expandir y contraer la lista con el mouse y el teclado.
+- [x] Un evento repetido no duplica una actividad.
+- [x] Si se corta la conexión, el chat se reconecta y recibe los eventos que faltaron. Si ya no están disponibles, muestra el resultado guardado.
+- [x] Al cancelar, no se ejecutan los pasos siguientes, la respuesta se descarta y la pregunta queda guardada con su marca.
+- [x] Un segundo mensaje durante un turno se rechaza, como hasta ahora.
+- [x] Un operador no puede escuchar ni cancelar la ejecución de otro.
+- [x] Los eventos no llevan datos personales, folios, contenido de herramientas, consultas, instrucciones ni razonamiento del modelo.
+- [x] Sin JavaScript, enviar sigue funcionando con recarga de página.
+- [x] Funciona desde 320 px de ancho y respeta la preferencia de movimiento reducido.
 
-## Limitations
+## Límites
 
-The model returns structured data. A single unsupported figure can invalidate the entire answer. To prevent the operator from sharing information that would later need to be retracted, RF-51 continues to deliver the full answer after the RF-08 check. Partial text delivery, `RESPONSE_STARTED`, `RESPONSE_CHUNK`, and model reasoning are excluded.
+El modelo entrega datos estructurados. Una cifra sin respaldo puede invalidar toda la respuesta. Para evitar que el operador comunique información que después haya que retirar, se conserva la entrega completa de RF-51 tras la comprobación de RF-08. Se excluyen el envío parcial de texto, `RESPONSE_STARTED`, `RESPONSE_CHUNK` y el razonamiento del modelo.
 
-RF-10 remains the only saved trace. Local HTTPS (RF-40), queries about sales or other unavailable data, and changes aimed at reducing latency are outside the scope of this requirement.
+RF-10 sigue siendo el único rastro guardado. Quedan fuera HTTPS local (RF-40), las consultas de ventas u otros datos no disponibles y los cambios destinados a reducir la latencia.
 
-## Implementation and checks
+## Implementación y comprobaciones
 
-- [ServicioEjecucionAgente](../src/main/java/cloud/bigfito/rag/service/actividad/ServicioEjecucionAgente.java) retains up to 128 events per execution while it runs and for up to three minutes afterward. The indexes have a limit of 48 entries, which they may exceed while all entries are active. References to the 20 most recent submissions in the session allow retrieval of the persisted result by `turnId` after an execution leaves the index.
-- [ConversacionController](../src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java) retains the traditional POST route. [chat.js](../src/main/resources/static/js/chat.js) controls the compact view, steps, cancellation, and reconnection in [home.html](../src/main/resources/templates/home.html).
-- [ActividadAgenteTests](../src/test/java/cloud/bigfito/rag/service/actividad/ActividadAgenteTests.java) and [actividad-agente.test.js](../src/test/js/actividad-agente.test.js) cover the contract, concurrency, and recovery. The [matrix](matriz-trazabilidad.md) records browser checks and results with the real model.
+- [ServicioEjecucionAgente](../src/main/java/cloud/bigfito/rag/service/actividad/ServicioEjecucionAgente.java)
+  conserva hasta 128 eventos por ejecución durante el trabajo y hasta tres minutos después.
+  Los índices tienen un límite de 48 entradas que puede superarse mientras todas estén activas.
+  Las referencias de los 20 envíos recientes de la sesión permiten recuperar por `turnId`
+  el resultado persistido tras retirar una ejecución del índice.
+- [ConversacionController](../src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java)
+  mantiene el POST clásico. [chat.js](../src/main/resources/static/js/chat.js) controla la vista
+  compacta, los pasos, la cancelación y la reconexión de [home.html](../src/main/resources/templates/home.html).
+- [ActividadAgenteTests](../src/test/java/cloud/bigfito/rag/service/actividad/ActividadAgenteTests.java)
+  y [actividad-agente.test.js](../src/test/js/actividad-agente.test.js) cubren el contrato, la
+  concurrencia y la recuperación. La [matriz](matriz-trazabilidad.md) recoge las comprobaciones
+  en el navegador y los resultados con el modelo real.

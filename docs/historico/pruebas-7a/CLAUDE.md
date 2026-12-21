@@ -1,5 +1,5 @@
-# 7A validation tasks
+# Trabajo de validación 7A
 
-**English** · [Español (México)](CLAUDE.es.md)
+**Español (México)** · [English (US)](CLAUDE.en.md)
 
-Follow the [testing conventions](AGENTS.md) and the block of [CASOS.md](CASOS.md) assigned by the coordinator. Recover the state of a run as described in [README.md](README.md). Do not run the rest of the matrix or edit the application.
+Sigue [las convenciones de prueba](AGENTS.md) y el bloque de [CASOS.md](CASOS.md) asignado por coordinación. El estado de una corrida se recupera como se indica en [README.md](README.md). No ejecutes el resto de la matriz ni edites la aplicación.

@@ -1,109 +1,109 @@
-# Wellmart ROC · Bilingual voice
+# Wellmart ROC · Voz bilingüe
 
-**English** · [Español (México)](elevenlabs-voz.es.md)
+**Español (México)** · [English (US)](elevenlabs-voz.en.md)
 
-This guide describes the bilingual voice interface in Wellmart ROC. The public repository is [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). The operational Atlas cluster is `cluster-gcp-mx.dehxap.mongodb.net` (`voyage-4` autoEmbed, collection `usuario`).
+Esta guía describe la interfaz de voz bilingüe de Wellmart ROC. El repositorio público es [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). El clúster operativo de Atlas es `cluster-gcp-mx.dehxap.mongodb.net` (`voyage-4` autoEmbed, colección `usuario`).
 
-Related pages: [project overview](../README.md), [technical guide](guia-tecnica.md), [application contracts](contratos-aplicacion.md), [M9 suite](../e2e-agent/suites/M9-voz-elevenlabs.md), [environment template](../.env.example), and the [interactive architecture](wellmart-roc-architecture.html) (Spanish).
+Páginas relacionadas: [portada del proyecto](../README.md), [guía técnica](guia-tecnica.md), [contratos de la aplicación](contratos-aplicacion.md), [suite M9](../e2e-agent/suites/M9-voz-elevenlabs.md), [plantilla de entorno](../.env.example) y la [arquitectura interactiva](wellmart-roc-architecture.html).
 
-## Contents
+## Contenido
 
-- [Architecture of the two features](#architecture-of-the-two-features)
-- [Security · `@Order(0)` and `@Order(2)`](#security--order0-and-order2)
-- [Customer isolation · D1 and RF-28](#customer-isolation--d1-and-rf-28)
-- [Answer verification · RF-08](#answer-verification--rf-08)
-- [Human approval · RF-04](#human-approval--rf-04)
-- [Pronunciation dictionaries and keyterms](#pronunciation-dictionaries-and-keyterms)
-- [Configuration](#configuration)
-- [Live demo over an HTTPS tunnel](#live-demo-over-an-https-tunnel)
-- [Offline M9 suite](#offline-m9-suite)
+- [Arquitectura de las dos funciones](#arquitectura-de-las-dos-funciones)
+- [Seguridad · `@Order(0)` y `@Order(2)`](#seguridad--order0-y-order2)
+- [Aislamiento del cliente · D1 y RF-28](#aislamiento-del-cliente--d1-y-rf-28)
+- [Verificación de la respuesta · RF-08](#verificación-de-la-respuesta--rf-08)
+- [Aprobación humana · RF-04](#aprobación-humana--rf-04)
+- [Diccionarios de pronunciación y keyterms](#diccionarios-de-pronunciación-y-keyterms)
+- [Configuración](#configuración)
+- [Demostración en vivo con un túnel HTTPS](#demostración-en-vivo-con-un-túnel-https)
+- [Suite M9 sin conexión al proveedor](#suite-m9-sin-conexión-al-proveedor)
 
-## Architecture of the two features
+## Arquitectura de las dos funciones
 
-Voice adds two operator paths on top of the existing copilot. Both reuse the current knowledge search, the read-only order views, and the RF-08 checker. The operator interface lives in [`home.html`](../src/main/resources/templates/home.html) (`#voz-agente`), [`agente-voz.js`](../src/main/resources/static/js/agente-voz.js), [`voz.js`](../src/main/resources/static/js/voz.js), [`evidencia.js`](../src/main/resources/static/js/evidencia.js), [`iconos.js`](../src/main/resources/static/js/iconos.js), and [`voz.css`](../src/main/resources/static/css/voz.css). The stylesheet uses only `--wm-*` tokens and 0 literal colors. `evidencia.js` adds `resaltarFuente`, `mostrarProducto`, and `mostrarAlertaEscalamiento`.
+La voz añade dos recorridos del operador sobre el copiloto existente. Ambos reutilizan la búsqueda de conocimiento, las vistas de pedidos de solo lectura y el verificador de RF-08. La interfaz está en [`home.html`](../src/main/resources/templates/home.html) (`#voz-agente`), [`agente-voz.js`](../src/main/resources/static/js/agente-voz.js), [`voz.js`](../src/main/resources/static/js/voz.js), [`evidencia.js`](../src/main/resources/static/js/evidencia.js), [`iconos.js`](../src/main/resources/static/js/iconos.js) y [`voz.css`](../src/main/resources/static/css/voz.css). La hoja de estilos usa solo tokens `--wm-*` y 0 colores literales. `evidencia.js` incorpora `resaltarFuente`, `mostrarProducto` y `mostrarAlertaEscalamiento`.
 
-[`ElevenLabsProperties`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsProperties.java) binds `wellmart.voz.*`. The default TTS model is `eleven_flash_v2_5` and can be set to `eleven_v4_turbo`. Scribe uses `scribe_v3_live` with manual commit. The default output format is `mp3_44100_128`. [`ElevenLabsApiClient`](../src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsApiClient.java), [`ElevenLabsHttpClient`](../src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsHttpClient.java), and [`LectorTts`](../src/main/java/cloud/bigfito/rag/service/voz/LectorTts.java) send `?output_format=` and accept closing TTS chunks whose `alignment` is `null` or whose `audio_base64` is empty.
+[`ElevenLabsProperties`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsProperties.java) enlaza `wellmart.voz.*`. El modelo TTS predeterminado es `eleven_flash_v2_5` y puede configurarse a `eleven_v4_turbo`. Scribe usa `scribe_v3_live` con cierre manual. El formato de salida predeterminado es `mp3_44100_128`. [`ElevenLabsApiClient`](../src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsApiClient.java), [`ElevenLabsHttpClient`](../src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsHttpClient.java) y [`LectorTts`](../src/main/java/cloud/bigfito/rag/service/voz/LectorTts.java) envían `?output_format=` y aceptan fragmentos de cierre de TTS con `alignment` en `null` o con `audio_base64` vacío.
 
-On `/home`, identifying a customer enables the available chat and voice connection buttons. The operator chooses when to click them. Legacy threads without a customer remain read-only. **Connect agent** starts the conversation with Spring AI and Claude Opus 5.5. The operator can dictate, review and send a query, then choose **Read aloud** on each verified turn. The ElevenAgents panel and its script load only when both `wellmart.voz.habilitado` and `wellmart.voz.agente-conversacional.habilitado` are enabled. The latter defaults to `false`. Hiding the panel leaves the integration endpoints available.
+En `/home`, identificar al cliente habilita los botones de conexión de chat y voz disponibles. El operador elige cuándo pulsarlos. Los hilos antiguos sin cliente se consultan en modo de solo lectura. **Conectar agente** inicia la conversación con Spring AI y Claude Opus 5.5. El operador puede dictar, revisar y enviar la consulta, y pedir **Leer la respuesta** en cada turno verificado. El panel de ElevenAgents y su script solo se cargan si `wellmart.voz.habilitado` y `wellmart.voz.agente-conversacional.habilitado` están activos. El segundo vale `false` por defecto. Ocultar el panel conserva los endpoints de integración.
 
-### Feature 1 · ElevenAgents hybrid ES/EN
+### Función 1 · ElevenAgents híbrido ES/EN
 
-The provisioned agent is **Wellmart ROC Voice Copilot**, id `agent_7801mabftmemff2se2rhv8tzqjnz`. It uses `eleven_flash_v2_5`, starts in Spanish, and can switch to English on each turn. Premade voices are `EXAVITQu4vr4xnSDxMaL` (Sarah, ES) and `XrExE9yKIg1WjnnlVkGX` (Matilda, EN, fine-tuned for `eleven_v2_5_flash`). They consume 0 voice slots.
+El agente aprovisionado es **Wellmart ROC Voice Copilot**, id `agent_7801mabftmemff2se2rhv8tzqjnz`. Usa `eleven_flash_v2_5`, parte del español y puede cambiar a inglés en cada turno. Las voces premade son `EXAVITQu4vr4xnSDxMaL` (Sarah, ES) y `XrExE9yKIg1WjnnlVkGX` (Matilda, EN, afinada para `eleven_v2_5_flash`). Consumen 0 cupos de voz.
 
-1. The signed-in operator starts a session with [`POST /voz/agente-sesion`](../src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java). The web chain (`@Order(2)`) requires `JSESSIONID` and CSRF. If the server cannot verify the session customer, it returns 409 `cliente_requerido` without requesting a signed URL or issuing a session. The browser stays disconnected. On success the JSON body is `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}`. It does not include a raw `clienteId`, PII, or secrets.
-2. ElevenAgents calls the custom LLM at [`POST /api/elevenlabs/v1/chat/completions`](../src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java). The default stream is OpenAI-style SSE: `Content-Type: text/event-stream; charset=UTF-8`, `X-Accel-Buffering: no`, `data: {json}\n\n`, then `data: [DONE]\n\n`. The turn runs through [`CopilotoService`](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) and [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java).
-3. Server tools live under [`/api/elevenlabs/tools`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java):
-   - `POST /api/elevenlabs/tools/politicas` runs hybrid bilingual search (`es`/`en`) in [`BusquedaConocimientoService`](../src/main/java/cloud/bigfito/rag/service/busqueda/BusquedaConocimientoService.java) under `Mensajes.conIdioma`.
-   - `POST /api/elevenlabs/tools/pedido` reads the order for the customer bound to the opaque `sessionToken` in [`RegistroSesionVoz`](../src/main/java/cloud/bigfito/rag/service/voz/RegistroSesionVoz.java).
-   - `POST /api/elevenlabs/tools/precio` returns the list price with reference `producto:<SKU>` from [`CopilotoPedidoRepository`](../src/main/java/cloud/bigfito/rag/repository/copiloto/herramientas/CopilotoPedidoRepository.java).
-4. After the call, [`POST /api/elevenlabs/webhooks/post-call`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java) revokes the session token and may store a pending memory proposal.
+1. El operador autenticado inicia la sesión con [`POST /voz/agente-sesion`](../src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java). La cadena web (`@Order(2)`) exige `JSESSIONID` y CSRF. Si el servidor no puede confirmar al cliente de la sesión, devuelve 409 `cliente_requerido` sin solicitar una URL firmada ni emitir sesión. El navegador permanece desconectado. En caso de éxito el JSON es `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}`. No incluye un `clienteId` en claro, PII ni secretos.
+2. ElevenAgents llama al LLM propio en [`POST /api/elevenlabs/v1/chat/completions`](../src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java). El flujo predeterminado es SSE al estilo OpenAI: `Content-Type: text/event-stream; charset=UTF-8`, `X-Accel-Buffering: no`, `data: {json}\n\n` y cierre `data: [DONE]\n\n`. El turno pasa por [`CopilotoService`](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) y [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java).
+3. Las herramientas de servidor viven bajo [`/api/elevenlabs/tools`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java):
+   - `POST /api/elevenlabs/tools/politicas` ejecuta la búsqueda híbrida bilingüe (`es`/`en`) de [`BusquedaConocimientoService`](../src/main/java/cloud/bigfito/rag/service/busqueda/BusquedaConocimientoService.java) bajo `Mensajes.conIdioma`.
+   - `POST /api/elevenlabs/tools/pedido` lee el pedido del cliente ligado al `sessionToken` opaco de [`RegistroSesionVoz`](../src/main/java/cloud/bigfito/rag/service/voz/RegistroSesionVoz.java).
+   - `POST /api/elevenlabs/tools/precio` devuelve el precio de lista con la referencia `producto:<SKU>` desde [`CopilotoPedidoRepository`](../src/main/java/cloud/bigfito/rag/repository/copiloto/herramientas/CopilotoPedidoRepository.java).
+4. Al terminar la llamada, [`POST /api/elevenlabs/webhooks/post-call`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java) revoca el token de sesión y puede registrar una propuesta de memoria pendiente.
 
-### Feature 2 · Modular three-moment pipeline
+### Función 2 · Pipeline modular de tres momentos
 
-This is the default voice workflow. [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) exposes the two web endpoints. The three moments are Escuchar / Listen, Revisar / Review, and Leer la respuesta / Read aloud.
+Este es el flujo predeterminado de voz. [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) expone los dos endpoints web. Los tres momentos son Escuchar, Revisar y Leer la respuesta.
 
-1. **Listen.** `POST /voz/scribe-token` ([`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) and [`KeytermsClienteService`](../src/main/java/cloud/bigfito/rag/service/voz/KeytermsClienteService.java), `@Order(2)` with `JSESSIONID` and CSRF) returns a `realtime_scribe` token, the base ES/EN keyterms, and the active customer's `WM-*` folios, SKUs, and localized product names. A whitelist and an anti-PII filter keep 0 PII in that list. The browser uses Scribe v3 Live with `CommitStrategy.MANUAL` and `update_keyterms`. The browser opens the WebSocket with `audio_format=pcm_16000` and sends `input_audio_chunk` messages with Base64-encoded mono PCM16 little-endian audio, `sample_rate: 16000` and `commit: false`. **Finish and review** collects any pending PCM audio (less than 128 ms), stops the microphone and sends that audio in the final `input_audio_chunk` with `commit: true`. The `audio_base_64` field is empty only when no samples remain.
-2. **Review.** The operator reviews the `committed_transcript` text in `#customer-query`, or the latest partial transcript if the wait times out. Only **Send** submits the query to the copilot.
-3. **Read aloud.** `POST /voz/sintetizar` ([`VozPipelineService`](../src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java) and [`AlineadorAudioEvidencia`](../src/main/java/cloud/bigfito/rag/service/voz/AlineadorAudioEvidencia.java)) checks RF-44 ownership with `obtenerConversacionVigentePropia`, synthesizes the verified sentences with TTS Stream with Timestamps (`voiceId[locale]`, model, and the PLS of that language), and returns exact `[inicioMs, finMs]` per sentence. When a PLS expansion changes the spoken text, a deterministic proportional fallback still yields those intervals. `voz.js` keeps millisecond sync on `WellmartEvidencia` and click-to-seek on desktop and on a `390x844` viewport. The response fragment is [`copilot-response.html`](../src/main/resources/templates/fragments/copilot-response.html).
+1. **Escuchar.** `POST /voz/scribe-token` ([`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) y [`KeytermsClienteService`](../src/main/java/cloud/bigfito/rag/service/voz/KeytermsClienteService.java), `@Order(2)` con `JSESSIONID` y CSRF) devuelve un token `realtime_scribe`, los keyterms base ES/EN y los folios `WM-*`, SKU y nombres localizados del cliente activo. Una lista blanca y un filtro anti-PII dejan 0 PII en esa lista. El navegador usa Scribe v3 Live con `CommitStrategy.MANUAL` y `update_keyterms`. El navegador abre el WebSocket con `audio_format=pcm_16000` y envía mensajes `input_audio_chunk` con audio mono PCM16 little-endian en Base64, `sample_rate: 16000` y `commit: false`. **Terminar y revisar** reúne el audio PCM pendiente (menos de 128 ms), detiene el micrófono y envía ese audio en el último `input_audio_chunk` con `commit: true`. El campo `audio_base_64` queda vacío solo si no quedan muestras.
+2. **Revisar.** El operador revisa en `#customer-query` el texto de `committed_transcript` o el último parcial si vence el plazo de espera. Solo **Enviar** consulta al copiloto.
+3. **Leer la respuesta.** `POST /voz/sintetizar` ([`VozPipelineService`](../src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java) y [`AlineadorAudioEvidencia`](../src/main/java/cloud/bigfito/rag/service/voz/AlineadorAudioEvidencia.java)) comprueba la propiedad RF-44 con `obtenerConversacionVigentePropia`, sintetiza las oraciones verificadas con TTS Stream with Timestamps (`voiceId[locale]`, modelo y el PLS del idioma) y devuelve `[inicioMs, finMs]` exactos por oración. Si la expansión del PLS cambia el texto hablado, un respaldo proporcional determinista sigue entregando esos intervalos. `voz.js` mantiene la sincronía al milisegundo sobre `WellmartEvidencia` y el salto por clic en escritorio y en el viewport `390x844`. El fragmento de respuesta es [`copilot-response.html`](../src/main/resources/templates/fragments/copilot-response.html).
 
-The playback bar (`#voz-lectura-barra`) includes the `#voz-leer-progreso` control and the `#voz-leer-tiempo` timer. The green slider shows elapsed and total time (`m:ss / m:ss`). Dragging it updates the sentence and its evidence even while paused. The bar closes 1200 ms after playback ends without taking focus away from the query box. Pausing displays **Playback paused** and switches the icon from `player-pause` to `player-play`. Moving the slider during the **Playback finished** message keeps the bar open and playback paused until you choose **Resume**.
+La barra `#voz-lectura-barra` incluye el control `#voz-leer-progreso` y el contador `#voz-leer-tiempo`. El deslizador verde muestra el tiempo transcurrido y el total (`m:ss / m:ss`). Al moverlo, la frase y su evidencia se actualizan incluso en pausa. Al terminar, la barra se oculta tras 1200 ms sin quitar el foco al cuadro de consulta. Al pausar, aparece **Lectura en pausa** y el icono cambia de `player-pause` a `player-play`. Si mueves el control durante el aviso **Lectura completada**, la barra permanece abierta en pausa hasta que elijas **Reanudar**.
 
-## Security · `@Order(0)` and `@Order(2)`
+## Seguridad · `@Order(0)` y `@Order(2)`
 
-[`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) registers a `@Order(0)` chain with `securityMatcher("/api/elevenlabs/**")`. The chain is stateless, CSRF is off, and the shared secret is compared in constant time with `MessageDigest.isEqual` from `Authorization: Bearer` or `X-ElevenLabs-Secret`. A missing or wrong secret returns 401 JSON and fails closed. [`SeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java) keeps its `@Order(1)` and `@Order(2)` chains. Operator routes under `/voz/**` stay on the web chain (`@Order(2)`): `JSESSIONID`, CSRF, and the signed-in operator.
+[`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) registra una cadena `@Order(0)` con `securityMatcher("/api/elevenlabs/**")`. La cadena es stateless, CSRF está desactivado y el secreto compartido se compara en tiempo constante con `MessageDigest.isEqual` desde `Authorization: Bearer` o `X-ElevenLabs-Secret`. Un secreto ausente o incorrecto responde 401 JSON y falla cerrado. [`SeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java) conserva sus cadenas `@Order(1)` y `@Order(2)`. Las rutas del operador bajo `/voz/**` siguen en la cadena web (`@Order(2)`): `JSESSIONID`, CSRF y operador autenticado.
 
-## Customer isolation · D1 and RF-28
+## Aislamiento del cliente · D1 y RF-28
 
-Orders stay in PostgreSQL (D1). `POST /api/elevenlabs/tools/pedido` takes `clienteId` only from the opaque `sessionToken` stored in `RegistroSesionVoz`. A free `customer_id` from the model is ignored. Without a valid voice session the tool returns `REQUIERE_CLIENTE` and no order rows. Lookups use the read-only `*_en` views through `CopilotoPedidoRepository`. `POST /voz/agente-sesion` never returns the raw customer id.
+Los pedidos permanecen en PostgreSQL (D1). `POST /api/elevenlabs/tools/pedido` toma `clienteId` solo del `sessionToken` opaco guardado en `RegistroSesionVoz`. Un `customer_id` libre enviado por el modelo se ignora. Sin una sesión de voz válida la herramienta responde `REQUIERE_CLIENTE` y no entrega filas del pedido. Las consultas usan las vistas `*_en` de solo lectura mediante `CopilotoPedidoRepository`. `POST /voz/agente-sesion` nunca devuelve el identificador del cliente en claro.
 
-## Answer verification · RF-08
+## Verificación de la respuesta · RF-08
 
-`POST /api/elevenlabs/v1/chat/completions` does not stream an unchecked draft. `CopilotoService` produces the turn and `VerificadorRespuesta` applies RF-08 in Spanish and in English before any sentence is emitted on the SSE stream. Courtesy turns can resolve locally. The M9 security case expects `text/event-stream`, assistant content, `finish_reason` `stop`, and the closing `data: [DONE]`.
+`POST /api/elevenlabs/v1/chat/completions` no transmite un borrador sin revisar. `CopilotoService` produce el turno y `VerificadorRespuesta` aplica RF-08 en español y en inglés antes de emitir cualquier oración en el flujo SSE. Las cortesías pueden resolverse en local. El caso de seguridad de M9 exige `text/event-stream`, contenido del asistente, `finish_reason` igual a `stop` y el cierre `data: [DONE]`.
 
-## Human approval · RF-04
+## Aprobación humana · RF-04
 
-[`PropuestasVozService`](../src/main/java/cloud/bigfito/rag/service/voz/PropuestasVozService.java) handles the post-call summary. The webhook atomically revokes the `sessionToken`. Privacy uses [`MemoriaClienteService.motivoDeRechazoDelResumen`](../src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java). A stored result is only a pending proposal (`guardadaEnMemoria: false`). The voice path makes 0 calls to `guardarAprobada`. Long-term memory still requires the operator's later approval.
+[`PropuestasVozService`](../src/main/java/cloud/bigfito/rag/service/voz/PropuestasVozService.java) trata el resumen posterior a la llamada. El webhook revoca de forma atómica el `sessionToken`. La privacidad usa [`MemoriaClienteService.motivoDeRechazoDelResumen`](../src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java). Si se guarda algo, es solo una propuesta pendiente (`guardadaEnMemoria: false`). El recorrido de voz hace 0 llamadas a `guardarAprobada`. La memoria de largo plazo sigue exigiendo la aprobación posterior del operador.
 
-## Pronunciation dictionaries and keyterms
+## Diccionarios de pronunciación y keyterms
 
-[`pronunciacion-es.pls`](../src/main/resources/voz/pronunciacion-es.pls) and [`pronunciacion-en.pls`](../src/main/resources/voz/pronunciacion-en.pls) are W3C PLS 1.0 lexicons with 24 lexemes each. [`keyterms-es.txt`](../src/main/resources/voz/keyterms-es.txt) and [`keyterms-en.txt`](../src/main/resources/voz/keyterms-en.txt) hold 36 terms each and 0 PII. The catalogs add 38 `voz.*` keys in `messages*.properties` (809 unique keys per language). [`MensajesCliente`](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java) exports 192 keys in `/js/i18n/{es|en}.js`.
+[`pronunciacion-es.pls`](../src/main/resources/voz/pronunciacion-es.pls) y [`pronunciacion-en.pls`](../src/main/resources/voz/pronunciacion-en.pls) son léxicos W3C PLS 1.0 con 24 lexemas cada uno. [`keyterms-es.txt`](../src/main/resources/voz/keyterms-es.txt) y [`keyterms-en.txt`](../src/main/resources/voz/keyterms-en.txt) tienen 36 términos cada uno y 0 PII. Los catálogos añaden 38 claves `voz.*` en `messages*.properties` (809 claves únicas por idioma). [`MensajesCliente`](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java) exporta 192 claves en `/js/i18n/{es|en}.js`.
 
-## Configuration
+## Configuración
 
-Copy names from [`.env.example`](../.env.example). Do not commit real values. Keep credentials in a private environment file.
+Copia los nombres desde [`.env.example`](../.env.example). No versiones valores reales. Conserva las credenciales en un archivo de entorno privado.
 
-| Variable | Role |
+| Variable | Función |
 |---|---|
-| `WELLMART_VOZ_HABILITADO` | Turns the voice paths on or off. |
-| `WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO` | Shows ElevenAgents on `/home` when voice is enabled. Defaults to `false`. |
-| `ELEVENLABS_SCRIBE_MODEL` | Transcription model. Defaults to `scribe_v3_live` with manual commit. |
-| `ELEVENLABS_APIKEY` | Outbound ElevenLabs API key. |
-| `ELEVENLABS_WEBHOOK_SECRET` | Shared secret for `/api/elevenlabs/**`. |
-| `ELEVENLABS_BASE_URL` | Provider base URL. The template default is `https://api.elevenlabs.io`. |
-| `ELEVENLABS_AGENT_ID` | Agent id. For the provisioned agent use `agent_7801mabftmemff2se2rhv8tzqjnz`. |
-| `ELEVENLABS_TTS_MODEL` | `eleven_flash_v2_5` by default; `eleven_v4_turbo` is also accepted. |
-| `ELEVENLABS_VOICE_ID_ES` | Spanish voice id. The provisioned premade voice is `EXAVITQu4vr4xnSDxMaL`. |
-| `ELEVENLABS_VOICE_ID_EN` | English voice id. The provisioned premade voice is `XrExE9yKIg1WjnnlVkGX`. |
-| `ELEVENLABS_DICT_ID_ES` / `ELEVENLABS_DICT_VER_ES` | Spanish pronunciation dictionary id and version. |
-| `ELEVENLABS_DICT_ID_EN` / `ELEVENLABS_DICT_VER_EN` | English pronunciation dictionary id and version. |
+| `WELLMART_VOZ_HABILITADO` | Activa o desactiva los recorridos de voz. |
+| `WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO` | Muestra ElevenAgents en `/home` si la voz está activa. Por defecto vale `false`. |
+| `ELEVENLABS_SCRIBE_MODEL` | Modelo de transcripción. Por defecto se usa `scribe_v3_live` con cierre manual. |
+| `ELEVENLABS_APIKEY` | Clave de la API saliente de ElevenLabs. |
+| `ELEVENLABS_WEBHOOK_SECRET` | Secreto compartido de `/api/elevenlabs/**`. |
+| `ELEVENLABS_BASE_URL` | URL base del proveedor. El valor de la plantilla es `https://api.elevenlabs.io`. |
+| `ELEVENLABS_AGENT_ID` | Identificador del agente. Para el agente aprovisionado usa `agent_7801mabftmemff2se2rhv8tzqjnz`. |
+| `ELEVENLABS_TTS_MODEL` | `eleven_flash_v2_5` por omisión; también se admite `eleven_v4_turbo`. |
+| `ELEVENLABS_VOICE_ID_ES` | Identificador de la voz en español. La voz premade aprovisionada es `EXAVITQu4vr4xnSDxMaL`. |
+| `ELEVENLABS_VOICE_ID_EN` | Identificador de la voz en inglés. La voz premade aprovisionada es `XrExE9yKIg1WjnnlVkGX`. |
+| `ELEVENLABS_DICT_ID_ES` / `ELEVENLABS_DICT_VER_ES` | Identificador y versión del diccionario de pronunciación en español. |
+| `ELEVENLABS_DICT_ID_EN` / `ELEVENLABS_DICT_VER_EN` | Identificador y versión del diccionario de pronunciación en inglés. |
 
-Without an API key, outbound calls stay blocked. Without a webhook secret, inbound `/api/elevenlabs/**` calls are rejected.
+Sin clave de API, las llamadas salientes permanecen bloqueadas. Sin secreto de webhook, se rechazan las llamadas entrantes a `/api/elevenlabs/**`.
 
-## Live demo over an HTTPS tunnel
+## Demostración en vivo con un túnel HTTPS
 
-ElevenLabs must reach the local application over HTTPS. A temporary `cloudflared` or `ngrok` tunnel can expose `127.0.0.1:8081`. Use this only on a disposable test instance.
+ElevenLabs debe alcanzar la aplicación local por HTTPS. Un túnel temporal de `cloudflared` o `ngrok` puede exponer `127.0.0.1:8081`. Úsalo solo en una instancia de prueba desechable.
 
-1. Start the application on loopback as in the [technical guide](guia-tecnica.md#-starting-the-application). Confirm `http://127.0.0.1:8081/login`.
-2. Set `ELEVENLABS_AGENT_ID` to `agent_7801mabftmemff2se2rhv8tzqjnz` and the other voice variables from the private environment file. Never commit secrets, signed URLs, or tunnel hostnames that embed credentials.
-3. Open a short-lived HTTPS tunnel to `127.0.0.1:8081`, for example `cloudflared tunnel --url http://127.0.0.1:8081` or `ngrok http 8081`. Point the agent's custom LLM, tools, and post-call webhook at that HTTPS origin plus the paths in [application contracts](contratos-aplicacion.md).
-4. Stop the tunnel and the application when the demo ends. Do not leave a public URL attached to a lab that holds operator sessions.
+1. Arranca la aplicación en loopback como indica la [guía técnica](guia-tecnica.md#-cómo-arrancar-la-aplicación). Confirma `http://127.0.0.1:8081/login`.
+2. Asigna `ELEVENLABS_AGENT_ID` a `agent_7801mabftmemff2se2rhv8tzqjnz` y el resto de variables de voz desde el archivo de entorno privado. Nunca versiones secretos, URL firmadas ni nombres de túnel que incrusten credenciales.
+3. Abre un túnel HTTPS de corta duración hacia `127.0.0.1:8081`, por ejemplo `cloudflared tunnel --url http://127.0.0.1:8081` o `ngrok http 8081`. Apunta el LLM propio, las herramientas y el webhook posterior a la llamada de ese origen HTTPS más las rutas de los [contratos de la aplicación](contratos-aplicacion.md).
+4. Detén el túnel y la aplicación al terminar. No dejes una URL pública unida a un laboratorio con sesiones de operador.
 
-A live call consumes provider credits. Prefer the offline M9 suite unless a separate authorization covers that spend.
+Una llamada en vivo consume créditos del proveedor. Prefiere la suite M9 sin conexión salvo que exista una autorización aparte para ese gasto.
 
-## Offline M9 suite
+## Suite M9 sin conexión al proveedor
 
-[`M9-voz-elevenlabs.md`](../e2e-agent/suites/M9-voz-elevenlabs.md) runs with 0 ElevenLabs credits and 0 Anthropic credits. Start [`conexion-local.mjs`](../e2e-agent/scripts/conexion-local.mjs) and [`elevenlabs-local.mjs`](../e2e-agent/scripts/elevenlabs-local.mjs) on loopback, then follow the suite's isolated startup. `--sin-llm` expands 8 M9 cases; `--completo` adds a ninth live smoke case that still requires independent authorization.
+[`M9-voz-elevenlabs.md`](../e2e-agent/suites/M9-voz-elevenlabs.md) se ejecuta con 0 créditos de ElevenLabs y 0 créditos de Anthropic. Arranca [`conexion-local.mjs`](../e2e-agent/scripts/conexion-local.mjs) y [`elevenlabs-local.mjs`](../e2e-agent/scripts/elevenlabs-local.mjs) en loopback y sigue el arranque aislado de la suite. `--sin-llm` expande 8 casos de M9; `--completo` añade un noveno caso de humo en vivo que sigue exigiendo autorización independiente.
 
-In the earlier run on `5c0d6ae`, M9 closed **8/8 PASA** in a real browser (Chromium Headless Shell 159 / Playwright 1.66.1) at `1440x900` and `390x844`, with 0 console or network errors. The preparer expands **257** cases in `--sin-llm` (249 for M1–M8 + 8 for M9) and **278** in `--completo` (269 for M1–M8 + 9 for M9). See the [E2E guide](../e2e-agent/README.md).
+En la ejecución histórica de `5c0d6ae`, M9 cerró **8/8 PASA** en un navegador real (Chromium Headless Shell 159 / Playwright 1.66.1) a `1440x900` y `390x844`, con 0 errores de consola o de red. El preparador expande **257** casos en `--sin-llm` (249 de M1–M8 + 8 de M9) y **278** en `--completo` (269 de M1–M8 + 9 de M9). Consulta la [guía E2E](../e2e-agent/README.md).
 
-On `main` (`a9446c9`), Java passed **1,505** tests in **117** classes and Node passed **459** cases in **21** files, with zero failures. The **138** tests in six frontend files include the playback slider and automatic close behavior in `voz.js`. Python passed **121** tests (13 corpus and 108 migration) and PowerShell completed **133** checks (2/2 contracts).
+En `main` (`a9446c9`), Java pasó **1 505** pruebas en **117** clases y Node pasó **459** casos en **21** archivos, sin fallos. Las **138** pruebas de los seis archivos de frontend incluyen el deslizador y el cierre automático de `voz.js`. Python pasó **121** pruebas (13 de corpus y 108 de migración) y PowerShell completó **133** comprobaciones (2/2 contratos).

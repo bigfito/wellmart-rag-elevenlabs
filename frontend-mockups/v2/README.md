@@ -1,41 +1,41 @@
-# Wellmart ROC · v2 mockups
+# Wellmart ROC · Maquetas v2
 
-**English** · [Español (México)](README.es.md)
+**Español (México)** · [English (US)](README.en.md)
 
-The v2 proposal covers the 23 v1 views and adds a voice concept. Open the [catalog](index.html) in a browser. It needs no server or connection. The interface is in Spanish.
+Propuesta v2 con las 23 vistas de v1 y un concepto de voz. Abre el [catálogo](index.html) en el navegador. No necesita servidor ni conexión.
 
-One idea organizes the interface: **every statement is read next to its evidence**. Selecting a sentence in the answer shows the supporting passage in the right panel, with the exact quote highlighted. Below 1024 px, the evidence opens under the sentence.
+La idea que organiza la interfaz es que **cada afirmación se lee junto a su prueba**. Al seleccionar una frase de la respuesta, el panel derecho muestra el pasaje que la respalda, con la cita textual marcada. Por debajo de 1024 px, la prueba se abre debajo de la frase.
 
-| Group | Views | What changes from v1 |
+| Grupo | Vistas | Qué cambia frente a v1 |
 |---|---|---|
-| Conversation | [Answer](home.html), [no customer](home-sin-cliente.html), [escalation](home-escalamiento.html), [insufficient information](home-abstencion.html), [another customer's order](home-acceso-pedidos.html) | A narrow navigation rail and one customer line replace the three top bars. The question heads each turn. Evidence, History, and Memory share the panel |
-| Agent activity | [Working](home-actividad-trabajando.html), [steps](home-actividad-expandido.html), [failed](home-actividad-fallida.html), [canceled](home-actividad-cancelado.html), [reconnecting](home-actividad-reconectando.html) | Progress takes the place of the answer being prepared |
-| Customers | [Orders](pedidos.html), [order detail](pedido-detalle.html), [history](historial.html), [past conversation](historial-detalle.html) | An order opens with its shipping progress. A past conversation is read with its evidence |
-| Knowledge | [FAQs](faqs.html), [FAQ detail](faq-detalle.html), [policies](politicas.html), [policy detail](politica-detalle.html), [sources](fuentes.html) | Search is the main action. The cited section is highlighted on arrival |
-| Access and errors | [Sign-in](login.html), [wrong credentials](login-error.html), [locked account](login-bloqueado.html), [error](error.html) | Sign-in explains the product with one statement and its policy |
-| Future proposal | [Voice concept](concepto-voz.html) | The current backend has no voice, and the mockup uses no audio or microphone |
+| Conversación | [Respuesta](home.html), [sin cliente](home-sin-cliente.html), [escalamiento](home-escalamiento.html), [información insuficiente](home-abstencion.html), [pedido ajeno](home-acceso-pedidos.html) | Una navegación estrecha y una línea de cliente sustituyen las tres franjas superiores. La pregunta encabeza el turno. Evidencia, Historial y Memoria comparten el panel |
+| Actividad del agente | [Trabajando](home-actividad-trabajando.html), [pasos](home-actividad-expandido.html), [fallida](home-actividad-fallida.html), [cancelada](home-actividad-cancelado.html), [reconectando](home-actividad-reconectando.html) | El progreso ocupa el lugar de la respuesta que se está preparando |
+| Clientes | [Pedidos](pedidos.html), [detalle](pedido-detalle.html), [historial](historial.html), [conversación anterior](historial-detalle.html) | El pedido empieza por el recorrido del envío. Una conversación anterior se lee con su evidencia |
+| Conocimiento | [FAQs](faqs.html), [detalle de FAQ](faq-detalle.html), [políticas](politicas.html), [detalle de política](politica-detalle.html), [fuentes](fuentes.html) | La búsqueda es la acción principal. La sección citada se resalta al llegar |
+| Acceso y errores | [Inicio de sesión](login.html), [credenciales incorrectas](login-error.html), [cuenta bloqueada](login-bloqueado.html), [error](error.html) | El acceso explica el producto con una afirmación y su política |
+| Propuesta futura | [Concepto de voz](concepto-voz.html) | El backend actual no tiene voz y la maqueta no usa audio ni micrófono |
 
-The v2 brand changes are incorporated in [BRANDING.md](../../branding/BRANDING.md) version 1.3. The Spanish notes for those extensions remain in [AMPLIACIONES-MARCA.es.md](AMPLIACIONES-MARCA.es.md).
+Los cambios de marca de v2 están incorporados en [BRANDING.md](../../branding/BRANDING.md) versión 1.3. El detalle de esas ampliaciones sigue en [AMPLIACIONES-MARCA.md](AMPLIACIONES-MARCA.md).
 
-## Backend connection
+## Conexión con el backend
 
-- **Preserved:** routes, methods, form fields, identifiers, and the `data-*` attributes the scripts use.
-- **Unmodified production scripts:** `iconos`, `interfaz`, `fuentes-consulta`, `acceso`, `catalogo`, `identificar-cliente`, `clientes-pedidos`, `conexion-agente`, and `memoria-cliente` are exact copies from `src/main/resources/static/js/`. So is `css/wellmart.css`.
-- **New application script:** [evidencia.js](js/evidencia.js). It reads data the templates already emit and never calls the server. Without it, a citation opens the current dialog.
-- **Mockups only:** [estatico.js](js/estatico.js) stops submissions and [voz.js](js/voz.js) drives the voice concept.
+- **Se conservan** las rutas, los métodos, los campos de los formularios, los identificadores y los atributos `data-*` que usan los scripts.
+- **Scripts de producción sin cambios:** `iconos`, `interfaz`, `fuentes-consulta`, `acceso`, `catalogo`, `identificar-cliente`, `clientes-pedidos`, `conexion-agente` y `memoria-cliente` son copias exactas de `src/main/resources/static/js/`. También lo es `css/wellmart.css`.
+- **Script nuevo para la aplicación:** [evidencia.js](js/evidencia.js). Lee los datos que ya emiten las plantillas y no llama al servidor. Si falta, la cita abre el diálogo actual.
+- **Solo para las maquetas:** [estatico.js](js/estatico.js) detiene los envíos y [voz.js](js/voz.js) mueve el concepto de voz.
 
-`chat.js` and `historial.js` need the server and are not loaded here.
+`chat.js` e `historial.js` necesitan el servidor y no se cargan aquí.
 
-## Integration
+## Integración
 
-The 23 operational views and [evidencia.js](js/evidencia.js) are already integrated in `src/main/resources/`. The templates use the rail, the `lateral` panel, the Evidence tab, the account menu, and the collapsible customer identification form. The current stylesheets are `wellmart.css`, `base.css`, `conversacion.css`, `paginas.css`, `pedido.css`, and `acceso.css`.
+Las 23 vistas operativas y [evidencia.js](js/evidencia.js) ya están integradas en `src/main/resources/`. Las plantillas usan el carril, el panel `lateral`, la pestaña Evidencia, el menú de cuenta y el formulario desplegable para identificar al cliente. Las hojas vigentes son `wellmart.css`, `base.css`, `conversacion.css`, `paginas.css`, `pedido.css` y `acceso.css`.
 
-`concepto-voz.html` remains a future concept, with no backend, audio, or microphone.
+`concepto-voz.html` permanece como concepto futuro, sin backend, audio ni micrófono.
 
-Integration required no changes to controllers, services, or databases.
+La integración no cambió controladores, servicios ni bases de datos.
 
-## Data
+## Datos
 
-All data is synthetic. The answers' statements were written for the mockup, and their quotes are literal sentences from `POL-DEVO-001` and `POL-ENVI-004` in the [knowledge base](../../knowledge-base/README.md). The catalogs show real rows from that corpus: 55 policies and 87 FAQs. Only `POL-DEVO-001` and `FAQ-DEVO-001` have a detail page. Source positions and scores are examples.
+Los datos son sintéticos. Las afirmaciones de las respuestas se redactaron para la maqueta y sus citas son frases literales de `POL-DEVO-001` y `POL-ENVI-004` en la [base de conocimiento](../../knowledge-base/README.md). Los catálogos muestran filas reales de ese corpus: 55 políticas y 87 preguntas frecuentes. Solo `POL-DEVO-001` y `FAQ-DEVO-001` tienen página de detalle. Las posiciones y los puntajes de las fuentes son de ejemplo.
 
-Fonts and icons keep their licenses: [Source Sans 3](assets/fonts/SourceSans3-OFL.md), [Fraunces](assets/fonts/Fraunces-OFL.txt), [IBM Plex Mono](assets/fonts/IBMPlexMono-OFL.txt), and [Tabler Icons](assets/icons/LICENSE).
+Las fuentes tipográficas y los iconos conservan sus licencias: [Source Sans 3](assets/fonts/SourceSans3-OFL.md), [Fraunces](assets/fonts/Fraunces-OFL.txt), [IBM Plex Mono](assets/fonts/IBMPlexMono-OFL.txt) y [Tabler Icons](assets/icons/LICENSE).

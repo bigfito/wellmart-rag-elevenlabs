@@ -1,53 +1,53 @@
-# Wellmart ROC · Database snapshots (`data-backup/`)
+# Wellmart ROC · Snapshots de bases de datos (`data-backup/`)
 
-**English** · [Español (México)](README.es.md)
+**Español (México)** · [English (US)](README.en.md)
 
-This directory stores verified, portable snapshots of the local **PostgreSQL 18.7** (`retail` schema) and **MongoDB Community Server 9.0.8** (`wellmart` database) instances so a new developer can start exploring Wellmart ROC with working synthetic data.
+Este directorio guarda snapshots verificados y portables de **PostgreSQL 18.7** (esquema `retail`) y **MongoDB Community Server 9.0.8** (base `wellmart`) para que cualquier usuario nuevo pueda explorar Wellmart ROC con datos sintéticos listos y comprobados.
 
-> **Moving to a brand-new MongoDB Atlas cluster?** Follow the beginner step-by-step guide: [ATLAS-MIGRATION-GUIDE.md](ATLAS-MIGRATION-GUIDE.md) (covers `autoEmbed` / `voyage-4`, required Atlas users and custom roles, cluster sizing, IP access list, and troubleshooting).
+> **¿Quieres cargar estos datos en un clúster nuevo de MongoDB Atlas?** Sigue la guía paso a paso para principiantes: [ATLAS-MIGRATION-GUIDE.md](ATLAS-MIGRATION-GUIDE.md) (cubre `autoEmbed` / `voyage-4`, usuarios y roles requeridos en Atlas, tamaño del clúster, lista de IPs y solución de problemas).
 
-> **Security note:** No `.env` file, database administrator password, or cluster role dump (`pg_dumpall` / MongoDB `admin`) is included. Restore commands use the credentials you define in your own local `.env`.
+> **Nota de seguridad:** No se incluye ningún archivo `.env`, contraseña de administrador ni volcado de roles del clúster (`pg_dumpall` / `admin` de MongoDB). Los comandos de restauración usan las credenciales definidas en tu propio `.env` local.
 
-## Inventory
+## Inventario
 
-| File | Engine / Database | Bytes | SHA-256 | Restored contents (verified) |
+| Archivo | Motor / Base | Bytes | SHA-256 | Contenido restaurado (verificado) |
 |---|---|---:|---|---|
-| `postgresql-snapshot-20261220.dump` | PostgreSQL 18.7 (`wellmart` / `retail`) | `130712` | `981822e52fbbaf123f02606ee071d5af3ea407ffa0b841a5283bb7b33ad61a79` | `12` tables (`5,773` rows, including bilingual `*_en` columns), `6` views (`11` `*_en` columns across 4 views), `9` sequences, `1` trigger function (`fn_devolucion_no_excede`), `56/56` verified rules |
-| `mongodb-snapshot-20261220.archive.gz` | MongoDB Community 9.0.8 (`wellmart`) | `7198379` | `b5aa982db4f70aa01971b92dd3b3d60c2ffd952b521deb52f68fe4e7e62830f1` | `6` collections (`859` docs: `faq` 174 [87 ES / 87 EN], `policy` 454 [227 ES / 227 EN], `session` 29, `session_event` 183, `customer_memory` 7, `usuario` 12), `21` ordinary/TTL indexes, `6/6` bilingual JSON Schema validators |
+| `postgresql-snapshot-20261220.dump` | PostgreSQL 18.7 (`wellmart` / `retail`) | `130712` | `981822e52fbbaf123f02606ee071d5af3ea407ffa0b841a5283bb7b33ad61a79` | `12` tablas (`5 773` filas, incluye columnas bilingües `*_en`), `6` vistas (`11` columnas `*_en` en 4 vistas), `9` secuencias, `1` función trigger (`fn_devolucion_no_excede`), `56/56` reglas verificadas |
+| `mongodb-snapshot-20261220.archive.gz` | MongoDB Community 9.0.8 (`wellmart`) | `7198379` | `b5aa982db4f70aa01971b92dd3b3d60c2ffd952b521deb52f68fe4e7e62830f1` | `6` colecciones (`859` docs: `faq` 174 [87 ES / 87 EN], `policy` 454 [227 ES / 227 EN], `session` 29, `session_event` 183, `customer_memory` 7, `usuario` 12), `21` índices ordinarios/TTL, `6/6` validadores JSON Schema bilingües |
 
-### Exact PostgreSQL row counts (`retail` schema)
+### Conteo exacto de filas en PostgreSQL (esquema `retail`)
 
-`categoria` (3), `cliente` (200), `control_fechas` (1), `detalle_orden` (2,895), `devolucion` (54), `direccion` (391), `orden` (1,000), `pago` (1,097), `pais` (7), `precio_producto` (105), `producto` (15), `tienda` (5).
+`categoria` (3), `cliente` (200), `control_fechas` (1), `detalle_orden` (2 895), `devolucion` (54), `direccion` (391), `orden` (1 000), `pago` (1 097), `pais` (7), `precio_producto` (105), `producto` (15), `tienda` (5).
 
 ---
 
-## Restore PostgreSQL 18 (Docker Compose)
+## Restaurar PostgreSQL 18 (Docker Compose)
 
-1. Start `postgres` from the repository root:
+1. Inicia `postgres` desde la raíz del repositorio:
 
    ```powershell
    docker compose up -d --wait postgres
    ```
 
-2. Copy the dump into the container and restore it cleanly (without owner or privilege statements):
+2. Copia el dump dentro del contenedor y restáuralo (sin sentencias de dueño ni privilegios):
 
    ```powershell
    docker compose cp data-backup/postgresql-snapshot-20261220.dump postgres:/tmp/postgresql-snapshot-20261220.dump
    docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner --no-privileges --exit-on-error /tmp/postgresql-snapshot-20261220.dump && rm -f /tmp/postgresql-snapshot-20261220.dump'
    ```
 
-3. Re-apply the read-only copilot role and view grants with your chosen password (see [03-rol-solo-lectura.sql](../data-models/postgresql-model/03-rol-solo-lectura.sql)):
+3. Reaplica el rol de solo lectura del copiloto y los permisos sobre las vistas con tu contraseña elegida (ver [03-rol-solo-lectura.sql](../data-models/postgresql-model/03-rol-solo-lectura.sql)):
 
    ```powershell
-   $env:POSTGRES_COPILOT_PASSWORD = "<your-copilot-db-password>"
+   $env:POSTGRES_COPILOT_PASSWORD = "<password-del-rol-copilot>"
    docker compose cp data-models/postgresql-model/03-rol-solo-lectura.sql postgres:/tmp/03-rol-solo-lectura.sql
    docker compose exec -T -e "POSTGRES_COPILOT_PASSWORD=$($env:POSTGRES_COPILOT_PASSWORD)" postgres sh -c 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v copilot_password="$POSTGRES_COPILOT_PASSWORD" -f /tmp/03-rol-solo-lectura.sql && rm -f /tmp/03-rol-solo-lectura.sql'
    Remove-Item Env:POSTGRES_COPILOT_PASSWORD -ErrorAction SilentlyContinue
    ```
 
-   *(Note: pass `POSTGRES_COPILOT_PASSWORD` into the container via `-e`, because the `postgres` service does not carry it by default. Use the same password in your local `.env`.)*
+   *(Nota: pasa `POSTGRES_COPILOT_PASSWORD` al contenedor mediante `-e`, porque el servicio `postgres` no la incluye por omisión. Usa esa misma contraseña en tu `.env` local.)*
 
-4. Start `fechas` so recent synthetic order dates stay anchored to `America/Mexico_City`:
+4. Inicia `fechas` para mantener al día las fechas de los pedidos recientes en `America/Mexico_City`:
 
    ```powershell
    docker compose up -d --wait fechas
@@ -55,27 +55,27 @@ This directory stores verified, portable snapshots of the local **PostgreSQL 18.
 
 ---
 
-## Restore MongoDB Community Server (Docker Compose)
+## Restaurar MongoDB Community Server (Docker Compose)
 
-1. Start the local MongoDB services (`mongod`, `mongot`, and `embeddings`):
+1. Inicia los servicios locales de MongoDB (`mongod`, `mongot` y `embeddings`):
 
    ```powershell
    docker compose up -d --wait mongod mongot embeddings
    ```
 
-2. Copy the gzipped archive into `mongod` and restore the `wellmart` database:
+2. Copia el archivo comprimido dentro de `mongod` y restaura la base `wellmart`:
 
    ```powershell
    docker compose cp data-backup/mongodb-snapshot-20261220.archive.gz mongod:/tmp/mongodb-snapshot-20261220.archive.gz
    docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mongodb-snapshot-20261220.archive.gz --drop && rm -f /tmp/mongodb-snapshot-20261220.archive.gz'
    ```
 
-3. Create or refresh the least-privilege MongoDB users (`wellmart_app`, `wellmart_alta`, `wellmart_pruebas`) using [07-usuarios-y-roles.js](../data-models/mongodb-model/07-usuarios-y-roles.js) with passwords supplied only for this command:
+3. Crea o actualiza los usuarios de privilegios mínimos (`wellmart_app`, `wellmart_alta`, `wellmart_pruebas`) con [07-usuarios-y-roles.js](../data-models/mongodb-model/07-usuarios-y-roles.js) pasando sus contraseñas solo en este comando:
 
    ```powershell
-   $env:WELLMART_APP_PASSWORD = "<strong-password-app>"
-   $env:WELLMART_ALTA_PASSWORD = "<strong-password-alta>"
-   $env:WELLMART_PRUEBAS_PASSWORD = "<strong-password-pruebas>"
+   $env:WELLMART_APP_PASSWORD = "<password-fuerte-app>"
+   $env:WELLMART_ALTA_PASSWORD = "<password-fuerte-alta>"
+   $env:WELLMART_PRUEBAS_PASSWORD = "<password-fuerte-pruebas>"
    docker compose cp data-models/mongodb-model/07-usuarios-y-roles.js mongod:/tmp/07-usuarios-y-roles.js
    docker compose exec -T `
      -e "WELLMART_APP_PASSWORD=$($env:WELLMART_APP_PASSWORD)" `
@@ -85,7 +85,7 @@ This directory stores verified, portable snapshots of the local **PostgreSQL 18.
    Remove-Item Env:WELLMART_APP_PASSWORD, Env:WELLMART_ALTA_PASSWORD, Env:WELLMART_PRUEBAS_PASSWORD -ErrorAction SilentlyContinue
    ```
 
-4. Recreate the 7 MongoDB Search / Vector Search indexes in `mongot` over the restored documents (which already include their `voyage-4-nano` embeddings):
+4. Recrea los 7 índices de búsqueda textual y vectorial en `mongot` sobre los documentos restaurados (que ya incluyen sus vectores `voyage-4-nano`):
 
    ```powershell
    docker compose run --rm --no-deps --entrypoint sh `
@@ -99,25 +99,25 @@ This directory stores verified, portable snapshots of the local **PostgreSQL 18.
      '
    ```
 
-   *(Uses [01-colecciones-e-indices.js](../data-models/mongodb-model/01-colecciones-e-indices.js) for `faq`/`policy` and [04-memoria-colecciones-e-indices.js](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js) for `session`/`customer_memory`, without needing local MongoDB tools.)*
+   *(Aplica [01-colecciones-e-indices.js](../data-models/mongodb-model/01-colecciones-e-indices.js) para `faq`/`policy` y [04-memoria-colecciones-e-indices.js](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js) para `session`/`customer_memory`, sin necesidad de instalar herramientas de MongoDB en tu equipo.)*
 
-5. **Optional — reset operator login passwords:** The restored `usuario` collection contains 12 synthetic test/demo accounts (`maria.lopez`, `teresa.aguilar`, `raul.ceballos`, `ines.molinari`, and 8 `prueba.it.*` integration accounts) with BCrypt hashes only. To assign your own local password (for example, to `maria.lopez`), create a temporary JSON file **outside** the repository and run the one-shot `local,seed` profile:
+5. **Opcional — restablecer contraseñas de operadores:** la colección `usuario` restaurada contiene 12 cuentas sintéticas de demostración y prueba (`maria.lopez`, `teresa.aguilar`, `raul.ceballos`, `ines.molinari` y 8 cuentas `prueba.it.*`) únicamente con hashes BCrypt. Para asignar tu propia contraseña local (por ejemplo, a `maria.lopez`), crea un JSON temporal **fuera** del repositorio y ejecuta una vez el perfil `local,seed`:
 
    ```powershell
    $seedFile = Join-Path $env:TEMP "wellmart-operadores-seed.json"
-   '[{"username":"maria.lopez","displayName":"María López","password":"<password-min-12-chars>"}]' | Set-Content -Encoding UTF8 -Path $seedFile
+   '[{"username":"maria.lopez","displayName":"María López","password":"<password-min-12-caracteres>"}]' | Set-Content -Encoding UTF8 -Path $seedFile
    $env:WELLMART_ALTA_ARCHIVO = $seedFile
    .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,seed"
    Remove-Item $seedFile -Force -ErrorAction SilentlyContinue
    Remove-Item Env:WELLMART_ALTA_ARCHIVO -ErrorAction SilentlyContinue
    ```
 
-   *(See the [technical guide](../docs/guia-tecnica.md) for additional operator options.)*
+   *(Consulta la [guía técnica](../docs/guia-tecnica.md) para más opciones de operadores.)*
 
-6. Start the Dockerized application in `local` mode (brings up `app` alongside `postgres`, `fechas`, `mongod`, `mongot`, `embeddings`, and `compass`):
+6. Levanta la aplicación dockerizada en modo `local` (inicia `app` junto con `postgres`, `fechas`, `mongod`, `mongot`, `embeddings` y `compass`):
 
    ```powershell
    $env:SPRING_PROFILES_ACTIVE='local'; docker compose up -d --wait
    ```
 
-   Open `http://127.0.0.1:8081/login`. Sign-in, catalogs, order views, and local vector search (`voyage-4-nano`) work without any external API key; live generative answers from the copilot require your own `ANTHROPIC_API_KEY` in `.env`.
+   Abre `http://127.0.0.1:8081/login`. El inicio de sesión, los catálogos, las vistas de pedidos y la búsqueda vectorial local (`voyage-4-nano`) funcionan sin ninguna clave externa; las respuestas generativas del copiloto sí requieren tu propia `ANTHROPIC_API_KEY` en `.env`.

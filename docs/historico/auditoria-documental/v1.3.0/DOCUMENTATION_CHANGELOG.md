@@ -16,7 +16,7 @@ El punto de partida es la etiqueta v1.2.0 (`59b392f`). Antes del corte de integr
 | P08 | Aceptado | Recuperación | [recuperacion](https://github.com/bigfito/wellmart-roc/blob/v1.3.0/docs/guia-tecnica.md#recuperación-por-perfil) | E08 · las tres modalidades se miden por separado. |
 | P09 | Aceptado | Evaluación | [evaluacion](https://github.com/bigfito/wellmart-roc/blob/v1.3.0/docs/guia-tecnica.md#evaluación-vigente) | E09 · se separan generación, rejuicio y conversación. |
 | P10 | Aceptado | Estudio en inglés | [caso](../../../case-study.md) | Se distinguen plazo de entrega, evidencia e incertidumbre. |
-| P11 | Aceptado | Portadas y guía | [portada](../../../../README.es.md) · [guia](../../../guia-tecnica.md) | Se indican los idiomas de destino y el alcance de la insignia. |
+| P11 | Aceptado | Portadas y guía | [portada](../../../../README.md) · [guia](../../../guia-tecnica.md) | Se indican los idiomas de destino y el alcance de la insignia. |
 | P12 | Aceptado | Demostraciones | [navegacion](https://github.com/bigfito/wellmart-roc/blob/v1.3.0/docs/demos.md) · [demo](https://github.com/bigfito/wellmart-roc/blob/v1.3.0/docs/guia-textual-tecnica.md) | E12 · 117 s y 592 s, 0 pistas de audio, cuatro miniaturas y ocho capturas. |
 | P13 | Preparado | Auditoría y preparación | [controles](DOCUMENTATION_AUDIT_REPORT.md) | Cotejo local. Requiere dictamen y permisos externos. |
 

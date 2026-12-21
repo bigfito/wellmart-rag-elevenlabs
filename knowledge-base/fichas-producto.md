@@ -1,69 +1,69 @@
-# Product sheets — FAQ reference catalog (Wellmart Care Stores)
+# Fichas de producto — Catálogo de referencia para FAQs (Wellmart Care Stores)
 
-**English** · [Español (México)](fichas-producto.es.md)
+**Español (México)** · [English (US)](fichas-producto.en.md)
 
-This internal source material expands on `data-models/postgresql-model/02-datos-sinteticos.sql` for the **4 products** referenced in `faq-producto.pdf`. The products span all three catalog categories of **Cuidado corporal** (body care), **Fragancia** (fragrance), and **Hogar** (home). The **SKU**, **Name**, **Product line**, **Size**, and **Category** fields match `retail.producto` and `retail.categoria` exactly. Prices vary by country (`retail.precio_producto`), so the sheets omit them.
+Material fuente interno que amplía `data-models/postgresql-model/02-datos-sinteticos.sql` para los **4 productos** citados en `faq-producto.pdf`. Los productos abarcan las tres categorías del catálogo (**Cuidado corporal**, **Fragancia** y **Hogar**). Los campos **SKU**, **Nombre**, **Línea**, **Tamaño** y **Categoría** coinciden exactamente con `retail.producto` y `retail.categoria`. No se incluyen precios porque varían por país (`retail.precio_producto`).
 
 ---
 
-## Product sheet for WM-CC-2401
+## Ficha de producto WM-CC-2401
 
 - **SKU:** `WM-CC-2401`
-- **Name:** `Luna de Azahar`
-- **Product line:** `Crema Corporal Seda`
-- **Size:** `226 g`
-- **Category:** `Cuidado corporal`
-- **Description:** A silky, fast-absorbing moisturizing body cream for daily use on normal to dry skin. Its soft floral citrus scent evokes gardens in bloom at night.
-- **Benefits:** Provides lasting hydration and immediate comfort after bathing. Helps soften rough areas such as elbows and knees and leaves a light, nongreasy finish with a delicate scent that lingers on the skin.
-- **Fragrance notes:** Bright floral family. Fresh orange blossom and green mandarin peel open the fragrance, followed by a heart of white jasmine and neroli and a soft base of clean musk and pale woods.
-- **Key ingredients:** Shea butter, vegetable glycerin, sweet almond oil, hyaluronic acid, vitamin E (tocopherol), and aromatic orange blossom extract. The formula has undergone dermatological evaluation for basic skin tolerance and has never been tested on animals.
-- **Directions:** Apply generously to clean, dry skin on the body. Massage gently in circular motions until fully absorbed. Ideal for daily use after showering or before bed.
-- **Precautions:** For external cosmetic use only. Avoid contact with eyes. Do not apply to irritated skin or open wounds. Store between 15 °C and 25 °C away from direct sunlight. If redness or discomfort occurs, stop use immediately and consult a healthcare professional.
+- **Nombre:** `Luna de Azahar`
+- **Línea:** `Crema Corporal Seda`
+- **Tamaño:** `226 g`
+- **Categoría:** `Cuidado corporal`
+- **Descripción:** Crema corporal humectante de textura sedosa y absorción rápida, formulada para el cuidado diario de la piel normal a seca con un aroma floral cítrico suave inspirado en jardines nocturnos en flor.
+- **Beneficios:** Aporta hidratación continua y confort inmediato después del baño, ayuda a suavizar las zonas ásperas como codos y rodillas y deja un acabado ligero no graso con una estela delicada sobre la piel.
+- **Notas de fragancia:** Familia floral luminosa. Notas de salida de flor de azahar fresca y cáscara de mandarina verde; corazón de jazmín blanco y neroli; fondo suave de almizcle limpio y madera clara.
+- **Ingredientes destacados:** Manteca de karité, glicerina vegetal, aceite de almendras dulces, ácido hialurónico, vitamina E (tocoferol) y extracto aromático de flor de azahar. Fórmula no probada en animales y evaluada dermatológicamente para tolerancia cosmética básica.
+- **Modo de uso:** Aplicar una porción generosa sobre la piel limpia y seca del cuerpo, masajeando con movimientos circulares suaves hasta su total absorción; ideal para uso diario después de la ducha o antes de descansar.
+- **Precauciones:** Producto cosmético exclusivamente para uso externo. Evitar el contacto con los ojos y no aplicar sobre piel irritada o con heridas abiertas. Conservar entre 15 °C y 25 °C lejos del sol directo. Si se presenta enrojecimiento o molestia, suspender su uso de inmediato y consultar a un profesional de la salud.
 
 ---
 
-## Product sheet for WM-CC-2403
+## Ficha de producto WM-CC-2403
 
 - **SKU:** `WM-CC-2403`
-- **Name:** `Marea Salada`
-- **Product line:** `Gel de Ducha`
-- **Size:** `295 ml`
-- **Category:** `Cuidado corporal`
-- **Description:** A lightly foaming, quick-rinsing body wash that gently cleanses skin during daily bathing and fills the shower with a refreshing marine scent.
-- **Benefits:** Washes away everyday impurities without drying out the skin or leaving it feeling tight. Instantly refreshes skin and prepares it for lotion or moisturizing cream after bathing.
-- **Fragrance notes:** Fresh aquatic family. Top notes of sea breeze, sea salt, and bergamot give way to a heart of white seaweed and water lily over a clean base of driftwood and mineral amber.
-- **Key ingredients:** Aloe vera leaf juice, provitamin B5 (panthenol), vegetable glycerin, mild plant-based surfactants, and marine mineral extract. The formula has undergone dermatological evaluation and has never been tested on animals.
-- **Directions:** Place a small amount in the palm of your hand or on a damp sponge. Gently work into a lather on wet skin over the body, then rinse thoroughly with plenty of warm water.
-- **Precautions:** For external use only. Avoid direct contact with eyes. If contact occurs, rinse with plenty of clean water. Keep the container closed and store between 15 °C and 25 °C. Stop use at any sign of skin irritation.
+- **Nombre:** `Marea Salada`
+- **Línea:** `Gel de Ducha`
+- **Tamaño:** `295 ml`
+- **Categoría:** `Cuidado corporal`
+- **Descripción:** Gel limpiador corporal de espuma ligera y enjuague rápido que limpia suavemente la piel durante el baño diario mientras envuelve la ducha con un perfil aromático marino y refrescante.
+- **Beneficios:** Limpia las impurezas diarias sin resecar ni dejar sensación tirante, refresca la piel al instante y prepara el cuerpo para aplicar loción o crema hidratante después del baño.
+- **Notas de fragancia:** Familia acuática fresca. Notas de salida de brisa marina, sal de costa y bergamota; corazón de algas blancas y lirio de agua; fondo limpio de madera flotante y ámbar mineral.
+- **Ingredientes destacados:** Jugo de hoja de aloe vera, provitamina B5 (pantenol), glicerina vegetal, tensioactivos suaves de origen vegetal y extracto mineral marino. Fórmula libre de pruebas en animales y evaluada dermatológicamente.
+- **Modo de uso:** Colocar una pequeña cantidad en la palma de la mano o sobre una esponja húmeda, frotar suavemente sobre la piel mojada del cuerpo hasta formar espuma y enjuagar por completo con abundante agua tibia.
+- **Precauciones:** Uso externo únicamente. Evitar el contacto directo con los ojos; en caso de contacto accidental, enjuagar con abundante agua limpia. Mantener el envase cerrado entre 15 °C y 25 °C y suspender su uso ante cualquier señal de irritación cutánea.
 
 ---
 
-## Product sheet for WM-FR-3101
+## Ficha de producto WM-FR-3101
 
 - **SKU:** `WM-FR-3101`
-- **Name:** `Ámbar de Mercado`
-- **Product line:** `Bruma Perfumada`
-- **Size:** `236 ml`
-- **Category:** `Fragancia`
-- **Description:** A scented body mist with a fine spray nozzle. Its warm, spicy blend draws on artisanal perfumery and envelops the skin in a scent you can build up in layers.
-- **Benefits:** The fine, even mist lets you refresh and reapply the fragrance throughout the day without it feeling heavy. Layer it over a neutral or warm-scented body cream to help the scent last longer.
-- **Fragrance notes:** Oriental amber family. Top notes of toasted cardamom and soft pink pepper lead to a heart of golden amber resin and cinnamon blossom over a warm base of creamy sandalwood, tonka bean, and dry vanilla.
-- **Key ingredients:** Cosmetic-grade denatured alcohol, purified water, lightweight moisturizing glycerin, and a fragrance blend of amber and mild spices. This product has never been tested on animals.
-- **Directions:** Hold the bottle upright 15 to 20 cm from your body. Spray 2 to 4 times on clean skin at pulse points such as the wrists, neck, and forearms. Allow to air-dry without rubbing.
-- **Precautions:** Flammable liquid. Keep away from open flames, sparks, lit cigarettes, and heat sources. Store between 15 °C and 25 °C. For external use only. Do not spray toward the face or eyes, on freshly shaved or waxed skin, on injured skin, or on delicate fabrics or varnished wood. Stop use if irritation occurs.
+- **Nombre:** `Ámbar de Mercado`
+- **Línea:** `Bruma Perfumada`
+- **Tamaño:** `236 ml`
+- **Categoría:** `Fragancia`
+- **Descripción:** Bruma corporal perfumada en envase con atomizador fino, diseñada para perfumar la piel de manera envolvente y modulable con un acorde cálido y especiado de inspiración artesanal.
+- **Beneficios:** Permite refrescar y reaplicar la fragancia a lo largo del día sin resultar pesada, ofrece una difusión fina y uniforme sobre la piel y puede combinarse después de una crema corporal neutra o cálida para prolongar la fijación aromática.
+- **Notas de fragancia:** Familia oriental ambarada. Notas de salida de cardamomo tostado y pimienta rosa suave; corazón de resina de ámbar dorado y flor de canela; fondo cálido de sándalo cremoso, haba tonka y vainilla seca.
+- **Ingredientes destacados:** Alcohol desnaturalizado de grado cosmético, agua purificada, glicerina humectante ligera y composición aromática de ámbar y especias suaves. Producto no probado en animales.
+- **Modo de uso:** Sostener el envase en posición vertical a una distancia de 15 a 20 cm del cuerpo y rociar de 2 a 4 veces sobre la piel limpia en los puntos de pulso, como las muñecas, el cuello y los antebrazos. Dejar secar al aire sin frotar.
+- **Precauciones:** Líquido inflamable; mantener alejado de llamas abiertas, chispas, cigarrillos encendidos y fuentes de calor, y almacenar entre 15 °C y 25 °C. Uso externo únicamente; no rociar hacia el rostro ni los ojos, sobre piel recién depilada o lesionada ni sobre telas delicadas o madera barnizada. Suspender su uso si provoca irritación.
 
 ---
 
-## Product sheet for WM-HG-4201
+## Ficha de producto WM-HG-4201
 
 - **SKU:** `WM-HG-4201`
-- **Name:** `Vainilla de Nube`
-- **Product line:** `Vela de Hogar`
-- **Size:** `411 g`
-- **Category:** `Hogar`
-- **Description:** An indoor scented candle in a sturdy glass jar. An even-burning wax blend and lead-free cotton wicks fill medium to large rooms with a warm, inviting scent.
-- **Benefits:** Diffuses fragrance steadily and evenly throughout living rooms, dining rooms, or studies, creating a comforting atmosphere at home. The wax melts evenly when you follow the recommended burn cycle.
-- **Fragrance notes:** Soft, warm gourmand family. Vanilla blossom and warm almond milk open the fragrance, followed by a heart of light brown sugar and heliotrope and a rich base of cashmere wood and white musk.
-- **Key ingredients:** A blend of plant-based soy wax and refined fragrance-grade wax, braided 100% cotton wicks with no metal core, and concentrated vanilla and soft wood fragrance oils. This product has never been tested on animals.
-- **Directions:** Before each use, trim the wicks to 6 mm and remove any debris from the wax. Place the candle on a flat, heat-resistant surface in a well-ventilated area free of drafts. Light the candle and let the top layer of wax melt from edge to edge. Never burn for more than 4 hours at a time.
-- **Precautions:** Always keep a burning candle in sight and away from children, pets, curtains, and flammable objects. Do not move the jar while the wax is liquid or the glass is hot. Never use water to extinguish the flame. Stop using the candle permanently when 10 mm of wax remains at the bottom of the jar. Store between 15 °C and 25 °C away from direct sunlight.
+- **Nombre:** `Vainilla de Nube`
+- **Línea:** `Vela de Hogar`
+- **Tamaño:** `411 g`
+- **Categoría:** `Hogar`
+- **Descripción:** Vela aromática para interiores elaborada en recipiente de vidrio resistente con mezcla de ceras de combustión uniforme y mechas de algodón sin plomo, creada para llenar habitaciones medianas y grandes con un aroma cálido y acogedor.
+- **Beneficios:** Distribuye la fragancia de forma constante y equilibrada en salas, comedores o estudios, permite que la cera se derrita de manera uniforme cuando se respeta el ciclo de encendido y aporta una atmósfera reconfortante en el hogar.
+- **Notas de fragancia:** Familia cálida gourmand suave. Notas de salida de flor de vainilla y leche de almendra tibia; corazón de azúcar morena ligera y heliotropo; fondo envolvente de madera de cachemira y almizcle blanco.
+- **Ingredientes destacados:** Mezcla de cera vegetal de soya y cera refinada de grado aromático, mechas trenzadas de algodón 100 % sin núcleo metálico y aceites aromáticos concentrados de vainilla y maderas suaves. Producto no probado en animales.
+- **Modo de uso:** Antes de cada encendido, recortar las mechas a 6 mm y retirar cualquier residuo sobre la cera. Colocar la vela sobre una superficie plana y resistente al calor, encenderla en un espacio ventilado sin corrientes de aire y dejar que la capa superior se funda de borde a borde, sin exceder nunca 4 horas continuas de encendido.
+- **Precauciones:** Mantener la vela encendida siempre a la vista y fuera del alcance de niños, mascotas, cortinas y objetos inflamables. No mover el envase mientras la cera esté líquida o el vidrio esté caliente, no apagar con agua y suspender definitivamente su uso cuando resten 10 mm de cera en el fondo del recipiente. Conservar entre 15 °C y 25 °C lejos del sol directo.

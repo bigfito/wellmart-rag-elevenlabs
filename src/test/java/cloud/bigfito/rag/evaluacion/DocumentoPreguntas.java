@@ -11,7 +11,7 @@ public final class DocumentoPreguntas {
     private static final String CABECERA_EN = """
             # Copilot test questions — RF-41
 
-            **English** · [Español (México)](preguntas-de-prueba.es.md)
+            [Español (México)](preguntas-de-prueba.md) · **English (US)**
 
             This document is generated from `src/test/resources/evaluacion/preguntas.json`. Do not edit it separately.
             All dependencies are included. Q22 and Q23 also check the reason for escalation.
@@ -23,7 +23,7 @@ public final class DocumentoPreguntas {
     private static final String CABECERA_ES = """
             # Preguntas de prueba del copiloto — RF-41
 
-            [English](preguntas-de-prueba.md) · **Español (México)**
+            **Español (México)** · [English (US)](preguntas-de-prueba.en.md)
 
             Este documento se genera a partir de `src/test/resources/evaluacion/preguntas.json`; no se edita por separado.
             Se incluyen todas las dependencias. En Q22 y Q23 también se verifica el motivo de escalamiento.
@@ -38,20 +38,20 @@ public final class DocumentoPreguntas {
 
     public static void main(String[] args) throws IOException {
         var conjunto = ConjuntoPreguntas.cargar();
-        String ingles = generar(conjunto);
-        String espanol = generarEsMx(conjunto);
-        Files.writeString(Path.of("docs", "preguntas-de-prueba.md"), ingles);
-        Files.writeString(Path.of("docs", "preguntas-de-prueba.es.md"), espanol);
+        String espanol = generar(conjunto);
+        String ingles = generarEnUs(conjunto);
+        Files.writeString(Path.of("docs", "preguntas-de-prueba.md"), espanol);
+        Files.writeString(Path.of("docs", "preguntas-de-prueba.en.md"), ingles);
     }
 
-    /** Edición predeterminada en inglés. */
+    /** Edición predeterminada en español de México con los textos originales del banco. */
     public static String generar(ConjuntoPreguntas conjunto) {
-        return generar(conjunto, TraduccionPreguntas.cargar(conjunto));
+        return generar(conjunto, null);
     }
 
-    /** Edición en español de México con los textos originales del banco. */
-    public static String generarEsMx(ConjuntoPreguntas conjunto) {
-        return generar(conjunto, null);
+    /** Edición alternativa en inglés de Estados Unidos. */
+    public static String generarEnUs(ConjuntoPreguntas conjunto) {
+        return generar(conjunto, TraduccionPreguntas.cargar(conjunto));
     }
 
     private static String generar(ConjuntoPreguntas conjunto, TraduccionPreguntas traduccion) {

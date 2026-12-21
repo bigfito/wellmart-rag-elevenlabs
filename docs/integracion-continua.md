@@ -1,38 +1,38 @@
-# Continuous integration
+# Integración continua
 
-**English** · [Español (México)](integracion-continua.es.md)
+**Español (México)** · [English (US)](integracion-continua.en.md)
 
-This guide describes the [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) workflow. It uses no secrets, private files, Docker, Atlas, or live model. It excludes the `integracion` and `evaluacion` Maven profiles. The former requires the lab and the latter requires an authorized run.
+Esta guía describe el workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). No usa secretos, archivos privados, Docker, Atlas ni el modelo real. Los perfiles Maven `integracion` y `evaluacion` quedan fuera: el primero necesita el laboratorio y el segundo, una corrida autorizada.
 
-The workflow runs automatically on `main` (6/6 jobs green), following the historical [validation branch run](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213). The README and technical guide badges track `main`:
+El flujo se ejecuta automáticamente en `main` (6/6 trabajos en verde), tras la [validación histórica de la rama de prueba](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213). Las insignias de la portada y la guía técnica siguen a `main`:
 
 ```markdown
 [![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml)
 ```
 
-Branch protection for `main` should require the `Resumen` job. This job reads results and totals from the other jobs’ outputs without checking out the repository again. It prints the run URL, `github.sha`, Java classes and tests, Node files and cases for Linux and Windows, tests in each Python group, and documents checked. It fails if any job finishes with a status other than `success` or if any of those nine totals is missing, zero, or otherwise fails the positive integer check. PowerShell contracts contribute no total to the summary because they can legitimately be absent before P07. When the inventory includes P07, its contracts are mandatory. The Windows job fails if any contract fails, is missing, or reports no count.
+El control de protección de `main` debe exigir el job `Resumen`. Ese job no vuelve a descargar el repositorio: recibe el resultado y los totales de cada job por sus salidas. Imprime la URL de la ejecución, `github.sha`, clases y pruebas Java, archivos y casos Node de Linux y de Windows, pruebas de cada grupo Python y documentos revisados. Falla si un job no termina en `success` o si cualquiera de esos nueve totales llega vacío, en cero o con un valor que no es un entero positivo. Los contratos PowerShell no aportan un total al resumen, porque su ausencia es legítima antes de P07. Cuando P07 está en el inventario, sus contratos son obligatorios y su fallo, ausencia o falta de recuento hace fallar el job Windows.
 
-## Inventory
+## Inventario
 
-All runners start with `git ls-files`. Runs exclude untracked files, even those under `scripts/ci/` or named like tests. The `scripts/ci/*.test.mjs` tests therefore run only once staged or committed. No runner assumes a fixed number of files or cases. A new suite qualifies by name as soon as Git tracks it.
+Todos los ejecutores parten de `git ls-files`. Un archivo sin seguimiento no entra en ninguna corrida, aunque esté en `scripts/ci/` o tenga el nombre de una prueba. Por eso las pruebas de `scripts/ci/*.test.mjs` solo corren cuando están en el índice o en un commit, y ningún ejecutor fija cuántos archivos o casos debe haber. Una suite nueva entra por su nombre al quedar rastreada.
 
-## What each job runs
+## Qué ejecuta cada job
 
-| Job | Platform | Checks | Command |
+| Job | Plataforma | Garantía | Comando |
 |---|---|---|---|
-| Java 25.0.5 | `ubuntu-24.04`, Temurin 25.0.5, Node 24.23.0 | The script clears `target/surefire-reports`, runs `./mvnw -B verify -Dlogging.level.org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration=OFF` with a fresh `-Dci.invocacion=<uuid>`, and requires that ID in each class’s XML. Reports from other runs fail even if newer than the source. Classes follow Surefire conventions (`Test*.java`, `*Test.java`, `*Tests.java`, `*TestCase.java`) and contain test annotations. The job excludes `*IT`. Missing classes, zero tests, `Skipped` above zero, failures, errors, and nonzero Maven exit codes all fail the job. | `node scripts/ci/exigir-surefire.mjs -- ./mvnw -B verify -Dlogging.level.org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration=OFF` |
-| Node 24.23.0 | `ubuntu-24.04` | Tracked `*.test.js`, `*.test.cjs`, `*.test.mjs`, and `*.spec.js` files that call neither `powershell` nor `pwsh`. Each file runs separately. Its cases come from the `test:summary` that `node:test` emits for that file. The runner counts registered and executed cases without scanning for a specific function name (`import prueba from "node:test"` is valid). A file that registers no cases fails even if `node:test` lists the file itself as a passing test. Any `skip`, `todo`, cancellation, or failure fails the file. | `node scripts/ci/ejecutar-node.mjs --plataforma linux` |
-| Python 3.13.14 and uv 0.13.13 | `ubuntu-24.04` | Each tracked `test_*.py` runs separately. The module name must match exactly. `test_uno` does not cover `test_uno_dos`. Neither `skipped=` nor an untracked file counts. | `node scripts/ci/ejecutar-python.mjs corpus` and `migracion` |
-| Public documentation | `ubuntu-24.04`, full history | Tracked Markdown outside private coordination files. Checks relative links, paths starting with `/`, angle-bracket destinations, HTML anchors, GitHub numbering, tracked images present on disk, and `blob/<commit>` with a valid anchor or range. A link fails for lack of evidence if the commit is missing locally. | `node scripts/ci/verificar-enlaces.mjs` |
-| PowerShell contracts and Node on Windows | `windows-2022`, Node 24.23.0 | First, tracked Node files that call `powershell` or `pwsh`. Next, tracked `*.Tests.ps1` and `*.pruebas.ps1` files that pass the inclusion rules and the declared mandatory contracts described under [Preparing a P07 contract](#preparing-a-p07-contract). | `node scripts/ci/ejecutar-node.mjs --plataforma windows` and `scripts/ci/contratos.ps1` |
+| Java 25.0.5 | `ubuntu-24.04`, Temurin 25.0.5, Node 24.23.0 | El script borra `target/surefire-reports`, lanza `./mvnw -B verify -Dlogging.level.org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration=OFF` con `-Dci.invocacion=<uuid>` nuevo y exige que el XML de cada clase lleve ese identificador. Un informe de otra corrida falla aunque su fecha sea posterior a la fuente. Clases según la convención Surefire (`Test*.java`, `*Test.java`, `*Tests.java`, `*TestCase.java`) con anotaciones de prueba; `*IT` queda fuera. Fallan la clase ausente, cero pruebas, `Skipped` mayor que cero, fallos, errores y la orden Maven con código distinto de cero. | `node scripts/ci/exigir-surefire.mjs -- ./mvnw -B verify -Dlogging.level.org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration=OFF` |
+| Node 24.23.0 | `ubuntu-24.04` | Archivos `*.test.js`, `*.test.cjs`, `*.test.mjs` y `*.spec.js` rastreados que no invocan `powershell` ni `pwsh`. Cada archivo corre aparte y sus casos salen del `test:summary` que `node:test` emite para ese archivo. No hay filtro de texto: cuenta lo que el archivo registra y ejecuta, sea cual sea el nombre local de la función (`import prueba from "node:test"` vale). Un archivo que no registra casos falla aunque `node:test` lo muestre como una prueba aprobada. `skip`, `todo`, cancelación o fallo hacen fallar el archivo. | `node scripts/ci/ejecutar-node.mjs --plataforma linux` |
+| Python 3.13.14 y uv 0.13.13 | `ubuntu-24.04` | Cada `test_*.py` rastreado se ejecuta solo. El nombre del módulo tiene que coincidir completo: `test_uno` no cubre `test_uno_dos`. `skipped=` o un archivo sin seguimiento no cuentan. | `node scripts/ci/ejecutar-python.mjs corpus` y `migracion` |
+| Documentación pública | `ubuntu-24.04`, historial completo | Markdown rastreado fuera de la coordinación privada: enlaces relativos, rutas que empiezan por `/`, destinos entre ángulos, anclas HTML, numeración de GitHub, imágenes rastreadas y presentes, y `blob/<commit>` con ancla o rango válido. Los enlaces a `blob/main` se validan contra los archivos rastreados de la rama en revisión. Las referencias fijas fallan por falta de evidencia si el commit no está en el historial local. | `node scripts/ci/verificar-enlaces.mjs` |
+| Contratos PowerShell y Node de Windows | `windows-2022`, Node 24.23.0 | Primero los archivos Node rastreados que invocan `powershell` o `pwsh`. Después los `*.Tests.ps1` y `*.pruebas.ps1` rastreados que superan la selección positiva y los contratos obligatorios declarados, como se describe en [Preparar un contrato de P07](#preparar-un-contrato-de-p07). | `node scripts/ci/ejecutar-node.mjs --plataforma windows` y `scripts/ci/contratos.ps1` |
 
-Linux and Windows split a single Node inventory. Each file runs on exactly one platform and together they cover the entire inventory. On Windows, running `ejecutar-node.mjs` without `--plataforma` processes the full inventory once. The Node totals in the summary group cases by platform and combine product suites with `scripts/ci` regression tests.
+Linux y Windows reparten el mismo inventario Node: cada archivo cae en una sola plataforma y la unión de las dos es el inventario completo. En Windows, `ejecutar-node.mjs` sin `--plataforma` recorre una vez ese inventario completo. Los totales Node del resumen son los de cada plataforma: no separan las suites de producto de las regresiones de `scripts/ci`.
 
-The Java job suppresses Spring’s temporary password notice, validates Surefire counts, and prints only the verified summary. It discards raw Maven output. If the run fails, reproduce the command locally. After a successful run, the job checks text files and publishes only the `target/surefire-reports/*.txt` reports for 14 days. A password notice or an unreadable file fails the job before it publishes the artifact.
+El trabajo Java desactiva el aviso de contraseña efímera de Spring, valida los recuentos de Surefire y solo imprime el resumen comprobado. La salida bruta de Maven se descarta. Si falla la ejecución, reproduce la orden localmente. Tras una ejecución correcta se comprueban los archivos de texto y se publican únicamente los informes de `target/surefire-reports/*.txt` durante 14 días. Si la comprobación detecta el aviso de contraseña o un archivo ilegible, el trabajo falla antes de publicar el artefacto.
 
-## Running the checks locally
+## Reproducir en local
 
-From the root of a checkout where Git tracks all files, use JDK 25, Node 24, and Python 3.13.
+Desde la raíz de un checkout donde todos los archivos estén rastreados, con JDK 25, Node 24 y Python 3.13:
 
 ```powershell
 node scripts/ci/exigir-surefire.mjs -- .\mvnw.cmd -B verify -Dlogging.level.org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration=OFF
@@ -45,67 +45,67 @@ node scripts/ci/verificar-enlaces.mjs
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci/contratos.ps1
 ```
 
-New files remain outside the inventory until staged. To try the full suite without touching your working repository, clone the branch into a temporary directory, copy the new files there, and stage them in that copy with `git add`. No commit is necessary.
+Antes del commit, los archivos nuevos no forman parte del inventario. Para ensayar el conjunto completo sin tocar el repositorio de trabajo, clona la rama en una carpeta temporal, copia ahí las altas y añádelas con `git add` al índice de esa copia. No hace falta ningún commit.
 
-On Ubuntu, the virtual environment’s Python interpreter is `target/venv-ci/bin/python`. The link checker compares paths against the Git inventory, so case mismatches fail even on Windows.
+En Ubuntu el intérprete de Python del venv es `target/venv-ci/bin/python`. El verificador de enlaces compara las rutas con la lista de Git, así que una diferencia de mayúsculas falla también en Windows.
 
-## Troubleshooting
+## Diagnóstico
 
-| Symptom | What to check | What to avoid |
+| Síntoma | Qué mirar | Qué no hacer |
 |---|---|---|
-| `Informe ajeno a la invocación vigente` | Whether `target/surefire-reports` contains reports from a different Maven invocation | Do not launch Maven separately and reuse its reports |
-| A class is missing or reports `Skipped` | That class’s Surefire report | Do not add classes from another run or count `*IT` |
-| `Archivo vacío` in Node | Whether the file registers a case at load time. A `test()` inside an untaken `if` branch, a comment, or a reference without a call does not count | Do not count the filename as a case or insist that the function be called `test` |
-| Node omits a case or marks it `skip` or `todo` | The file’s `test:summary`. Executed cases equal passes plus failures | Do not track only part of the file or move it to the other platform |
-| Python returns a nonzero exit code or `skipped=` | Output from that exact `test_*.py` module, rather than a longer name containing it | Avoid directory discovery because it would include untracked files |
-| CI rejects a link that exists on disk | The path must be tracked and still present on disk with identical case | Do not resolve private files, ignored files, or private coordination material, or interpret a relative link from the repository root |
-| Duplicate headings | The algorithm checks the entire set of used IDs. `X`, `X-1`, `X` produce `x`, `x-1`, and `x-2` | Do not number only repeated occurrences of identical text |
-| `Contrato fallido` | The `orden fallida` or `error` line in its output | Do not append `exit 0` to mask an earlier failure |
-| `Declaracion invalida` | Whether `scripts/ci/contratos-declarados.json` is missing, untracked, invalid JSON, empty, or missing part of the P07 specification | Do not clear or edit the declaration just to pass the job |
-| `Contrato obligatorio de P07 no ejecutable` | Whether the file is missing in Git or on disk, is empty, omits the dependency load via `Join-Path $PSScriptRoot`, fails to override the entry point, executes dependency code at load time, or might spawn processes | Do not remove it from the declaration just to pass the job |
-| `Contrato sin recuento efectivo` or `bloqueada por la barrera` | Whether the contract exited successfully without printing `Todas las comprobaciones pasaron (N).` or tried to start an undeclared application or script | Do not replace the entry point with a live call |
-| `Arnes excluido` | The reported reason may be a service, another script’s path, a dynamic name, dynamic execution, or an indeterminate interpreter call | Do not disguise the command to evade analysis. Write the inner command as a literal string |
-| The summary job does not pass | Which result differs from `success` or which total was blank or zero | Do not rerun Actions without authorization |
+| `Informe ajeno a la invocación vigente` | Si `target/surefire-reports` trae informes que no generó esta orden Maven | No lanzar Maven por separado y reutilizar sus informes |
+| Una clase no aparece o trae `Skipped` | El informe Surefire de esa clase | No sumar clases de otra corrida ni contar `*IT` |
+| `Archivo vacío` en Node | Si el archivo registra algún caso al cargarse; un `test()` dentro de un `if` que no se cumple, un comentario o una referencia sin llamada no cuentan | No contar el nombre del archivo como caso ni exigir que la función se llame `test` |
+| Node omite un caso o lo deja en `skip` o `todo` | El `test:summary` de ese archivo: los casos ejecutados son los aprobados más los fallidos | No rastrear el archivo a medias ni moverlo a la otra plataforma |
+| Python devuelve código distinto de cero o `skipped=` | La salida de ese `test_*.py`, no la de un nombre que solo lo contiene | No descubrir el directorio: un archivo sin seguimiento entraría en la corrida |
+| Un enlace existe en el disco y la CI lo rechaza | Tiene que estar en Git y seguir existiendo en el disco, con la misma caja | No resolver archivos privados, ignorados, la coordinación privada ni saltar a la raíz desde un enlace relativo |
+| Dos títulos iguales | Se recorre el conjunto ya usado: `X`, `X-1`, `X` producen `x`, `x-1` y `x-2` | No numerar solo las repeticiones del mismo texto |
+| `Contrato fallido` | La línea `orden fallida` o `error` de su salida | No añadir `exit 0` al final para tapar un fallo anterior |
+| `Declaracion invalida` | El motivo: `scripts/ci/contratos-declarados.json` falta, no está en Git, no es JSON, está vacío o no contiene completo el canon de P07 | No vaciar ni editar la declaración para que el job pase |
+| `Contrato obligatorio de P07 no ejecutable` | El motivo: falta en Git o en el disco, está vacío, no carga su dependencia con `Join-Path $PSScriptRoot`, no redefine la puerta, la dependencia ejecuta código al cargarse o algo puede crear procesos | No quitarlo de la declaración para que el job pase |
+| `Contrato sin recuento efectivo` o `bloqueada por la barrera` | Si el contrato terminó en cero sin escribir `Todas las comprobaciones pasaron (N).`, o si intentó arrancar una aplicación o un script no declarado | No sustituir la puerta por una llamada real |
+| `Arnes excluido` | El motivo impreso: servicio, ruta a otro script, nombre dinámico, ejecución dinámica o invocación indeterminada a otro intérprete | No disfrazar la orden para que el análisis no la vea; escribir la orden interna como cadena fija |
+| El job Resumen no cierra | Qué resultado no es `success` o qué total llegó vacío o en cero | No relanzar Actions sin autorización |
 
-The initial rejection of the two `Memoria` sections on README lines 579 and 1154 was a false positive. GitHub assigns `#-memoria` to the first and `#-memoria-1` to the second. Both headings remain.
+El rechazo inicial de las dos secciones `Memoria` del README, líneas 579 y 1154, era un falso positivo: GitHub asigna `#-memoria` a la primera y `#-memoria-1` a la segunda. Los títulos se conservan.
 
-## Preparing a P07 contract
+## Preparar un contrato de P07
 
-A service-free contract is a tracked `*.Tests.ps1` or `*.pruebas.ps1` file whose name does not end in `.IT.ps1` and which is absent from the mandatory list. Before running it, `contratos.ps1` uses the PowerShell parser to inspect it without executing it. Every command must have a fixed name. The following are ineligible.
+Un contrato sin servicios es un `*.Tests.ps1` o `*.pruebas.ps1` rastreado que no termina en `.IT.ps1` y que no está declarado como contrato obligatorio. Antes de ejecutarlo, `contratos.ps1` lo analiza con el analizador de PowerShell, sin ejecutarlo. Solo se ejecuta si cada orden tiene un nombre fijo y ninguna es:
 
-- A service such as `docker`, `podman`, `kubectl`, `mongosh`, `mongod`, `psql`, or `ollama`, even inside an assignment, subexpression, expandable string, or block.
-- A path to another script or executable, or a name with a script extension.
-- Dynamic execution through `& $variable`, `Invoke-Expression`, `Start-Process`, `Invoke-Command`, jobs, or `System.Diagnostics.Process`.
-- An interpreter call that cannot be verified statically.
+- un servicio, como `docker`, `podman`, `kubectl`, `mongosh`, `mongod`, `psql` u `ollama`, también dentro de una asignación, una subexpresión, una cadena expandible o un bloque;
+- una ruta a otro script o ejecutable, o un nombre con extensión de script;
+- una ejecución dinámica: `& $variable`, `Invoke-Expression`, `Start-Process`, `Invoke-Command`, trabajos o `System.Diagnostics.Process`;
+- una invocación a otro intérprete que no se pueda verificar de forma estática.
 
-For `powershell`, `pwsh`, `cmd`, `bash`, `sh`, and `wsl`, each argument must be a literal string or, in PowerShell, a `{ … }` block. A variable, a string containing `$variable` or `$( … )`, splatting, a subexpression, or a parameter with a dynamic value makes the invocation indeterminate. In PowerShell, the command passed to `-Command` follows the same rules. The parser treats `-File`, `-EncodedCommand`, a missing command, and unknown parameters as indeterminate. For `cmd` it requires `/c` and a command without `%`, `!`, or `^`. For `bash`, `sh`, and `wsl`, the command must contain no `$`, backticks, or `\`. No word in these commands may be a service, path, script, or another interpreter. The selector always treats `wscript` and `cscript` as harnesses. It lists indeterminate files as harnesses and skips them.
+Para `powershell`, `pwsh`, `cmd`, `bash`, `sh` y `wsl`, cada argumento tiene que ser una cadena fija o, en PowerShell, un bloque `{ … }`. Una variable, una cadena con `$variable` o `$( … )`, un splat, una subexpresión o un parámetro con valor dinámico hacen la invocación indeterminada. En PowerShell, la orden de `-Command` se analiza con estas mismas reglas; `-File`, `-EncodedCommand`, la ausencia de orden y los parámetros no reconocidos son indeterminados. En `cmd` se exige `/c` y una orden sin `%`, `!` ni `^`; en `bash`, `sh` y `wsl`, sin `$`, comilla invertida ni `\`. Ninguna palabra de esas órdenes puede ser un servicio, una ruta, un script u otro intérprete. `wscript` y `cscript` siempre son arneses. Lo indeterminado se lista como arnés y no se ejecuta.
 
-Docker may appear in a comment or an inert string. If a file fails analysis, the selector lists it as a harness with the reason and skips execution. Empty files and syntax errors fail the check. `powershell -File scripts/ci/contratos.ps1 -Clasificar <archivo o carpeta>` displays the classification without executing any files.
+Docker puede aparecer en un comentario o en una cadena que no se ejecuta. Un archivo que no supera el análisis se lista como arnés con su motivo y no se ejecuta. Un archivo vacío o con error de sintaxis falla. `powershell -File scripts/ci/contratos.ps1 -Clasificar <archivo o carpeta>` muestra la clasificación sin ejecutar nada.
 
-Each contract runs in a separate Windows PowerShell process with `ErrorActionPreference` set to `Stop`. It fails if any native command returns a nonzero code, even if the next succeeds, if it writes an unhandled error even after lowering the preference to `Continue`, if it throws an exception, or if it exits with a nonzero `exit`. A native command that writes to stderr but exits with zero can pass. So can an error handled by `try`/`catch`.
+Cada contrato corre en un proceso de Windows PowerShell propio con `ErrorActionPreference` en `Stop`. El contrato falla si una orden nativa termina con código distinto de cero en cualquier punto, aunque la siguiente termine bien; si escribe un error no capturado, aunque baje la preferencia a `Continue`; si lanza una excepción; o si termina con `exit` distinto de cero. La salida de error de una orden nativa que termina en cero no es un fallo. Un error capturado con `try`/`catch` tampoco.
 
-### Declared mandatory contracts
+### Contratos obligatorios declarados
 
-The P07 contracts dot-source an operational script and replace its only Docker entry point with a test double. General analysis correctly rejects them because of dynamic names. For that reason, [`scripts/ci/contratos-declarados.json`](../scripts/ci/contratos-declarados.json) lists each contract with its dependency and entry point. The name or suffix alone grants no exemption. The PowerShell parser must establish all of the following without executing code.
+Los contratos de P07 cargan un script operativo por dot-source y sustituyen su única puerta hacia Docker por un doble. El análisis general los rechaza por nombre dinámico, y con razón. Por eso [`scripts/ci/contratos-declarados.json`](../scripts/ci/contratos-declarados.json) los nombra uno a uno, con su dependencia y su puerta. No es una excepción por nombre o sufijo: cada contrato declarado solo se ejecuta si el analizador de PowerShell prueba, sin ejecutar nada, que:
 
-- Git tracks both the contract and its dependency, both are present, and the contract contains code.
-- The contract loads the declared dependency exactly once using `. (Join-Path $PSScriptRoot '<ruta fija>')`, then overrides the entry point.
-- The contract makes no fixed-name calls to services, interpreters, or other scripts.
-- At load time the dependency only defines functions, assigns constants (its only commands are `Join-Path` and `Split-Path`), and guards its `main` with `if ($MyInvocation.InvocationName -ne '.')`. It has no mandatory parameters or `begin` or `process` blocks.
-- Neither file uses `Start-Process`, `Invoke-Expression`, `Invoke-Command`, jobs, `Add-Type`, or `System.Diagnostics.Process`.
+- el contrato y la dependencia están rastreados y presentes, y el contrato no está vacío;
+- el contrato carga una sola vez la dependencia declarada, con `. (Join-Path $PSScriptRoot '<ruta fija>')`, y después redefine la puerta;
+- el contrato no invoca servicios, intérpretes ni otros scripts por nombre fijo;
+- al cargarse, la dependencia solo define funciones, asigna constantes (sus únicas órdenes son `Join-Path` y `Split-Path`) y protege su `main` con `if ($MyInvocation.InvocationName -ne '.')`; no tiene parámetros obligatorios ni bloques `begin` o `process`;
+- ninguno de los dos usa `Start-Process`, `Invoke-Expression`, `Invoke-Command`, trabajos, `Add-Type` ni `System.Diagnostics.Process`.
 
-The process then enforces a strict boundary. It blocks every native application and any script other than the contract or its dependency with an error that fails the contract. The standard failure rules still apply. In addition, the contract must exit with zero and print a `Todas las comprobaciones pasaron (N).` line where N is positive. The selector prints N for each contract and the sum without comparing them to a fixed total.
+Después corre con una barrera estricta: en ese proceso, cualquier aplicación nativa y cualquier script que no sea el contrato o su dependencia se sustituye por un error que hace fallar el contrato. La política de fallos es la misma de los demás contratos y, además, el contrato tiene que terminar en cero con una línea `Todas las comprobaciones pasaron (N).` con N mayor que cero. El selector imprime N por contrato y la suma, sin compararlos con un total fijo.
 
-Git must track the declaration. It must contain valid JSON and match the P07 specification built into `contratos.ps1`, including exactly one `P07` package, both contracts with the exact dependencies and entry points, ten markers, and the function marker. No duplicate packages, duplicate contracts, or missing fields are allowed. A missing, untracked, invalid, empty, incomplete, renamed, or duplicate declaration fails selection with `Declaracion invalida: <motivo>`. Even then, the selector evaluates P07 contracts against the built-in specification. A broken declaration cannot disable the requirement or prevent eligible checks from running.
+La declaración tiene que estar rastreada en Git, ser JSON válido y contener el canon de P07 que `contratos.ps1` lleva fijado: el paquete `P07` una sola vez, sus dos contratos con su dependencia y su puerta exactas, sus diez marcas y la marca de función. Los paquetes y los contratos no se pueden repetir y ningún campo puede faltar. Una declaración ausente, sin seguimiento, inválida, con la lista vacía o incompleta, o con nombres repetidos o cambiados hace fallar la selección con `Declaracion invalida: <motivo>`. Aun así, los contratos de P07 se evalúan con el canon: una declaración rota nunca desactiva la obligación ni deja de ejecutar lo que se puede probar.
 
-P07 has ten file markers, corresponding to the paths it added. They are `data-models/mongodb-model/tests/rf33.test.cjs`, `docs/rf-33-borrado.md`, the two contracts, `scripts/tests/rf33-laboratorio.ps1`, `scripts/tests/rf33-laboratorio.js`, `scripts/tests/rf33-laboratorio.test.cjs`, and the three Java files for deletion exclusion (`ClienteEnEliminacionException`, `ExclusionBorradoCliente`, and their test). The selector also looks for `Invoke-DockerRf33` inside `scripts/eliminar-datos-cliente.ps1`, a function specific to P07. A single tracked marker makes both contracts mandatory. The job fails if either is missing. If no markers are present and the declaration is correct, the message reports a legitimate absence.
+Las marcas de P07 son sus diez rutas nuevas reales: `data-models/mongodb-model/tests/rf33.test.cjs`, `docs/rf-33-borrado.md`, los dos contratos, `scripts/tests/rf33-laboratorio.ps1`, `scripts/tests/rf33-laboratorio.js`, `scripts/tests/rf33-laboratorio.test.cjs` y las tres clases Java de exclusión de borrado (`ClienteEnEliminacionException`, `ExclusionBorradoCliente` y su prueba). También cuenta la función `Invoke-DockerRf33` dentro de `scripts/eliminar-datos-cliente.ps1`, que solo existe en la versión de P07. Basta una sola marca rastreada para que los dos contratos sean obligatorios: faltar uno o ambos hace fallar el job. Sin ninguna marca y con la declaración correcta, el mensaje es de ausencia legítima.
 
-To repeat selection, run the following command in a checkout that tracks P07 or in a test copy with the new files staged. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci/contratos.ps1`. The output lists declaration issues, each decision, the reason for each exclusion, and the count for each mandatory contract. Tests in `scripts/ci/contratos.test.mjs` exercise each marker separately and every broken declaration variant using harmless doubles at the actual P07 paths.
+Para repetir la selección, ejecuta en un checkout con P07 rastreado, o en una copia de ensayo con las altas en su índice, `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci/contratos.ps1`. La salida enumera los problemas de la declaración, cada decisión, el motivo de cada exclusión y el recuento de cada contrato obligatorio. Las pruebas de `scripts/ci/contratos.test.mjs` repiten cada marca por separado y cada variante de declaración rota con dobles inocuos en las rutas reales de P07.
 
-If there are no contracts or P07 markers and the declaration is correct, the absence message means P07 has not run. If all files present are harnesses and none are mandatory, the message says so. This also does not count as a P07 run.
+Si no hay ningún contrato ni marca de P07 y la declaración es correcta, el mensaje es de ausencia: no significa que P07 se haya ejecutado. Si todos los presentes son arneses y no hay obligatorios, el mensaje lo dice y tampoco cuenta como ejecución de P07.
 
-## Remote run
+## Corrida remota
 
-On December 16, 2026 (Mexico City time), an authorized push to `codex/validacion-c` triggered the workflow. The push trigger included this branch specifically for the trial. The delivered workflow retains standard `main` events, pull requests, and manual dispatch. Verification of the final revision will have a separate record.
+El 16 de diciembre de 2026 (CDMX) se ejecutó el flujo por un push autorizado a `codex/validacion-c`. Para ese ensayo se incluyó expresamente la rama en el disparador de push. Se conservan para la entrega los eventos ordinarios de `main`, las propuestas de cambio y el lanzamiento manual. La verificación de la revisión de salida tendrá su propio registro.
 
-[Run 49963038213](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) corresponds to commit `b5b01e749a7517a574f7767229fe81c640d0d164` on the validation branch. Java ran 1,177 tests across 98 classes. Node ran 149 cases in 11 files on Linux and 170 cases in 2 files on Windows. Python ran 11 loading tests and 107 migration tests. The checker examined 80 documents. Windows also verified two PowerShell contracts with 100 and 33 checks. The Maven integration profile runs separately in a local lab.
+La [ejecución 49963038213](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) corresponde al commit `b5b01e749a7517a574f7767229fe81c640d0d164` de la rama de validación. Java ejecutó 1 177 pruebas de 98 clases. Node ejecutó 149 casos de 11 archivos en Linux y 170 de 2 archivos en Windows. Python ejecutó 11 pruebas de carga y 107 de migración. El verificador revisó 80 documentos. Windows acreditó además los dos contratos de PowerShell con 100 y 33 comprobaciones. El perfil Maven de integración se verifica por separado en un laboratorio local.

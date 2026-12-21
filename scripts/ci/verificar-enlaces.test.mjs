@@ -139,20 +139,25 @@ test("el espacio entre ángulos, el LF final y el archivo borrado se distinguen"
   assert.equal(verificar(raiz).ok, false);
 });
 
-test("blob/main inexistente falla y un commit fijo comprueba la línea", () => {
+test("blob/main comprueba el checkout rastreado y un commit fijo conserva su revisión", () => {
   const historia = historiaPublica();
   const pom = execFileSync("git", ["show", `${historia.sha}:pom.xml`], { cwd: process.cwd(), encoding: "utf8" });
   const fuera = pom.replace(/\n$/, "").split("\n").length + 5;
   const raiz = repositorio({
     "docs/Nota.md": [
-      `[falta](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/No.md)`,
+      "[nueva](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/Nueva.en.md#overview)",
+      "[ancla](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/Nueva.en.md#missing)",
+      "[falta](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/No.md)",
       `[linea](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/${historia.sha}/pom.xml#L1)`,
       `[fuera](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/${historia.sha}/pom.xml#L${fuera})`,
       `[ancla](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/${historia.sha}/pom.xml#no-existe-esta-ancla)`,
       `[dir](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/${historia.sha}/src)`,
     ].join("\n"),
-  }, {}, historia);
+    "docs/Nueva.en.md": "# Overview\n",
+  }, { "docs/No.md": "# Sin seguimiento\n" }, historia);
   const texto = verificar(raiz).problemas.join("\n");
+  assert.doesNotMatch(texto, /#overview/);
+  assert.match(texto, /ancla ausente main:docs\/Nueva\.en\.md#missing/);
   assert.match(texto, /no está en main docs\/No\.md/);
   assert.match(texto, new RegExp(`líneas ${fuera}-${fuera}`));
   assert.match(texto, /no-existe-esta-ancla/);

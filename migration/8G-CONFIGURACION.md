@@ -1,39 +1,39 @@
-# RF-64 · 8G · Preparing the Spring Boot configuration
+# RF-64 · 8G · Preparación de la configuración de Spring Boot
 
-**English** · [Español (México)](8G-CONFIGURACION.es.md)
+**Español (México)** · [English (US)](8G-CONFIGURACION.en.md)
 
-At the 8H cutover, option B computed title and memory embeddings locally and let Atlas generate embeddings for FAQs and policies. Since [subphase B](SUBFASE-B-PLAN.md#activity-log) on December 15, 2026, Atlas also generates title and memory embeddings with `voyage-4`. The tables retain the checks that preceded the change. The [8H cutover](8H-VERIFICACION.md#cutover-results) is complete. You can use this check to repeat profile validation without starting the application or changing the cluster.
+En el corte de 8H, la opción B mantenía el cálculo local de vectores de títulos y memorias y Atlas generaba los de las FAQ y las políticas. Desde la [Subfase B](SUBFASE-B-PLAN.md#registro) del 15 de diciembre de 2026, Atlas genera también los de títulos y memorias con `voyage-4`. Las tablas de este documento conservan los controles previos a ese cambio. El [corte de 8H](8H-VERIFICACION.md#resultado-del-corte) se completó. Este control permite repetir la validación de perfiles. No activa la aplicación ni modifica el clúster.
 
-## Offline check
+## Comprobación sin conexión
 
-From the repository root, with the local Maven repository ready, run the following in PowerShell.
+Desde la raíz, con el repositorio local de Maven preparado, ejecutar en PowerShell
 
 ```powershell
 .\mvnw.cmd -o "-Dtest=PerfilesMongoTests,PreparacionTrasladoAtlasTests,ValidacionAtlasTests,WellmartPropertiesTests" test
 ```
 
-The [ten readiness tests](../src/test/java/cloud/bigfito/rag/config/PreparacionTrasladoAtlasTests.java) load the base and Atlas YAML files in test contexts without importing credential files or querying DNS. They check property binding, separation of application and registration URIs, exclusion of registration components from the regular profile, and rejection of an insecure URI or a missing registration URI with `seed`. Including the seven [profile selection cases](../src/test/java/cloud/bigfito/rag/config/PerfilesMongoTests.java), the combined result was **40/40**. Coverage includes empty or malformed hosts, misleading DNS suffixes, swapped accounts, an inherited registration URI, and overrides for TLS, database, and vector mode. The tests do not verify M10 accounts.
+Las [diez pruebas de preparación](../src/test/java/cloud/bigfito/rag/config/PreparacionTrasladoAtlasTests.java) cargan los YAML base y Atlas en contextos de prueba sin importar archivos de credenciales ni consultar DNS. Comprueban el enlace de las propiedades, la separación de las URI de aplicación y alta, la ausencia de los componentes de alta en el perfil normal y el rechazo de una URI insegura o de una URI de alta ausente con `seed`. Con los siete casos de [selección de perfil](../src/test/java/cloud/bigfito/rag/config/PerfilesMongoTests.java), el resultado conjunto fue **40/40**. Incluye casos de host vacío o mal formado, sufijos DNS engañosos, cuentas cruzadas, URI de alta heredada y sobrescrituras de TLS, base de datos y modo vectorial. El ejercicio no verifica las cuentas del M10.
 
-## Runtime profiles
+## Perfiles de ejecución
 
-The application defaults to `atlas`. For Community, select `local`. Profiles are mutually exclusive. Auxiliary profiles require a target, for example `local,dev` or `atlas,seed`. The [test configuration](../src/test/resources/config/application.properties) defaults to the lab and stays outside the JAR.
+La aplicación usa `atlas` por omisión. Para Community selecciona `local`. Los perfiles son excluyentes y los auxiliares requieren indicar un destino, por ejemplo `local,dev` o `atlas,seed`. La [configuración de pruebas](../src/test/resources/config/application.properties) conserva el laboratorio como destino por omisión y queda fuera del JAR.
 
-The [application.yml](../src/main/resources/application.yml) file imports the environment file from the working directory. Start at the project root, including in IntelliJ. Use the [Atlas variables](../docs/guia-tecnica.md#-starting-the-application) from the [configuration](../docs/guia-tecnica.md#-getting-started). Verify that the DNS name in `WELLMART_ATLAS_HOST` belongs to the intended M10. The Atlas URI combines the username, encoded password, and DNS name. The profile validates the target, TLS, database, and search mode. Community variables apply only to the local profile.
+El archivo [application.yml](../src/main/resources/application.yml) importa el archivo de entorno del directorio de trabajo. Inicia desde la raíz del proyecto también en IntelliJ. Usa las [variables de Atlas](../docs/guia-tecnica.md#-cómo-arrancar-la-aplicación) de la [configuración](../docs/guia-tecnica.md#-puesta-en-marcha). Verifica que el DNS de `WELLMART_ATLAS_HOST` corresponda al M10 previsto. La URI de Atlas se compone con el usuario, la contraseña codificada y ese DNS. El perfil valida el destino, TLS, la base y el modo de búsqueda. Las variables de Community quedan reservadas al perfil local.
 
-The [launcher](../scripts/iniciar-atlas.ps1) starts the JAR from the root. The optional `-HostAtlas` parameter checks the host against the environment file. If MONGODB_ATLAS_PASSWORD is empty and the URI still contains its placeholder, the launcher prompts for the password and passes it to Java in encoded form. When starting without the launcher, supply the encoded password in `MONGODB_ATLAS_PASSWORD` and check for unintended runtime overrides. Keep secrets out of command arguments.
+El [lanzador](../scripts/iniciar-atlas.ps1) inicia el JAR desde la raíz. El parámetro opcional `-HostAtlas` comprueba que el host coincida con el del archivo de entorno. Si MONGODB_ATLAS_PASSWORD está vacía y la URI aún contiene el marcador de esa variable, la solicita y la entrega codificada al proceso Java. Al iniciar sin lanzador, proporciona la contraseña codificada en `MONGODB_ATLAS_PASSWORD` y revisa que el entorno de ejecución no sobrescriba la configuración deseada. No pases secretos en argumentos.
 
-For a separate registration request, the `atlas,seed` process must receive both URIs with the expected accounts and the same `WELLMART_ATLAS_HOST`. Do not reuse that environment to start the regular service. Rejection messages identify the property to correct without exposing URIs or values.
+Si se solicita un alta por separado, el proceso `atlas,seed` debe recibir las dos URI con las cuentas previstas y el mismo `WELLMART_ATLAS_HOST`. No reutilizar ese entorno al iniciar el servicio normal. Los mensajes de rechazo identifican la propiedad que se debe corregir sin incluir las URI ni sus valores.
 
-## Checking the target before cutover
+## Comprobación del destino antes del corte
 
-The technical lead must compare these values with the effective deployment configuration, including external overrides. Record only the outcome of each check.
+El responsable técnico debe contrastar estos valores con la configuración efectiva de despliegue, incluidas las sobrescrituras externas. Registrar únicamente el resultado de cada control.
 
-| Check | Condition for proceeding |
+| Control | Criterio para continuar |
 |---|---|
-| Application | The expected profile is `atlas` without `seed`. The `MONGODB_ATLAS_URI` variable corresponds to `wellmart_app` on the agreed M10. The effective database is `wellmart`, the scheme is `mongodb+srv`, and TLS is enabled with certificate and hostname verification. |
-| Operator registration | Keep `MONGODB_ATLAS_ALTA_URI` out of the regular process. When registration is authorized, provide it only to the separate process with `atlas,seed`. It must use `wellmart_alta` on the same cluster and database. Restoring existing operators does not require registration. |
-| Permissions | Check users, effective roles, and M10 restrictions against [RF-09](MIGRATION-TO-ATLAS.md#34-security-least-privilege-roles-and-users-in-atlas-07-usuarios-y-rolesjs). Keep administrative and migration accounts outside the application. |
-| Knowledge | `wellmart.busqueda.modo-vector=atlas-auto-embed` and the indexes for `faq` and `policy` use `voyage-4` on `content`. |
-| Local services | PostgreSQL stays local with `wellmart_copilot`. At the 8H cutover, history and memory used `voyage-4-nano` with 1024 dimensions and a loopback URL. Since subphase B, the `atlas` profile uses `wellmart.memoria.modo-vector=atlas-auto-embed` and no longer calls that provider. |
+| Aplicación | El perfil previsto es `atlas` sin `seed`. La variable `MONGODB_ATLAS_URI` corresponde a `wellmart_app` en el M10 acordado. La base efectiva es `wellmart`, el esquema es `mongodb+srv` y TLS está activado con comprobación de certificado y nombre. |
+| Alta de operadores | Mantener `MONGODB_ATLAS_ALTA_URI` fuera del proceso normal. Si se autoriza un alta, suministrarla solo al proceso independiente con `atlas,seed`. Debe usar `wellmart_alta` en el mismo clúster y base. Restaurar operadores existentes no requiere ejecutar el alta. |
+| Permisos | Comparar usuarios, roles efectivos y restricción al M10 con [RF-09](MIGRATION-TO-ATLAS.md#34-seguridad-roles-de-privilegios-mínimos-y-usuarios-en-atlas-07-usuarios-y-rolesjs). Mantener fuera de la aplicación cualquier cuenta administrativa o de migración. |
+| Conocimiento | `wellmart.busqueda.modo-vector=atlas-auto-embed` y los índices de `faq` y `policy` usan `voyage-4` sobre `content`. |
+| Servicios locales | PostgreSQL permanece local con `wellmart_copilot`. En el corte de 8H, el proveedor de historial y memoria era `voyage-4-nano` con 1024 dimensiones y URL de bucle local. Desde la Subfase B, el perfil `atlas` usa `wellmart.memoria.modo-vector=atlas-auto-embed` y no llama a ese proveedor. |
 
-[ValidacionAtlas](../src/main/java/cloud/bigfito/rag/config/ValidacionAtlas.java) checks the declared target and accounts against the expected configuration. Obtain the DNS name from an independently confirmed source. Startup checks cover neither Atlas role assignments nor index availability. Verify both on the M10 before switching. Stop on any discrepancy and keep URIs, passwords, and connection logs private.
+[ValidacionAtlas](../src/main/java/cloud/bigfito/rag/config/ValidacionAtlas.java) coteja el destino y las cuentas declaradas con la configuración esperada. El nombre DNS debe proceder de una fuente confirmada de forma independiente. Los controles de arranque no comprueban las asignaciones de roles en Atlas ni la disponibilidad de los índices. Verificarlo en el M10 antes del cambio y detenerse ante discrepancias sin publicar URI, contraseñas ni registros de conexión.

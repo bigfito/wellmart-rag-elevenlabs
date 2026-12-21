@@ -1,42 +1,42 @@
-# 7A technical closeout
+# Cierre técnico de 7A
 
-**English** · [Español (México)](INDICE.es.md)
+**Español (México)** · [English (US)](INDICE.en.md)
 
-**37 of 37 applicable cases passed across the runs.** On December 14, 2026, the project owner removed C08 from scope. The table combines the [initial run](informe-7A-b5e9204-01.md) and the [targeted retest](informe-7A.1-real-01.md). The original reports retain the evidence for each version.
+**37 de 37 casos aplicables con resultado favorable acumulado.** El 14 de diciembre de 2026 se retiró C08 del alcance por decisión del responsable del proyecto. La tabla combina el [ensayo inicial](informe-7A-b5e9204-01.md) con la [repetición dirigida](informe-7A.1-real-01.md). Los informes originales conservan la evidencia de cada versión.
 
-| Block | Passed | Failed | Blocked |
+| Bloque | Pasan | Fallan | Bloqueados |
 |---|---:|---:|---:|
-| Setup | 4 | 0 | 0 |
-| General conversation | 10 | 0 | 0 |
-| Customer, orders, and customer memory | 10 | 0 | 0 |
-| UI and catalogs | 7 | 0 | 0 |
-| Exclusive checks and closeout | 6 | 0 | 0 |
+| Preparación | 4 | 0 | 0 |
+| Conversación general | 10 | 0 | 0 |
+| Cliente, pedidos y memoria | 10 | 0 | 0 |
+| Interfaz y catálogos | 7 | 0 | 0 |
+| Comprobaciones exclusivas y cierre | 6 | 0 | 0 |
 | **Total** | **37** | **0** | **0** |
 
-## 7A.1 verification · December 14, 2026
+## Verificación de 7A.1 · 14 de diciembre de 2026
 
-The same conversation, customer, and UI subagents fixed [INC-004, INC-005, and INC-006](../../../incidencias.md), respectively. The coordinator reviewed the code and confirmed that the eleven modified source and test files matched the tested copy.
+Los mismos subagentes de conversación, clientes e interfaz corrigieron [INC-004, INC-005 e INC-006](../../../incidencias.md), respectivamente. El equipo de coordinación revisó el código y comprobó que los once archivos de código y pruebas cambiados coincidieran con la copia ensayada.
 
-| Check | Result |
+| Control | Resultado |
 |---|---|
-| Surefire | 1,020 of 1,020 |
-| Failsafe | 131 of 131 across 17 classes. Same operator registration exclusion as in 7A |
-| Node | 42 of 42 |
-| Chromium with MVC templates and simulated transport | 14 of 14 at 320 and 1440 px. Reproduced the original defect and verified rejection of a tampered response |
-| Chromium connected to Spring Boot with a simulated model | Sign-in, customer identification, escalation, capabilities, induced vector service failure, text fallback, hybrid retrieval, and reload without duplicates |
+| Surefire | 1 020 de 1 020 |
+| Failsafe | 131 de 131 en 17 clases. Misma exclusión de alta de operadores que en 7A |
+| Node | 42 de 42 |
+| Chromium con plantillas MVC y transporte simulado | 14 de 14 a 320 y 1440 px. Se reprodujo el defecto anterior y se comprobó el rechazo de una respuesta alterada |
+| Chromium conectado a Spring Boot con modelo simulado | Inicio de sesión, identificación, escalamiento, capacidades, fallo inducido de vectores, alternativa por texto, recuperación híbrida y recarga sin duplicados |
 
-The first Java run revealed two tests that depended on fixed event numbers and a session that skipped customer revalidation. The test doubles now generate controlled events, and the test requires rejection when the customer is missing. We restored the missing question document to the working copy. Setup failed on the first integration run because the four demo accounts were missing. We created synthetic accounts and reran the entire block.
+La primera ejecución de Java reveló dos pruebas dependientes de números de evento fijos y una sesión sin revalidación de cliente. Los dobles ahora generan eventos controlados y la prueba exige rechazo del cliente ausente. Se repuso el documento de preguntas que faltaba en la copia. La preparación del primer intento de integración falló porque faltaban las cuatro cuentas de demostración. Se crearon cuentas sintéticas y se repitió el bloque completo.
 
-We used separate test databases and the local embedding service for normal queries. We induced the failure in the test application. We removed temporary resources and left the regular process running on 8081. We made **zero additional calls to Claude**.
+Se usaron bases de prueba independientes y el servicio local de embeddings para las consultas normales. El fallo se indujo en la aplicación de prueba. Se retiraron los recursos temporales y se mantuvo el proceso habitual de 8081. Se hicieron **cero llamadas adicionales a Claude**.
 
-## Targeted retest with the live model
+## Repetición dirigida con modelo real
 
-The subsequent run `7A.1-real-01` used the 10 additional authorized requests. A05, B07, and S04 passed. No cases remain blocked within the current scope.
+En la corrida posterior `7A.1-real-01` se usaron las 10 solicitudes adicionales autorizadas. A05, B07 y S04 pasaron. No quedan casos bloqueados dentro del alcance vigente.
 
-## Coordinator’s assessment · December 14, 2026
+## Dictamen de coordinación · 14 de diciembre de 2026
 
-**7A is closed and 7B begins.** The baseline version is `cb0fb48`. The hashes of the eleven modified source and test files match those from the targeted retest. The RF-47 environment check, all 1,020 Java tests, and all 42 Node tests passed on a clean checkout of that version. The results for the 131 integration tests on the same code and the live verification of the three corrected workflows still stand.
+**Se cierra 7A y se inicia 7B.** La versión de referencia es `cb0fb48`. Las huellas de los once archivos modificados de código y pruebas coinciden con las de la repetición dirigida. En una copia limpia de esa versión pasaron el verificador de entorno RF-47, las 1 020 pruebas de Java y las 42 de Node. Se conserva el resultado de las 131 pruebas de integración sobre el mismo código y la comprobación real de los tres recorridos corregidos.
 
-The 37 results are cumulative. We did not rerun the entire matrix in a single attempt. This closeout covers the local application. RF-64 remains outside active work. The formal RF-41 evaluation and the RF-42 test are recorded separately in 7B.
+Los 37 resultados son acumulados. No se repitió la matriz completa en una sola corrida. El cierre cubre la aplicación local y mantiene RF-64 fuera del trabajo activo. La evaluación formal RF-41 y el ensayo RF-42 se registran por separado en 7B.
 
-[Instructions and log](../README.md) · [Test matrix](../CASOS.md) · [Template](_PLANTILLA.md)
+[Instrucciones y registro](../README.md) · [Matriz de casos](../CASOS.md) · [Plantilla](_PLANTILLA.md)

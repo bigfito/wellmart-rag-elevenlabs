@@ -1,4 +1,4 @@
-[English](FAQ-and-Glossary.md) · **Español (México)**
+**Español (México)** · [English (US)](FAQ-and-Glossary.md)
 
 # Preguntas frecuentes y glosario
 
@@ -18,7 +18,7 @@ Las mismas 87 preguntas están disponibles en español e inglés. Las 55 políti
 
 **¿Qué tiene costo?**
 
-Las maquetas, el acceso local, los catálogos, los pedidos y la búsqueda local funcionan sin llamadas de pago a la IA. El alojamiento en Atlas, el uso de Claude en vivo y la voz ElevenLabs en vivo pueden generar cargos. El M9 sin conexión usa simuladores locales y 0 créditos. La [guía de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.es.md) explica cómo aislar al proveedor en modo `--sin-llm`.
+Las maquetas, el acceso local, los catálogos, los pedidos y la búsqueda local funcionan sin llamadas de pago a la IA. El alojamiento en Atlas, el uso de Claude en vivo y la voz ElevenLabs en vivo pueden generar cargos. El M9 sin conexión usa simuladores locales y 0 créditos. La [guía de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) explica cómo aislar al proveedor en modo `--sin-llm`.
 
 **¿Qué significa 30/30?**
 
@@ -26,7 +26,7 @@ Es el resultado histórico de `RF-41` en `v1.3.0`, incluidos 9/9 casos críticos
 
 **¿Por qué dos bases de datos?**
 
-PostgreSQL expone los registros comerciales mediante vistas de solo lectura. MongoDB guarda fuentes consultables, cuentas de operadores, historial y memorias aprobadas. El host de Atlas sigue siendo `cluster-gcp-mx.dehxap.mongodb.net`. Consulta la [guía técnica](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.es.md).
+PostgreSQL expone los registros comerciales mediante vistas de solo lectura. MongoDB guarda fuentes consultables, cuentas de operadores, historial y memorias aprobadas. El host de Atlas sigue siendo `cluster-gcp-mx.dehxap.mongodb.net`. Consulta la [guía técnica](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md).
 
 **¿La voz omite la comprobación de citas?**
 
@@ -53,4 +53,4 @@ No. El Custom LLM transmite las mismas frases verificadas del copiloto. `RF-08` 
 | sessionToken | Valor opaco de la sesión de voz. La consulta de pedidos lo usa en lugar de un identificador libre de cliente enviado por el modelo. |
 | Keyterms | Palabras públicas del catálogo enviadas a Scribe. No llevan PII. |
 
-← [Volver al inicio](Inicio.md)
+← [Volver al inicio](Home.md)

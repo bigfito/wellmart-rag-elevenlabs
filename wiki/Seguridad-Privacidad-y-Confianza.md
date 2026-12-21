@@ -1,4 +1,4 @@
-[English](Safety-Privacy-and-Trust.md) · **Español (México)**
+**Español (México)** · [English (US)](Safety-Privacy-and-Trust.md)
 
 # Seguridad, privacidad y confianza
 
@@ -36,6 +36,6 @@ Las cuentas de operadores están en `usuario`. Las contraseñas se almacenan com
 
 [DiagnosticoEsperasAtlas](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/src/main/java/cloud/bigfito/rag/config/DiagnosticoEsperasAtlas.java) (`57d546e`) distingue los tiempos de espera agotados de los fallos de conexión. Limita durante un minuto los avisos repetidos de conexión del monitor por nodo. Un latido correcto restablece solo el aviso de ese nodo. El diagnóstico omite nombres de servidores y contenido de documentos. El host de Atlas sigue siendo `cluster-gcp-mx.dehxap.mongodb.net`.
 
-[Guía técnica](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.es.md) · [Pruebas bilingües de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.es.md)
+[Guía técnica](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md) · [Pruebas bilingües de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md)
 
 [Siguiente · Resultados y evidencia →](Resultados-y-Evidencia.md)

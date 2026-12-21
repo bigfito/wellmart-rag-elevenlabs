@@ -1,20 +1,12 @@
-# 7A assignments to paste into new chats
+# Encargos de 7A para copiar en chats nuevos
 
-**English** · [Español (México)](PROMPTS.es.md)
+**Español (México)** · [English (US)](PROMPTS.en.md)
 
-The coordinator runs P01–P04 and provides the ID, URL, browser profile, and model usage limits before distributing assignments. Replace the fields in brackets. Each assignment covers a full block. If fewer than three testers are available, reassign the same blocks in the order specified in PLAN.md, line 40. Run at most three assignments concurrently.
+Antes de repartir los encargos, el equipo de coordinación ejecuta P01–P04 y proporciona el ID, la URL, el perfil del navegador y los límites de uso del modelo. Sustituye los campos entre corchetes. Cada encargo corresponde a un bloque completo. Si hay menos de tres ejecutores, reasigna los mismos bloques en el orden de PLAN.md, línea 40. No abras más de tres ejecuciones simultáneas.
 
-Use the java-developer skill for each block. Start a new chat, keep token use low, and respond promptly. Use the following root and supply the run ID, assigned URL, browser profile, and usage limit. The original Spanish prompts preserve the exact parameters and paths. Line references apply to the pre-translation files at d77cf20.
+Los números de línea de los encargos corresponden a los archivos anteriores a la traducción, en d77cf20.
 
-`[REPO_ROOT]`
-
-## A · General conversation and sources
-
-1. Read AGENTS.md, PLAN.md lines 50–58 and 81–102, and CASOS.md lines 14–29 in docs/pruebas-7a. Run only A01–A10 in order, without an identified customer, using the authorized live model. Leave services and code unchanged.
-2. Check all three issues, exact citations on each turn, and RF-66 scrolling. Keep A01–A05 in the same conversation. Record blockers accurately.
-3. Write only under target/pruebas-7a/[ID]/A/ as specified in README.md lines 13–26 in the same directory as the test plan. Report totals, the first failure, and sanitized evidence. Do not change Git or disclose secrets.
-
-**Original prompt (Spanish)**
+## A · Conversación general y fuentes
 
 ```markdown
 Usa la skill java-developer. Prioriza ahorrar tokens, responde pronto y trabaja en un chat nuevo.
@@ -24,13 +16,7 @@ Raíz [RAÍZ_DEL_REPOSITORIO]. Corrida [ID], [URL], perfil [A], límite de uso [
 3. Escribe solo en target/pruebas-7a/[ID]/A/ según docs/pruebas-7a/README.md líneas 13–26. Entrega totales, primer fallo y evidencias saneadas. Sin Git mutante ni secretos.
 ```
 
-## B · Customer identification, orders, and customer memory
-
-1. Read AGENTS.md, PLAN.md lines 50–58 and 81–102, and CASOS.md lines 31–46 in docs/pruebas-7a. Run only B01–B10 in order with Ana Solís in the authorized copy, using the live model and the reserved alternate customer.
-2. Compare WM-0016 against the order details and policy. Verify isolation, dismissal, and one-time approval. If initial memory affects the trial, mark the affected cases blocked without deleting data. Report any exposure immediately.
-3. Write only under target/pruebas-7a/[ID]/B/ as specified in README.md lines 13–26. Report totals, the first failure, and sanitized evidence. Leave code, Git, services, and credentials unchanged.
-
-**Original prompt (Spanish)**
+## B · Identificación, pedidos y memoria
 
 ```markdown
 Usa la skill java-developer. Prioriza ahorrar tokens, responde pronto y trabaja en un chat nuevo.
@@ -40,13 +26,7 @@ Raíz [RAÍZ_DEL_REPOSITORIO]. Corrida [ID], [URL], perfil [B], cliente alternat
 3. Escribe solo en target/pruebas-7a/[ID]/B/ según docs/pruebas-7a/README.md líneas 13–26. Entrega totales, primer fallo y evidencia saneada. Sin alterar código, Git, servicios o credenciales.
 ```
 
-## C · Catalogs and mobile devices
-
-1. Read AGENTS.md, PLAN.md lines 50–58 and 81–102, and CASOS.md lines 48–60 in docs/pruebas-7a. Run only C01–C07. Use the actual catalogs, Bruno, and the records reserved for boundary tests.
-2. Check all three modes, section anchors, 100-character names, and operation without JavaScript. Mark anything you cannot verify as blocked.
-3. Write only under target/pruebas-7a/[ID]/C/ as specified in README.md lines 13–26. Report totals, the first failure, and sanitized evidence. Leave code, Git, services, and credentials unchanged.
-
-**Original prompt (Spanish)**
+## C · Catálogos y dispositivos móviles
 
 ```markdown
 Usa la skill java-developer. Prioriza ahorrar tokens, responde pronto y trabaja en un chat nuevo.
@@ -56,13 +36,7 @@ Raíz [RAÍZ_DEL_REPOSITORIO]. Corrida [ID], [URL], perfil [C], límite [LÍMITE
 3. Escribe solo en target/pruebas-7a/[ID]/C/ según docs/pruebas-7a/README.md líneas 13–26. Entrega totales, primer fallo y evidencia saneada. Sin alterar código, Git, servicios o credenciales.
 ```
 
-## S · Optional assignment if the coordinator reuses a subagent
-
-1. Read AGENTS.md, PLAN.md lines 50–58 and 81–102, and CASOS.md lines 62–73 in docs/pruebas-7a. Use the isolated URL and assigned profiles. Run S01–S06 only after A, B, and C release their resources.
-2. Coordinate the outage and recovery with the owner of the dedicated copy. The owner operates the service. If isolation or restricted access is missing, do not improvise credentials or modify the shared database. Keep sanitized evidence.
-3. Update only target/pruebas-7a/[ID]/S/ as specified in README.md lines 13–26. Report totals, the first failure, outstanding items, and the final state of the copy. Leave Git and code unchanged.
-
-**Original prompt (Spanish)**
+## S · Encargo opcional si el equipo de coordinación reutiliza un subagente
 
 ```markdown
 Usa la skill java-developer. Prioriza ahorrar tokens, responde pronto y trabaja en un chat nuevo.

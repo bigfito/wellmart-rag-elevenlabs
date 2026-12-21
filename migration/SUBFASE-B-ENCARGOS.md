@@ -1,28 +1,18 @@
-# RF-64 · Subphase B · Subagent assignments
+# RF-64 · Subfase B · Encargos para los subagentes
 
-**English** · [Español (México)](SUBFASE-B-ENCARGOS.es.md)
+**Español (México)** · [English (US)](SUBFASE-B-ENCARGOS.en.md)
 
-Assignments from the [Subphase B plan](SUBFASE-B-PLAN.md). Line numbers refer to `365f5de`. An Opus 5.5 subagent handles each assignment with effort set to `high`, using its own worktree and a `subfase-b/eN-...` branch based on `atlas-embeddings`. The lead reviews each submission and merges it into `atlas-embeddings`. The team leaves `main` untouched until the B8 merge. At most two subagents write code at a time.
+Encargos del [plan de la Subfase B](SUBFASE-B-PLAN.md). Los números de línea corresponden a `365f5de`. Un subagente de Opus 5.5 ejecuta cada encargo con un nivel de esfuerzo `high`, en su propio árbol de trabajo y en una rama `subfase-b/eN-...` que se crea a partir de `atlas-embeddings`. El líder revisa cada entrega y la integra en `atlas-embeddings`. `main` no se toca hasta la fusión de B8. Como máximo, dos subagentes escriben código al mismo tiempo.
 
-| Assignment | Phase | Assigned to | Start condition |
+| Encargo | Fase | Ejecuta | Empieza cuando |
 |---|---|---|---|
-| E1 · Memory script | B1 | Opus 5.5 subagent · high | B0 approved |
-| E4 · Measurement tool | B1 | Opus 5.5 subagent · high | B0 approved, in parallel with E1 |
-| E2 · Repositories | B3 | Opus 5.5 subagent · high | B2 criteria met |
-| E3 · Services and configuration | B4 | Opus 5.5 subagent · high | E2 merged and B2 thresholds set |
-| E5 · Documentation | B7 | Opus 5.5 subagent · high | B6 verified |
+| E1 · Script de memoria | B1 | Subagente Opus 5.5 · high | B0 aprobada |
+| E4 · Herramienta de medición | B1 | Subagente Opus 5.5 · high | B0 aprobada, en paralelo con E1 |
+| E2 · Repositorios | B3 | Subagente Opus 5.5 · high | B2 cumple sus criterios |
+| E3 · Servicios y configuración | B4 | Subagente Opus 5.5 · high | E2 integrado y umbrales de B2 fijados |
+| E5 · Documentación | B7 | Subagente Opus 5.5 · high | B6 verificada |
 
-The original Spanish prompts below preserve the exact commands, file names, and source lines. Each assignment calls for a concise, prompt response and a one-line update at the start of each step. Avoid Git writes and private configuration. For E1 through E4, stop and ask after two failures and report in six lines.
-
-## E1 · Memory script in Atlas mode
-
-**English assignment** · Use the line references and paths in the original prompt below. Read the Subphase B plan (17–19 and 23–24) and migration plan (207–228).
-
-1. In the memory script, add `WELLMART_VECTOR_MODE` (local or atlas_autoembed) and `WELLMART_AUTOEMBED_MODEL` (voyage-4 only). Apply the guards from script 01. Allow only wellmart or wellmart_prueba and require the provisioning identity on wellmart. In atlas_autoembed mode make title_embedding and memory_embedding optional, still accepting 1024 dimensions. Keep additionalProperties false. Create session_autoembed_index on metadata.title and memory_autoembed_index on content using autoEmbed text and the existing filters. Leave session_vector_index and memory_vector_index untouched. Wait for the indexes selected by mode. Preserve local behavior.
-2. Build the memory tests with the in-memory catalog from the knowledge tests. Without network access, verify local compatibility, optional vectors only on Atlas, unchanged customer_id, kind, and expires_at filters, idempotence, rejection of invalid modes, models, or databases before collection access, rejection of three-dimensional vectors on Atlas, preservation of existing local vector indexes, and rejection of wellmart_pruebas on wellmart.
-3. Run the two Node suites listed below. Leave 05, 06, and Java unchanged. Do not use Docker or Atlas. The lead checks Atlas.
-
-**Original prompt (Spanish)**
+## E1 · Script de memoria en modo Atlas
 
 ```markdown
 RF-64 · Subfase B · Script de memoria. Prioriza ahorrar tokens y responde rápido con cualquier esfuerzo. Un aviso de una línea al empezar cada punto. Si algo falla dos veces, detente y pregunta.
@@ -35,17 +25,7 @@ Lee migration/SUBFASE-B-PLAN.md:17-19,23-24 y migration/MIGRATION-TO-ATLAS.md:20
 Sin Git de escritura, configuración privada, Docker ni Atlas. Reporte de seis líneas. El líder verifica en Atlas.
 ```
 
-## E4 · Measurement tool
-
-**English assignment** · Read the Subphase B plan (17–24 and 53–61).
-
-1. Build the measurement tool with pymongo and argparse following traslado.py. Read the URI from stdin and never print it. Reject any database except wellmart_prueba, direct connections, and hosts outside .mongodb.net. Reuse the host check from sincronizacion_atlas.py. Insert valid script 04 documents for two synthetic customers using IDs beginning with subb-. Use the title and memory fixtures listed below, resolving fraseDeOpcion in ClaveMemoria.java.
-2. Measure seconds from insertion to visibility in `$vectorSearch` with query.text on session_autoembed_index and memory_autoembed_index. Run paraphrases, unrelated queries, retail-adjacent queries, and related queries with customer and validity filters and numCandidates 100. Record whether Atlas accepts exact: true. Under target/, export case, group, score, and rank to CSV without the URI. Summarize p50 and p95 lag, group minima and maxima, and suggested collection thresholds. Even on failure, clean up only the subb- records.
-3. Add pymongo doubles following the preparation tests. Cover forbidden database or host, URI exclusion from CSV and logs, cleanup in finally, timeout reporting for invisible documents, graceful rejection of exact: true, and threshold suggestions for overlapping groups.
-
-Avoid Docker and live connections. Run the Python suite listed below. The lead takes the Atlas measurements.
-
-**Original prompt (Spanish)**
+## E4 · Herramienta de medición
 
 ```markdown
 RF-64 · Subfase B · Medición en Atlas. Prioriza ahorrar tokens y responde rápido con cualquier esfuerzo. Un aviso de una línea al empezar cada punto. Si algo falla dos veces, detente y pregunta.
@@ -58,17 +38,7 @@ Lee migration/SUBFASE-B-PLAN.md:17-24,53-61. M = migration.
 Sin Git de escritura, configuración privada, Docker ni conexión real. Al final ejecuta python -B -m unittest discover -s migration/tests. Reporte de seis líneas. El líder ejecuta la medición en Atlas.
 ```
 
-## E2 · Repositories
-
-**English assignment** · Read the Subphase B plan (17–20 and 23). Limit changes to repositories and tests.
-
-1. Add buscarSemanticaTexto and buscarHibridaTexto with the signatures below. Use `$vectorSearch` on session_autoembed_index, metadata.title, query.text, and numCandidates = max(100, limite). Omit queryVector and exact. Retain the filter and final stages. Leave existing methods unchanged.
-2. Add buscarRelevantesTexto on memory_autoembed_index using content, query.text, the same candidate rule, and the existing downstream `$match`. In guardar, omit memory_embedding for an empty memoria.vector() and remove the field with `$unset` when replacing a fact. Move provider error detection from MongoConocimientoBusquedaRepository into a shared repository class. All three new methods must throw ExcepcionEmbeddings with SERVICIO_NO_DISPONIBLE for provider failures.
-3. Test history and memory pipelines. Keep query.text and queryVector mutually exclusive. Check customer and validity filters during and after search, absence of exact and projected vectors, existing methods’ original vector indexes, limits above 100, replacement of a previously embedded fact, and provider failures versus unrelated MongoDB errors. Keep BusquedaAtlasTests passing.
-
-Run focused tests, then the Maven command below once. Leave Docker, Atlas, and integration testing to the lead.
-
-**Original prompt (Spanish)**
+## E2 · Repositorios
 
 ```markdown
 RF-64 · Subfase B · Repositorios. Prioriza ahorrar tokens y responde rápido con cualquier esfuerzo. Un aviso de una línea al empezar cada punto. Si algo falla dos veces, detente y pregunta.
@@ -81,17 +51,7 @@ Lee migration/SUBFASE-B-PLAN.md:17-20,23. J = src/main/java/cloud/bigfito/rag y 
 Solo repositorios y pruebas. Ejecuta las pruebas dirigidas y, al final, una vez .\mvnw.cmd test. Sin Git de escritura, configuración privada, Docker, Atlas ni integración. Reporte de seis líneas. El líder verifica la integración.
 ```
 
-## E3 · Services and configuration
-
-**English assignment** · Read the Subphase B plan (17–21). Limit changes to services, configuration, and tests. Use E2’s *Texto methods.
-
-1. Add modoVector to MemoriaProperties using the BusquedaProperties enum and `@DefaultValue("local")`. Require the local mode in ValidacionLocal and accept both values in ValidacionAtlas. Add commented-out mode and B2 thresholds to application-atlas.yml (history 0.72, customer memory 0.68). The lead enables them in B8.
-2. In atlas-auto-embed mode, use NFC-normalized queries and the *Texto methods without calling EmbeddingsService. Save titles with ponerTitulo(id, titulo, null) and approved memories with an empty vector. Preserve AVISO_VECTORES in history and RecuperacionMemorias.conError() during the turn on ExcepcionEmbeddings. Keep local behavior unchanged.
-3. Update the four suites listed below. Check zero calls to EmbeddingsService on Atlas even during an outage, provider failure, combining characters normalized to NFC, unchanged local behavior, local profile rejection of Atlas mode, and approval on Atlas without VECTOR_NO_DISPONIBLE.
-
-Run focused tests and the Maven command below once. Leave Docker, Atlas, and integration testing to the lead.
-
-**Original prompt (Spanish)**
+## E3 · Servicios y configuración
 
 ```markdown
 RF-64 · Subfase B · Servicios. Prioriza ahorrar tokens y responde rápido con cualquier esfuerzo. Un aviso de una línea al empezar cada punto. Si algo falla dos veces, detente y pregunta.
@@ -104,17 +64,7 @@ Lee migration/SUBFASE-B-PLAN.md:17-21. J = src/main/java/cloud/bigfito/rag y T =
 Solo servicios, configuración y pruebas. Ejecuta las pruebas dirigidas y, al final, una vez .\mvnw.cmd test. Sin Git de escritura, configuración privada, Docker, Atlas ni integración. Reporte de seis líneas. El líder verifica la integración.
 ```
 
-## E5 · Documentation
-
-**English assignment** · Read the complete Subphase B plan and the lead’s B6 log at the end.
-
-1. Update only the paragraphs on Atlas title and memory vectors in the README, MongoDB memory model, RF-64 guide, and operations record at the references below. Leave local behavior descriptions intact.
-2. In the architecture JSON, change only Atlas history and memory labels. Add one line to RF-64 in the traceability matrix documenting Subphase B and its evidence.
-3. Verify links and require a source in the B6 log for every changed figure.
-
-Limit changes to documentation. Run no services. Report in four lines. The lead regenerates the diagram images.
-
-**Original prompt (Spanish)**
+## E5 · Documentación
 
 ```markdown
 RF-64 · Subfase B · Documentación. Prioriza ahorrar tokens y responde rápido con cualquier esfuerzo. Un aviso de una línea al empezar cada punto.

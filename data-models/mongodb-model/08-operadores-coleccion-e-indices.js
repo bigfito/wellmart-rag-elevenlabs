@@ -46,7 +46,7 @@ const validadorUsuario = {
 
 const coleccionesOperadores = baseOperadores.getCollectionNames();
 if (coleccionesOperadores.includes("USUARIO")) {
-  throw new Error("Existe la colección anterior USUARIO. Migra los operadores antes de aprovisionar usuario. Consulta MODELO-OPERADORES-MONGODB.es.md.");
+  throw new Error("Existe la colección anterior USUARIO. Migra los operadores antes de aprovisionar usuario. Consulta MODELO-OPERADORES-MONGODB.md.");
 }
 if (coleccionesOperadores.includes("usuario")) {
   baseOperadores.runCommand({ collMod: "usuario", validator: validadorUsuario, validationLevel: "strict", validationAction: "error" });

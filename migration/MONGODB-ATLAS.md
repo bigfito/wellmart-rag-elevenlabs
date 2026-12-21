@@ -1,104 +1,104 @@
-# MongoDB Atlas for Multimodal Semantic and Vector Search
+# MongoDB Atlas para búsqueda semántica y vectorial multimodal
 
-**English** · [Español (México)](MONGODB-ATLAS.es.md)
+**Español (México)** · [English (US)](MONGODB-ATLAS.en.md)
 
-## Executive Summary
+## Resumen ejecutivo
 
-MongoDB Atlas can serve as a vector database through **MongoDB Vector Search**. You can store application documents and their embeddings in the same document model, create vector indexes, retrieve semantic neighbors, and combine vector search with full-text search and metadata filters.
+MongoDB Atlas puede funcionar como base de datos vectorial mediante **MongoDB Vector Search**. Permite almacenar los documentos de la aplicación y sus embeddings en el mismo modelo documental, crear índices vectoriales, recuperar vecinos semánticos y combinar la búsqueda vectorial con búsqueda de texto completo y filtros sobre metadatos.
 
-Atlas also offers **Automated Embedding**. When you index text fields with `autoEmbed`, a Voyage AI model generates embeddings at index time and embeds query text at search time. The documentation reviewed here describes this feature for the `text` modality with Voyage AI models. For images, audio, or video, do not assume that `autoEmbed` processes these inputs directly. The general approach is to generate multimodal embeddings with a compatible model and store the vectors in Atlas using a `vector` index.
+Atlas también ofrece **Automated Embedding**: al indexar campos de texto con `autoEmbed`, un modelo Voyage AI genera embeddings durante la indexación y genera el embedding del texto de la consulta durante la búsqueda. La documentación consultada muestra esta capacidad con modalidad `text` y modelos Voyage AI. Para imágenes, audio o video no se debe asumir que `autoEmbed` los procesa directamente: la ruta general es generar embeddings multimodales con un modelo compatible y almacenar esos vectores en Atlas con un índice `vector`.
 
-The documentation lists `cosine`, `euclidean`, and `dotProduct` as the metrics for the current vector index. Choose a metric that matches the model that generates the vectors. Atlas handles storage, indexing, filtering, and retrieval. The embedding model supplies the semantic representation for each modality.
+Para el índice vectorial actual, la documentación muestra las métricas `cosine`, `euclidean` y `dotProduct`. La métrica elegida debe ser compatible con las características del modelo que genera los vectores. Atlas aporta almacenamiento, indexación, filtrado y recuperación; el modelo de embeddings aporta la representación semántica de cada modalidad.
 
-## 1. Atlas as a Vector Database
+## 1. Atlas como base de datos vectorial
 
-MongoDB Vector Search stores vectors alongside operational data in BSON collections. An application can keep the original content, metadata, media references, and embeddings in a single document. A vector index lets you find the items closest to a query vector.
+MongoDB Vector Search integra los vectores en las colecciones BSON junto con los datos operativos. La aplicación puede conservar en un mismo documento el contenido original, los metadatos, las referencias a medios y los embeddings. El índice vectorial permite consultar los elementos más próximos a un vector de consulta.
 
-Useful capabilities for applications include the following:
+Entre las capacidades útiles para una aplicación están:
 
-- Semantic search based on the similarity of content represented by embeddings.
-- Filtering results by document fields such as category, language, permissions, date, or media type.
-- Hybrid search that combines results from `$vectorSearch` and `$search` (full-text search) using `$rankFusion` or `$scoreFusion` to fuse the rankings or scores.
-- A single platform for application documents and vector retrieval, reducing the need to synchronize an operational database with a separate vector store.
+- Búsqueda semántica por similitud del contenido representado en embeddings.
+- Filtrado de resultados por campos del documento, como categoría, idioma, permisos, fecha o tipo de medio.
+- Búsqueda híbrida que combina resultados de `$vectorSearch` y `$search` (texto completo), y fusiona sus clasificaciones o puntuaciones con `$rankFusion` o `$scoreFusion`.
+- Uso de una sola plataforma para los documentos de la aplicación y la recuperación vectorial, lo que reduce la necesidad de sincronizar una base operativa con un almacén vectorial separado.
 
-Vector search requires a `vectorSearch` index. In a conventional index definition, the vector field specifies its path, dimension count, and similarity metric. Both the stored vector and the query vector must have the number of dimensions the index and model expect.
+La búsqueda vectorial depende de un índice `vectorSearch`. En la definición convencional, el campo vectorial declara su ruta, número de dimensiones y métrica de similitud. Las dimensiones del vector almacenado y del vector de consulta deben corresponder a las que espera el índice y el modelo.
 
-## 2. Semantic and Vector Search
+## 2. Búsqueda semántica y vectorial
 
-Vector search compares the numerical representation of a query with stored representations. It can retrieve items related by meaning even when the wording differs. When an application manages embeddings itself, it obtains the query embedding and passes it as `queryVector` to `$vectorSearch`.
+La búsqueda vectorial compara la representación numérica de la consulta con las representaciones almacenadas. Así puede recuperar elementos relacionados por significado aunque no compartan exactamente las mismas palabras. Cuando la aplicación gestiona sus propios embeddings, obtiene el embedding de la consulta y lo envía como `queryVector` a `$vectorSearch`.
 
-For Automated Embedding, the Atlas documentation describes a text query mode (`query.text`). Atlas generates a query embedding for the field configured with `autoEmbed`. Use `queryVector` mode for precomputed embeddings. Never combine the two modes in a single query.
+Con Automated Embedding, la documentación de Atlas muestra una modalidad de consulta con texto (`query.text`): Atlas genera el embedding de consulta para el campo configurado con `autoEmbed`. El modo `queryVector` se usa con embeddings ya generados. Son rutas distintas y no deben mezclarse en una misma consulta.
 
-Hybrid search is useful when you need both types of matching:
+La búsqueda híbrida resulta útil cuando se necesitan simultáneamente:
 
-- Semantic matching accommodates paraphrases and different vocabulary.
-- Lexical matching prioritizes exact words, proper names, codes, or terms.
+- Coincidencia semántica, que tolera paráfrasis y vocabulario diferente.
+- Coincidencia léxica, que prioriza palabras, nombres propios, códigos o términos exactos.
 
-Score fusion combines the two candidate lists. Where appropriate, `$rerank` can reorder a smaller set of results. Before deploying to production, evaluate retrieval quality with representative queries and tune the weights, filters, and candidate pool size.
+La fusión de puntuaciones permite combinar ambas listas de candidatos; `$rerank` puede volver a ordenar un conjunto reducido de resultados cuando el caso lo justifique. Para una experiencia de producción conviene evaluar la calidad de la recuperación con consultas representativas y ajustar los pesos, los filtros y el tamaño del conjunto de candidatos.
 
-## 3. Automated Embeddings and Modalities
+## 3. Embeddings automáticos y modalidades
 
-### Automated Embedding as Documented
+### Automated Embedding documentado
 
-Atlas describes `autoEmbed` as a managed way to enable semantic search on **text** fields. The service generates embeddings for indexed content and text queries and keeps representations in sync as data changes. The official examples reviewed here use Voyage AI models such as `voyage-4` and explicitly set `modality: "text"`.
+Atlas documenta `autoEmbed` como una forma administrada de habilitar búsqueda semántica sobre campos de **texto**. El servicio genera embeddings para el contenido indexado, genera el embedding de la consulta de texto y mantiene las representaciones sincronizadas cuando cambian los datos. Los ejemplos oficiales consultados usan modelos Voyage AI, por ejemplo `voyage-4`, y configuran explícitamente `modality: "text"`.
 
-This simplifies integration for text search because the application no longer has to generate and maintain each vector manually for this workflow. Choose an available model compatible with your Atlas configuration and check requirements, regional availability, and current costs before deployment.
+Esto reduce el trabajo de integración para la búsqueda de texto: no hace falta que la aplicación genere y mantenga manualmente cada vector para ese flujo. Hay que elegir el modelo disponible y compatible con la configuración de Atlas, y verificar requisitos, disponibilidad por región y costos vigentes antes del despliegue.
 
-### Multimodal Search
+### Búsqueda multimodal
 
-Multimodal search requires embeddings that can be compared across modalities. For example, a shared-space model could represent an image and a text query in the same vector space, allowing a text query to find images by content. The model must explicitly support the intended modalities and task.
+La búsqueda multimodal requiere embeddings cuyas representaciones sean comparables entre modalidades. Por ejemplo, un modelo de espacio compartido podría representar una imagen y una consulta textual en el mismo espacio vectorial; entonces una consulta de texto puede encontrar imágenes por su contenido. El modelo debe admitir explícitamente las modalidades y la tarea deseada.
 
-The `autoEmbed` configuration shown in the Atlas documentation reviewed here specifies `modality: "text"`. Do not assume that Automated Embedding can ingest images, audio, and video and automatically generate embeddings for them on its own. A common architecture for these modalities uses the following steps:
+En la documentación de Atlas consultada, la configuración ilustrada de `autoEmbed` especifica `modality: "text"`. Por ello, no se debe interpretar Automated Embedding como un servicio que, por sí solo, ingiere y genera automáticamente embeddings de imagen, audio y video. Para esas modalidades, una arquitectura habitual es:
 
-1. Process the file or its segments with an external multimodal model or a compatible embedding service.
-2. Store the resulting vector in a document field alongside the media URI or identifier and metadata.
-3. Create a `vectorSearch` index of type `vector` with the appropriate dimensions and metric.
-4. Generate the query vector using the same model and vector space, then run `$vectorSearch`.
+1. Procesar el archivo o sus segmentos con un modelo multimodal externo o un servicio de embeddings compatible.
+2. Guardar el vector generado en un campo del documento, junto con el URI o identificador del medio y sus metadatos.
+3. Crear un índice `vectorSearch` de tipo `vector` con dimensiones y métrica adecuadas.
+4. Generar el vector de consulta en el mismo espacio vectorial con el mismo modelo. Después, ejecutar `$vectorSearch`.
 
-Long video or audio files may need to be split into clips, frames, or time segments with their timestamps preserved. The exact strategy depends on the model and how you want to retrieve content.
+Para archivos de video o audio de larga duración, puede ser necesario dividir el contenido en clips, fotogramas o fragmentos temporales y conservar sus marcas de tiempo. La estrategia exacta depende del modelo y de cómo se quiera recuperar contenido.
 
-## 4. Similarity Metrics
+## 4. Métricas de similitud
 
-The current Vector Search index documentation lists these options:
+La documentación actual de índices Vector Search presenta estas opciones:
 
-| Metric | What it compares | When to consider it |
+| Métrica | Qué compara | Cuándo considerarla |
 | --- | --- | --- |
-| `cosine` | The angle between vectors. Magnitude does not scale the similarity score. | A common choice for semantic embeddings when direction matters. Zero-magnitude vectors are unsupported. |
-| `euclidean` | The geometric distance between vector endpoints. | When absolute distance is meaningful in the model’s vector space and the model recommends this metric. |
-| `dotProduct` | The dot product takes both direction and magnitude into account. | When the model was trained for dot product ranking or recommends it. With normalized vectors, it behaves much like cosine similarity. |
+| `cosine` | Ángulo entre vectores; no escala la similitud por la magnitud. | Opción frecuente para embeddings semánticos cuando importa la orientación. No admite vectores de magnitud cero. |
+| `euclidean` | Distancia geométrica entre los extremos de los vectores. | Cuando la distancia absoluta en el espacio del modelo tiene significado y el modelo recomienda esta métrica. |
+| `dotProduct` | Producto escalar; considera tanto orientación como magnitud. | Cuando el modelo se entrenó para ordenar los resultados por producto escalar o se recomienda este método para el modelo. Con vectores normalizados, el resultado es muy parecido al de la similitud del coseno. |
 
-Base the choice of metric on the embedding model’s recommendation and validate it with evaluation data. In particular, avoid treating vectors generated by different models or in different spaces as directly comparable.
+En lugar de elegir una métrica por preferencia personal, conviene seguir la recomendación del modelo de embeddings y validar la elección con datos de evaluación. En especial, no se deben comparar vectores generados por modelos o espacios distintos como si fueran directamente compatibles.
 
-## 5. Why Choose Atlas for Multimodal Semantic and Vector Search?
+## 5. ¿Por qué elegir Atlas para un proyecto de búsqueda semántica y vectorial multimodal?
 
-Atlas is an attractive option when a project already uses MongoDB or needs to store diverse content in documents:
+Atlas es una opción atractiva cuando el proyecto ya utiliza MongoDB o necesita guardar contenido heterogéneo en documentos:
 
-1. **Data and vectors together.** The document, its metadata, and its vector reside in the same collection. This makes it easier to associate retrieved results with the content the application needs to display.
-2. **Contextual retrieval.** Vector search works with metadata filters such as permissions, tenant, language, date, or media type to narrow semantic results.
-3. **Hybrid search.** You can balance semantic relevance with exact text matching, which matters for queries containing names, identifiers, or precise terms.
-4. **Simpler text search setup.** By generating text embeddings at index time and query time, Automated Embedding can reduce the infrastructure and code needed to get started with semantic text search.
-5. **Multimodal flexibility.** The documented `autoEmbed` configuration does not establish native support for automatic multimodal embedding generation. Atlas can store and search multimodal embeddings generated by compatible models. The application can keep media vectors and their metadata together.
-6. **Fewer components to operate.** If MongoDB is already the primary database, Vector Search can eliminate the need to maintain and synchronize a separate vector store. If the project already uses a specialized vector platform or requires fully managed multimodal processing, compare that architecture and its cost before deciding.
+1. **Datos y vectores juntos.** El documento, sus metadatos y el vector se almacenan en la misma colección. Esto facilita relacionar los resultados recuperados con el contenido que la aplicación debe presentar.
+2. **Recuperación contextual.** La búsqueda vectorial se combina con filtros de metadatos, por ejemplo permisos, tenant, idioma, fecha o tipo de medio, para acotar resultados semánticos.
+3. **Búsqueda híbrida.** Se puede equilibrar la relevancia semántica con la coincidencia textual exacta, importante para consultas que incluyen nombres, identificadores o términos precisos.
+4. **Ruta sencilla para texto.** Automated Embedding puede reducir la infraestructura y el código necesarios para implementar la búsqueda semántica de texto, al generar embeddings de texto durante la indexación y la consulta.
+5. **Flexibilidad multimodal.** Aunque no se debe asumir generación automática multimodal nativa a partir de la configuración `autoEmbed` documentada, Atlas puede almacenar y buscar embeddings multimodales generados por modelos compatibles. La aplicación puede conservar juntos los vectores de medios y sus metadatos.
+6. **Menos componentes que administrar.** Si MongoDB ya es la base principal, usar Vector Search puede evitar mantener y sincronizar un almacén vectorial separado. Si el proyecto ya usa una plataforma vectorial especializada o requiere procesamiento multimodal administrado de principio a fin, conviene comparar esa arquitectura y su costo antes de decidir.
 
-In short, Atlas is a good fit when integrating application data, filters, semantic search, and text search within MongoDB is a priority. For multimodal use cases, it works especially well when the team can manage or integrate the model that generates embeddings for each media type and can maintain a single consistent vector space for queries and documents.
+En síntesis, Atlas conviene cuando se valora la integración entre datos de aplicación, filtros, búsqueda semántica y búsqueda textual dentro de MongoDB. Para un caso multimodal, es especialmente viable si el equipo acepta gestionar o integrar el modelo que genera embeddings para cada medio y mantener un único espacio vectorial coherente para consultas y documentos.
 
-## 6. Limitations and Design Decisions
+## 6. Límites y decisiones de diseño
 
-- **Automated Embedding does not imply automatic multimodal support.** The guide reviewed here configures `autoEmbed` for text. Verify which modalities the specific model supports before designing around managed embedding generation.
-- **Model selection still matters in Atlas.** Semantic quality, languages, modalities, dimensions, and compatibility between queries and documents depend on the embedding model.
-- **Sizing and cost.** Before going into production, use the latest documentation and cost calculator to review cluster requirements, service limits, index size, vector volume, and model or service costs.
-- **Measurable quality.** Evaluate Recall@k, nDCG, or another suitable metric on a representative set that includes exact queries, paraphrases, authorization filters, and each modality in use.
-- **Access control through filters.** When permissions vary across users, tenants, or documents, apply access filters in the vector query. Instructions in the generative application alone are insufficient.
+- **Automated Embedding no equivale a multimodalidad automática.** La guía consultada configura `autoEmbed` con modalidad de texto; validar las modalidades que admite el modelo en cuestión antes de basar el diseño en generación administrada.
+- **Atlas no sustituye la selección del modelo.** Calidad semántica, idiomas, modalidades, dimensiones y compatibilidad entre consultas y documentos dependen del modelo de embeddings.
+- **Dimensionamiento y costo.** Revisar requisitos de clúster, límites del servicio, tamaño de índices, volumen de vectores y costos del modelo/servicio con la documentación y calculadora vigentes antes de producción.
+- **Calidad medible.** Evaluar Recall@k, nDCG u otra métrica adecuada con un conjunto representativo, incluyendo consultas exactas, paráfrasis, filtros de autorización y cada modalidad usada.
+- **Seguridad por filtro.** Aplicar filtros de acceso en la consulta vectorial cuando existan usuarios, tenants o documentos con distintos permisos; no depender solo de instrucciones en la aplicación generativa.
 
-## Official Sources Consulted Through Context7
+## Fuentes oficiales consultadas vía Context7
 
-MongoDB Atlas and MongoDB documentation, accessed December 12, 2026. Feature and model availability, regional coverage, and requirements may change.
+Documentación de MongoDB Atlas y MongoDB. Consultada el 12 de diciembre de 2026; la disponibilidad de funciones, modelos, regiones y requisitos puede cambiar.
 
-- [MongoDB Vector Search](https://www.mongodb.com/docs/vector-search/) — overview, semantic search, filters, and hybrid search.
-- [Automated Embedding](https://www.mongodb.com/docs/vector-search/crud-embeddings/automated-embedding/) — managed embedding generation.
-- [Hybrid Search: Vector Search with Full-Text Search](https://www.mongodb.com/docs/vector-search/hybrid-search/vector-search-with-full-text-search/) — `autoEmbed`, `$vectorSearch`, text search, and result fusion.
-- [Vector Search Indexes](https://www.mongodb.com/docs/vector-search/indexes/vector-search-type/) — vector index definition and field configuration.
-- [Vector Search Query](https://www.mongodb.com/docs/vector-search/query/aggregation-stages/vector-search-stage/) — `$vectorSearch` queries.
-- [knnVector field type](https://www.mongodb.com/docs/atlas/atlas-search/field-types/knn-vector/) — definitions of the cosine, Euclidean, and dot product metrics in Atlas Search.
+- [MongoDB Vector Search](https://www.mongodb.com/docs/vector-search/) — descripción general, búsqueda semántica, filtros y búsqueda híbrida.
+- [Automated Embedding](https://www.mongodb.com/docs/vector-search/crud-embeddings/automated-embedding/) — generación administrada de embeddings.
+- [Hybrid Search: Vector Search with Full-Text Search](https://www.mongodb.com/docs/vector-search/hybrid-search/vector-search-with-full-text-search/) — `autoEmbed`, `$vectorSearch`, búsqueda textual y fusión de resultados.
+- [Vector Search Indexes](https://www.mongodb.com/docs/vector-search/indexes/vector-search-type/) — definición del índice vectorial y configuración de campos.
+- [Vector Search Query](https://www.mongodb.com/docs/vector-search/query/aggregation-stages/vector-search-stage/) — consultas `$vectorSearch`.
+- [knnVector field type](https://www.mongodb.com/docs/atlas/atlas-search/field-types/knn-vector/) — definiciones de métricas cosine, euclidean y dot product en Atlas Search.
 
-> Note: The `knnVector` page covers the Atlas Search field schema. For new Vector Search implementations, review the current vector index type and check its guide to confirm which metric the selected model and configuration support.
+> Nota: la página `knnVector` pertenece al esquema de campos de Atlas Search; para implementaciones nuevas de Vector Search, revisar el tipo de índice vectorial actual y confirmar en su guía la métrica admitida por el modelo y la configuración seleccionados.

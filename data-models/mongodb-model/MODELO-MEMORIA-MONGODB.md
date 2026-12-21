@@ -1,82 +1,98 @@
-# MongoDB data model — Wellmart ROC memory
+# Modelo de datos de MongoDB — memoria de Wellmart ROC
 
-**English** · [Español (México)](MODELO-MEMORIA-MONGODB.es.md)
+**Español (México)** · [English (US)](MODELO-MEMORIA-MONGODB.en.md)
 
-The `wellmart` database uses three collections. The `session` and `session_event` collections store the current conversation, and `customer_memory` stores what the copilot remembers about a customer across conversations.
+La base `wellmart` usa tres colecciones: `session` y `session_event` para la conversación actual,
+y `customer_memory` para lo que se recuerda de un cliente entre conversaciones.
 
-For the knowledge base (`faq` and `policy`), see [MODELO-DATOS-MONGODB.md](MODELO-DATOS-MONGODB.md). For operators, see [MODELO-OPERADORES-MONGODB.md](MODELO-OPERADORES-MONGODB.md).
+La base de conocimiento (`faq` y `policy`) está en
+[MODELO-DATOS-MONGODB.md](MODELO-DATOS-MONGODB.md). Los operadores, en
+[MODELO-OPERADORES-MONGODB.md](MODELO-OPERADORES-MONGODB.md).
 
-In the lab, titles and memories use local `voyage-4-nano` vectors. In the `atlas` profile with `wellmart.memoria.modo-vector: atlas-auto-embed`, Atlas embeds them with `voyage-4` through `autoEmbed` ([Subphase B](../../migration/SUBFASE-B-PLAN.md)). The Wave 8 migration preserved `title_embedding` and `memory_embedding`. Phase B9 of that plan removed both fields from `wellmart` on December 15, 2026, along with the `session_vector_index` and `memory_vector_index` indexes. Vector indexes exclude messages in `session_event`. See [RF-64](../../docs/rf-64-mongodb-atlas.md).
+En el laboratorio, los títulos y recuerdos usan vectores locales de `voyage-4-nano`. En el perfil `atlas`, con `wellmart.memoria.modo-vector: atlas-auto-embed`, Atlas los vectoriza con `voyage-4` mediante `autoEmbed` ([Subfase B](../../migration/SUBFASE-B-PLAN.md)). El traspaso de la ola 8 conservó `title_embedding` y `memory_embedding`. La fase B9 de ese plan los retiró de `wellmart` el 15 de diciembre de 2026, junto con los índices `session_vector_index` y `memory_vector_index`. Los mensajes de `session_event` quedan fuera de los índices vectoriales. Véase [RF-64](../../docs/rf-64-mongodb-atlas.md).
 
-## The requirement and how the system meets it
+## El requerimiento y dónde se cumple
 
-> The assistant should remember the current conversation, retain useful information about the
-> customer across sessions, and retrieve relevant policy or product knowledge by meaning
-> instead of relying on exact keyword matches.
+> El asistente debería recordar la conversación actual, conservar información útil sobre el
+> cliente entre distintas sesiones y recuperar conocimientos relevantes sobre políticas o
+> productos por su significado, en lugar de depender de palabras clave exactas.
 
-| Part of the requirement | Implementation | Requirement |
+| Parte del requerimiento | Dónde se cumple | Requerimiento |
 |---|---|---|
-| Remember the current conversation | `session` and `session_event` | RF-03 |
-| Retain useful customer information across sessions | `customer_memory` | RF-04 |
-| Retrieve knowledge by meaning | `faq` and `policy` using `$vectorSearch` | RF-05 and RF-23 |
-| Search a customer's previous conversations | Text, semantic, or hybrid search on the title in `session` | RF-30 |
+| Recordar la conversación actual | `session` y `session_event` | RF-03 |
+| Conservar información útil del cliente entre sesiones | `customer_memory` | RF-04 |
+| Recuperar conocimiento por su significado | `faq` y `policy`, con `$vectorSearch` | RF-05 y RF-23 |
+| Buscar las conversaciones anteriores de un cliente | `session`, por su título: texto, semántica o híbrida | RF-30 |
 
-Product knowledge currently consists of 20 FAQs covering 4 of the 15 products in the catalog. PostgreSQL stores the full catalog without vectors.
+Del conocimiento de productos hoy existen 20 FAQs sobre 4 de los 15 productos del catálogo.
+El catálogo completo se almacena en PostgreSQL, sin vectores.
 
-## Design decisions
+## Decisiones tomadas
 
-| Topic | Decision |
+| Tema | Decisión |
 |---|---|
-| Current conversation | Spring AI Session Memory with a custom MongoDB store. Spring AI 2.1.0 ships with a store for SQL databases only. |
-| When to save the question | Before calling the model. The application saves the response when the turn ends. |
-| Failed turn | The question and a `TURN_FAILED` event remain, with no response. Approved December 11, 2026. |
-| Context sent to the model | The active view. Once it exceeds 20 turns, compaction retains the 10 most recent turns and a size-limited summary generated locally without calling the model. Approved December 11, 2026. |
-| Customer associated with the conversation | The operator identifies the customer before connecting the agent. Legacy threads without a customer are read-only. |
-| What the copilot remembers about the customer | Individual facts and preferences, plus one summary per completed conversation. |
-| When a conversation ends | When the operator clicks «Terminar conversación». The copilot then proposes a summary. |
-| Who decides what to save | The copilot proposes a memory and the operator approves it. Nothing is saved without approval. |
-| Retrieval | Semantic vector search, always filtered by customer. |
-| Conversation expiration | 30 days after the last message. |
-| Customer memory expiration | 12 months after last use, or earlier if the customer requests deletion. |
-| Data excluded from storage | Health and payment information. |
+| Conversación actual | Session Memory de Spring AI, con un almacén propio sobre MongoDB. Spring AI 2.1.0 solo incluye un almacén para bases de datos SQL. |
+| Cuándo se guarda la pregunta | Antes de llamar al modelo. La respuesta se guarda al terminar. |
+| Turno que falla | Queda la pregunta y un evento `TURN_FAILED`, sin respuesta. Aprobado el 11 dic 2026. |
+| Contexto que recibe el modelo | La vista activa. Se compacta al pasar de 20 turnos y conserva los 10 más recientes con un resumen local acotado, sin llamar al modelo. Aprobado el 11 dic 2026. |
+| Cliente de la conversación | El operador identifica al cliente antes de conectar al agente. Los hilos históricos sin cliente solo se pueden leer. |
+| Qué se recuerda del cliente | Datos y preferencias individuales, y un resumen por conversación terminada. |
+| Cuándo termina una conversación | Cuando el operador hace clic en «Terminar conversación». Entonces el copiloto propone el resumen. |
+| Quién decide guardar | El copiloto propone y el operador aprueba. Nada se guarda sin aprobación. |
+| Cómo se recupera | Por significado, con vector, filtrando siempre por el cliente. |
+| Caducidad de la conversación | 30 días después del último mensaje. |
+| Caducidad de la memoria del cliente | 12 meses después de su último uso, o antes si el cliente pide eliminarla. |
+| Datos que no se guardan | Datos de salud y datos de pago. |
 
-The examples show dates as strings for readability. MongoDB stores them as date values, as required by the expiration indexes.
+En los ejemplos, las fechas se muestran como texto para leerlas mejor. En MongoDB son
+valores de tipo fecha, que es lo que necesitan los índices de caducidad.
 
-## The `session` collection
+## Colección `session`
 
-Each conversation has one document that identifies the operator handling it, the customer it belongs to, and the state of its event log.
+Un documento por conversación. Guarda quién la atiende, de qué cliente es y el estado de su
+bitácora.
 
-| Field | Type | Required | Notes |
+| Campo | Tipo | Oblig. | Notas |
 |---|---|:-:|---|
-| `_id` | string | yes | Session identifier |
-| `created_at` | date and time | yes | |
-| `expires_at` | date and time | yes | 30 days after the last message. Updated on every turn |
-| `event_version` | long integer | yes | Increments with each write to the event log |
-| `last_seq` | long integer | yes | Last sequence number assigned to an event |
-| `metadata.principal_name` | string | yes | Operator who owns the conversation, identified by the `username` in `usuario` |
-| `metadata.customer_id` | long integer | Yes, at session creation | Positive PostgreSQL `cliente_id`. The application requires a Java `Long` for every new conversation. The JSON validator keeps the field optional solely for read-only access to legacy threads without a customer and rejects 32-bit integers. |
-| `metadata.title` | string | no | Beginning of the first question. Set once using `ponerTitulo` |
-| `title_embedding` | array of 1024 numbers | no | Title vector computed using the document prefix (RF-34) and stored with the title. In Atlas mode, the application neither computes nor stores it. Atlas embeds `metadata.title` |
-| `metadata._created_nanos` and `metadata._expires_nanos` | integer | no | Internal timestamps. MongoDB stores milliseconds and Spring AI compares nanoseconds. These fields serve no other purpose. Approved December 11, 2026 |
+| `_id` | texto | sí | Identificador de la sesión |
+| `created_at` | fecha y hora | sí | |
+| `expires_at` | fecha y hora | sí | 30 días después del último mensaje; se actualiza en cada turno |
+| `event_version` | entero largo | sí | Aumenta con cada escritura en la bitácora |
+| `last_seq` | entero largo | sí | Último número de secuencia asignado a un evento |
+| `metadata.principal_name` | texto | sí | Operador dueño de la conversación: el `username` de `usuario` |
+| `metadata.customer_id` | entero largo | Sí, al crear la sesión | `cliente_id` positivo de PostgreSQL. La aplicación exige un `Long` en cada conversación nueva. El validador JSON mantiene el campo opcional únicamente para leer hilos históricos sin cliente y rechaza enteros de 32 bits. |
+| `metadata.title` | texto | no | El inicio de la primera pregunta. Se pone una sola vez, con `ponerTitulo` |
+| `title_embedding` | arreglo de 1024 números | no | Vector del título, calculado como documento (RF-34). Se guarda junto con el título. En el modo Atlas no se calcula ni se guarda: Atlas vectoriza `metadata.title` |
+| `metadata._created_nanos` y `metadata._expires_nanos` | entero | no | Marcas técnicas. MongoDB guarda milisegundos y Spring AI compara nanosegundos. No se usan para nada más. Aprobado el 11 dic 2026 |
 
-The document root has a closed schema and accepts no additional fields. The `metadata` object remains open so Spring AI can add its own internal fields.
+La raíz del documento es cerrada: no admite otros campos. `metadata` queda abierto, porque
+Spring AI puede agregar ahí sus propias marcas.
 
-The application retrieves a customer's conversation history from this collection using the `session_cliente` index. It sorts by `created_at` in ascending or descending order. Page sizes are 50, 75, or 100 conversations, so each call to `sesionesDeCliente` returns at most 100.
+El historial de conversaciones de un cliente sale de esta colección, con el índice
+`session_cliente`: se ordena por `created_at` de forma ascendente o descendente.
+El tamaño de página puede ser de 50, 75 o 100 conversaciones, por lo que cada llamada a
+`sesionesDeCliente` devuelve como máximo 100.
 
-Operators can also search history by title using the same search selector they use for sources (RF-23 and RF-30).
+El operador también puede buscar en el historial por el título, con el mismo selector que
+las fuentes (RF-23 y RF-30):
 
-| Search | Function | How it works |
+| Búsqueda | Función | Cómo |
 |---|---|---|
-| Text | `busquedaTextoDeHistorial` | `$search` on `metadata.title` with Spanish analysis. «devoluciones» matches «Devolución» |
-| Semantic | `busquedaSemanticaDeHistorial` | Exact `$vectorSearch` on `title_embedding`. The question is embedded as a query. Atlas mode uses approximate search on `session_autoembed_index` with the question in `query.text` |
-| Hybrid | `busquedaHibridaDeHistorial` | `$rankFusion` combines both searches with equal weights, just as `busquedaHibrida` does for sources |
+| Texto | `busquedaTextoDeHistorial` | `$search` sobre `metadata.title`, en español: «devoluciones» encuentra «Devolución» |
+| Semántica | `busquedaSemanticaDeHistorial` | `$vectorSearch` exacta sobre `title_embedding`. La pregunta se vectoriza como consulta. En el modo Atlas, búsqueda aproximada sobre `session_autoembed_index` con la pregunta en `query.text` |
+| Híbrida | `busquedaHibridaDeHistorial` | `$rankFusion` de las dos, con el mismo peso, como `busquedaHibrida` de las fuentes |
 
-All three searches filter by `customer_id` and `expires_at > ahora` within the search, enforce both conditions again with `$match`, and omit the vector from the results. They return 50 results by default and at most 100, sorted by `score`. Only conversations with a title qualify.
-Semantic search always returns the nearest matches, even if none are particularly similar. Tests with real vectors established the minimum scores for displaying results at 0.69 with `voyage-4-nano` and 0.70 with `voyage-4` in the `atlas` profile.
+Las tres filtran dentro de la búsqueda por `customer_id` y `expires_at > ahora`, lo vuelven a
+exigir después con `$match` y no devuelven el vector. Devuelven 50 resultados de forma predeterminada y
+100 como máximo, ordenados por `score`. Solo encuentran conversaciones que ya tienen título.
+La semántica siempre devuelve las más cercanas, aunque ninguna se parezca mucho: el puntaje
+mínimo para mostrar un resultado se decide al probar con vectores reales: 0.69 con
+`voyage-4-nano` y 0.70 con `voyage-4` en el perfil `atlas`.
 
-Search covers only the title, which is what the operator sees in the list. Excluding the full message text keeps each conversation to a single vector.
+La búsqueda usa solo el título, no el texto de todos los mensajes: es lo que el operador ve
+en la lista, y así cada conversación tiene un solo vector.
 
-This example uses the `local` profile. On Atlas, the document omits the vector.
+Ejemplo del perfil `local`. En Atlas el documento no lleva el vector.
 
 ```json
 {
@@ -90,40 +106,54 @@ This example uses the `local` profile. On Atlas, the document omits the vector.
 }
 ```
 
-## The `session_event` collection
+## Colección `session_event`
 
-The conversation log contains one document per event. Events include operator messages, copilot responses, tool results, compactions, failed turns, and review, connection, and cancellation markers. **The log is append-only.** Event content remains unchanged and cannot be deleted while the conversation exists.
+La bitácora de la conversación. Un documento por evento: un mensaje del operador, una
+respuesta del copiloto, el resultado de una herramienta, una compactación o un turno
+fallido, además de las marcas de revisión, conexión y cancelación. **Solo se agregan eventos**. El contenido de un evento no se modifica ni se borra mientras su
+conversación exista.
 
-The only exception is `expires_at`. This model adds it as a storage field outside the Spring AI event so MongoDB can delete events along with their conversation. Each turn sets the same expiration date on all events in the conversation. The identifier, sequence number, type, text, `payload`, and `metadata` never change. Test `06` verifies this.
+La única excepción es `expires_at`. No es parte del evento de Spring AI: es un campo de
+almacenamiento que este modelo agrega para que MongoDB borre los eventos junto con su
+conversación. En cada turno se mueve a la misma fecha en todos los eventos de la
+conversación. Identificador, orden, tipo, texto, `payload` y `metadata` no cambian nunca;
+la prueba `06` lo comprueba.
 
-Why give each event an expiration date? Spring AI uses a scheduled task (`deleteExpiredSessions`) to delete expired sessions. In SQL, deletion cascades to the events. MongoDB has no cascading deletes, and a TTL index checks only the date on each document. Each event therefore carries its conversation's expiration date. The cost of one update per event on each turn is low because a conversation has only a few dozen events.
+¿Por qué no dejar los eventos sin fecha? Spring AI borra las sesiones caducadas con una
+tarea programada (`deleteExpiredSessions`), y en SQL los eventos se van en cascada. MongoDB
+no borra en cascada: un índice TTL solo mira la fecha de cada documento. Por eso cada evento
+lleva la fecha de su conversación. El costo es una actualización por evento en cada turno,
+que es pequeño: una conversación tiene decenas de eventos.
 
-| Field | Type | Required | Notes |
+| Campo | Tipo | Oblig. | Notas |
 |---|---|:-:|---|
-| `_id` | string | yes | Event identifier, unique across all conversations |
-| `session_id` | string | yes | The conversation's `_id` |
-| `seq` | long integer | yes | Sequence within the conversation (1, 2, 3…) |
-| `timestamp` | date and time | yes | |
-| `event_type` | string | yes | `MESSAGE`, `COMPACTION`, or another Spring AI type. The application adds `TURN_FAILED`, `TURN_CANCELLED`, `MEMORY_REVIEWED`, `AGENT_CONNECTED`, and `AGENT_DISCONNECTED`. |
-| `message_type` | string | no | `USER`, `ASSISTANT`, `SYSTEM`, or `TOOL`. Present only for events that contain a message |
-| `message_content` | string | no | Message text in a separate field so Spring AI can search a conversation (`searchEvents`) without opening the `payload`. It has no dedicated index. The `evento_orden` index limits the search to one conversation |
-| `payload` | object | yes | Message parts, tool calls and results, or connection text. The restrictions on free-form input described below apply |
-| `metadata.turn_id` | string | no | Shared by all events in a turn, including the question, tool calls, and response |
-| `metadata.search_type` | string | no | `text`, `semantic`, or `hybrid`, the search type for this turn (RF-23) |
-| `metadata.sources` | array of strings | no | Sources **cited** in the response, stored as `_id` values from `faq` or `policy` |
-| `metadata.retrieved` | array of objects | no | Sources **consulted**, whether cited or not. Each entry includes `id`, `collection`, `rank_text` and `rank_semantic` (rank in each search, 0 if absent), `status`, and `last_verified` |
-| `metadata.memory_ids` | array of strings | no | Customer memories used in the response |
-| `metadata.agent_connection` | boolean | no | Set to `true` for the greeting and farewell. The text is in `payload.texto`. |
-| `metadata.memory_proposal` | object | no | Response only. The copilot's proposed memory includes `key` and `content`. The application supplies a fixed phrase for `content` without using the model. The proposal never changes. A separate event records the decision (see “Reviewing a proposed memory”). Approved December 12, 2026 |
-| `metadata.steps` | array of objects | no | Steps in the turn, in order. Each includes `step`, `at` (date and time), `status` (`ok`, `empty`, or `error`), `count`, and `detail` |
-| `metadata.escalation` | object | no | `required` (yes or no), `channel`, and `reason` indicate whether the case requires escalation (RF-21) |
-| `metadata.ui_turn` | string (JSON) | no | Response only. Verified statements and their citations as the operator saw them, so the UI can display earlier turns with citations. Stores only **cited** sources. If a turn lacks sufficient information, it stores the sources consulted without their excerpts. Personal data from screen views is excluded. Approved December 11, 2026 |
-| `metadata._ts_nanos` | integer | no | Internal marker for `timestamp`, as in `session` |
-| `expires_at` | date and time | yes | Same expiration date as the conversation. This is the only field that changes |
+| `_id` | texto | sí | Identificador del evento, único entre todas las conversaciones |
+| `session_id` | texto | sí | `_id` de su conversación |
+| `seq` | entero largo | sí | Orden dentro de la conversación: 1, 2, 3… |
+| `timestamp` | fecha y hora | sí | |
+| `event_type` | texto | sí | `MESSAGE`, `COMPACTION` u otro tipo de Spring AI. La aplicación agrega `TURN_FAILED`, `TURN_CANCELLED`, `MEMORY_REVIEWED`, `AGENT_CONNECTED` y `AGENT_DISCONNECTED`. |
+| `message_type` | texto | no | `USER`, `ASSISTANT`, `SYSTEM` o `TOOL`; solo si el evento lleva un mensaje |
+| `message_content` | texto | no | Texto del mensaje, en su propio campo. Así la búsqueda de Spring AI dentro de una conversación (`searchEvents`) no abre el `payload`. No tiene índice propio: la búsqueda se acota por conversación con `evento_orden` |
+| `payload` | objeto | sí | Partes del mensaje, llamadas y resultados de herramientas o texto de conexión. Aplican los límites sobre la entrada libre que se explican más abajo |
+| `metadata.turn_id` | texto | no | El mismo en todos los eventos de un turno: pregunta, herramientas y respuesta |
+| `metadata.search_type` | texto | no | `text`, `semantic` o `hybrid`: el tipo de búsqueda del turno (RF-23) |
+| `metadata.sources` | arreglo de cadenas | no | Fuentes **citadas** en la respuesta, como `_id` de `faq` o `policy` |
+| `metadata.retrieved` | arreglo de objetos | no | Fuentes **consultadas**, se hayan citado o no. Cada una: `id`, `collection`, `rank_text` y `rank_semantic` (posición en cada búsqueda; 0 si no salió), `status` y `last_verified` |
+| `metadata.memory_ids` | arreglo de cadenas | no | Memorias del cliente que se usaron en la respuesta |
+| `metadata.agent_connection` | booleano | no | Vale `true` en el saludo y la despedida. El texto se encuentra en `payload.texto`. |
+| `metadata.memory_proposal` | objeto | no | Solo en la respuesta: la memoria que propuso el copiloto, con `key` y `content`. `content` es una frase fija que escribe la aplicación, no el modelo. No cambia después; la decisión va en otro evento (ver «Decisión sobre una memoria propuesta»). Aprobado el 12 dic 2026 |
+| `metadata.steps` | arreglo de objetos | no | Pasos del turno, en orden. Cada uno: `step`, `at` (fecha y hora), `status` (`ok`, `empty` o `error`), `count` y `detail` |
+| `metadata.escalation` | objeto | no | `required` (sí o no), `channel` y `reason`: si el caso debe escalarse (RF-21) |
+| `metadata.ui_turn` | texto (JSON) | no | Solo en la respuesta: las frases ya verificadas, con su cita, como las vio el operador. Permite mostrar los turnos anteriores con sus citas. Guarda solo las fuentes **citadas**. En un turno sin información suficiente guarda las consultadas, sin su fragmento. Se excluyen los datos personales de las vistas de pantalla. Aprobado el 11 dic 2026 |
+| `metadata._ts_nanos` | entero | no | Marca técnica de `timestamp`, igual que en `session` |
+| `expires_at` | fecha y hora | sí | El mismo que el de su conversación. Es el único campo que se actualiza |
 
-The allowed `steps.step` values are `short_term_memory`, `long_term_memory`, `knowledge_search`, `order_tool`, `validity_check`, and `answer`. The `detail` field contains operator-facing text with the order number already masked.
+Valores de `steps.step`: `short_term_memory`, `long_term_memory`, `knowledge_search`,
+`order_tool`, `validity_check` y `answer`. `detail` es un texto para el operador y lleva el
+folio ya ofuscado.
 
-The document root has a closed schema. The `metadata` object remains open. The table lists the application's keys, and Spring AI adds its own, such as those for compaction.
+La raíz del documento es cerrada. `metadata` queda abierto: las claves de la tabla son las
+de la aplicación, y Spring AI agrega las suyas (por ejemplo, las de una compactación).
 
 ```json
 {
@@ -155,50 +185,86 @@ The document root has a closed schema. The `metadata` object remains open. The t
 }
 ```
 
-This model preserves the four fields Spring AI uses to store an event in SQL, namely `event_type`, `message_type`, `message_content`, and `payload`. Spring AI defines the exact contents of `payload` through `SessionEventCodec`. These include message parts, tool calls, tool results, and provider-signed reasoning. The system stores that reasoning but never displays it to the operator.
+Los cuatro campos `event_type`, `message_type`, `message_content` y `payload` son la forma en
+que Spring AI guarda un evento en su almacén SQL. Este modelo la conserva. El contenido
+exacto de `payload` lo define Spring AI (`SessionEventCodec`): las partes del mensaje, con
+las llamadas a herramientas, sus resultados y el razonamiento firmado por el proveedor. Ese
+razonamiento se guarda pero no se muestra al operador.
 
-**This is where the RF-10 trace comes from.** The response event's `metadata` records each step with its time and status, sources consulted and cited, each source's origin in hybrid search and its validity, memories used, and whether the case is escalated. The `eventosDeTurno` function gathers all events in a turn by `turn_id`. No additional collection is needed.
+**El rastro de RF-10 sale de aquí.** Está en `metadata` del evento de la respuesta: los
+pasos con su hora y su estado, las fuentes consultadas y las citadas, el origen de cada
+fuente en la búsqueda híbrida, su vigencia, las memorias usadas y si el caso se escala.
+`eventosDeTurno` reúne los eventos de un turno por su `turn_id`. No hace falta otra
+colección.
 
-### Keeping personal data out of the event log
+### Sin datos personales en la bitácora
 
-Spring AI stores the full result of each tool call in `payload`. If a tool returned a name, email address, phone number, or street address, that information would be copied to MongoDB and sent to the language model. The application therefore enforces the rule at the source.
+Spring AI guarda en `payload` el resultado completo de cada herramienta. Si una
+herramienta devolviera nombre, correo, teléfono o dirección, quedarían copiados en MongoDB
+y, además, viajarían al modelo de lenguaje. Por eso la regla se aplica antes, en el origen:
 
-- Model tools use only the `cop_*` queries in `data-models/postgresql-model/04-consultas-copiloto.sql`. These return order data and `cliente_id` without contact information or addresses.
-- The `pan_*` queries send the personal data the operator sees directly from PostgreSQL to the UI. It never passes through the model or MongoDB.
-- The application does store the operator's question verbatim. Any personal data the operator enters stays in the conversation and is deleted with it after 30 days.
+- Las herramientas del modelo solo usan las consultas `cop_*` de
+  `data-models/postgresql-model/04-consultas-copiloto.sql`. Traen datos del pedido y el
+  `cliente_id`, sin datos de contacto ni dirección.
+- Los datos personales que ve el operador salen de las consultas `pan_*`, directo de
+  PostgreSQL a la pantalla. No pasan por el modelo ni por MongoDB.
+- Lo que el operador escribe en su pregunta sí se guarda tal cual. Si escribe un dato
+  personal, queda en la conversación y se borra con ella a los 30 días.
 
-MongoDB cannot recognize a name embedded in text, so the application enforces this rule (RF-28). The validator rejects extra fields in `customer_memory`, including email addresses.
+MongoDB no puede reconocer un nombre dentro de un texto: esta regla la cumple la
+aplicación (RF-28). El validador sí rechaza cualquier campo extra en `customer_memory`,
+por ejemplo un correo.
 
-### Agent greeting and farewell
+### Saludo y despedida del agente
 
-For RF-52 and RF-53, [ConversacionMemoriaService](../../src/main/java/cloud/bigfito/rag/service/memoria/ConversacionMemoriaService.java) records `AGENT_CONNECTED` and `AGENT_DISCONNECTED` without a user message or an extra turn. On reload, the UI retrieves the validated text of both events. The farewell marks the conversation as closed. Neither event enters the model's context.
-The [diagram](modelo-memoria.html) (Spanish) summarizes the main fields. The table above also details `metadata.agent_connection`, `metadata.memory_proposal`, and `metadata.ui_turn`.
+En RF-52 y RF-53, [ConversacionMemoriaService](../../src/main/java/cloud/bigfito/rag/service/memoria/ConversacionMemoriaService.java)
+registra `AGENT_CONNECTED` y `AGENT_DISCONNECTED` sin mensaje de usuario ni turno adicional.
+Al recargar, la interfaz recupera el texto validado de ambos eventos. La despedida marca
+la conversación como cerrada. Estos eventos quedan fuera del contexto del modelo.
+El [diagrama](modelo-memoria.html) resume los campos principales. La tabla anterior detalla
+también `metadata.agent_connection`, `metadata.memory_proposal` y `metadata.ui_turn`.
 
-### The active view
+### La vista activa
 
-The model does not always receive the entire event log. As a conversation grows, Spring AI compacts it by appending a `COMPACTION` event that lists the IDs of the events at the start of the view. Nothing is deleted or edited.
+Lo que se envía al modelo no es siempre la bitácora completa. Cuando una conversación
+crece, Spring AI la compacta: agrega un evento `COMPACTION` que nombra, por su
+identificador, los eventos con los que empieza la vista. Nada se borra ni se edita.
 
-- Without compaction, the view contains the entire log.
-- After compaction, the view contains the events listed in the latest compaction, in the specified order, followed by everything appended since then.
+- Sin compactación, la vista es toda la bitácora.
+- Con compactación, la vista son los eventos que nombra la más reciente, en ese orden, y
+  después todo lo agregado desde ella.
 
-`vistaActiva` reads this view, and `ultimosEventos` reads the full log. The `evento_compactacion` index locates the latest compaction.
+`vistaActiva` hace esa lectura y `ultimosEventos` lee el registro completo. El índice
+`evento_compactacion` encuentra la compactación más reciente.
 
-Under the approved window settings, a view that exceeds 20 turns is compacted to keep the 10 most recent turns without a model-generated summary (`TurnCountTrigger` and `WindowCompactionStrategy`). A turn consists of the operator's question, tool calls, and response. Both settings are in `application.yml`. Compaction runs at the end of the turn and makes no calls to Claude.
+La ventana aprobada: cuando la vista pasa de 20 turnos, se compacta y conserva los 10 más
+recientes, sin resumen hecho por el modelo (`TurnCountTrigger` y
+`WindowCompactionStrategy`). Un turno es una pregunta del operador con sus herramientas y su
+respuesta. Los dos valores van en `application.yml`. La compactación corre al terminar el
+turno y no cuesta llamadas a Claude.
 
-### Canceled turn
+### Turno cancelado
 
-In RF-63, `marcarPreguntaCancelada` keeps a single copy of the question and appends `TURN_CANCELLED` with the same `turn_id`, `metadata.cancelled = true`, and `metadata.mark = pregunta_cancelada`. If the question has not yet been saved, the operation adds it with those markers in the same batch. The operator can identify the canceled turn after reloading. Transient activity from the SSE stream is excluded from the conversation log.
+En RF-63, `marcarPreguntaCancelada` conserva una sola copia de la pregunta y agrega
+`TURN_CANCELLED` con el mismo `turn_id`, `metadata.cancelled = true` y
+`metadata.mark = pregunta_cancelada`. Si la pregunta aún no se había guardado, se añade
+con esas marcas en el mismo lote. El operador puede identificar el turno cancelado
+al recargar. La actividad transitoria del flujo SSE no se guarda como conversación.
 
-### Failed turn
+### Turno fallido
 
-The application saves the question before calling the model. If the call fails, the model refuses to answer, the response is truncated, or the request times out, the application saves no response. It appends a `TURN_FAILED` event with the same `turn_id` as the question. This records what happened without fabricating an answer.
+La pregunta se guarda antes de llamar al modelo. Si el modelo falla (error, rechazo,
+respuesta cortada o tiempo agotado), no se guarda ninguna respuesta: se agrega un evento
+`TURN_FAILED` con el mismo `turn_id` de la pregunta. Así la bitácora dice qué pasó, sin
+inventar una respuesta.
 
-- The event has no `message_type` or `message_content`. It carries no message and is never sent to the model.
-- `payload.reason` records the reason without technical details. Possible values are `model_error`, `refusal`, `truncated`, and `timeout`.
-- For tracing (RF-10), `metadata.steps` ends with the `answer` step in the `error` state.
-- The application writes the event using `agregarEventos` like any other event.
+- No lleva `message_type` ni `message_content`: no es un mensaje y no se envía al modelo.
+- `payload.reason` dice el motivo, sin detalles técnicos: `model_error`, `refusal`,
+  `truncated` o `timeout`.
+- `metadata.steps` termina con el paso `answer` en `error`, para el rastro (RF-10).
+- Se escribe con `agregarEventos`, como cualquier otro evento.
 
-The validator needs no changes because `event_type` already accepts any string.
+El validador no cambia: `event_type` ya admite cualquier texto.
 
 ```json
 {
@@ -219,15 +285,16 @@ The validator needs no changes because `event_type` already accepts any string.
 }
 ```
 
-### Reviewing a proposed memory
+### Decisión sobre una memoria propuesta
 
-When the operator approves or discards a proposal for a turn (RF-04), the application appends a `MEMORY_REVIEWED` event with the same `turn_id` as the response.
+Cuando el operador aprueba o descarta la propuesta de un turno (RF-04), se agrega un evento
+`MEMORY_REVIEWED` con el mismo `turn_id` de la respuesta.
 
-- The event has no `message_type` or `message_content`. It carries no message and is never sent to the model.
-- `payload.decision` is either `approved` or `discarded`.
-- The application saves the approved memory in `customer_memory`. Repeating the same decision does not create a duplicate.
+- No lleva `message_type` ni `message_content`: no es un mensaje y nunca se envía al modelo.
+- `payload.decision` es `approved` o `discarded`.
+- La memoria aprobada se guarda en `customer_memory`. Repetir la misma decisión no la duplica.
 
-The validator needs no changes here either.
+El validador tampoco cambia.
 
 ```json
 {
@@ -242,39 +309,47 @@ The validator needs no changes here either.
 }
 ```
 
-### Concurrent writes
+### Dos escrituras a la vez
 
-When two requests write to the same conversation, the second must preserve the first request's changes. Each writer supplies the version it read and follows these steps.
+Si dos peticiones escriben en la misma conversación, la segunda no debe sobrescribir los cambios de la primera.
+Quien escribe indica la versión que leyó:
 
-1. Update `session` only if `event_version` still matches the version read. In the same operation, increment the version, reserve sequence numbers, and extend the expiration date.
-2. If no other writer intervened, insert the events with their reserved sequence numbers.
-3. Set the expiration date on all earlier events in the conversation to the same date.
+1. Actualiza `session` solo si `event_version` sigue siendo la que leyó. En esa misma
+   operación sube la versión, reserva los números de orden y mueve la caducidad.
+2. Si nadie más escribió, inserta los eventos con los números reservados.
+3. Mueve la caducidad de los eventos anteriores de la conversación a la misma fecha.
 
-If the version has already changed at step 1, the operation writes nothing and returns false.
+Si en el paso 1 la versión ya cambió, no escribe nada y devuelve "falso".
 
-A unique index on `session_id` and `seq` prevents two events from sharing a sequence number. All three steps run in a single transaction, so either all writes succeed or none take effect. The `agregarEventos` function already implements this behavior.
+Un índice único sobre `session_id` y `seq` impide dos eventos con el mismo orden. Los tres
+pasos van dentro de una transacción: o se escriben todos o ninguno. `agregarEventos` ya lo
+hace así.
 
-Spring AI saves the question without checking the version. The application therefore processes only one turn at a time per conversation. If another question arrives during a turn, the application rejects it with 409 and writes nothing. The single application instance enforces this limit (RF-36).
+Spring AI guarda la pregunta sin comprobar la versión. Por eso la aplicación atiende un
+solo turno a la vez por conversación: si llega otra pregunta mientras un turno está en
+curso, la rechaza con 409 sin escribir nada. Ese control se aplica en la única instancia de la
+aplicación (RF-36).
 
-## The `customer_memory` collection
+## Colección `customer_memory`
 
-Each approved memory has one document with the same structure as `faq` and `policy`. It contains `content`, `metadata`, and the vector.
+Un documento por memoria aprobada. Tiene la misma forma que `faq` y `policy`: `content`,
+`metadata` y el vector.
 
-| Field | Type | Required | Notes |
+| Campo | Tipo | Oblig. | Notas |
 |---|---|:-:|---|
-| `_id` | string | yes | |
-| `content` | string | yes | What to remember, in one sentence. This text is used to compute the vector |
-| `memory_embedding` | array of 1024 numbers | local only | `voyage-4-nano` vector computed from `content` with the document prefix (`Represent the document for retrieval: `). In Atlas mode, the application skips this computation. The validator allows the field but makes it optional, and Atlas embeds `content` using `voyage-4` |
-| `metadata.customer_id` | long integer | yes | Positive PostgreSQL `cliente_id` |
-| `metadata.kind` | string | yes | `fact` for a fact or preference. `summary` for a conversation summary |
-| `metadata.key` | string | `fact` only | Identifies the fact, for example `return_preference`. One per customer |
-| `metadata.session_id` | string | yes | Conversation in which the copilot proposed the memory |
-| `metadata.approved_by` | string | yes | Operator who approved saving the memory |
-| `metadata.approved_at` | date and time | yes | |
-| `metadata.last_used_at` | date and time | yes | Updated when a response uses the memory |
-| `metadata.expires_at` | date and time | yes | 12 months after `last_used_at` |
+| `_id` | texto | sí | |
+| `content` | texto | sí | Lo que se recuerda, en una frase. De él se calcula el vector |
+| `memory_embedding` | arreglo de 1024 números | solo en local | `voyage-4-nano`, calculado sobre `content` con el prefijo de documento (`Represent the document for retrieval: `). En el modo Atlas no se calcula: el validador lo admite sin exigirlo y Atlas vectoriza `content` con `voyage-4` |
+| `metadata.customer_id` | entero largo | sí | `cliente_id` de PostgreSQL, mayor que cero |
+| `metadata.kind` | texto | sí | `fact`: dato o preferencia. `summary`: resumen de una conversación |
+| `metadata.key` | texto | solo en `fact` | Qué dato es, por ejemplo `return_preference`. Uno por cliente |
+| `metadata.session_id` | texto | sí | Conversación en la que se propuso |
+| `metadata.approved_by` | texto | sí | Operador que aprobó guardarla |
+| `metadata.approved_at` | fecha y hora | sí | |
+| `metadata.last_used_at` | fecha y hora | sí | Se renueva cuando la memoria se usa en una respuesta |
+| `metadata.expires_at` | fecha y hora | sí | 12 meses después de `last_used_at` |
 
-This example uses the `local` profile. On Atlas, the document omits the vector.
+Ejemplo del perfil `local`. En Atlas el documento no lleva el vector.
 
 ```json
 {
@@ -294,101 +369,158 @@ This example uses the `local` profile. On Atlas, the document omits the vector.
 }
 ```
 
-- **Facts (`fact`).** Each fact has a key, and each customer can have only one fact per key. Saving another fact with the same key replaces the previous one in a single operation. This satisfies RF-04, which requires each memory to have a scope (the customer), a key, and a date.
-- **Only preferences allowed by policy.** The example shows a valid preference. In countries with stores, customers can return items in a store or by shipping them back (H-029). Customers cannot choose the refund method. Refunds go back to the original payment method (H-034).
-- **Summaries (`summary`).** Summaries have no key, and a customer can have many.
-- **Approval required.** The copilot's proposal stays in the conversation. The application creates a memory only when the operator approves it and records who approved it.
-- **No contact information.** Only `customer_id` identifies the customer. Names, email addresses, and phone numbers stay in PostgreSQL. The document has a closed schema. The validator rejects any field absent from the table.
+- **Datos (`fact`).** Cada uno tiene una clave y un cliente solo puede tener un dato por
+  clave. Guardar otro con la misma clave reemplaza al anterior, en una sola operación. Así se
+  cumple el criterio de RF-04: cada memoria tiene alcance (el cliente), clave y fecha.
+- **Solo preferencias que una política permite.** El ejemplo es una preferencia válida: en
+  los países con tienda, el cliente elige devolver en tienda o por paquetería (H-029). El
+  medio de reembolso, en cambio, no se elige: vuelve al método de pago original (H-034).
+- **Resúmenes (`summary`).** No llevan clave y un cliente puede tener muchos.
+- **Solo lo aprobado.** La propuesta del copiloto se conserva en la conversación. La memoria se
+  crea cuando el operador la aprueba, y guarda quién la aprobó.
+- **Sin datos de contacto.** El cliente se identifica solo por `customer_id`. Nombre, correo
+  y teléfono siguen en PostgreSQL. El documento es cerrado: el validador rechaza cualquier
+  campo que no esté en la tabla.
 
-## How a turn uses memory
+## Cómo se usa en un turno
 
-1. The operator identifies the customer and clicks **Connect agent**. The server verifies the customer in PostgreSQL before generating the greeting and creating the conversation. If verification fails, the agent stays disconnected.
-2. The operator enters a question.
-3. The application reads the active conversation view from `session_event`.
-4. The application searches `customer_memory` for up to 50 current memories belonging to that customer and filters them by relevance.
-5. For questions that require document retrieval, the application searches `faq` and `policy` using the selected search type. [CopilotoService](../../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) handles pleasantries, questions about capabilities, and requests for clarification locally. When conversation memory is available, it also handles recall requests locally if there are no prior messages. In these cases, it logs the local turn without searching the corpus or running steps 6 and 7 of the model workflow.
-6. The application appends the question to the log and calls the model with all of this context.
-7. It appends the tool calls and response with its trace, then extends the expiration dates of the memories used. Only memories listed in the response's `metadata.memory_ids` count as used. Retrieval alone does not extend a memory's lifetime. If the model failed, the application appends a `TURN_FAILED` event instead.
-8. If the view exceeds 20 turns, the application compacts it.
-9. If the copilot proposes a memory and the operator approves it, the application saves it in `customer_memory`.
+1. El operador identifica al cliente y pulsa **Conectar agente**. El servidor revalida al cliente
+   en PostgreSQL antes de generar el saludo y crear la conversación. Si no puede confirmarlo, el agente sigue desconectado.
+2. El operador escribe la pregunta.
+3. La aplicación lee de `session_event` la vista activa de la conversación.
+4. Busca en `customer_memory` hasta 50 memorias vigentes de ese cliente y filtra por relevancia.
+5. En el recorrido documental, busca en `faq` y `policy` con el tipo de búsqueda elegido.
+   [CopilotoService](../../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java)
+   responde localmente a las intenciones de cortesía, capacidades o aclaración y a la
+   petición de recuerdo sin mensajes previos cuando hay memoria conversacional.
+   En estos casos registra el turno local sin buscar en el corpus ni ejecutar los pasos 6 y 7 del recorrido con modelo.
+6. Agrega la pregunta a la bitácora y llama al modelo con todo ese contexto.
+7. Agrega las llamadas a herramientas y la respuesta con su rastro, y renueva la caducidad
+   de las memorias usadas. «Usadas» son las que quedan en `metadata.memory_ids` de la
+   respuesta. Una memoria que solo se recuperó, sin usarse, no se renueva. Si el modelo
+   falló, agrega en su lugar el evento `TURN_FAILED`.
+8. Si la vista pasa de 20 turnos, la compacta.
+9. Si el copiloto propone recordar algo y el operador lo aprueba, se guarda en
+   `customer_memory`.
 
-## Memory search
+## Búsqueda de memorias
 
-The application runs `$vectorSearch` on `memory_embedding` with filters for `customer_id` and `expires_at > ahora`. It embeds the question for the turn with the query prefix (`Represent the query for retrieving supporting documents: `), following the contract in [MODELO-DATOS-MONGODB.md](MODELO-DATOS-MONGODB.md). The search is exact (`exact: true`). Each customer has few memories, and the filter leaves very few candidates. Comparing all of them is fast and ensures none are missed.
+`$vectorSearch` sobre `memory_embedding`, con filtro por `customer_id` y `expires_at > ahora`.
+La pregunta del turno se vectoriza con el prefijo de consulta
+(`Represent the query for retrieving supporting documents: `), siguiendo el mismo contrato de
+[MODELO-DATOS-MONGODB.md](MODELO-DATOS-MONGODB.md). Es una búsqueda exacta (`exact: true`),
+no aproximada: un cliente tiene pocas memorias y el filtro deja muy pocos candidatos, así que
+comparar contra todos es rápido y no deja ninguno fuera.
 
-In Atlas mode, the application sends the NFC-normalized question in `query.text` to `memory_autoembed_index`. Atlas embeds it using `voyage-4`. The approximate search sets `numCandidates` to at least 100. Each customer has few memories, so 100 candidates cover them all. The minimum score is 0.68.
+En el modo Atlas, la pregunta se envía en NFC en `query.text` a `memory_autoembed_index`, y
+Atlas la vectoriza con `voyage-4`. La búsqueda es aproximada, con `numCandidates` de al menos
+100: cada cliente tiene pocas memorias y 100 candidatos las cubren. El puntaje mínimo es 0.68.
 
-The search applies the customer filter internally and enforces it again afterward with `$match`. It never compares or returns expired memories or memories belonging to another customer. The `renovarUso` function also requires a matching `customer_id` and an unexpired memory to prevent extending another customer's memory or one that has already expired.
+El filtro por cliente va dentro de la búsqueda y se refuerza después con `$match`: una memoria
+de otro cliente o ya caducada nunca llega a compararse ni a devolverse. `renovarUso` exige
+igualmente `customer_id` y vigencia para impedir extender memorias ajenas o ya vencidas.
 
-## Expiration and deletion
+## Caducidad y eliminación
 
-| Data | When it is deleted | How |
+| Qué | Cuándo se borra | Cómo |
 |---|---|---|
-| Conversation and its events | 30 days after the last message | TTL index on `expires_at` in both collections |
-| Customer memory | 12 months after last use | TTL index on `metadata.expires_at` |
-| A customer's memory | On authorized request (POL-PRIV-003) | [RF-33](../../docs/guia-tecnica.md#-deleting-a-customers-data) coordinates the transaction across session, session_event, and customer_memory. It verifies the receipt, indexes, and lock. It excludes operators in MongoDB's usuario collection and PostgreSQL business data, which is accessible only through 6 read-only SQL views. |
+| Conversación y sus eventos | 30 días después del último mensaje | Índice TTL sobre `expires_at` en las dos colecciones |
+| Memoria del cliente | 12 meses después de su último uso | Índice TTL sobre `metadata.expires_at` |
+| Memoria de un cliente | A petición autorizada (POL-PRIV-003) | [RF-33](../../docs/guia-tecnica.md#-eliminar-los-datos-de-un-cliente) coordina la transacción en session, session_event y customer_memory. Verifica el comprobante, los índices y el bloqueo. Excluye operadores en usuario de MongoDB y datos comerciales de PostgreSQL, accesibles solo en lectura mediante 6 vistas SQL. |
 
-Each turn sets the same expiration date on the conversation and all its events. The two collections' TTL indexes operate independently. An event may remain on disk after its session is deleted until the next sweep.
+En cada turno, la caducidad de la conversación y la de todos sus eventos se mueven a la
+misma fecha. Los índices TTL de las dos colecciones actúan por separado. Un evento
+puede permanecer físicamente después de que se borre su sesión hasta que pase el barrido.
 
-MongoDB's TTL monitor runs in the background (~60 s) and does not delete documents at the exact millisecond they expire. All reads and writes in [05-consultas-memoria.js](05-consultas-memoria.js) therefore also require `expires_at > ahora`. This prevents the application from reading or reviving expired conversations or memories. Script 05 coordinates deletion in the local and atlas profiles. Tests for both profiles ran only on isolated copies.
-Its local vector queries and [06-prueba-memoria.js](06-prueba-memoria.js) are for the lab.
+Como el monitor TTL de MongoDB se ejecuta en segundo plano (~60 s) y no borra en el milisegundo
+exacto del vencimiento, todas las operaciones de lectura y escritura de
+[05-consultas-memoria.js](05-consultas-memoria.js) exigen además `expires_at > ahora`. Así la
+aplicación nunca lee ni resucita una conversación o memoria cuyo plazo ya expiró. El script 05 coordina el borrado en los perfiles local y atlas, ensayados solo en copias aisladas.
+Sus consultas vectoriales locales y [06-prueba-memoria.js](06-prueba-memoria.js) corresponden al laboratorio.
 
-**Sensitive data.** Long-term memory must exclude health and payment information. The database cannot interpret the meaning of text. The agent's rules (RF-20) prevent it from proposing this information, and the operator must decline to approve it.
+**Datos sensibles.** La memoria de largo plazo debe excluir datos de salud y de pago. La base de datos no
+puede reconocer el significado de un texto: esta regla la aplican las reglas del agente
+(RF-20), que no propone esos datos, y el operador, que no los aprueba.
 
-## Indexes
+## Índices
 
-The [04-memoria-colecciones-e-indices.js](04-memoria-colecciones-e-indices.js) script creates these indexes. It creates the two vector indexes in the table only when `local` is the selected mode for `WELLMART_VECTOR_MODE`.
+Los crea [04-memoria-colecciones-e-indices.js](04-memoria-colecciones-e-indices.js). Los dos índices vectoriales de la tabla se crean solo en el modo `local` de `WELLMART_VECTOR_MODE`.
 
-| Collection | Index | Purpose |
+| Colección | Índice | Para qué |
 |---|---|---|
-| `session` | `session_caducidad`, TTL on `expires_at` | Delete expired conversations |
-| `session` | `session_cliente` on `customer_id` + `created_at` | Find a customer's conversations. Only conversations with a customer are indexed |
-| `session` | `session_operador` on `principal_name` + `created_at` | Find an operator's conversations |
-| `session` | `session_text_index`, Spanish text index on `title` with filters for `customer_id` and `expires_at` | Search history by words in the title |
-| `session` | `session_vector_index` (`local` only), 1024-dimensional vector index with cosine similarity and filters for `customer_id` and `expires_at` | Search history by title meaning |
-| `session_event` | `evento_orden` on `session_id` + `seq`, unique | Read the log in order and prevent duplicate sequence numbers |
-| `session_event` | `evento_caducidad`, TTL on `expires_at` | Delete expired events through their own index |
-| `session_event` | `evento_compactacion` on `session_id` + `seq`, restricted to `COMPACTION` events | Find the latest compaction, which defines the start of the active view |
-| `customer_memory` | `memoria_caducidad`, TTL on `metadata.expires_at` | Delete unused memories |
-| `customer_memory` | `memoria_dato_unico` on `customer_id` + `key`, unique for `fact` only | Enforce one fact per customer and key |
-| `customer_memory` | `memoria_cliente` on `customer_id` + `kind` + `approved_at` | List and delete a customer's memories |
-| `customer_memory` | `memory_vector_index` (`local` only), 1024-dimensional vector index with cosine similarity and filters for `customer_id`, `kind`, and `expires_at` | Retrieve unexpired customer memories by meaning |
+| `session` | `session_caducidad`, TTL sobre `expires_at` | Borrar la conversación caducada |
+| `session` | `session_cliente`: `customer_id` + `created_at` | Conversaciones de un cliente; solo indexa las que tienen cliente |
+| `session` | `session_operador`: `principal_name` + `created_at` | Conversaciones de un operador |
+| `session` | `session_text_index`: de texto, español, sobre `title`; filtros `customer_id` y `expires_at` | Buscar en el historial por palabras del título |
+| `session` | `session_vector_index` (solo `local`): vectorial, 1024, coseno, filtros `customer_id` y `expires_at` | Buscar en el historial por el sentido del título |
+| `session_event` | `evento_orden`: `session_id` + `seq`, único | Leer la bitácora en orden e impedir dos eventos con el mismo orden |
+| `session_event` | `evento_caducidad`, TTL sobre `expires_at` | Borrar eventos vencidos por su propio índice |
+| `session_event` | `evento_compactacion`: `session_id` + `seq`, solo eventos `COMPACTION` | Encontrar la compactación más reciente, de donde parte la vista activa |
+| `customer_memory` | `memoria_caducidad`, TTL sobre `metadata.expires_at` | Borrar la memoria sin uso |
+| `customer_memory` | `memoria_dato_unico`: `customer_id` + `key`, único, solo en `fact` | Un dato por cliente y clave |
+| `customer_memory` | `memoria_cliente`: `customer_id` + `kind` + `approved_at` | Listar y borrar las memorias de un cliente |
+| `customer_memory` | `memory_vector_index` (solo `local`): vectorial, 1024, coseno, filtros `customer_id`, `kind` y `expires_at` | Recuperar memorias vigentes del cliente por significado |
 
-On Atlas, `WELLMART_VECTOR_MODE=atlas_autoembed` creates two `autoEmbed` indexes using `voyage-4` and leaves `session_vector_index` and `memory_vector_index` untouched. Phase B9 of [Subphase B](../../migration/SUBFASE-B-PLAN.md) removed those two existing indexes from `wellmart`. The local lab retains them.
+En Atlas, `WELLMART_VECTOR_MODE=atlas_autoembed` crea dos índices `autoEmbed` con `voyage-4`, sin
+tocar `session_vector_index` ni `memory_vector_index`. La fase B9 de la
+[Subfase B](../../migration/SUBFASE-B-PLAN.md) retiró esos dos de `wellmart`; el laboratorio local los conserva.
 
-| Collection | Index | Purpose |
+| Colección | Índice | Para qué |
 |---|---|---|
-| `session` | `session_autoembed_index` uses `autoEmbed` on `metadata.title` with filters for `customer_id` and `expires_at` | Search history by title meaning in Atlas mode |
-| `customer_memory` | `memory_autoembed_index` uses `autoEmbed` on `content` with filters for `customer_id`, `kind`, and `expires_at` | Retrieve unexpired customer memories in Atlas mode |
+| `session` | `session_autoembed_index`: `autoEmbed` sobre `metadata.title`, filtros `customer_id` y `expires_at` | Buscar en el historial por el sentido del título, en el modo Atlas |
+| `customer_memory` | `memory_autoembed_index`: `autoEmbed` sobre `content`, filtros `customer_id`, `kind` y `expires_at` | Recuperar memorias vigentes del cliente, en el modo Atlas |
 
-All three collections have strict `$jsonSchema` validators. Among other checks, they reject conversations without an operator, memories without an approving operator, facts without a key, vectors with a dimension count other than 1024, customer IDs that are not positive long integers, and trace steps with unknown statuses. They also reject fields outside the schema at the root of all three collections and in the metadata of `customer_memory`. In Atlas mode, the validator for `customer_memory` accepts a memory without `memory_embedding`.
+Las tres colecciones tienen un validador `$jsonSchema` en modo estricto. Entre otras cosas,
+rechaza una conversación sin operador, una memoria sin operador que la apruebe, un dato sin
+clave, un vector que no tenga 1024 dimensiones, un número de cliente que no sea un entero
+largo positivo, un paso del rastro con un estado que no existe y cualquier campo fuera del
+modelo en la raíz de las tres colecciones o en los metadatos de `customer_memory`. En el modo
+Atlas, el validador de `customer_memory` admite una memoria sin `memory_embedding`.
 
 ## Scripts
 
-Before running `06`, confirm that `WELLMART_PRUEBA_DB` points to a dedicated, disposable database (default `wellmart_prueba`). The script drops it at the beginning and end of the run. Use the restricted `wellmart_pruebas` role and avoid concurrent runs.
+Antes de ejecutar `06`, comprueba que `WELLMART_PRUEBA_DB` apunta a una base desechable y
+exclusiva (`wellmart_prueba` de forma predeterminada). El script la elimina al empezar y al terminar.
+Usa el rol restringido `wellmart_pruebas` y evita ejecuciones simultáneas.
 
-| File | Description |
+| Archivo | Qué hace |
 |---|---|
-| [04-memoria-colecciones-e-indices.js](04-memoria-colecciones-e-indices.js) | Creates all three collections with their validators and indexes. You can rerun it without deleting documents |
-| [05-consultas-memoria.js](05-consultas-memoria.js) | Defines memory operations as functions without running them |
-| [06-prueba-memoria.js](06-prueba-memoria.js) | Runs all tests in the disposable `wellmart_prueba` database, then drops the database. Takes about a minute |
-| [07-usuarios-y-roles.js](07-usuarios-y-roles.js) | Creates least-privilege accounts for the application (`wellmart_app`), tests (`wellmart_pruebas`), and operator provisioning (`wellmart_alta`) |
-| [modelo-memoria.html](modelo-memoria.html) (Spanish) | Interactive diagram of all three collections and `usuario`. [Editable source](../../docs/diagramas/modelo-memoria.erd.json) |
+| [04-memoria-colecciones-e-indices.js](04-memoria-colecciones-e-indices.js) | Crea las tres colecciones con sus validadores y sus índices. Se puede repetir: no borra documentos |
+| [05-consultas-memoria.js](05-consultas-memoria.js) | Define las operaciones de memoria como funciones. No ejecuta nada |
+| [06-prueba-memoria.js](06-prueba-memoria.js) | Prueba todo en la base desechable `wellmart_prueba` y la borra. Tarda cerca de un minuto |
+| [07-usuarios-y-roles.js](07-usuarios-y-roles.js) | Crea el usuario de la aplicación (`wellmart_app`), el de las pruebas (`wellmart_pruebas`) y el del alta de operadores (`wellmart_alta`), con privilegios mínimos |
+| [modelo-memoria.html](modelo-memoria.html) | Diagrama interactivo de las tres colecciones y de `usuario`. [Fuente editable](../../docs/diagramas/modelo-memoria.erd.json) |
 
 ```text
 mongosh "<uri>" 04-memoria-colecciones-e-indices.js
 mongosh "<uri>" 06-prueba-memoria.js
 ```
 
-## Scope of verification
+## Qué está comprobado y qué no
 
-The following checks ran on MongoDB Community 9.0.8 with mongot 1.79.1.
+Comprobado en MongoDB Community 9.0.8 con mongot 1.79.1:
 
-- `04` runs twice without errors alongside `01` and leaves its three search indexes ready for queries.
-- `06` passes all 66 checks. These include verifying that a stale version prevents all writes and that a later turn leaves earlier events unchanged. Expired conversations and memories cannot be read or revived even while still on disk before the TTL sweep. Searches and renewals never touch another customer's memories. A fact with the same key replaces the previous fact. A turn's trace is assembled by `turn_id`. MongoDB automatically deletes an expired conversation and its events.
-- The 16 history checks (RF-30) verify that the title is set only once. All three search types return the expected matches and exclude other customers' conversations, expired conversations, and conversations without titles. Hybrid search ranks the conversation found by both searches first.
-- [Case S05 in 7A](../../docs/historico/pruebas-7a/progreso/informe-7A-b5e9204-01.md) confirmed all 66 checks in `06`, including the history checks, with the restricted `wellmart_pruebas` role on `wellmart_prueba` (RF-09).
-- The `wellmart_app` user can create a conversation, append events, save and search memories, and delete a customer's data. It cannot write to `faq` or `policy`, drop collections, create indexes, or change validators.
-- The Spring AI store (`MongoSessionRepository`) passes all 57 Session Memory contract checks with these collections, and compaction preserves the active view.
-- Tests with real `voyage-4-nano` vectors established minimum scores of 0.69 for history search (RF-30) and 0.66 for using a memory in a turn (RF-04). Both values are in `application.yml`.
-- `FiltroPrivacidadMemoria` checks each text before the application proposes or saves it. It rejects 15 of the 597 sentences in active FAQs and policies, all because they contain health information. No filter catches everything, so operator review is the final safeguard.
+- `04` se ejecuta dos veces sin error, junto con `01`, y deja consultables sus tres índices de
+  búsqueda.
+- `06` pasa sus 66 comprobaciones. Entre ellas: una escritura con versión vieja no escribe
+  nada; un turno posterior no cambia un evento ya escrito; una conversación o memoria ya
+  caducada no puede leerse ni resucitarse aunque siga en disco antes del barrido TTL; la
+  búsqueda y la renovación nunca tocan memorias de otro cliente; un dato con la misma clave
+  reemplaza al anterior; el rastro de un turno se reúne por su `turn_id`; y MongoDB borra por
+  sí solo una conversación caducada con sus eventos.
+- Las 16 comprobaciones del historial (RF-30): el título se pone una sola vez; las tres
+  búsquedas encuentran lo esperado y nunca devuelven conversaciones de otro cliente,
+  caducadas ni sin título; la híbrida pone primero la que sale en las dos búsquedas.
+- El [caso S05 de 7A](../../docs/historico/pruebas-7a/progreso/informe-7A-b5e9204-01.md)
+  confirmó las 66 comprobaciones de `06` con el rol restringido `wellmart_pruebas`
+  sobre `wellmart_prueba` (RF-09), incluidas las del historial.
+- Con el usuario `wellmart_app` se puede crear una conversación, agregar eventos, guardar y
+  buscar memorias y eliminar los datos de un cliente. No se puede escribir en `faq` ni en
+  `policy`, ni borrar colecciones, ni crear índices, ni cambiar validadores.
+- El almacén de Spring AI (`MongoSessionRepository`) cumple las 57 comprobaciones del contrato de
+  Session Memory con estas colecciones, y la compactación conserva la vista activa.
+- Los puntajes mínimos se midieron con vectores reales de `voyage-4-nano`: 0.69 para buscar en el
+  historial (RF-30) y 0.66 para usar una memoria en un turno (RF-04). Van en `application.yml`.
+- `FiltroPrivacidadMemoria` revisa cada texto antes de proponerlo o guardarlo. Rechaza 15 de las
+  597 oraciones de las FAQ y políticas vigentes, todas por datos de salud. Ningún filtro es
+  completo: la revisión del operador es la última medida de protección.

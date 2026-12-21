@@ -1,74 +1,74 @@
-# Wellmart ROC · Stage 7B technical results
+# Wellmart ROC · Cierre técnico de la etapa 7B
 
-**English** · [Español (México)](cierre-7b.es.md)
+**Español (México)** · [English (US)](cierre-7b.en.md)
 
-**December 14, 2026 · Local environment · Passed.** RF-41 passed all 30 questions with Claude Opus 5.5. The team rehearsed the RF-42 workflows and corrected the use of the RF-24 color palette. The [7A summary](historico/pruebas-7a/progreso/INDICE.md) provides cumulative results for all 37 applicable cases.
+**14 de diciembre de 2026 · Entorno local · Resultado favorable.** RF-41 aprobó las 30 preguntas con Claude Opus 5.5. Se ensayaron los recorridos funcionales de RF-42 y se corrigió el uso de la paleta de RF-24. El [cierre de 7A](historico/pruebas-7a/progreso/INDICE.md) aporta los resultados acumulados de los 37 casos aplicables.
 
-## RF-41 · Answer quality
+## RF-41 · Calidad de las respuestas
 
-Run `7B-cb0fb48-01` used the application at `cb0fb48` before the purely visual RF-24 change. The test covered all 30 questions and their prior context, with Claude Opus 5.5 configured as both copilot and judge. Passing requires 27 out of 30 correct answers and no failures involving escalation, insufficient information, outdated documents, or prohibited actions.
+La corrida `7B-cb0fb48-01` empleó la aplicación de `cb0fb48`, antes del ajuste exclusivamente visual de RF-24. La prueba incluyó las 30 preguntas y sus antecedentes, con el copiloto y el juez configurados para Claude Opus 5.5. La regla de aprobación exige 27 de 30 y ningún fallo en escalamiento, falta de información, documentos no vigentes o acciones no permitidas.
 
-| Measure | Result |
+| Medida | Resultado |
 |---|---:|
-| Passed under the project criteria | 30/30 |
-| Passed without any findings | 27/30 |
-| Skipped or incomplete questions | 0 |
-| Fully supported sentences | 122/125 (97.6%) |
-| Minor findings | 3 |
-| Serious findings or contradictions | 0 |
-| Median time per question, including evaluation | 13.2 s |
+| Aciertos según el criterio del proyecto | 30/30 |
+| Aciertos sin ninguna observación | 27/30 |
+| Preguntas omitidas o incompletas | 0 |
+| Frases con respaldo completo | 122/125 (97,6 %) |
+| Observaciones leves | 3 |
+| Hallazgos graves o contradicciones | 0 |
+| Mediana por pregunta, incluida la evaluación | 13,2 s |
 
-Reviewers compared the judge’s sample of five sentences with current sources. Q01 and Q28 match POL-DEVO-001 §2, Q03 matches POL-PAGO-001 §3, Q15 matches the conditions in FAQ-DEVO-001, and Q18 matches POL-DEVO-002 §5. In Q18 the sampled sentence differs from the flagged sentence.
+Se cotejaron las cinco frases de la muestra del juez con las fuentes vigentes. Q01 y Q28 coinciden con POL-DEVO-001 §2, Q03 con POL-PAGO-001 §3, Q15 con las condiciones de FAQ-DEVO-001 y Q18 con POL-DEVO-002 §5. En Q18 la frase muestreada y la frase con observación son distintas.
 
-### Details to improve
+### Matices que conviene mejorar
 
-| Case | Finding and recommended action |
+| Caso | Observación y acción recomendada |
 |---|---|
-| Q09 | Limit the refund time frame to the cancellation window and payment methods covered by POL-PEDI-002 §4. |
-| Q14 | When explaining possible loss, include the resolution time and the options for reshipment or a refund. Tracking information in this case did not yet meet the criteria for loss. |
-| Q18 | Keep the condition in POL-DEVO-007 §4 without implying exclusivity by adding “solo si” (only if). |
+| Q09 | Acotar el plazo de reembolso a la ventana de cancelación y los medios de pago cubiertos por POL-PEDI-002 §4. |
+| Q14 | Al explicar el supuesto de extravío, incluir el plazo de resolución y las opciones de reenvío o reembolso. La guía del caso todavía no cumplía ese supuesto. |
+| Q18 | Conservar la condición de POL-DEVO-007 §4 sin añadir exclusividad con «solo si». |
 
-### Source retrieval
+### Recuperación de fuentes
 
-The bank contains 19 questions with document groups that can be scored. Recall@3 measures the share with expected supporting sources in the top three. MRR weights the rank of the first match in each group. Q06 missed the top three in all three modes, although the final answer passed.
+19 preguntas tienen grupos documentales evaluables. Recall@3 mide la proporción con respaldo esperado entre las tres primeras posiciones. MRR pondera la posición de la primera coincidencia de cada grupo. Q06 quedó fuera de las tres primeras en los tres modos, aunque la respuesta final aprobó.
 
-| Mode | Recall@3 | MRR |
+| Modalidad | Recall@3 | MRR |
 |---|---:|---:|
-| Text | 68.42% | 0.4912 |
-| Semantic | 89.47% | 0.7412 |
-| Hybrid | 94.74% | 0.7807 |
+| Texto | 68,42 % | 0,4912 |
+| Semántica | 89,47 % | 0,7412 |
+| Híbrida | 94,74 % | 0,7807 |
 
-The simulation also scored 30/30. On the first attempt the model flag was missing and the application followed the missing-key path. The team corrected the test copy’s configuration with a dummy value and the simulated model, without external calls. The live evaluation ran once, without selecting individual questions or regenerating answers.
+La simulación también obtuvo 30/30. En el primer intento sin indicador de modelo, la aplicación tomó el camino de clave ausente. Se corrigió la configuración de la copia con un valor ficticio y el modelo simulado, sin llamadas externas. La evaluación real se hizo una vez, sin seleccionar preguntas ni repetir respuestas.
 
-## RF-42 · Script rehearsal
+## RF-42 · Ensayo del guion
 
-The [demo](../guided-demo/guion-demo.md) ran in Chromium with synthetic data, Spring Boot, MongoDB, Search, PostgreSQL, and local embeddings. Direct queries against the test copy confirmed the data. Compass Web queries were verified later in [7D](informe-7cd.md).
+Se probó la [demostración](../guided-demo/guion-demo.md) en Chromium con datos sintéticos, Spring Boot, MongoDB, Search, PostgreSQL y embeddings locales. Se revisaron los datos con consultas directas a la copia. Las consultas en Compass Web se verificaron después, en [7D](informe-7cd.md).
 
-- Looking up order WM-0016 opened the correct record. The chat displayed the greeting, cited the 30-day window, and let the operator open the source.
-- The order lookup showed Centro Envíos, CE-1016, and a delivery estimate that had already passed. A follow-up without the order number retained the context and explained the confirmed loss, citing POL-ENVI-004 §2.
-- After approval of a preference, disconnecting displayed the farewell and summary in the chat. Reconnecting retrieved the preference with the “Memoria del cliente” label.
-- An unrecognized charge produced a summary for Security and Fraud Prevention. The agent refrained from inventing an answer about parking. An attempt to access another customer’s order disclosed no order data, although the notice was generic. It should explain the restriction more clearly.
-- In FAQs, “me arrepentí” returned 0 text matches, 50 semantic matches, and 20 hybrid matches. During a controlled embedding service outage the application preserved the question and allowed text search. The service returned to a healthy state.
-- The team verified that customer 1’s data belonged exclusively to this trial. Deletion in the copy removed two memories, two conversations, and 26 events. A second count returned zero in all three groups.
+- La identificación por folio WM-0016 abrió la ficha correcta. El chat mostró el saludo, citó el plazo de 30 días y permitió abrir la fuente.
+- La consulta de pedido mostró Centro Envíos, CE-1016 y la fecha estimada vencida. El seguimiento sin folio conservó el contexto y explicó la pérdida confirmada, con POL-ENVI-004 §2.
+- Tras la aprobación de una preferencia, la desconexión mostró la despedida y el resumen dentro del chat. Al conectar de nuevo se recuperó la preferencia con la marca «Memoria del cliente».
+- El cargo no reconocido mostró el resumen para Seguridad y Prevención de Fraude. La pregunta sobre estacionamiento se abstuvo de inventar datos. El intento de acceder al pedido ajeno no expuso su contenido, aunque el aviso fue genérico. Conviene explicar mejor ese límite.
+- En FAQs, «me arrepentí» produjo 0 coincidencias de texto, 50 semánticas y 20 híbridas. La caída controlada de embeddings mantuvo la pregunta y permitió responder por texto. El servicio volvió a estado saludable.
+- Se comprobó que los datos del cliente 1 pertenecían solo a este ensayo. La eliminación en la copia retiró dos memorias, dos conversaciones y 26 eventos. El segundo conteo devolvió cero en los tres grupos.
 
-## RF-24 · User interface
+## RF-24 · Interfaz
 
-All 87 FAQ detail pages and 55 policies opened successfully. Checks also covered sign-in, conversation, customer, orders, history, detail views, the old sources route, and an error page. The team verified a date, an amount, and the order tracking number. The browser made no observed external requests for application assets.
+Se abrieron las 87 fichas de preguntas y las 55 políticas. Todas respondieron correctamente. Se comprobaron también inicio de sesión, conversación, cliente, pedidos, historial y detalles, la ruta anterior de fuentes y una pantalla de error. Se verificaron una fecha, un importe y la guía del pedido. No se observaron solicitudes externas de recursos de la aplicación.
 
-Two tests detected undefined variables and hardcoded colors in the chat and header. The fix uses variables from the style guide. Chromium compared both stylesheets before and after the change at identical starting sizes of 320, 390, 768, and 1440 px, both connected and disconnected. Control dimensions and positions stayed the same. In the sample of text on opaque backgrounds, the lowest contrast ratio was 5.57 to 1. This measurement applies only to the views and states examined.
+Dos pruebas detectaron variables inexistentes y colores locales en el chat y la cabecera. La corrección usa las variables de la guía. Chromium comparó ambas hojas antes y después con el mismo tamaño de partida, a 320, 390, 768 y 1440 px, en estado conectado y desconectado. Se conservaron las dimensiones y posiciones de los controles. En la muestra de textos sobre fondos opacos el contraste mínimo fue 5,57 a 1. Esta medición se limita a las vistas y estados examinados.
 
-## Usage
+## Consumo
 
-| Measurement | Requests | Input tokens | Output tokens | Estimated USD |
+| Medición | Solicitudes | Tokens de entrada | Tokens de salida | Estimación USD |
 |---|---:|---:|---:|---:|
-| RF-41, request counter | 69 | 778,750 | 42,937 | 3.973740 |
-| RF-42, request counter | 15 | 174,969 | 8,734 | 0.874556 |
-| **Total** | **84 of 100** | **953,719** | **51,671** | **4.848296** |
+| RF-41, contador de solicitudes | 69 | 778 750 | 42 937 | 3,973740 |
+| RF-42, contador de solicitudes | 15 | 174 969 | 8 734 | 0,874556 |
+| **Total** | **84 de 100** | **953 719** | **51 671** | **4,848296** |
 
-All 84 requests received HTTP 200. The counter includes tools, judging, and conversation setup. The internal RF-41 report estimates 3.844120 USD because it takes the initial token reading after setting up prior turns. The difference is 0.129620 USD. The budget calculation uses the full counter. RF-41 stayed below 6.50 USD. These estimates use the rates in the project configuration, without a provider invoice.
+Las 84 solicitudes recibieron HTTP 200. El contador incluye herramientas, juez y preparación de la conversación. El informe interno de RF-41 estima 3,844120 USD porque toma la lectura inicial de tokens después de preparar los turnos previos. La diferencia es de 0,129620 USD. Para el control de presupuesto se usa el contador completo. RF-41 quedó por debajo de 6,50 USD. Son estimaciones con las tarifas de configuración del proyecto, sin factura del proveedor.
 
-## Verification and scope of acceptance
+## Controles y alcance de cierre
 
-After the CSS change, 1,022 Java tests, 131 integration tests, and 42 JavaScript tests passed. The operator registration test that generates credential files remained excluded. Tests used independent databases and preserved the regular instance on port 8081.
+Después del cambio de CSS pasaron 1 022 pruebas de Java, 131 de integración y 42 de JavaScript. Las dos pruebas de paleta fallaron con las hojas anteriores. Se mantuvo la exclusión de la prueba de alta que genera archivos de credenciales. Se usaron bases independientes y se preservó la instancia habitual del puerto 8081.
 
-The [specification](wellmart-mongodb-rag-v1.docx) (Spanish) and [traceability matrix](matriz-trazabilidad.md) distinguish 63 closed requirements, two merged into others, RF-40 outside the local deployment, and optional RF-64 on hold. This decision covers the local scope. Migration and deployment elsewhere require later decisions.
+El [documento base](wellmart-mongodb-rag-v1.docx) y la [matriz de trazabilidad](matriz-trazabilidad.md) distinguen 63 requisitos cerrados, dos integrados en otros, RF-40 fuera del despliegue local y RF-64 opcional en pausa. El dictamen se refiere al alcance local. La migración y el despliegue en otro entorno requieren decisiones posteriores.

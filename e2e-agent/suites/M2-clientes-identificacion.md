@@ -1,6 +1,6 @@
 # M2 · Clientes e identificación
 
-En `/home`, empezar cada búsqueda con el agente desconectado. **Consulta general** es la etiqueta de la banda sin cliente. Comprobar que **Conectar agente** está deshabilitado y el cuadro de consulta pide identificar al cliente. Tomar `A` y `B` de `clientes` con `numero` 1 y 3. Usar la semilla indicada en [la guía](../README.es.md). Verificar la identidad antes de operar. No trasladar datos de contacto al reporte.
+En `/home`, empezar cada búsqueda con el agente desconectado. **Consulta general** es la etiqueta de la banda sin cliente. Comprobar que **Conectar agente** está deshabilitado y el cuadro de consulta pide identificar al cliente. Tomar `A` y `B` de `clientes` con `numero` 1 y 3. Usar la semilla indicada en [la guía](../README.md). Verificar la identidad antes de operar. No trasladar datos de contacto al reporte.
 
 En M2-01 a M2-05 desplegar Identificar cliente, elegir el radio `campo`, escribir el dato indicado y pulsar Identificar cliente. Esperar la recarga. Cada coincidencia única debe mostrar directamente Cliente identificado, número, nombre y conteo de pedidos de A, sin selector de candidatos. Verificar que **Conectar agente** se habilita sin abrir un hilo ni generar un saludo. Abrir los datos de contacto, comprobarlos contra A y ocultarlos. Quitar al cliente antes del siguiente criterio.
 

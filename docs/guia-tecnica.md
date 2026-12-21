@@ -1,141 +1,176 @@
-# 🌿 Wellmart ROC · Technical guide
+# 🌿 Wellmart ROC · Guía técnica
 
-**English** · [Español (México)](guia-tecnica.es.md)
+**Español (México)** · [English (US)](guia-tecnica.en.md)
 
-[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Version v0.1.0](https://img.shields.io/badge/version-v0.1.0-294F72)](../pom.xml)
+[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Versión v0.1.0](https://img.shields.io/badge/versi%C3%B3n-v0.1.0-294F72)](../pom.xml)
 
-[Project overview](../README.md) · [Contents](#-contents)
+[Portada del proyecto](../README.md) · [Índice](#-contenido)
 
-All command paths are relative to the repository root. In PowerShell, use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File` for trusted scripts you have reviewed. Put arguments after the script path. Check the exit code before continuing.
+Las rutas de los comandos son relativas a la raíz del repositorio. En PowerShell, usa `powershell.exe -NoProfile -ExecutionPolicy Bypass -File` para los scripts de confianza revisados, con sus argumentos después de la ruta. Comprueba el código de salida antes de continuar.
 
-**Wellmart ROC** (*Retail Operations Copilot*) is an AI copilot for Wellmart support agents. It searches MongoDB for **policies and frequently asked questions** using text search, semantic search, or both. It looks up **orders and products** in PostgreSQL. It remembers the current conversation and any information an operator approved for storage about each customer. When explaining a policy or FAQ, it cites the current source.
+**Wellmart ROC** (*Retail Operations Copilot*) es un copiloto de IA para los operadores de
+atención a clientes de Wellmart. Busca **políticas y preguntas frecuentes** en MongoDB
+por texto, por significado o con ambos métodos. Consulta **pedidos y productos** en
+PostgreSQL. Recuerda la conversación en curso y lo que un operador aprobó guardar de
+cada cliente. Cuando explica una política o una FAQ, cita la fuente vigente.
 
 > [!NOTE]
-> Wellmart Care Stores is a fictional company. This academic project uses synthetic data. The application and PostgreSQL run locally. MongoDB Atlas has been the operational environment since the [Wave 8 cutover](../migration/8H-VERIFICACION.md#cutover-results). Access from other environments (RF-40) is optional. There are no plans to implement it. See [test results](#-test-results) and [project status](#-project-status).
+> Wellmart Care Stores es una empresa ficticia. Este proyecto académico usa datos sintéticos. La aplicación y PostgreSQL se ejecutan localmente. MongoDB Atlas es el destino operativo desde el [corte de la ola 8](../migration/8H-VERIFICACION.md#resultado-del-corte). El acceso desde otros entornos (RF-40) es opcional y no está previsto implementarlo.
+> Consulta los [resultados de pruebas](#-resultados-de-pruebas) y el
+> [estado del proyecto](#-estado-del-proyecto).
 
-## 📑 Contents
-- [Architecture](#-architecture)
-  - [How a turn works](#-how-a-turn-works)
-  - [Why orders stay in PostgreSQL](#-why-orders-stay-in-postgresql)
-- [Technology stack](#-technology-stack)
-- [Repository layout](#-repository-layout)
-- [Getting started](#-getting-started)
-  - [Setting up Atlas M10 from scratch](#setting-up-atlas-m10-from-scratch)
-    - [Preparation and isolation](#preparation-and-isolation)
-    - [Order data](#order-data)
-    - [Collections, indexes, and corpus](#collections-indexes-and-corpus)
-    - [Operator registration, sign-in, and teardown](#operator-registration-sign-in-and-teardown)
-  - [Checking the environment](#-checking-the-environment)
-  - [Deleting a customer's data](#-deleting-a-customers-data)
-  - [Evaluation](#-evaluation)
-- [Services and connections](#-services-and-connections)
-  - [Local embeddings](#-local-embeddings)
-- [Order data in PostgreSQL](#-order-data-in-postgresql)
-- [MongoDB data model](#-mongodb-data-model)
-  - [Knowledge base](#-knowledge-base)
-  - [Memory](#-memory)
-  - [Operators](#-operators)
-  - [Creating and testing the collections](#-creating-and-testing-the-collections)
-- [Policy and FAQ corpus](#-policy-and-faq-corpus)
-- [Brand identity](#-brand-identity)
-- [The rag-mongodb-atlas-11labs application](#-the-rag-mongodb-atlas-11labs-application)
-  - [Knowledge base turns](#-knowledge-base-turns)
-  - [Navigation and source lookup](#navigation-and-source-lookup)
-  - [FAQ catalog](#faq-catalog)
-  - [Policy catalog](#policy-catalog)
-  - [History](#history)
-  - [Response trace](#response-trace)
-  - [Escalation](#escalation)
-  - [Service failures](#service-failures)
-  - [Customers and orders](#-customers-and-orders)
-  - [Starting the application](#-starting-the-application)
-    - [MongoDB Atlas · operational environment](#mongodb-atlas--operational-environment)
-    - [MongoDB Community · local lab](#mongodb-community--local-lab)
-  - [Access](#-access)
-  - [Memory](#-memory-1)
-  - [Customer memory](#-customer-memory)
-  - [Bilingual voice](#bilingual-voice)
-- [Testing MongoDB Search](#-testing-mongodb-search)
-- [Test results](#-test-results)
-  - [Evidence and limitations of the proposed release](#evidence-and-limitations-of-the-proposed-release)
-  - [Retrieval by profile](#retrieval-by-profile)
-  - [Current evaluation](#current-evaluation)
-  - [Interpreting historical results](#interpreting-historical-results)
-  - [RF-41 verification after v1.2.0](#rf-41-verification-after-v120)
-  - [Stable release v1.2.0](#stable-release-v120)
-  - [Stable release v1.1.0](#stable-release-v110)
-  - [Wave 8 · December 14, 2026](#wave-8--december-14-2026)
-  - [Local baseline v1.0.2](#local-baseline-v102)
-  - [Search and response quality](#search-and-response-quality)
-  - [Running the test suites](#-running-the-test-suites)
-- [Project status](#-project-status)
-- [Notes and limitations](#-notes-and-limitations)
+## 📑 Contenido
+- [Arquitectura](#-arquitectura)
+  - [El flujo de un turno](#-el-flujo-de-un-turno)
+  - [Por qué los pedidos siguen en PostgreSQL](#-por-qué-los-pedidos-siguen-en-postgresql)
+- [Stack tecnológico](#-stack-tecnológico)
+- [Estructura del repositorio](#-estructura-del-repositorio)
+- [Puesta en marcha](#-puesta-en-marcha)
+  - [Atlas M10 desde cero](#atlas-m10-desde-cero)
+    - [Preparación y aislamiento](#preparación-y-aislamiento)
+    - [Datos de pedidos](#datos-de-pedidos)
+    - [Colecciones, índices y corpus](#colecciones-índices-y-corpus)
+    - [Alta, sesión y retirada](#alta-sesión-y-retirada)
+  - [Comprobar el entorno](#-comprobar-el-entorno)
+  - [Eliminar los datos de un cliente](#-eliminar-los-datos-de-un-cliente)
+  - [Evaluación](#-evaluación)
+- [Servicios y conexiones](#-servicios-y-conexiones)
+  - [Embeddings en local](#-embeddings-en-local)
+- [Datos de pedidos en PostgreSQL](#-datos-de-pedidos-en-postgresql)
+- [Modelo de datos en MongoDB](#-modelo-de-datos-en-mongodb)
+  - [Base de conocimiento](#-base-de-conocimiento)
+  - [Memoria](#-memoria)
+  - [Operadores](#-operadores)
+  - [Crear las colecciones y probarlas](#-crear-las-colecciones-y-probarlas)
+- [Corpus de políticas y FAQs](#-corpus-de-políticas-y-faqs)
+- [Imagen de marca](#-imagen-de-marca)
+- [Aplicación rag-mongodb-atlas-11labs](#-aplicación-rag-mongodb-atlas-11labs)
+  - [El turno sobre la base de conocimiento](#-el-turno-sobre-la-base-de-conocimiento)
+  - [Navegación y consulta de fuentes](#navegación-y-consulta-de-fuentes)
+  - [Catálogo de FAQs](#catálogo-de-faqs)
+  - [Catálogo de políticas](#catálogo-de-políticas)
+  - [Historial](#historial)
+  - [Rastro de la respuesta](#rastro-de-la-respuesta)
+  - [Escalamiento](#escalamiento)
+  - [Fallos de servicios](#fallos-de-servicios)
+  - [Clientes y pedidos](#-clientes-y-pedidos)
+  - [Cómo arrancar la aplicación](#-cómo-arrancar-la-aplicación)
+    - [MongoDB Atlas · entorno operativo](#mongodb-atlas--entorno-operativo)
+    - [MongoDB Community · laboratorio local](#mongodb-community--laboratorio-local)
+  - [Acceso](#-acceso)
+  - [Memoria](#-memoria-1)
+  - [Memoria del cliente](#-memoria-del-cliente)
+  - [Voz bilingüe](#voz-bilingüe)
+- [Probar MongoDB Search](#-probar-mongodb-search)
+- [Resultados de pruebas](#-resultados-de-pruebas)
+  - [Evidencia y límites de la versión propuesta](#evidencia-y-límites-de-la-versión-propuesta)
+  - [Recuperación por perfil](#recuperación-por-perfil)
+  - [Evaluación vigente](#evaluación-vigente)
+  - [Cómo leer las series históricas](#cómo-leer-las-series-históricas)
+  - [Verificación de RF-41 posterior a v1.2.0](#verificación-de-rf-41-posterior-a-v120)
+  - [Versión estable v1.2.0](#versión-estable-v120)
+  - [Versión estable v1.1.0](#versión-estable-v110)
+  - [Ola 8 · 14 de diciembre de 2026](#ola-8--14-de-diciembre-de-2026)
+  - [Referencia local v1.0.2](#referencia-local-v102)
+  - [Calidad de la búsqueda y de las respuestas](#calidad-de-la-búsqueda-y-de-las-respuestas)
+  - [Cómo ejecutar las suites de pruebas](#-cómo-ejecutar-las-suites-de-pruebas)
+- [Estado del proyecto](#-estado-del-proyecto)
+- [Notas y limitaciones](#-notas-y-limitaciones)
 
-## 🏗 Architecture
+## 🏗 Arquitectura
 
-Adolfo Orozco chose PostgreSQL as a lookup tool (D1), Spring AI to orchestrate turns in Java (D6), and Atlas to bring context and document search together (D7).
+Adolfo Orozco eligió PostgreSQL como herramienta de consulta (D1), Spring AI para coordinar el turno en Java (D6) y Atlas para reunir el contexto y la búsqueda documental (D7).
 
-The default **`atlas`** profile uses the M10 cluster for all six collections and for text, semantic, and hybrid search. The optional **`local`** profile runs MongoDB Community and `mongot` in Docker. Each profile has its own `wellmart` database. Switching profiles requires a restart and does not synchronize data.
+El perfil predeterminado **`atlas`** usa el M10 para las seis colecciones y las búsquedas de texto, semánticas e híbridas. El perfil opcional **`local`** usa MongoDB Community y `mongot` en Docker. Cada perfil trabaja con su propia base `wellmart`. El cambio de perfil requiere reiniciar y no sincroniza datos.
 
 <p align="center">
-  <img src="img/arquitectura.png" alt="Wellmart ROC architecture diagram" width="100%">
+  <img src="img/arquitectura.png" alt="Diagrama de arquitectura de Wellmart ROC" width="100%">
 </p>
 
-The server runs the queries and controls which results the model receives. Open the [full-size image](img/arquitectura.png) or see the [interactive diagram](wellmart-roc-architecture.html) (Spanish), its [editable source](diagramas/wellmart-roc.architecture.json), and the [diagram index](operacion-y-decisiones.md#editable-diagram-sources).
+El servidor ejecuta las consultas y controla qué resultados recibe el modelo. Abre la [imagen a tamaño completo](img/arquitectura.png) o consulta el
+[diagrama interactivo](wellmart-roc-architecture.html), su
+[fuente editable](diagramas/wellmart-roc.architecture.json) y el
+[índice de diagramas](operacion-y-decisiones.md#fuentes-editables-de-los-diagramas).
 
-### 🧭 How a turn works
+### 🧭 El flujo de un turno
 
-The diagram shows a turn that retrieves documents and calls Claude. [CopilotoService](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) also handles pleasantries, questions about capabilities, and clarifications locally. In conversations with memory enabled, it also handles recall requests locally when there are no prior messages. In these cases, it skips the FAQ and policy searches and the model call. A question outside the business domain may trigger a search before a local response steers the conversation back to customer service.
+El diagrama representa un turno con recuperación documental y llamada a Claude.
+[CopilotoService](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java)
+también resuelve localmente la cortesía, las preguntas de capacidades, las aclaraciones y
+los recuerdos sin mensajes previos en una conversación con memoria. En esos casos omite
+la búsqueda en FAQ y políticas y la llamada al modelo. Una pregunta ajena al negocio
+puede pasar por la búsqueda y recibir una redirección local al tema de atención.
 
-The [application contracts](contratos-aplicacion.md) describe activity updates over SSE, cancellation, and turn recovery. The arrows in the diagram show the exchanges in the main flow. RF-28 separates personal data at the view and tool level. The conversation retains the operator's question, which may be sent to the model. Keep personal information out of the question.
+La actividad por SSE, la cancelación y la recuperación del turno se describen en los
+[contratos de la aplicación](contratos-aplicacion.md). Las flechas del diagrama
+representan los intercambios del flujo principal. La separación de datos personales de
+RF-28 se aplica a las vistas y herramientas. La pregunta del operador se conserva en
+la conversación y puede enviarse al modelo. Evita incluir información personal en ella.
 
-| Step | Action | Decision maker | Data read or written |
+| Paso | Qué hace | Quién decide | Qué lee o escribe |
 |:-:|---|---|---|
-| — | 🧑‍💼 Receive the operator's question | Code | The operator is signed in. The customer has been identified, even for general questions |
-| 1 | 💬 Load the conversation | Code | Reads `session` and the active view of `session_event` |
-| 2 | 🧠 Retrieve customer memory | Code | Runs `$vectorSearch` on `customer_memory`, filtered by customer, only when a customer is present |
-| 3 | 🔎 Search the knowledge base | Code | Runs `$search`, `$vectorSearch`, or `$rankFusion` on `faq` and `policy`, depending on the search mode for the turn. Chat defaults to hybrid search. When appropriate, it combines the standalone query with a contextualized query. A single search suffices on the first turn or for an exact document code |
-| 4 | ✍ Call the model | Code | Claude receives the question, memory, and passages. It answers or requests order or product data |
-| 5 | 🛒 Run the tool | Code | Only if the model requests it. Runs a fixed, parameterized PostgreSQL query for orders or products under the read-only role. Returns to step 4 |
-| 6 | ✅ Check the response | Code | Each policy claim cites a current source. Without supporting evidence, the answer is «no tengo información suficiente». Flags whether the case requires escalation |
-| 7 | 📝 Save the turn | Code | Appends the verified response and its trace to `session_event`. The question and tool activity were already saved during the turn. Each write is a transaction |
-| — | 📎 Display the response | Code | Includes cited sources, the trace, and an escalation notice if applicable |
+| — | 🧑‍💼 Recibir la pregunta del operador | Código | El operador ya inició sesión. El cliente ya está identificado, incluso para consultas generales |
+| 1 | 💬 Cargar la conversación | Código | Lee `session` y la vista activa de `session_event` |
+| 2 | 🧠 Recuperar la memoria del cliente | Código | `$vectorSearch` en `customer_memory`, filtrado por el cliente. Solo si hay cliente |
+| 3 | 🔎 Buscar conocimiento | Código | `$search`, `$vectorSearch` o `$rankFusion` en `faq` y `policy`, según la modalidad del turno. El chat usa búsqueda híbrida de forma predeterminada. Cuando procede, combina la consulta sola con otra contextualizada. En el primer turno o ante un código documental exacto basta una búsqueda |
+| 4 | ✍ Llamar al modelo | Código | Claude recibe la pregunta, la memoria y los pasajes. Responde, o pide datos de un pedido o de un producto |
+| 5 | 🛒 Ejecutar la herramienta | Código | Solo si el modelo la pide. Es una consulta fija y parametrizada en PostgreSQL, sobre pedidos o productos, con el rol de solo lectura. Vuelve al paso 4 |
+| 6 | ✅ Comprobar la respuesta | Código | Cada dato de política lleva una fuente vigente; sin respaldo, la respuesta es «no tengo información suficiente». Marca si el caso se escala |
+| 7 | 📝 Guardar el turno | Código | Agrega a `session_event` la respuesta comprobada, con su rastro. La pregunta y las herramientas ya se guardaron durante el turno. Cada escritura es una transacción |
+| — | 📎 Mostrar la respuesta | Código | Con sus fuentes citadas, el rastro y, si aplica, el aviso de escalamiento |
 
-The model can request order or product data, draft the response, and propose an escalation or a memory entry. The server checks references and applies escalation rules. The operator decides whether to save the proposal.
+El modelo puede solicitar datos de un pedido o producto, redactar la respuesta y
+proponer un escalamiento o un recuerdo. El servidor comprueba las referencias y aplica
+las reglas de escalamiento. El operador decide si guarda la propuesta.
 
-The **model never decides** how often to search, what search text to use, which tools are available, which SQL to run, which validity and customer filters to apply, how many tool calls a turn allows, or what to store in long-term memory. Saving customer information requires operator approval.
+Lo que **nunca decide el modelo**: cuántas veces se busca y con qué texto, qué herramientas
+existen, el SQL que se ejecuta, los
+filtros de vigencia y de cliente, cuántas veces puede llamar herramientas en un turno y qué
+se guarda en la memoria de largo plazo. Guardar un dato del cliente exige que el operador
+lo apruebe.
 
-Three safeguards prevent unauthorized actions. The tools are read-only, the PostgreSQL user can only read views, and the MongoDB user cannot write to the knowledge base.
+Tres barreras impiden una acción no permitida: las herramientas son solo de lectura, el
+usuario de PostgreSQL solo puede leer vistas y el usuario de MongoDB no puede escribir en
+la base de conocimiento.
 
-### 🐘 Why orders stay in PostgreSQL
+### 🐘 Por qué los pedidos siguen en PostgreSQL
 
-The goal is to illustrate how an agent works. The model considers the customer's question and determines whether it needs an external tool to answer. PostgreSQL serves as that extra tool ([decision D1](operacion-y-decisiones.md#d1--postgresql-as-an-agent-tool)). There are three additional reasons to keep orders there.
+El objetivo es mostrar cómo trabaja un agente. A partir de la consulta
+del cliente, el modelo razona y determina si necesita una herramienta externa para
+responder. PostgreSQL es esa herramienta adicional
+([decisión D1](operacion-y-decisiones.md#d1--postgresql-como-herramienta-del-agente)).
+Además:
 
-1. **PostgreSQL is the system of record.** The point-of-sale and e-commerce systems write orders. The copilot only reads them, so there is no second copy to keep up to date.
-2. **Contact data stays separate.** Order tools omit names, email addresses, phone numbers, and street addresses. The conversation stores the free text of the question and may send it to the model. Keep these details out of chat.
-3. **MongoDB stores the copilot's own data.** This includes the knowledge it searches by meaning and its memory. MongoDB provides all five capabilities required for the demo.
+1. **Es su sistema de origen.** Los escriben el punto de venta y la plataforma de comercio electrónico. El
+   copiloto solo los lee: no hay una segunda copia que mantener al día.
+2. **Separación de datos de contacto.** Las herramientas de pedidos omiten nombre, correo,
+   teléfono y dirección. El texto libre de la consulta se guarda en la conversación y puede
+   enviarse al modelo. Evita introducir esos datos en el chat.
+3. **MongoDB guarda lo que es propio del copiloto:** el conocimiento que se busca por
+   significado y la memoria. Ahí están las cinco capacidades que pide la demo.
 
-This is a design assumption. Moving orders to MongoDB as an operational data layer would preserve the flow. Only the tool in step 5 would change.
+Es un supuesto del diseño. Llevar los pedidos a MongoDB como capa de datos operativa es
+posible y no cambia el flujo: cambia la herramienta del paso 5.
 
-## 🧰 Technology stack
+## 🧰 Stack tecnológico
 
-| | Component | Version | Purpose |
+| | Componente | Versión | Para qué se usa |
 |:-:|---|---|---|
-| ☕ | Java | 25 | Application language |
-| 🍃 | Spring Boot | 4.2.1 | Web backend with embedded Tomcat 11.0.30 |
-| 🤖 | Spring AI | 2.1.1 | Agent orchestration, tools, and memory. [Why Spring AI instead of LangGraph](operacion-y-decisiones.md#d6--spring-ai-instead-of-langgraph) |
-| 🖼 | Thymeleaf | 3.1.7 | Operator screens |
-| 📦 | Apache Maven | 3.10.3 | Build tool, pinned with Maven Wrapper |
-| 🥬 | MongoDB Atlas | M10 | Operational `wellmart` database, Search, and Vector Search. [Why Atlas](operacion-y-decisiones.md#d7--mongodb-atlas-for-memory-and-knowledge) |
-| 🥬 | MongoDB Community Server | 9.0.8 | Local lab |
-| 🔎 | MongoDB Search (mongot) | 1.79.1 | `$search` and `$vectorSearch` in the local lab |
-| 🐘 | PostgreSQL | 18.7 | In-store and online orders |
-| ✨ | Claude Opus 5.5 | `claude-opus-5-5` | Language model |
-| 🧭 | Voyage AI | `voyage-4` and `voyage-4-nano` | The former powers `autoEmbed` in Atlas (knowledge, titles, and memories). The latter generates local vectors in the lab |
-| 🦙 | llama.cpp | `server-b13151` | Runs `voyage-4-nano` in Docker without an API key |
-| 🐳 | Docker Compose | — | Local environment |
+| ☕ | Java | 25 | Lenguaje de la aplicación |
+| 🍃 | Spring Boot | 4.2.1 | Backend web, con Tomcat 11.0.30 embebido |
+| 🤖 | Spring AI | 2.1.1 | Orquestación del agente, herramientas y memoria. [Por qué no LangGraph](operacion-y-decisiones.md#d6--spring-ai-en-lugar-de-langgraph) |
+| 🖼 | Thymeleaf | 3.1.7 | Pantallas del operador |
+| 📦 | Apache Maven | 3.10.3 | Compilación, fijado con Maven Wrapper |
+| 🥬 | MongoDB Atlas | M10 | Base operativa `wellmart`, Search y Vector Search. [Por qué Atlas](operacion-y-decisiones.md#d7--mongodb-atlas-para-la-memoria-y-el-conocimiento) |
+| 🥬 | MongoDB Community Server | 9.0.8 | Laboratorio local |
+| 🔎 | MongoDB Search (mongot) | 1.79.1 | `$search` y `$vectorSearch` en el laboratorio local |
+| 🐘 | PostgreSQL | 18.7 | Pedidos de tienda y de e-commerce |
+| ✨ | Claude Opus 5.5 | `claude-opus-5-5` | Modelo de lenguaje |
+| 🧭 | Voyage AI | `voyage-4` y `voyage-4-nano` | El primero para `autoEmbed` en Atlas (conocimiento, títulos y memorias), el segundo para los vectores locales del laboratorio |
+| 🦙 | llama.cpp | `server-b13151` | Ejecuta `voyage-4-nano` en Docker, sin llave de API |
+| 🐳 | Docker Compose | — | Entorno local |
 
-## 🗂 Repository layout
+## 🗂 Estructura del repositorio
 
 ```text
 .
@@ -150,151 +185,200 @@ This is a design assumption. Moving orders to MongoDB as an operational data lay
 ├── 📦 data-backup/            snapshots verificados (PostgreSQL y MongoDB) y guía de migración a Atlas
 ├── 📚 knowledge-base/         hechos, textos fuente y generador del corpus
 ├── 🧪 frontend-mockups/       maquetas estáticas de la dirección visual vigente (`v2/`)
-├── 🧪 e2e-agent/              portable frontend v2 E2E suite (M1–M9)
+├── 🧪 e2e-agent/              suite E2E portable del frontend v2 (M1–M9)
 ├── ☁ migration/              plan, herramientas, pruebas y resultados de la migración a Atlas
 ├── 🎨 branding/               guía de imagen corporativa
 ├── ☕ src/                    aplicación rag-mongodb-atlas-11labs
 └── 💾 data/                   datos locales: mongo/, mongot/, postgres/ y embeddings/ (no se versionan)
 ```
 
-| Directory | Main contents |
+| Carpeta | Contenido principal |
 |---|---|
-| 📘 [`docs/`](./) | [Base document](wellmart-mongodb-rag-v1.docx) (Spanish) covering requirements RF-01 through RF-68, [FAQ rules](reglas-faqs.md), [policy rules](reglas-politicas.md), the architecture diagram, and the [traceability matrix](matriz-trazabilidad.md) |
-| 🎬 [`guided-demo/`](../guided-demo/README.md) | [Demos](../guided-demo/demos.md), [demo script](../guided-demo/guion-demo.md), [written guides](../guided-demo/guia-textual-ejecutiva.md) ([technical guide](../guided-demo/guia-textual-tecnica.md)), [Compass Web views](../guided-demo/compass-7d.md), and screenshots |
-| 🐘 [`data-models/postgresql-model/`](../data-models/postgresql-model/) | The `retail` schema, synthetic data, read-only role, copilot queries, verification, and automatic date updates, all documented in [MODELO-DATOS-POSTGRESQL.md](../data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.md) |
-| 🥬 [`data-models/mongodb-model/`](../data-models/mongodb-model/) | Collections, validators, indexes, queries, and tests for the [knowledge base](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md), [memory](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md), and [operators](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md) |
-| 📦 [`data-backup/`](../data-backup/README.md) | Verified snapshots for PostgreSQL 18 and MongoDB Community, restore guides, and the [beginner Atlas migration guide](../data-backup/ATLAS-MIGRATION-GUIDE.md) |
-| 🧪 [`frontend-mockups/`](../frontend-mockups/README.md) | Static screen catalog (`v2/`, including the voice concept). The application uses the v2 frontend integrated in `src/main/resources/` |
-| 🧪 [`e2e-agent/`](../e2e-agent/README.md) | Portable E2E suite with a real browser (`M1`–`M9`). The [preparer](../e2e-agent/scripts/preparar-corrida.mjs) expands 257 cases in `--sin-llm` or 278 in `--completo`. The [skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) runs from Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio |
-| 📚 [`knowledge-base/`](../knowledge-base/README.md) | [Fact sheet](../knowledge-base/hechos-wellmart.md), product sheets, source texts, and scripts that generate and verify the PDFs |
-| 🎨 [`branding/`](../branding/) | [BRANDING.md](../branding/BRANDING.md) covers colors, typography, components, and CSS variables |
-| ☕ [`src/main/resources/`](../src/main/resources/) | Shared configuration, `atlas` and `local` profiles, 55 PDFs in `policies/`, and 5 PDFs in `faqs/` |
-| ☕ [`src/main/java/`](../src/main/java/cloud/bigfito/rag/) | The `cloud.bigfito.rag` package, organized into layers (`config`, `controller`, `service`, `repository`, and `model`) |
+| 📘 [`docs/`](./) | [Documento base](wellmart-mongodb-rag-v1.docx) con los requerimientos RF-01 a RF-68, [reglas de las FAQs](reglas-faqs.md), [reglas de las políticas](reglas-politicas.md), el diagrama de arquitectura y la [matriz de trazabilidad](matriz-trazabilidad.md) |
+| 🎬 [`guided-demo/`](../guided-demo/README.md) | [Demostraciones](../guided-demo/demos.md), [guion de la demostración](../guided-demo/guion-demo.md), [guías textuales](../guided-demo/guia-textual-ejecutiva.md) ([técnica](../guided-demo/guia-textual-tecnica.md)), [vistas de Compass Web](../guided-demo/compass-7d.md) y capturas |
+| 🐘 [`data-models/postgresql-model/`](../data-models/postgresql-model/) | Esquema `retail`, datos sintéticos, rol de solo lectura, consultas del copiloto, verificación y actualización automática de fechas; todo explicado en [MODELO-DATOS-POSTGRESQL.md](../data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.md) |
+| 🥬 [`data-models/mongodb-model/`](../data-models/mongodb-model/) | Colecciones, validadores, índices, consultas y pruebas de la [base de conocimiento](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md), de la [memoria](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md) y de los [operadores](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md) |
+| 📦 [`data-backup/`](../data-backup/README.md) | Snapshots verificados de PostgreSQL 18 y MongoDB Community, guías de restauración y [guía para migrar a Atlas](../data-backup/ATLAS-MIGRATION-GUIDE.md) |
+| 🧪 [`frontend-mockups/`](../frontend-mockups/README.md) | Catálogo estático (`v2/`, incluye el concepto de voz). La aplicación usa el frontend v2 integrado en `src/main/resources/` |
+| 🧪 [`e2e-agent/`](../e2e-agent/README.md) | Suite E2E portable con navegador real (`M1`–`M9`). El [preparador](../e2e-agent/scripts/preparar-corrida.mjs) expande 257 casos en `--sin-llm` o 278 en `--completo`. La [skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) se ejecuta desde Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio |
+| 📚 [`knowledge-base/`](../knowledge-base/README.md) | [Hoja de hechos](../knowledge-base/hechos-wellmart.md), fichas de producto, textos fuente y los scripts que generan y verifican los PDF |
+| 🎨 [`branding/`](../branding/) | [BRANDING.md](../branding/BRANDING.md): colores, tipografía, componentes y variables CSS |
+| ☕ [`src/main/resources/`](../src/main/resources/) | Configuración común y perfiles `atlas` y `local`, 55 PDF en `policies/` y 5 PDF en `faqs/` |
+| ☕ [`src/main/java/`](../src/main/java/cloud/bigfito/rag/) | Paquete `cloud.bigfito.rag`, organizado por capas: `config`, `controller`, `service`, `repository` y `model` |
 
-See the [operations and decisions guide](operacion-y-decisiones.md) to identify the environment, diagnose failures, and shut down the lab. The [v1.1.0 documentation audit](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md) (Spanish) distinguishes rerun tests from historical results. The [v1.2.0 audit](historico/auditoria-documental/v1.2.0/DOCUMENTATION_AUDIT_REPORT.md) (Spanish) reviews the documentation after Subphase B.
+Consulta la [guía de operación y decisiones](operacion-y-decisiones.md) para
+identificar el entorno, diagnosticar un fallo y detener el laboratorio. La
+[auditoría documental de v1.1.0](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md)
+distingue las pruebas repetidas de los resultados históricos. La
+[auditoría de v1.2.0](historico/auditoria-documental/v1.2.0/DOCUMENTATION_AUDIT_REPORT.md)
+revisa la documentación posterior a la Subfase B.
 
-## 🚀 Getting started
+## 🚀 Puesta en marcha
 
-The standard configuration and the isolated trial without an LLM have different requirements. The lab examples describe the configuration each tool expects. Never reuse real credentials in the lab or store credentials in the repository.
+La configuración ordinaria y el ensayo aislado sin LLM tienen condiciones distintas. Los ejemplos de laboratorio describen la configuración que espera cada herramienta. No reutilices accesos reales en el laboratorio ni guardes credenciales en el repositorio.
 
-For a new trial without an LLM, follow [Setting up Atlas M10 from scratch](#setting-up-atlas-m10-from-scratch).
+Para un ensayo nuevo sin LLM, sigue [Atlas M10 desde cero](#atlas-m10-desde-cero).
 
-If the M10 cluster already contains Wellmart data, go to [Starting with Atlas](#mongodb-atlas--operational-environment). To set up PostgreSQL on a new machine, configure the environment file first, start `postgres`, and follow the [order setup instructions](#-order-data-in-postgresql) using an empty database.
+Si el M10 ya contiene los datos de Wellmart, ve a [Arranque con Atlas](#mongodb-atlas--entorno-operativo).
+Si necesitas preparar PostgreSQL en un equipo nuevo, configura primero el archivo de entorno, levanta
+`postgres` y sigue la [instalación de pedidos](#-datos-de-pedidos-en-postgresql) en una base vacía.
 
-The following steps set up a **new local lab installation** on Windows. Run them from the repository root. You need Docker Desktop with Compose, Java 25 (JDK), Python 3.13 to load the corpus, and PowerShell. The wrapper downloads Maven. Use Node.js for JavaScript tests. The initial downloads require an internet connection.
+Los pasos siguientes preparan una **instalación nueva del laboratorio local** en Windows desde la raíz del
+repositorio. Necesitas Docker Desktop con Compose, Java 25 (JDK), Python 3.13 para cargar el
+corpus y PowerShell. El wrapper descarga Maven. Usa Node.js para las pruebas de JavaScript.
+El primer uso requiere conexión para las descargas.
 
 > [!WARNING]
-> If you already have data, keep your environment file and data directories. To resume work with an existing installation, see [Starting the application](#-starting-the-application). Compose sets the project name to `rag-mongodb-atlas-11labs`. Before loading or verifying data, check the project, ports, and mounted directories. Loading synchronizes the corpus and deletes FAQs and policies missing from the source. Smoke tests drop and recreate `wellmart_prueba`. Reserve this database for disposable tests and avoid concurrent runs.
+> Si ya tienes datos, conserva tu archivo de entorno y tus carpetas de datos. Para reanudar una
+> instalación preparada ve a [Cómo arrancar la aplicación](#-cómo-arrancar-la-aplicación).
+> Compose fija el proyecto `rag-mongodb-atlas-11labs`. Antes de cargar o verificar, comprueba el
+> proyecto, los puertos y las carpetas montadas. La carga sincroniza el corpus y elimina
+> las FAQ y políticas ausentes del origen. Las pruebas de humo eliminan y vuelven a
+> crear `wellmart_prueba`. Reserva esa base para pruebas desechables y evita ejecuciones
+> simultáneas.
 
-Compose requires `MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD`, `MONGOT_PASSWORD`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` to resolve the configuration.
+Compose requiere `MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD`, `MONGOT_PASSWORD`, `POSTGRES_USER` y `POSTGRES_PASSWORD` para resolver la configuración.
 
-1. **Set up the variables.** The private environment file in the repository root has a name consisting of a period followed by `env`. Its template adds the `.example` suffix. Preserve any existing configuration. Use PowerShell to create a copy only if the file does not already exist.
+1. **Prepara las variables.** En la raíz, el archivo privado de entorno lleva un punto seguido de `env`. Su plantilla añade el sufijo `.example`. Conserva toda configuración existente. Para crear solo una copia nueva usa PowerShell.
 
    ```powershell
    $destino = '.' + 'env'
    if (-not (Test-Path -LiteralPath $destino)) { Copy-Item -LiteralPath "${destino}.example" -Destination $destino }
    ```
 
-   Replace the sample values privately. Set separate credentials for administration, the application (`MONGODB_URI` and `POSTGRES_COPILOT_PASSWORD`), and operator registration (`MONGODB_ALTA_URI`). RF-47 also checks `ANTHROPIC_API_KEY`. Keep this file private. Turns that use the external model may incur charges.
+   Reemplaza los valores de ejemplo en privado. Configura credenciales separadas para
+   administración, aplicación (`MONGODB_URI` y `POSTGRES_COPILOT_PASSWORD`) y alta de
+   operadores (`MONGODB_ALTA_URI`). RF-47 comprueba también `ANTHROPIC_API_KEY`. Mantén
+   el archivo en privado. Los turnos con el modelo externo pueden generar cargos.
 
 > [!TIP]
-> **Fastest local start:** restore the preloaded PostgreSQL 18 and MongoDB Community snapshots following [data-backup/README.md](../data-backup/README.md) instead of running every schema and PDF loader script from scratch.
+> **Arranque local más rápido:** restaura los snapshots precargados de PostgreSQL 18 y MongoDB Community siguiendo [data-backup/README.md](../data-backup/README.md) en lugar de ejecutar todos los scripts de esquema y carga de PDF desde cero.
 
-2. **Start the database and embedding services first.** Do **not** start `fechas` or `app` yet while PostgreSQL is empty (`app` defaults to the `atlas` profile and `fechas` expects the `retail` schema).
+2. **Levanta primero las bases y el servicio de embeddings.** **No** inicies `fechas` ni `app` todavía mientras PostgreSQL siga vacío (`app` usa el perfil `atlas` por omisión y `fechas` espera el esquema `retail`).
 
    ```powershell
    docker compose up -d --wait mongod mongot postgres embeddings compass
    ```
 
-3. **Set up PostgreSQL.** Follow [Order data](#-order-data-in-postgresql) to create the schema, load both datasets, and configure the read-only role. Then start `fechas` so recent order dates stay current:
+3. **Prepara PostgreSQL.** Sigue [Datos de pedidos](#-datos-de-pedidos-en-postgresql)
+   para crear el esquema, cargar ambos conjuntos de datos y configurar el rol de lectura.
+   Después inicia `fechas` para mantener al día las fechas de los pedidos recientes:
 
    ```powershell
    docker compose up -d --wait fechas
    ```
 
-4. **Set up MongoDB.** Complete all steps in [Creating the collections](#-creating-and-testing-the-collections), including indexes, disposable tests, users, and loading the PDFs and their vectors. Check that the indexes are ready.
-5. **Set up access.** Register operators with the `local,seed` profiles as described under [Access](#-access). Then follow [Checking the environment](#-checking-the-environment) and fix any failures before continuing.
-6. **Verify and start the application.** Run the Dockerized app in `local` mode or launch directly with Maven. Open `http://127.0.0.1:8081/login` and sign in as an operator created in the previous step.
+4. **Prepara MongoDB.** Sigue [Crear las colecciones](#-crear-las-colecciones-y-probarlas)
+   hasta el final. Incluye los índices, las pruebas desechables, los usuarios y la carga
+   de los PDF con sus vectores. Comprueba que los índices estén listos.
+5. **Prepara el acceso.** Ejecuta el alta de operadores con los perfiles `local,seed` según
+   [Acceso](#-acceso). Después ejecuta [Comprobar el entorno](#-comprobar-el-entorno)
+   y corrige cualquier fallo antes de continuar.
+6. **Verifica y arranca.** Ejecuta la app dockerizada en modo `local` o lánzala directo con Maven.
+   Abre `http://127.0.0.1:8081/login` con un operador creado en el paso anterior.
 
    ```powershell
    .\mvnw.cmd verify
-   # Option A — Dockerized (slim Java 25 jlink image)
+   # Opción A — Dockerizada (imagen delgada Java 25 con jlink)
    $env:SPRING_PROFILES_ACTIVE='local'; docker compose up -d --wait app
-   # Option B — Direct Maven run on the host
+   # Opción B — Arranque directo con Maven en el equipo
    .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"
    ```
 
 > [!TIP]
-> The first startup takes about a minute and a half because the data resides in Windows directories instead of Docker volumes.
+> El primer arranque tarda cerca de minuto y medio, porque los datos viven en carpetas de
+> Windows y no en volúmenes de Docker.
 
-On first startup, the system initializes the `rs0` replica set and creates the root user and `mongotUser` (with the `searchCoordinator` role). If you set `MONGO_ADMIN_USERNAME` and `MONGO_ADMIN_PASSWORD`, it also creates that administrator with the `root` and `searchCoordinator` roles. It creates the account only if it does not exist. Changing the password in the environment file leaves the database password unchanged. The `mongod` health check performs this initialization once per container using [scripts/mongod-init.js](../scripts/mongod-init.js). Subsequent checks only verify that the node is still primary.
+El primer arranque inicia el replica set `rs0` y crea el usuario root y `mongotUser` (rol
+`searchCoordinator`). Si defines `MONGO_ADMIN_USERNAME` y `MONGO_ADMIN_PASSWORD`, también
+crea ese administrador con `root` y `searchCoordinator`. Solo lo crea si no existe: cambiar
+su contraseña en el archivo de entorno no la actualiza en la base. La verificación de estado de `mongod` ejecuta
+[scripts/mongod-init.js](../scripts/mongod-init.js) una vez por contenedor. Después, solo
+comprueba que el nodo siga siendo primario.
 
 > [!IMPORTANT]
-> To change the root user's password, change it in the database first (`db.changeUserPassword`), then in the environment file. If you change it only in the environment file, `mongod` becomes unhealthy and its health check explains why.
+> Para cambiar la contraseña del usuario root, cámbiala primero en la base
+> (`db.changeUserPassword`) y después en el archivo de entorno. Si solo cambia en el archivo de entorno, `mongod` queda
+> en estado no saludable y la verificación de estado indica la causa.
 >
-> To change `MONGOT_PASSWORD`, update the environment file, run `docker compose up -d`, then run `docker compose restart mongot`. Without a restart, `mongot` continues using the old password and search stops receiving updates.
+> Para cambiar `MONGOT_PASSWORD`, cámbiala en el archivo de entorno, ejecuta `docker compose up -d` y después
+> `docker compose restart mongot`. Sin el reinicio, `mongot` sigue usando la anterior y la
+> búsqueda deja de actualizarse.
 
-### Setting up Atlas M10 from scratch
+### Atlas M10 desde cero
 
-This 32-step walkthrough organizes the repository procedures for a trial installation without an LLM (E03). For an existing installation, use the [Atlas startup instructions](#mongodb-atlas--operational-environment). Limit each session to the authorized trial target. Run commands one at a time from the repository root. If an error occurs, record where you stopped and check the current state before resuming.
+Este recorrido de 32 pasos describe cómo preparar la instalación de prueba sin LLM (E03) a partir de los procedimientos del repositorio. Para una instalación ya preparada, usa el [arranque de Atlas](#mongodb-atlas--entorno-operativo). Limita cada sesión al destino de ensayo que te hayan autorizado. Ejecuta los comandos desde la raíz, uno por uno. Si ocurre un error, anota en qué paso te detuviste y comprueba el estado antes de reanudar.
 
-#### Preparation and isolation
+#### Preparación y aislamiento
 
-1. Reserve an empty, disposable M10 cluster for this installation without an LLM. Keep provisioning (schema and loading), registration (operators), and application access (sign-in) separate. Script 07 is for Community.
-2. In each trial console, check PowerShell 7.6.9 (`pwsh.exe`), `Windows` or `Standard` argument passing mode, and the local Node installation. Check how the shell echoes an argument containing spaces before using the launchers.
-3. Verify JDK 25, Python 3.13, Node, mongosh, an authorized Docker installation with Compose, Atlas access, all 60 PDFs, and the [loader dependencies](../knowledge-base/README.md). Use a copy with a documented inventory.
-4. Document ownership and scope for the nine checks before writing data. Record the revision and copy, project and region, vector compatibility, model and storage authorization, synthetic text handling, temporary IP, SQL target, independent review with private evidence, and exclusion of RF-33. Exclude RF-33 deletion, operational activity, and model calls. Use fictional data.
-5. Enable storage autoscaling, allow a specific IP with an expiration date, and use DNS SRV and strict TLS without a direct connection. Check that the `wellmart` database on the reserved M10 is empty.
-6. Configure [least privilege](../migration/MIGRATION-TO-ATLAS.md#34-security-least-privilege-roles-and-users-in-atlas-07-usuarios-y-rolesjs) for `wellmart_app`, `wellmart_alta`, and a separate temporary provisioning account. Exclude administrators and keep `wellmart_pruebas` out of the database.
-7. Set `WELLMART_ATLAS_HOST` and the database in the copy's private configuration. Leave the application password and registration URI empty. Inject secrets only into the process that needs them. Keep them out of arguments, screenshots, and reports.
+1. Reserva un M10 vacío y desechable para esta instalación sin LLM. Distingue aprovisionamiento (esquema y carga), alta (operadores) y aplicación (sesión). El script 07 corresponde a Community.
+2. En cada consola del ensayo comprueba PowerShell 7.6.9 (`pwsh.exe`), modo de paso de argumentos `Windows` o `Standard` y Node local. Contrasta el eco de un argumento con espacios antes de usar los lanzadores.
+3. Verifica JDK 25, Python 3.13, Node, mongosh, Docker con Compose autorizado, acceso a Atlas, los 60 PDF y las [dependencias de carga](../knowledge-base/README.md). Usa una copia inventariada.
+4. Documenta responsable y alcance de los nueve controles antes de escribir. Registra revisión y copia, proyecto y región, compatibilidad vectorial, autorización de modelo y almacenamiento, tratamiento de texto sintético, IP temporal, destino SQL, segunda lectura con evidencia privada y exclusión de RF-33. Excluye del ensayo el borrado de RF-33, la actividad operativa y las llamadas al modelo. Usa datos ficticios.
+5. Habilita autoescalado de almacenamiento, una IP concreta con caducidad, DNS SRV y TLS estricto sin conexión directa. Comprueba que la base `wellmart` del M10 reservado está vacía.
+6. Configura [privilegios mínimos](../migration/MIGRATION-TO-ATLAS.md#34-seguridad-roles-de-privilegios-mínimos-y-usuarios-en-atlas-07-usuarios-y-rolesjs) para `wellmart_app`, `wellmart_alta` y una cuenta temporal distinta de aprovisionamiento. Excluye administradores y mantén `wellmart_pruebas` fuera de la base.
+7. En la configuración privada de la copia fija `WELLMART_ATLAS_HOST` y la base. Deja vacías la contraseña de aplicación y la URI de alta. Inyecta secretos únicamente al proceso que los necesita. Exclúyelos de argumentos, capturas e informes.
 
-#### Order data
+#### Datos de pedidos
 
-8. Isolate the Compose project, ports, and empty local storage. Verify that there are zero existing containers. Run `docker compose up -d --wait postgres` and validate the mount and confirm that exactly one row matches the expected SQL target. Also require `SELECT to_regnamespace('retail') IS NULL` to return true.
-9. Follow [Order data](#-order-data-in-postgresql) without recreating the schema. Apply `01-esquema.sql`, `02-datos-sinteticos.sql`, and `02b-datos-volumen.sql` in order. Stop at the first error and require exit code 0 from every process.
-10. Create `wellmart_copilot` with `03-rol-solo-lectura.sql` for the 6 SQL views. Run `05-verificar-datos.sql`. Require exit code 0 from both and 56 valid rows out of 56 (50 order rules and 6 bilingual coverage rules), with no duplicates, invalid, missing, or unexpected rows, or violations. Only then run `docker compose up -d --wait --no-deps fechas` and check service health.
+8. Aísla proyecto Compose, puertos y almacenamiento local vacío. Comprueba cero contenedores previos. Ejecuta `docker compose up -d --wait postgres` y valida el montaje y una sola fila para el destino SQL esperado. Exige también que `SELECT to_regnamespace('retail') IS NULL` devuelva verdadero.
+9. Sigue [Datos de pedidos](#-datos-de-pedidos-en-postgresql) sin recreación. Aplica en orden `01-esquema.sql`, `02-datos-sinteticos.sql` y `02b-datos-volumen.sql`. Detente al primer error y exige código 0 en cada proceso.
+10. Crea `wellmart_copilot` con `03-rol-solo-lectura.sql` para las 6 vistas SQL. Ejecuta `05-verificar-datos.sql`. Exige código 0 en ambos y 56 filas válidas de 56 (50 de pedidos y 6 de cobertura bilingüe), sin duplicados, inválidas, faltantes, imprevistas ni infracciones. Solo entonces ejecuta `docker compose up -d --wait --no-deps fechas` y comprueba su salud.
 
-#### Collections, indexes, and corpus
+#### Colecciones, índices y corpus
 
-11. Without connecting, test that a simulated mismatch with the expected host blocks the connection. The trial check returned 11 before performing any operations. These check codes are specific to the trial.
-12. Restore the host. Require a confirmed target, an authenticated identity matching both the URI and the authorized account, an empty inventory, and exit code 0. A failed read cannot establish that the database is empty.
-13. Using the temporary identity and mongosh over TLS, set `WELLMART_DB=wellmart`, `WELLMART_VECTOR_MODE=atlas_autoembed`, and the `voyage-4` model. Apply [01](../data-models/mongodb-model/01-colecciones-e-indices.js) to `faq` and `policy`. Require exit code 0 before each subsequent step.
-14. Apply [04](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js) to `session`, `session_event`, and `customer_memory`. Exclude Search from events. Check the current validators before reapplying any changes.
-15. Apply [08](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js) and verify that `usuario` contains no operators.
-16. Run `python knowledge-base\verificar_corpus.py`. Require exit code 0. The range of section counts per policy cannot establish the total loaded.
-17. Confirm that all six collections are empty and cross-check the host, database, identity, and loading mode. Set `CARGA_MONGODB_URI` in the process and configure `CARGA_EMBEDDINGS=atlas_autoembed` independently of Spring. Run `python knowledge-base\carga\cargar_base_conocimiento.py` exactly once. Stop if the external process returns an exit code other than 0.
-18. Repeat the target and identity checks, now with 174 FAQs and 454 sections (87 FAQs and 227 sections per language). Run `python knowledge-base\carga\verificar_mongodb.py --skip-repeat`. Require complete output and exit code 0, removal of temporary resources, and in each language 85 active FAQs and 2 no longer in effect, plus 215 active sections and 12 no longer in effect across 55 policies.
-19. Complete the inventory with six collections and their validators, 15 regular indexes (including the three TTL indexes), and seven Search or Vector Search indexes marked `READY` and `queryable`. Verify the source and model, text and vector indexes for FAQs, policies, and titles, a vector index for memory, and no search indexes for events or `usuario`. Remove provisioning access from the process.
+11. Prueba sin conectar que una discordancia simulada del host esperado bloquea la conexión. El control del ensayo devolvió 11 antes de operar. Los códigos de estos controles pertenecen al ensayo.
+12. Restaura el host. Exige destino confirmado, identidad autenticada igual a la de la URI y la cuenta autorizada, inventario vacío y salida 0. Un fallo de lectura no prueba que la base esté vacía.
+13. Con la identidad temporal y mongosh por TLS fija `WELLMART_DB=wellmart`, `WELLMART_VECTOR_MODE=atlas_autoembed` y modelo `voyage-4`. Aplica [01](../data-models/mongodb-model/01-colecciones-e-indices.js) a `faq` y `policy`. Exige salida 0 antes de cada avance.
+14. Aplica [04](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js) a `session`, `session_event` y `customer_memory`. Excluye Search en eventos. No repitas cambios de validadores a ciegas.
+15. Aplica [08](../data-models/mongodb-model/08-operadores-coleccion-e-indices.js) y comprueba `usuario` sin operadores.
+16. Ejecuta `python knowledge-base\verificar_corpus.py`. Exige código 0. El rango de secciones por política no prueba el total cargado.
+17. Confirma las seis colecciones vacías y contrasta host, base, identidad y modo de carga. Configura `CARGA_MONGODB_URI` en el proceso y `CARGA_EMBEDDINGS=atlas_autoembed` independientemente de Spring. Ejecuta una sola vez `python knowledge-base\carga\cargar_base_conocimiento.py`. Detente si la salida externa no es 0.
+18. Renueva las comprobaciones de destino e identidad, ahora con 174 FAQ y 454 secciones (87 FAQ y 227 secciones por idioma). Ejecuta `python knowledge-base\carga\verificar_mongodb.py --skip-repeat`. Exige salida completa en 0, retirada de temporales, y en cada idioma 85 FAQ activas y 2 no vigentes, 215 secciones activas y 12 no vigentes de 55 políticas.
+19. Cierra el inventario con seis colecciones y validadores, 15 índices regulares (incluidos los tres TTL) y siete Search o Vector Search en estado `READY` y `queryable`. Verifica origen y modelo, texto y vector en FAQ, políticas y títulos, vector en memoria y ninguno de búsqueda en eventos ni en `usuario`. Retira el acceso de preparación del proceso.
 
-#### Operator registration, sign-in, and teardown
+#### Alta, sesión y retirada
 
-20. Prepare the [synthetic operator](#-access) JSON outside the working tree in private, temporary in-memory storage. Validate the format and lengths.
-21. Build from the root with `.\mvnw.cmd -DskipTests package`. Require exit code 0 and a single application JAR in `target`. Assign its path to `$jar` and the JSON path to `$archivoAlta`.
-22. In a dedicated console, select `SPRING_PROFILES_ACTIVE=atlas,seed` and `SPRING_CONFIG_LOCATION=classpath:/`. Supply the application and registration URIs separately to the process in `MONGODB_ATLAS_URI` and `MONGODB_ATLAS_ALTA_URI`. Set `WELLMART_ALTA_ARCHIVO` to the path in `$archivoAlta` and run `java.exe -jar $jar`. Check the output, verify the accounts without exposing hashes, and confirm automatic shutdown without a web server. Remove the JSON and variables even if the process fails.
-23. Start with the [standard profile](#mongodb-atlas--operational-environment), read-only PostgreSQL access, an empty registration URI, and the server bound to `127.0.0.1`. Use `atlas-auto-embed` in Spring and `atlas_autoembed` in the scripts. Block provider calls and start directly without real model credentials. Open `http://127.0.0.1:8081/login` and verify sign-in, the home page, and sign-out. Stop the application and verify that the port is free.
-24. Check registration isolation, rejection of an incorrect target or TLS configuration, and simulated RF-49 degradation. The session trial excludes conversation 23a–23e.
-25. Check seven permissions using [separate identities](../migration/MIGRATION-TO-ATLAS.md) and filters that cannot match any documents. The application account can read FAQs. It must be denied permission to delete FAQs or operators or list FAQ Search indexes. The registration account can read operators. It must be denied permission to read FAQs or delete operators. In the trial check, swapping accounts returned 14 before any operations ran. Only 21 establishes excessive privileges. A connection failure is inconclusive.
-26. Review the mount, SQL execution, target identity, final inventory, permitted reads, and denied actions separately. Require evidence for all six.
-27. Investigate any exit code 1 from an external process. If the transaction is unconfirmed or output is missing, suspend writes and check the inventory.
-28. Reconcile counts across all six collections. Make corrections and test offline before authorizing a restart. Avoid repeating schema setup or loading.
-29. Stop only the services you started with `docker compose stop fechas postgres` and check `docker compose ps` and port 8081. Remove variables, JSON, temporary accounts, and the IP rule. Leave volumes, customers, data, and the cluster intact for the owner.
-30. Request a second review of the four acceptance checklists. Record that review separately from an actual second installation.
-31. Consult the [traceability matrix](matriz-trazabilidad.md) to locate requirements and tests. Document the run using observed results.
-32. Record the seven closeout dependencies (target, usage permissions, second review, registration and sign-in, exclusions, teardown, and SQL and identity checks) and tell the owner which resources remain. The documented installation covers only the trial without an LLM and removal of access.
+20. Prepara el JSON de [operadores sintéticos](#-acceso) fuera del árbol en almacenamiento privado temporal en memoria. Valida formato y longitudes.
+21. Compila desde la raíz con `.\mvnw.cmd -DskipTests package`. Exige código 0 y un único JAR de aplicación en `target`. Asigna su ruta a `$jar` y la del JSON a `$archivoAlta`.
+22. En una consola propia selecciona `SPRING_PROFILES_ACTIVE=atlas,seed` y `SPRING_CONFIG_LOCATION=classpath:/`. Proporciona al proceso las URI de aplicación y de alta por separado en `MONGODB_ATLAS_URI` y `MONGODB_ATLAS_ALTA_URI`. Define `WELLMART_ALTA_ARCHIVO` con la ruta de `$archivoAlta` y ejecuta `java.exe -jar $jar`. Comprueba salida, cuentas sin exponer hashes y cierre automático sin servidor web. Retira JSON y variables incluso tras fallo.
+23. Inicia con [perfil ordinario](#mongodb-atlas--entorno-operativo), PostgreSQL de lectura, alta vacía y servidor limitado a `127.0.0.1`. Distingue `atlas-auto-embed` en Spring de `atlas_autoembed` en los scripts. Bloquea llamadas al proveedor y usa arranque directo sin credenciales reales del modelo. Abre `http://127.0.0.1:8081/login`, valida inicio, página principal y cierre de sesión. Detén la aplicación y verifica el puerto libre.
+24. Comprueba la separación de alta, el rechazo de destino o TLS incorrectos y la degradación simulada RF-49. El ensayo de sesión excluye la conversación 23a–23e.
+25. Verifica siete permisos con [identidades separadas](../migration/MIGRATION-TO-ATLAS.md) y filtros imposibles. Aplicación puede leer FAQ, pero debe rechazar borrar FAQ u operadores y listar índices Search de FAQ. Alta puede leer operadores y debe rechazar leer FAQ o borrar operadores. En el control de ensayo, intercambiar cuentas dio 14 antes de operar. Solo 21 prueba privilegio indebido. Un fallo de conexión es inconcluso.
+26. Revisa por separado montaje, ejecución SQL, identidad de destino, inventario final, lecturas permitidas y acciones denegadas. Exige las seis evidencias.
+27. Diagnostica cualquier salida externa 1. Si la transacción no está confirmada o falta salida, suspende escrituras y comprueba el inventario.
+28. Concilia los recuentos de las seis colecciones. Corrige y prueba fuera de línea antes de autorizar la reanudación. Evita repetir esquema o carga.
+29. Detén solo lo que iniciaste con `docker compose stop fechas postgres` y comprueba `docker compose ps` y el puerto 8081. Retira variables, JSON, cuentas temporales y regla IP. Conserva volúmenes, clientes, datos y clúster para su responsable.
+30. Solicita una segunda lectura de las cuatro listas de aceptación. Distingue esa revisión de una segunda instalación efectiva.
+31. Consulta la [matriz de trazabilidad](matriz-trazabilidad.md) para ubicar requisitos y pruebas. Acredita la ejecución con resultados observados.
+32. Registra las siete dependencias de cierre (destino, permisos de uso, segunda lectura, alta y sesión, exclusiones, retirada y controles SQL e identidades) y comunica los recursos restantes al responsable. La instalación acreditada cubre solo el ensayo sin LLM y la retirada de accesos.
 
-**Recovery.** If you encounter an unexpected host or index, stop loading and compare the actual target, index definition, and index status against expectations. If SQL fails, identify the last operation applied before proceeding. If registration fails, review the profile, identity, permissions, and existing accounts. If startup fails, check the empty registration URI, host, TLS, and per-process variables. Avoid recreating the schema or repeating synchronization for diagnostic purposes. To roll back after new writes, follow the [prerequisite reconciliation procedure](../migration/MIGRATION-TO-ATLAS.md#5-rollback-to-the-local-environment-without-losing-changes). Simulated recovery and the 51 isolated tests are separate checks from the live trial.
+**Recuperación.** Ante un host o índice inesperado, detén la carga y compara el destino efectivo, la definición y el estado del índice. Si falla SQL, identifica la última operación aplicada antes de continuar. Ante un fallo de alta revisa perfil, identidad, permisos y cuentas ya existentes. Si falla el inicio comprueba la URI de alta vacía, el host, TLS y las variables por proceso. No recrees el esquema ni repitas una sincronización para diagnosticar. Para revertir tras nuevas escrituras, sigue la [conciliación previa](../migration/MIGRATION-TO-ATLAS.md#5-estrategia-de-reversión-al-entorno-local-sin-pérdida-de-cambios). La recuperación simulada y las 51 pruebas aisladas son controles separados del ensayo real.
 
-### ✅ Checking the environment
+### ✅ Comprobar el entorno
 
-RF-47 checks local Compose services. It does not check the Atlas cluster. Before running it, confirm that tests 03, 06, and 09 can drop the disposable `wellmart_prueba` database at the beginning and end of each test. If you set `WELLMART_PRUEBA_DB` in the container, verify that it points exclusively to a disposable database. Stop if in doubt. Run the verifier from the root with no other integration tests running.
+RF-47 verifica los servicios locales de Compose. No comprueba el clúster de Atlas. Antes de ejecutarlo, confirma que las pruebas 03, 06 y 09 pueden borrar la base
+desechable `wellmart_prueba` al inicio y al final. Si has configurado `WELLMART_PRUEBA_DB`
+en el contenedor, comprueba que identifique exclusivamente una base desechable. Detente
+ante cualquier duda. Ejecuta el verificador desde la raíz y sin otra prueba de integración
+en curso.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verificar-entorno.ps1
 ```
 
-The script reads the environment file without printing secrets. In order, it checks required variables, the health of all five services, collections and counts (174 FAQs and 454 sections, 87 and 227 per language), validators, regular indexes and search indexes in the `READY` state, users and roles, smoke tests 03/06/09 in `wellmart_prueba`, the PostgreSQL schema and views, `wellmart_copilot` privileges, the 50 order rules the script still requires, current dates, and embeddings with 2048 dimensions. `05-verificar-datos.sql` emits 56 rules; the extra 6 cover the `_en` columns. The smoke tests and rules use temporary copies of the current repository files. The script removes them on completion even if a stage fails. It exits with code 0 only if all checks pass. On failure it identifies the stage, suggests a fix, and exits with a nonzero code.
+El script lee el archivo de entorno sin imprimir secretos y revisa, en este orden: variables obligatorias,
+los cinco servicios sanos, colecciones y conteos (174 FAQs y 454 secciones, 87 y 227 por idioma), validadores,
+índices normales y de búsqueda `READY`, usuarios y roles, pruebas de humo 03/06/09 en
+`wellmart_prueba`, esquema y vistas de PostgreSQL, privilegios de `wellmart_copilot`, las 50
+reglas de pedidos que el script aún exige, fechas al día y embeddings con 2048 dimensiones.
+`05-verificar-datos.sql` emite 56 reglas; las 6 adicionales cubren las columnas `_en`. Las pruebas de humo y las reglas usan
+copias temporales de los archivos actuales del repositorio, eliminadas al terminar incluso si
+una etapa falla. El script termina con código 0 solo si todo pasa; si algo falla, indica etapa
+y corrección y termina con código distinto de cero.
 
-You can simulate failures without stopping services. Stages before the simulated failure run normally, including smoke tests if the process reaches them.
+Puedes simular fallos sin apagar servicios. Las etapas previas al fallo simulado se
+ejecutan normalmente, incluidas las pruebas de humo si el proceso llega a ellas.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verificar-entorno.ps1 -VariableVacia MONGOT_PASSWORD
@@ -304,80 +388,143 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verificar-ento
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verificar-entorno.ps1 -PuertoVectores 1
 ```
 
-The additional security and consistency tests are `SeguridadRf09IT`, `CatalogoRf35IT`, and `ReglasPedidosRf45IT`. Review the requirements and effects of each profile under [Running the test suites](#-running-the-test-suites).
+Las pruebas complementarias de seguridad y coherencia son `SeguridadRf09IT`,
+`CatalogoRf35IT` y `ReglasPedidosRf45IT`. Revisa los requerimientos y los efectos de cada perfil en
+[Cómo ejecutar las suites de pruebas](#-cómo-ejecutar-las-suites-de-pruebas).
 
-### 🗑 Deleting a customer's data
+### 🗑 Eliminar los datos de un cliente
 
-**RF-33 deletion procedure.** First check the [deletion guide](rf-33-borrado.md) and [evidence index](historico/evidencia-cierre/rf33/README.md). Customers and orders reside in PostgreSQL (read-only through 6 SQL views); operator accounts reside in MongoDB's `usuario` collection and stay outside deletion scope.
+**Procedimiento de borrado RF-33.** Comprueba primero la [guía de borrado](rf-33-borrado.md) y el [índice de evidencia](historico/evidencia-cierre/rf33/README.md). Clientes y pedidos están en PostgreSQL (solo lectura mediante 6 vistas SQL); las cuentas de operadores están en la colección `usuario` de MongoDB y quedan fuera del alcance del borrado.
 
-Explicitly choose `-Perfil local` or `-Perfil atlas`. The Spring profile does not select the script's target. Review the host, database, customer, and permissions before confirming. For local use, check the Docker Desktop installation and its executable in `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin`. The customer ID must be a positive integer. Verify the count before making any changes. In a copy containing the revised procedure, inspect the parameters from the root with `Get-Help .\scripts\eliminar-datos-cliente.ps1 -Full`. Stop if the profile or identity is missing.
+Elige explícitamente `-Perfil local` o `-Perfil atlas`. El perfil de Spring no selecciona el destino del script. Revisa host, base, cliente y permisos antes de confirmar. En local, comprueba la instalación de Docker Desktop y su ejecutable en `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin`. El identificador del cliente debe ser un entero positivo. Verifica el recuento antes de cualquier cambio. En una copia que incorpore el procedimiento revisado, consulta los parámetros desde la raíz con `Get-Help .\scripts\eliminar-datos-cliente.ps1 -Full`. Si falta el perfil o la identidad, detente.
 
-Deletion always requires `-Identidad` with a restricted account. The old command without an identity exits with code 1 and makes no changes. Counting reports the current state without confirming a deletion.
+Para eliminar datos, el procedimiento exige siempre
+`-Identidad` con una cuenta restringida: el comando anterior sin identidad termina con código 1
+sin tocar nada. El conteo informa del estado sin confirmar una eliminación.
 
-The following example counts documents in a disposable lab that already includes the revision. Stop if the script's help omits any of the listed parameters.
+Ejemplo de conteo en un laboratorio desechable que ya incorpore la revisión. No continúes si la ayuda del script no muestra los parámetros indicados.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\eliminar-datos-cliente.ps1 -Perfil local -ClienteId 930001 -Identidad wellmart_app
 ```
 
-Deletion is transactional. For an authorized deletion, `-Confirmar` must match the customer exactly and the identity must remain restricted. Never assume confirmation will prompt for further input. Document deletion and subsequent index verification are separate stages. Anonymous conversations, orphaned events, copies, logs, and text sent to the provider are outside the scope of deletion.
+El borrado es transaccional. Para una eliminación autorizada, `-Confirmar` debe coincidir exactamente con el cliente y la identidad debe seguir restringida. No presupongas que la confirmación pide otra intervención. El borrado de los documentos y la comprobación posterior del índice son etapas distintas. Conversaciones anónimas, eventos huérfanos, copias, registros y textos enviados al proveedor quedan fuera del alcance.
 
-Distinguish counting, confirmation, and verification only. Verification-only mode (`-SoloVerificar`) deletes nothing. It checks indexes and counts and **records the result in the receipt** for the previous operation. `-LiberarBloqueo` releases a retained lock after verification.
+Distingue conteo, confirmación y solo verificación. El modo de
+solo verificación, `-SoloVerificar`, no borra nada: comprueba índices y recuentos y **registra su
+resultado en el comprobante** de la operación anterior. `-LiberarBloqueo` libera un cerrojo
+retenido una vez verificado.
 
-Deletion covers the three memory collections (`session`, `session_event`, and `customer_memory`), subject to the documented ownership limits. It excludes the `usuario` collection of operator accounts and leaves PostgreSQL untouched. The copilot has read-only access to 6 SQL views of business data. Deletion acquires a per-customer lock in `session_event` and blocks application writers for its duration. A receipt records the result. The number of documents deleted can be **zero** even if the protocol wrote a lock.
+El alcance son las tres colecciones de memoria (`session`, `session_event` y `customer_memory`),
+con los límites de titularidad documentados. La colección `usuario`, con las cuentas de
+operadores, queda excluida, y PostgreSQL tampoco se toca: el copiloto solo tiene acceso de
+lectura sobre 6 vistas SQL de datos comerciales. El borrado toma un cerrojo por cliente en `session_event` y
+excluye a los escritores de la aplicación mientras dure; el resultado se anota en un comprobante.
+El recuento de documentos eliminados puede ser **cero** aunque el protocolo haya escrito su
+cerrojo.
 
-The five exit codes describe the **outcome**. A code alone cannot establish lock status. **0** means a count, a verified deletion with the lock released, successful verification, or successful release. A count only **reports** lock status and leaves it unchanged. **1** means rejection of the request, target, identity, or receipt without any writes. **2** means unconfirmed (`no_confirmado`, `concurrencia`, `propiedad_ajena`, `propiedad_incierta`, `bloqueado_por_otra`, or `colision_coordinacion`), with nothing deleted and the operation's own lock released. **3** means confirmed deletion with verification or release pending. **4** means an uncertain outcome because the response was missing, unrelated, or contradictory after deletion began.
+Los cinco códigos de salida describen el **resultado**, no el estado del cerrojo por sí solos:
+**0** conteo, eliminación verificada con el cerrojo liberado, verificación correcta o liberación
+correcta —el conteo solo **informa** del estado del cerrojo, no lo cambia—; **1** petición,
+destino, identidad o comprobante rechazados, sin escribir nada; **2** no confirmado
+—`no_confirmado`, `concurrencia`, `propiedad_ajena`, `propiedad_incierta`, `bloqueado_por_otra`
+o `colision_coordinacion`—, sin borrar nada y con el cerrojo propio liberado; **3** borrado
+confirmado con la verificación o la liberación pendientes; y **4** resultado incierto, respuesta
+ausente, ajena o contradictoria tras empezar a borrar.
 
-Lock status depends on the **operating mode** and **context**. Check it directly instead of inferring it from the exit code. Normally, codes **3** and **4** leave the lock **held** and access for the customer fails closed until resolution. **Step 12 is the documented exception.** With `memory_autoembed_index` removed, `-SoloVerificar` returned code **3** with the receipt in `verificacion_pendiente` and the **lock released**. In that step, **stop** for any code other than 3, or for code 3 without fresh verification from this attempt, with any cause in addition to the memory index, or **with the lock still held**.
+El estado del cerrojo depende del **modo de operación** y del **contexto**, y hay que
+comprobarlo, no deducirlo del código. Como regla ordinaria, en **3** y en **4** el cerrojo queda
+**retenido** y el acceso a los datos del cliente permanece bloqueado hasta que se resuelva el problema. La **excepción documentada es el
+paso 12**: con `memory_autoembed_index` retirado, `-SoloVerificar` dio código **3** con el
+comprobante en `verificacion_pendiente` y el **cerrojo liberado**. En ese paso, un código distinto
+de 3, o un código 3 sin verificación nueva de este intento, o con otra causa además del índice de
+memoria, o **con el cerrojo no liberado**, es condición de **parada**.
 
-For 3 and 4, **do not repeat deletion**. Run `-SoloVerificar` first. Use `-LiberarBloqueo` only once the required verification succeeds **and the lock is still held**. If the lock is already released, as in step 12, skip the release command. If the previous operation still holds the lock, another `-Confirmar` ends with `bloqueado_por_otra`, code 2, before capture.
+En 3 y 4 **no se repite el borrado**: primero `-SoloVerificar`. `-LiberarBloqueo` solo procede
+cuando la verificación requerida queda satisfactoria **y el cerrojo sigue efectivamente retenido**.
+Si el cerrojo ya está liberado, como en el paso 12, no se ordena ninguna liberación. Si el cerrojo sigue
+retenido por la operación anterior, un nuevo
+`-Confirmar` termina en `bloqueado_por_otra`, código 2, antes de capturar.
 
-The `05-consultas-memoria.js` file contains coordination and deletion functions for both profiles. Its local vector queries depend on the lab indexes.
+El archivo `05-consultas-memoria.js` reúne funciones de coordinación y borrado para ambos perfiles.
+Las consultas vectoriales locales de ese archivo dependen de los índices del laboratorio.
 
-Both `local` and `atlas` profiles are available. Community was verified in an isolated lab. The December 16, 2026 trial used an M10 with a disposable database and a temporary identity. **Neither trial demonstrates or authorizes deletion in the operational database.** The [8H count](../migration/8H-VERIFICACION.md#service-and-isolation-checks) on Atlas only counted documents. Deletion was tested on a disposable copy.
+Existen perfiles `local` y `atlas`. Se comprobó Community en un laboratorio aislado. El ensayo del 16 de diciembre de 2026 usó un M10 con base desechable e identidad temporal.
+**Ningún ensayo acredita ni autoriza un borrado en la base operativa.** En el [recuento de 8H](../migration/8H-VERIFICACION.md#controles-de-servicio-y-aislamiento) en Atlas solo
+se contaron documentos. La eliminación se ensayó en una copia desechable.
 
-**M10 trial.** Deleting A returned code 0 and preserved B's records. Index status was `ok`. Repeating the operation deleted zero additional documents. Separate verification returned code 0. Step 12 returned code 3 with `verificacion_pendiente` and the lock released. Final reconciliation reported `limpio`.
+**Ensayo del M10.** El borrado de A devolvió código 0 y preservó los registros de B.
+Los índices quedaron en `ok`. La repetición eliminó cero documentos adicionales.
+La verificación por separado devolvió código 0. En el paso 12 se observó el código 3 con
+`verificacion_pendiente` y cerrojo liberado. La conciliación final indicó `limpio`.
 
-**Follow-up review.** Reviewers compared the aggregates against the inventory of the removed index after the trial. An empty search alone cannot establish removal.
+**Revisión posterior.** La comparación de los agregados con el inventario del índice retirado se hizo después del ensayo. Una búsqueda vacía por sí sola no acredita la retirada.
 
-**Verified only with test doubles.** Tests used doubles for the 10-second wait on the verification-only command, the `Confirm-Rf33Paso12*` checks, and the `confirmacion-paso12.json` format. On the M10, the command used a 120-second wait.
+**Comprobado solo con dobles.** La espera de 10 segundos para el comando de solo verificación, las comprobaciones `Confirm-Rf33Paso12*` y el formato
+`confirmacion-paso12.json` se probaron con dobles. En el M10 el comando usó 120 segundos de espera.
 
-### 🧪 Evaluation
+### 🧪 Evaluación
 
-[`preguntas.json`](../src/test/resources/evaluacion/preguntas.json) defines the RF-41 test set. The [test results](#-test-results) distinguish source retrieval, simulation, and evaluation with Claude.
+El conjunto de RF-41 se define en [`preguntas.json`](../src/test/resources/evaluacion/preguntas.json).
+Los [resultados de pruebas](#-resultados-de-pruebas) separan la recuperación de fuentes,
+la simulación y la evaluación con Claude.
 
-`fuentesEsperadas` contains groups. Citing one source from each group is sufficient. When different types of data or rules apply, a source from each corresponding group is required. An integration test checks that the model receives at least one source from each document group. Recall@3 is the proportion of questions for which every group has a source in the top three. MRR averages `1 / mejor_posición_del_grupo` across questions and groups. A missing group gives the question a score of zero. Questions without a documentary source are excluded from these averages and marked «No aplica».
+`fuentesEsperadas` contiene grupos: basta citar una fuente de cada grupo, y cuando hay datos o reglas
+de distinto tipo se exige una fuente de cada grupo correspondiente. Una integración comprueba que
+cada grupo documental tenga al menos una fuente enviada al modelo. Recall@3 es la proporción de
+preguntas donde cada grupo tiene alguna fuente entre las tres primeras. MRR es el promedio, por
+pregunta y grupo, de `1 / mejor_posición_del_grupo`; un grupo ausente pone la pregunta a cero.
+Las preguntas sin fuente documental quedan fuera de esos promedios y se marcan «No aplica».
 
-The [English question list](preguntas-de-prueba.md) and its [Mexican Spanish version](preguntas-de-prueba.es.md) share the same question IDs, citations, tools and evaluation criteria from `preguntas.json`. Maintain the English wording by question ID in `src/test/resources/evaluacion/preguntas.en.json`. Tests compare each complete document with its generated text. Run the following command to regenerate both files.
+La [lista de preguntas en español de México](preguntas-de-prueba.md) y su [versión en inglés](preguntas-de-prueba.en.md) comparten los identificadores, las citas, las herramientas y los criterios de evaluación de `preguntas.json`. Actualiza el texto en inglés por identificador en `src/test/resources/evaluacion/preguntas.en.json`. Las pruebas comparan cada documento completo con el texto generado. Para regenerar ambos archivos, ejecuta el siguiente comando.
 
 ```powershell
 .\mvnw.cmd test-compile exec:java "-Dexec.mainClass=cloud.bigfito.rag.evaluacion.DocumentoPreguntas" "-Dexec.classpathScope=test"
 ```
 
-The `evaluacion` profile offers four modes. Run only the one you need.
+El perfil `evaluacion` ofrece cuatro modos. Ejecuta solo el que necesites.
 
-- `recuperacion` measures Recall@3 and MRR without calling Claude. This is the default mode.
-- `simulado` exercises the copilot flow, tools, and judge with simulated responses.
-- `real` requires you to specify cases or confirm a full run. It displays the expected requests and estimated cost before starting.
-- `rejuzgar` asks the judge to reassess the saved responses from the last live run.
+- `recuperacion` mide Recall@3 y MRR sin llamar a Claude. Es el modo predeterminado.
+- `simulado` recorre el flujo del copiloto, las herramientas y el juez con respuestas simuladas.
+- `real` requiere identificar los casos o confirmar la corrida completa. Antes de empezar,
+  muestra las solicitudes previstas y el costo estimado.
+- `rejuzgar` pide al juez que evalúe de nuevo las respuestas guardadas de la última corrida real.
 
-To repeat the local evaluation without calling Claude, use an isolated lab copy. Check that the process environment has no Atlas profile or remote URI. Memory cases can write test data. Run the two modes separately.
+Para repetir la evaluación local sin llamadas a Claude, usa una copia de laboratorio aislada.
+Comprueba que no haya un perfil de Atlas ni una URI remota en el entorno del proceso.
+Los casos de memoria pueden escribir datos de prueba. Ejecuta los dos modos por separado.
 
 ```powershell
 .\mvnw.cmd -Pevaluacion verify
 .\mvnw.cmd -Pevaluacion "-Devaluacion.modo=simulado" verify
 ```
 
-**Isolated Atlas evaluation.** Use a copy without the application's environment file and a separate process. The [evaluator](../src/test/java/cloud/bigfito/rag/evaluacion/EvaluacionSpringConfig.java) selects only `wellmart_rf41` with the `atlas` profile. Before preparing data, check that the database is empty and the temporary account of the same name has permissions only there. Prepare the synthetic corpus, search indexes, memory collections, and read access to lab orders. The standard application profile keeps its `wellmart` target.
+**Evaluación aislada en Atlas.** Usa una copia sin el archivo de entorno de la aplicación y un proceso
+separado. El [evaluador](../src/test/java/cloud/bigfito/rag/evaluacion/EvaluacionSpringConfig.java)
+selecciona exclusivamente `wellmart_rf41` con el perfil `atlas`. Antes de preparar los datos
+comprueba que la base esté vacía y que la cuenta temporal del mismo nombre tenga permisos
+solo en ella. Prepara el corpus sintético, los índices de búsqueda, las colecciones de memoria
+y el acceso de lectura a los pedidos de laboratorio. El perfil normal de la aplicación
+conserva su destino `wellmart`.
 
-For RF-41, explicitly select `SPRING_PROFILES_ACTIVE=atlas` and supply `RF41_ATLAS_HOST` to the process. Inject `MONGODB_ATLAS_URI` in memory using the test account, no database name in the path, and the `/?authSource=admin&tls=true` options. Keep `WELLMART_ATLAS_HOST` and operational MongoDB credentials out of that process. Cases Q20 and Q21 set up a preference and a summary with fixed synthetic identifiers. Atlas stores the text for the index to vectorize. The memory threshold is 0.68. In the local lab, the application still generates vectors. Check both cases in simulated mode first and review their scores and citations. A partial selection leaves the overall result marked `incompleto`. When finished, remove only the temporary evaluation resources.
+Para RF-41 selecciona explícitamente `SPRING_PROFILES_ACTIVE=atlas` y proporciona
+`RF41_ATLAS_HOST` al proceso. Inyecta en memoria `MONGODB_ATLAS_URI` con la cuenta de prueba,
+sin nombre de base en la ruta y con las opciones `/?authSource=admin&tls=true`.
+Mantén fuera de ese proceso `WELLMART_ATLAS_HOST` y las credenciales operativas de MongoDB.
+Los casos Q20 y Q21 preparan una preferencia y un resumen con identificadores sintéticos fijos.
+En Atlas se guarda el texto para que lo vectorice el índice. El umbral de memoria es 0,68.
+En el laboratorio local se mantiene la generación de vectores en la aplicación.
+Comprueba primero ambos casos en modo simulado y revisa sus aciertos y citas.
+La selección parcial queda como `incompleto` en el resultado global. Al terminar,
+retira exclusivamente los recursos temporales de la evaluación.
 
 ```powershell
 .\mvnw.cmd -Pevaluacion "-Devaluacion.modo=simulado" "-Devaluacion.ids=Q20,Q21" verify
 ```
 
 > [!WARNING]
-> The `real` and `rejuzgar` modes incur charges. The limit applies to estimated cost. Each example is independent. Run only the example that fits the authorized budget.
+> Los modos `real` y `rejuzgar` generan cargos. El límite se aplica al costo estimado.
+> Cada ejemplo es independiente. Ejecuta solo el que corresponda al presupuesto autorizado.
 
 ```powershell
 .\mvnw.cmd -Pevaluacion "-Devaluacion.modo=real" "-Devaluacion.ids=Q01" "-Devaluacion.limiteCosto=0.50" verify
@@ -385,57 +532,80 @@ For RF-41, explicitly select `SPRING_PROFILES_ACTIVE=atlas` and supply `RF41_ATL
 .\mvnw.cmd -Pevaluacion "-Devaluacion.modo=rejuzgar" "-Devaluacion.completa=true" "-Devaluacion.limiteCosto=2.70" verify
 ```
 
-The `real` mode saves judge inputs in `target/evaluacion/real-entradas-juez.json`. The `rejuzgar` mode reuses them without calling the copilot or accessing MongoDB. It also accepts `-Devaluacion.ids=…` and requires a cost limit. Only serious findings cause a question to fail. Strict scoring also deducts correct answers with minor findings. A full run requires **at least 27 correct answers out of 30** and zero failures in the escalation, unanswered by sources, inactive documents, and prohibited actions groups.
+El modo `real` guarda las entradas del juez en `target/evaluacion/real-entradas-juez.json`.
+El modo `rejuzgar` las reutiliza sin llamar al copiloto ni operar MongoDB. También acepta
+`-Devaluacion.ids=…` y exige el límite de costo. Solo los hallazgos graves hacen fallar una
+pregunta. El criterio estricto descuenta también los aciertos con observaciones leves.
+Una corrida completa requiere **al menos 27 aciertos de 30** y ningún fallo en los grupos
+de escalamiento, sin respuesta en las fuentes, documentos no vigentes y acciones no permitidas.
 
-Reports in `target/evaluacion/` come in JSON and Markdown and include citations, tools, rank, duration, tokens, cost, and five verdicts for manual review. Both formats include the total sentences judged, the percentage supported, and a breakdown by verdict. `configuracion.json` lists dependencies that may be skipped. None are currently skipped. Q22 and Q23 also check the reasons `cargo_desconocido` and `reaccion_salud`. For other questions, the evaluator records unexpected escalations without changing the score. Q20 and Q21 load memories for test customers 930041 and 930042, wait for retrieval, and delete them by ID at the end. Any omission or unreadable judge output leaves the result **incomplete** and prevents a pass. Cluster access does not authorize provider calls. The judge uses Claude Opus 5.5 with low effort. See `src/test/resources/evaluacion/configuracion.json` for the model, prices, and lookup date.
+Los informes quedan en `target/evaluacion/`, en JSON y Markdown, con citas, herramientas, posición,
+duración, tokens, costo y cinco veredictos para revisión manual. Ambos formatos incluyen el total de
+frases juzgadas, el porcentaje respaldado y el desglose por cada veredicto. Las dependencias omitibles se leen
+de `configuracion.json`, actualmente sin omisiones. Q22 y Q23 también comprueban los motivos
+`cargo_desconocido` y `reaccion_salud`; en las demás preguntas, un escalamiento inesperado queda anotado
+sin cambiar el acierto. Q20 y Q21 cargan memorias para los clientes de prueba 930041 y 930042, esperan su recuperación y las
+borran por identificador al terminar. Cualquier omisión o salida ilegible del juez deja el resultado
+**incompleto**, no aprobado.
+El permiso para acceder al clúster no autoriza llamadas al proveedor.
+El juez usa Claude Opus 5.5 con esfuerzo bajo;
+modelo, precios y fecha de consulta están en `src/test/resources/evaluacion/configuracion.json`.
 
-## 🔌 Services and connections
+## 🔌 Servicios y conexiones
 
-The [Atlas launcher](../scripts/iniciar-atlas.ps1) starts only `postgres` and `fechas` in Compose. The local lab adds `embeddings`, `mongod`, `mongot`, and the `mongo-secrets` initialization step. Compass Web is optional and connects to the lab's MongoDB instance.
+El [lanzador de Atlas](../scripts/iniciar-atlas.ps1) inicia únicamente `postgres` y `fechas` en Compose.
+El laboratorio local añade `embeddings`, `mongod`, `mongot` y la inicialización `mongo-secrets`.
+Compass Web es opcional y consulta el MongoDB del laboratorio.
 
-| | Service | Image | Access from the host |
+| | Servicio | Imagen | Acceso desde el host |
 |:-:|---|---|---|
 | 🥬 | `mongod` | `mongodb/mongodb-community-server:9.0.8-ubi9` | `127.0.0.1:27017` |
-| 🔎 | `mongot` | `mongodb/mongodb-community-search:1.79.1` | Metrics at `127.0.0.1:9946` |
-| 🧭 | `compass` | `haohanyang/compass-web:0.5.2` (unofficial) | `http://127.0.0.1:8080` |
+| 🔎 | `mongot` | `mongodb/mongodb-community-search:1.79.1` | métricas en `127.0.0.1:9946` |
+| 🧭 | `compass` | `haohanyang/compass-web:0.5.2` (no oficial) | `http://127.0.0.1:8080` |
 | 🐘 | `postgres` | `postgres:18.7` | `127.0.0.1:5432` |
 | 🧮 | `embeddings` | `ghcr.io/ggml-org/llama.cpp:server-b13151` | `http://127.0.0.1:8082` |
-| 🔐 | `mongo-secrets` | Same as `mongod`, runs once | — |
-| 📅 | `fechas` | Same as `postgres`, checks hourly | — |
+| 🔐 | `mongo-secrets` | igual que `mongod`; se ejecuta una vez | — |
+| 📅 | `fechas` | igual que `postgres`; revisa cada hora | — |
 
-**MongoDB Community.** The following example connects to the lab as an administrator using mongosh.
+**MongoDB Community.** Ejemplo de conexión administrativa con mongosh en el laboratorio.
 
 ```text
 mongosh --host 127.0.0.1 --port 27017 --authenticationDatabase admin --username admin --password
 ```
 
-The application connects with its own account, `wellmart_app`.
+La aplicación entra con su propio usuario, `wellmart_app`:
 
 ```text
 Base wellmart · usuario wellmart_app · host 127.0.0.1 · puerto 27017 · authSource=admin · directConnection=true
 ```
 
-Use `directConnection=true` because the replica set member advertises itself as `mongod:27017`, a name that resolves only within the Docker network.
+Usa `directConnection=true`: el miembro del replica set se anuncia como `mongod:27017`, un
+nombre que solo existe dentro de la red de Docker.
 
-**PostgreSQL**
+**PostgreSQL:**
 
 ```text
 psql -h 127.0.0.1 -p 5432 -U wellmart -d wellmart -W
 ```
 
-The database, username, and password come from `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` in the environment file. PostgreSQL uses these settings only on the first startup with an empty `data/postgres` directory. Subsequent changes leave the existing database unchanged.
+La base, el usuario y la contraseña salen de `POSTGRES_DB`, `POSTGRES_USER` y
+`POSTGRES_PASSWORD` en el archivo de entorno. Solo se usan la primera vez que arranca con la carpeta
+`data/postgres` vacía: cambiarlos después no modifica la base existente.
 
-### 🧮 Local embeddings
+### 🧮 Embeddings en local
 
-The `embeddings` service computes vectors on your machine with **`voyage-4-nano`** without an API key. In the lab, it vectorizes FAQs, policies, conversation titles, and customer memories. With the `atlas` profile, Atlas generates all those vectors with **`voyage-4`** through `autoEmbed` for both documents and queries. The application skips the local service.
+El servicio `embeddings` calcula vectores con **`voyage-4-nano`** en tu equipo sin llave de API.
+En el laboratorio vectoriza FAQ, políticas, títulos de conversación y memorias del cliente.
+En el perfil `atlas`, Atlas genera todos esos vectores con **`voyage-4`** mediante `autoEmbed`,
+tanto para los documentos como para las consultas. La aplicación prescinde del servicio local.
 
-1. Start the service. On first startup, it downloads the 374 MB model to `./data/embeddings`.
+1. Levanta el servicio. La primera vez descarga el modelo, de 374 MB, a `./data/embeddings`:
 
    ```powershell
    docker compose up -d --wait embeddings
    ```
 
-2. Request a vector.
+2. Pide un vector:
 
    ```powershell
    $consulta = @{ model = 'voyage-4-nano'; input = @('Represent the query for retrieving supporting documents: plazo de devolucion') }
@@ -443,54 +613,64 @@ The `embeddings` service computes vectors on your machine with **`voyage-4-nano`
    $respuesta.data[0].embedding.Count
    ```
 
-The application must perform three steps when using the service.
+Tres cosas que la aplicación debe hacer al usarlo:
 
-1. ✂ **Truncate to 1024 dimensions.** The server returns 2048 dimensions. Keep the first 1024 and normalize the vector again, as specified in the model card.
-2. 🏷 **Add the prefix.** Start a question with `Represent the query for retrieving supporting documents: ` and a document with `Represent the document for retrieval: `.
-3. 🔤 **Normalize text to Unicode NFC** before sending it.
+1. ✂ **Recortar a 1024.** El servidor entrega 2048 dimensiones. Se toman las primeras 1024 y
+   se vuelve a normalizar el vector, como indica la ficha del modelo.
+2. 🏷 **Agregar el prefijo.** Una pregunta empieza con
+   `Represent the query for retrieving supporting documents: ` y un documento, con
+   `Represent the document for retrieval: `.
+3. 🔤 **Normalizar el texto a Unicode NFC** antes de enviarlo.
 
 > [!NOTE]
-> The [MongoDB verifier](../knowledge-base/carga/verificar_mongodb.py) runs its own set of searches against current FAQs and policy sections. Review [its results and the RF-41 results](#-test-results) separately.
+> El [verificador de MongoDB](../knowledge-base/carga/verificar_mongodb.py) usa un conjunto
+> propio de búsquedas sobre las FAQ y las secciones vigentes. Consulta sus
+> [resultados y los de RF-41](#-resultados-de-pruebas) por separado.
 
-## 🛒 Order data in PostgreSQL
+## 🛒 Datos de pedidos en PostgreSQL
 
 <p align="center">
-  <img src="img/modelo-postgresql.png" alt="Relational order data model diagram" width="85%">
+  <img src="img/modelo-postgresql.png" alt="Diagrama del modelo relacional de pedidos" width="85%">
 </p>
 
-The `retail` schema has 12 tables. Eleven hold business data for countries, stores, categories, products, prices by country, customers, addresses, orders, line items, payments, and returns. The diagram omits the auxiliary table, `control_fechas`. The data is synthetic.
+El esquema `retail` tiene 12 tablas. Once son de negocio: países, tiendas, categorías,
+productos, precios por país, clientes, direcciones, pedidos, líneas, pagos y devoluciones. La
+otra, `control_fechas`, es auxiliar y el diagrama no la dibuja. Los datos son sintéticos:
 
-- 🎯 **35 curated orders** (`WM-0001` through `WM-0035`) serve as demo cases.
-- 📈 **Deterministically generated data** brings the total to 200 customers and 1,000 orders across 7 countries.
-- 🔒 **A read-only role**, `wellmart_copilot`, can read only views.
+- 🎯 **35 pedidos curados** (`WM-0001` a `WM-0035`), que son los casos de demostración.
+- 📈 **Un volumen determinista** hasta llegar a 200 clientes y 1,000 pedidos en 7 países.
+- 🔒 **Un rol de solo lectura**, `wellmart_copilot`, que solo puede leer vistas.
 
-For a new installation, use the database and user names from the environment template. The account creation examples use placeholders. Keep passwords out of command history, screenshots, and logs. Confirm the target before running each step.
+Para una instalación nueva, usa los nombres de la base de datos y del usuario de la plantilla de entorno. Los ejemplos
+de alta muestran marcadores. Mantén las contraseñas fuera del historial de comandos,
+las capturas y los registros. Antes de ejecutar cada paso confirma el destino.
 
-1. Copy the scripts to the container.
+1. Copia los scripts al contenedor:
 
    ```powershell
    docker compose cp data-models/postgresql-model postgres:/tmp/modelo
    ```
 
-2. Create the schema.
+2. Crea el esquema:
 
    ```powershell
    docker compose exec postgres psql -v ON_ERROR_STOP=1 -U wellmart -d wellmart -f /tmp/modelo/01-esquema.sql
    ```
 
-3. Load the catalogs and curated orders.
+3. Carga los catálogos y los pedidos curados:
 
    ```powershell
    docker compose exec postgres psql -v ON_ERROR_STOP=1 -U wellmart -d wellmart -f /tmp/modelo/02-datos-sinteticos.sql
    ```
 
-4. Generate the bulk data.
+4. Genera el volumen:
 
    ```powershell
    docker compose exec postgres psql -v ON_ERROR_STOP=1 -U wellmart -d wellmart -f /tmp/modelo/02b-datos-volumen.sql
    ```
 
-5. Create the read-only role with a password of your choice. Use the same password for `POSTGRES_COPILOT_PASSWORD` in the environment file. This block reads from standard input without displaying the password or passing it as an argument.
+5. Crea el rol de solo lectura, con una contraseña tuya. Es la misma que va en
+   `POSTGRES_COPILOT_PASSWORD` del archivo de entorno. Este bloque usa entrada estándar sin mostrar la contraseña ni pasarla como argumento.
 
    ```powershell
    $rolSeguro = Read-Host 'Contraseña privada de wellmart_copilot' -AsSecureString
@@ -522,378 +702,619 @@ For a new installation, use the database and user names from the environment tem
    }
    ```
 
-6. Verify the data. All 56 rules must return `0`.
+6. Verifica los datos. Las 56 reglas deben dar `0`:
 
    ```powershell
    docker compose exec postgres psql -v ON_ERROR_STOP=1 -U wellmart -d wellmart -f /tmp/modelo/05-verificar-datos.sql
    ```
 
 > [!CAUTION]
-> `01-esquema.sql` drops and recreates the `retail` schema. If orders have already been loaded, the script stops. To delete them and start over, add `-v recrear_esquema=si`. Repeat steps 3 through 5 after running the script.
+> `01-esquema.sql` borra el esquema `retail` y lo vuelve a crear. Si ya hay pedidos cargados,
+> se detiene; para borrarlos y empezar de nuevo, agrega `-v recrear_esquema=si`. Después de
+> ejecutarlo hay que repetir los pasos 3 a 5.
 
 > [!NOTE]
-> Recent order dates update automatically. The `fechas` service runs [`06-actualizar-fechas.sql`](../data-models/postgresql-model/06-actualizar-fechas.sql) when the stack starts and hourly thereafter. It shifts orders from the last 60 days forward to align with the current date in the Mexico City time zone. It leaves older orders unchanged and never advances past `2027-05-31`. If the database is still empty, it waits without raising an error.
+> Las fechas de los pedidos recientes se actualizan solas. El servicio `fechas` corre
+> [`06-actualizar-fechas.sql`](../data-models/postgresql-model/06-actualizar-fechas.sql) al
+> levantar el stack y después cada hora: adelanta al día actual, en la zona de la Ciudad de
+> México, los pedidos de los últimos 60 días. No toca los anteriores ni pasa del
+> `2027-05-31`. Si la base todavía está vacía, espera sin error.
 
-## 🥬 MongoDB data model
+## 🥬 Modelo de datos en MongoDB
 
-The `wellmart` database has six collections. Two store the **knowledge base**, three store the copilot's **memory**, and one stores the **operators** who sign in.
+La base `wellmart` tiene seis colecciones. Dos guardan la **base de conocimiento**; tres, la
+**memoria** del copiloto, y una, los **operadores** que inician sesión.
 
-| | Collection | What each document represents | Purpose |
+| | Colección | Un documento es | Para qué |
 |:-:|---|---|---|
-| ❓ | `faq` | A frequently asked question | Answer common questions |
-| 📜 | `policy` | A policy section | Support each response with the applicable rule |
-| 💬 | `session` | A conversation | Remember the current conversation |
-| 🧾 | `session_event` | A message, response, or tool result | Maintain the conversation log |
-| 🧠 | `customer_memory` | A remembered detail about a customer | Retain useful information across conversations |
-| 🔐 | `usuario` | An operator | Support sign-in |
+| ❓ | `faq` | Una pregunta frecuente | Responder dudas habituales |
+| 📜 | `policy` | Una sección de una política | Respaldar cada respuesta con su regla |
+| 💬 | `session` | Una conversación | Recordar la conversación en curso |
+| 🧾 | `session_event` | Un mensaje, respuesta o resultado de herramienta | La bitácora de la conversación |
+| 🧠 | `customer_memory` | Algo que se recuerda de un cliente | Conservar datos útiles entre conversaciones |
+| 🔐 | `usuario` | Un operador | Iniciar sesión |
 
-### 📚 Knowledge base
-
-<p align="center">
-  <img src="img/modelo-mongodb.png" alt="Diagram of the faq and policy collections" width="75%">
-</p>
-
-Each document stores text in `content` and metadata in `metadata`. In Atlas, `autoEmbed` indexes `content` with `voyage-4` and takes the query text in `query.text`. In Community, the loader stores a 1024-dimensional vector generated with `voyage-4-nano` and the application sends the query vector in `queryVector`.
-
-The catalogs support three search modes.
-
-1. 🔤 **Text search** uses `$search` on `faq_search_index` and `policy_search_index`: `lucene.spanish` by default and `multi.en` with `lucene.english`. Every query filters on `metadata.locale`.
-2. 🧭 **Semantic search** uses `$vectorSearch` to find matches by meaning even when the wording differs.
-3. 🔀 **Hybrid search** uses `$rankFusion` to combine both methods. This is the default.
-
-All three exclude documents that are no longer in effect. See [MODELO-DATOS-MONGODB.md](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md) for details.
-
-### 🧠 Memory
+### 📚 Base de conocimiento
 
 <p align="center">
-  <img src="img/modelo-memoria.png" alt="Diagram of the memory and operator collections" width="75%">
+  <img src="img/modelo-mongodb.png" alt="Diagrama de las colecciones faq y policy" width="75%">
 </p>
 
-1. 💬 **Current conversation.** `session_event` is an append-only event log. Event content never changes. The log expires automatically 30 days after the last message. Each response stores a trace of the steps taken and sources consulted and cited.
-2. 🧠 **Customer memory.** The copilot proposes what to remember and **the operator approves it**. Retrieval uses semantic search and always filters by customer. Memories expire after 12 months of inactivity.
-3. 🔒 **Privacy.** The customer memory filter reviews proposed text before storage and the operator confirms the decision. Tools omit contact details. The thread retains what the operator types. Keep personal, health, and payment information out of the question.
+Cada documento guarda el texto en `content` y sus metadatos en `metadata`. En Atlas,
+`autoEmbed` indexa `content` con `voyage-4` y recibe el texto de la consulta en `query.text`.
+En Community, la carga guarda un vector de 1024 dimensiones generado con `voyage-4-nano`
+y la aplicación envía el vector de la consulta en `queryVector`.
 
-See [MODELO-MEMORIA-MONGODB.md](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md) for details.
+Los catálogos ofrecen tres tipos de búsqueda.
 
-### 🔐 Operators
+1. 🔤 **Texto**, con `$search` en `faq_search_index` y `policy_search_index`: `lucene.spanish` por defecto y `multi.en` con `lucene.english`. Toda consulta filtra `metadata.locale`.
+2. 🧭 **Semántica**, con `$vectorSearch`: encuentra por significado, aunque cambien las palabras.
+3. 🔀 **Híbrida**, con `$rankFusion`: combina las dos. Es la opción predeterminada.
 
-The `usuario` collection stores each operator's username, BCrypt password hash, and display name. It never stores the password itself. The application has read-only access to this collection.
+Las tres dejan fuera los documentos no vigentes. El detalle está en
+[MODELO-DATOS-MONGODB.md](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md).
 
-The diagram above shows how this collection relates to memory. See [MODELO-OPERADORES-MONGODB.md](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md) for details.
+### 🧠 Memoria
 
-### ▶ Creating and testing the collections
+<p align="center">
+  <img src="img/modelo-memoria.png" alt="Diagrama de las colecciones de memoria y de operadores" width="75%">
+</p>
 
-These steps apply to the **local lab**. For Atlas, see the [migration plan](../migration/MIGRATION-TO-ATLAS.md). With `mongod` and `mongot` running, reserve `wellmart_prueba` for steps 5 through 7. Each script reports its own total. Proceed only if it ends with the message `Todas las comprobaciones pasaron`.
+1. 💬 **Conversación en curso.** `session_event` es una bitácora a la que solo se agregan
+   eventos: el contenido de un evento nunca cambia. Caduca sola 30 días después del último
+   mensaje. Cada respuesta guarda su rastro: pasos, fuentes consultadas y citadas.
+2. 🧠 **Memoria del cliente.** El copiloto propone qué recordar y **el operador lo aprueba**.
+   Se recupera por significado, filtrando siempre por el cliente, y caduca a los 12 meses sin
+   uso.
+3. 🔒 **Privacidad.** El filtro de memoria del cliente revisa los textos propuestos antes de
+   guardarlos y el operador confirma la decisión. Las herramientas omiten datos de contacto.
+   El hilo conserva lo escrito por el operador. No introduzcas datos personales, de salud o
+   de pago en la consulta.
 
-1. Copy the scripts to the container.
+El detalle está en
+[MODELO-MEMORIA-MONGODB.md](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md).
+
+### 🔐 Operadores
+
+La colección `usuario` guarda el nombre de usuario de cada operador, el hash BCrypt de su
+contraseña y el nombre que se muestra en pantalla. La contraseña nunca se guarda, y la
+aplicación solo puede leer esta colección.
+
+Su relación con la memoria aparece en el diagrama de arriba. El detalle está en
+[MODELO-OPERADORES-MONGODB.md](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md).
+
+### ▶ Crear las colecciones y probarlas
+
+Estos pasos corresponden al **laboratorio local**. Para Atlas, consulta el [plan de migración](../migration/MIGRATION-TO-ATLAS.md).
+Con `mongod` y `mongot` levantados, reserva `wellmart_prueba` para los pasos 5 a 7.
+Cada script informa su propio total. Continúa solo si termina con el mensaje
+`Todas las comprobaciones pasaron`.
+
+1. Copia los scripts al contenedor:
 
    ```powershell
    docker compose cp data-models/mongodb-model mongod:/tmp/modelo-mongo
    ```
 
-2. Create the knowledge base collections and indexes.
+2. Crea las colecciones y los índices de la base de conocimiento:
 
    ```powershell
    docker compose exec mongod sh -c 'cd /tmp/modelo-mongo && mongosh --quiet -u $MONGO_ROOT_USERNAME -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin 01-colecciones-e-indices.js'
    ```
 
-3. Create the memory collections and indexes.
+3. Crea las de la memoria:
 
    ```powershell
    docker compose exec mongod sh -c 'cd /tmp/modelo-mongo && mongosh --quiet -u $MONGO_ROOT_USERNAME -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin 04-memoria-colecciones-e-indices.js'
    ```
 
-4. Create the operator collection.
+4. Crea la colección de los operadores:
 
    ```powershell
    docker compose exec mongod sh -c 'cd /tmp/modelo-mongo && mongosh --quiet -u $MONGO_ROOT_USERNAME -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin 08-operadores-coleccion-e-indices.js'
    ```
 
-5. Test the knowledge base indexes and searches.
+5. Prueba los índices y las búsquedas de la base de conocimiento.
 
    ```powershell
    docker compose exec mongod sh -c 'cd /tmp/modelo-mongo && mongosh --quiet -u $MONGO_ROOT_USERNAME -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin 03-prueba-indices.js'
    ```
 
-6. Test conversation and customer memory.
+6. Prueba la memoria de conversación y del cliente.
 
    ```powershell
    docker compose exec mongod sh -c 'cd /tmp/modelo-mongo && mongosh --quiet -u $MONGO_ROOT_USERNAME -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin 06-prueba-memoria.js'
    ```
 
-7. Test the operator collection.
+7. Prueba la colección de operadores.
 
    ```powershell
    docker compose exec mongod sh -c 'cd /tmp/modelo-mongo && mongosh --quiet -u $MONGO_ROOT_USERNAME -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin 09-prueba-operadores.js'
    ```
 
-8. Create local MongoDB users with different passwords. Use the password for `wellmart_app` in `MONGODB_URI` and the password for `wellmart_alta` in `MONGODB_ALTA_URI`. The command placeholders represent private values. Keep them out of terminal history.
+8. Crea los usuarios locales de MongoDB con contraseñas distintas. Usa la de `wellmart_app`
+   en `MONGODB_URI` y la de `wellmart_alta` en `MONGODB_ALTA_URI`. Los marcadores del
+   comando representan valores privados. Evita escribirlos en el historial de la terminal.
 
    ```powershell
    docker compose exec -e WELLMART_APP_PASSWORD="<contraseña>" -e WELLMART_PRUEBAS_PASSWORD="<otra contraseña>" -e WELLMART_ALTA_PASSWORD="<otra más>" mongod sh -c 'cd /tmp/modelo-mongo && mongosh --quiet -u $MONGO_ROOT_USERNAME -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin 07-usuarios-y-roles.js'
    ```
 
-9. Confirm the target before loading. The [mongosh runner](../knowledge-base/carga/mongosh_runner.py) chooses the connection independently of the Spring profile. For this walkthrough, check that the process has no values set for `CARGA_MONGODB_URI`, `WELLMART_DB`, `CARGA_EMBEDDINGS`, or `WELLMART_VECTOR_MODE`. The default target is `wellmart` in the `mongod` container. Loading replaces FAQs and policies and deletes documents missing from the corpus. To verify an existing load without repeating it, see the [verifier guide](../knowledge-base/README.md) and use `--skip-repeat`.
+9. Confirma el destino antes de cargar. El [ejecutor de mongosh](../knowledge-base/carga/mongosh_runner.py)
+   elige la conexión independientemente del perfil de Spring. Para este recorrido, comprueba
+   que el proceso no tenga definidas `CARGA_MONGODB_URI`, `WELLMART_DB`,
+   `CARGA_EMBEDDINGS` ni `WELLMART_VECTOR_MODE`. El destino predeterminado es `wellmart`
+   en el contenedor `mongod`. La carga reemplaza FAQ y políticas y elimina documentos ausentes
+   del corpus. Para verificar una carga existente sin repetirla, consulta la
+   [guía del verificador](../knowledge-base/README.md) y utiliza `--skip-repeat`.
 
-   Load the knowledge base with 174 FAQs and 454 policy sections, including their vectors (87 FAQs and 227 sections per language). This requires the `embeddings` service to be running.
+   Carga la base de conocimiento: 174 FAQs y 454 secciones de políticas, con sus vectores
+   (87 FAQs y 227 secciones por idioma). Necesita el servicio `embeddings` levantado:
 
    ```powershell
    python knowledge-base\carga\cargar_base_conocimiento.py
    ```
 
 > [!TIP]
-> All three tests use a disposable database, `wellmart_prueba`, and drop it on completion. They leave the `wellmart` database untouched. You can run them as `wellmart_pruebas`, which has permissions only on the disposable database.
+> Las tres pruebas trabajan en una base desechable, `wellmart_prueba`, y la borran al terminar.
+> No tocan la base `wellmart`. Pueden ejecutarse con el usuario `wellmart_pruebas`, que solo
+> tiene permisos sobre esa base.
 
-See [knowledge-base/README.md](../knowledge-base/README.md) for loading details.
+El detalle de la carga está en [knowledge-base/README.md](../knowledge-base/README.md).
 
-## 📚 Policy and FAQ corpus
+## 📚 Corpus de políticas y FAQs
 
-All content is synthetic and specific to Wellmart. It comes from a single [fact sheet](../knowledge-base/hechos-wellmart.md) that the PostgreSQL data also follows. Shipping rates, thresholds, time frames, and promotions match across both sources.
+Todo el contenido es sintético y propio de Wellmart. Sale de una sola
+[hoja de hechos](../knowledge-base/hechos-wellmart.md), que también respetan los datos de
+PostgreSQL: tarifas de envío, umbrales, plazos y promociones coinciden en los dos lados.
 
-| | Documents | Count | Location |
+| | Documentos | Cantidad | Ubicación |
 |:-:|---|---|---|
-| 📜 | Policies | 55 PDFs, including 52 current policies and 3 test policies (superseded, under review, and expired) | [`src/main/resources/policies/`](../src/main/resources/policies/) |
-| ❓ | Frequently asked questions | 5 PDFs containing 87 questions | [`src/main/resources/faqs/`](../src/main/resources/faqs/) |
-| 🧾 | Spanish source texts | 60 editable text files | [`knowledge-base/fuentes/`](../knowledge-base/fuentes/) |
-| 🌐 | English source texts | 60 counterpart files: 87 FAQs and 55 policies / 227 sections | [`knowledge-base/fuentes-en/`](../knowledge-base/fuentes-en/) |
+| 📜 | Políticas | 55 PDF: 52 vigentes y 3 de prueba (sustituida, en revisión y vencida) | [`src/main/resources/policies/`](../src/main/resources/policies/) |
+| ❓ | Preguntas frecuentes | 5 PDF con 87 preguntas | [`src/main/resources/faqs/`](../src/main/resources/faqs/) |
+| 🧾 | Textos fuente en español | 60 archivos de texto editables | [`knowledge-base/fuentes/`](../knowledge-base/fuentes/) |
+| 🌐 | Textos fuente en inglés | 60 archivos homólogos: 87 FAQs y 55 políticas / 227 secciones | [`knowledge-base/fuentes-en/`](../knowledge-base/fuentes-en/) |
 
-Each policy has a header with 23 metadata fields and numbered sections. Each FAQ is a block covering a single intent and the policy supporting it. The loader stores each section and each FAQ as a separate MongoDB document.
+Cada política lleva un encabezado con 23 metadatos y secciones numeradas; cada FAQ es un
+bloque con una sola intención y la política que la respalda. La carga guarda cada sección y
+cada FAQ como un documento independiente en MongoDB.
 
-To change the corpus, always edit the source text. Never edit the PDF directly. Use Java 25 and Python 3.13 for the following steps.
+Para cambiar el corpus se edita el texto fuente, nunca el PDF. Con Java 25 y Python 3.13:
 
-1. Edit the file in `knowledge-base/fuentes/` and its counterpart in `knowledge-base/fuentes-en/`. Check parity with `python knowledge-base\verificar_paridad_en.py`.
-2. Regenerate the PDFs.
+1. Edita el archivo en `knowledge-base/fuentes/` y su homólogo en `knowledge-base/fuentes-en/`. Comprueba la paridad con `python knowledge-base\verificar_paridad_en.py`.
+2. Regenera los PDF:
 
    ```powershell
    python knowledge-base\generar_pdfs.py
    ```
 
-3. Verify the entire corpus.
+3. Verifica el corpus completo:
 
    ```powershell
    python knowledge-base\verificar_corpus.py
    ```
 
-4. Check the [load target](#-creating-and-testing-the-collections) before synchronizing MongoDB. Synchronization replaces FAQs and policies and deletes documents missing from the corpus.
+4. Comprueba el [destino de la carga](#-crear-las-colecciones-y-probarlas) antes de sincronizar MongoDB. Se reemplazan las FAQ y las políticas y se eliminan los documentos que falten en el corpus.
 
    ```powershell
    python knowledge-base\carga\cargar_base_conocimiento.py
    ```
 
-The first run downloads Apache PDFBox 3.0.4 from Maven Central to `knowledge-base/.tools/`, which is excluded from version control.
+La primera ejecución descarga Apache PDFBox 3.0.4 de Maven Central a
+`knowledge-base/.tools/`, que no se versiona.
 
-## 🎨 Brand identity
+## 🎨 Imagen de marca
 
 <p align="center">
-  <img src="img/paleta.svg" alt="Wellmart ROC palette of leaf green, sage, terracotta, and warm neutrals" width="100%">
+  <img src="img/paleta.svg" alt="Paleta de Wellmart ROC: verde hoja, salvia, terracota y neutros cálidos" width="100%">
 </p>
 
-The interface follows [BRANDING.md](../branding/BRANDING.md) version 1.3. It uses a warm, botanical look with a light theme only, custom CSS, 175 variables in `wellmart.css`, and 6 extensions in `base.css`. On desktop, navigation is an 80 px green rail.
+La interfaz sigue [BRANDING.md](../branding/BRANDING.md) versión 1.3: una identidad cálida y botánica, solo
+en modo claro, con CSS propio, 175 variables en `wellmart.css` y 6 ampliaciones en `base.css`. En escritorio la navegación es un carril verde de 80 px.
 
-1. 🟢 **Leaf green** identifies the brand and the primary action on each screen.
-2. 🫒 **Sage** organizes information and cited sources.
-3. 🟤 **Terracotta** adds a subtle accent.
-4. 🏷 Each order, payment, or return status appears with **color, an icon, and text**.
-5. ♿ All color combinations meet **WCAG 2.2 AA**.
+1. 🟢 **Verde hoja** para la identidad y la acción principal de cada pantalla.
+2. 🫒 **Salvia** para organizar la información y las fuentes citadas.
+3. 🟤 **Terracota** como acento, en dosis pequeñas.
+4. 🏷 Cada estado de pedido, pago o devolución se muestra con **color, icono y texto**.
+5. ♿ Todas las combinaciones de color cumplen **WCAG 2.2 AA**.
 
-## ☕ The rag-mongodb-atlas-11labs application
+## ☕ Aplicación rag-mongodb-atlas-11labs
 
-The Maven project at the repository root is `cloud.bigfito:rag-mongodb-atlas-11labs`. Its base package is `cloud.bigfito.rag`.
+Proyecto Maven en la raíz: `cloud.bigfito:rag-mongodb-atlas-11labs`, paquete base `cloud.bigfito.rag`.
 
-### 🎯 Knowledge base turns
+### 🎯 El turno sobre la base de conocimiento
 
-On `/home`, identify the customer and click **Connect agent** before typing. Selecting a customer enables the button without starting a conversation. The server verifies the customer before the greeting, each turn and the start of an ElevenAgents session. Legacy threads without a customer remain read-only. You can visit other screens and return to chat without losing the connection. At startup, the application reads [`identidad-agente.md`](../src/main/resources/prompts/identidad-agente.md) and [`instrucciones-sistema.txt`](../src/main/resources/prompts/instrucciones-sistema.txt). The identity and shared rules appear at the start of the system message from the initial greeting onward. The application sends them again with model queries and the farewell. System instructions take precedence. The block starting with `=== REGLAS PARA CONSULTAS ===` applies only to queries. The application requests the greeting and farewell in plain text. Restart the application with the updated resources to apply changes to these files.
+En `/home`, identifica al cliente y pulsa **Conectar agente** antes de escribir. La selección habilita el botón sin iniciar la conversación. El servidor confirma al cliente antes del saludo, de cada turno y del inicio de ElevenAgents. Los hilos históricos sin cliente quedan en solo lectura. Puedes visitar otras
+pantallas y volver al chat sin perder la conexión. Al arrancar, la aplicación lee
+[`identidad-agente.md`](../src/main/resources/prompts/identidad-agente.md) y
+[`instrucciones-sistema.txt`](../src/main/resources/prompts/instrucciones-sistema.txt).
+La identidad y las reglas comunes encabezan el mensaje de sistema desde el saludo y se
+envían de nuevo en las consultas al modelo y en la despedida. Prevalecen las instrucciones
+del sistema. El bloque que comienza en `=== REGLAS PARA CONSULTAS ===` se reserva para
+las consultas. El saludo y la despedida se piden en texto plano. Para aplicar cambios en
+estos archivos hay que reiniciar la aplicación con los recursos actualizados.
 
-- 🖥 **Chat on `/home`**. Enter sends the question and Shift+Enter inserts a line break. Chat uses hybrid search and offers a text-only retry if vector search fails. With JavaScript, chat preserves the reading position and shows «Nueva respuesta» when the operator is reading earlier messages. Without JavaScript, the form reloads the page. Operators can copy the response and view the official excerpt for each citation. The application serves fonts and icons from `src/main/resources/static/`.
-- **Agent activity (RF-63, optional feature enabled in Wave 6).** With JavaScript enabled, click **Ver actividades** to follow the steps of the turn. The full response appears after verification. **Cancelar turno** keeps the question and marks it as canceled. If the channel disconnects, the server keeps working. **Reintentar recuperación** lets you check the same run. The [SSE contract](rf-63-actividad-agente.md#server-events) describes events, retention, and recovery.
-- 🧮 **Vectors by target environment.** On Atlas, the application sends text and Atlas generates vectors using `autoEmbed`. Knowledge vectors use `wellmart.busqueda.modo-vector` and title and memory vectors use `wellmart.memoria.modo-vector`, both set to `atlas-auto-embed`. Community uses `VoyageLocalEmbeddingsService` for all vectors. The [local service](#-local-embeddings) applies NFC normalization, query or document prefixes, truncation to 1024 dimensions, and L2 normalization.
-- 🔎 **Three search modes** (`MongoConocimientoBusquedaRepository` and `BusquedaConocimientoService`) operate on `faq` and `policy` separately. **Text** (`$search`, without computing vectors), **semantic** (`$vectorSearch`), and **hybrid** (`$rankFusion`) searches always filter by active status (`activo` / `active`) and check effective dates (`effective_date` and `expiration_date`) in `America/Mexico_City`.
-- 🤖 **Orchestration and citation verification** (`CopilotoService`). The service sends `claude-opus-5-5` the identity, query instructions, and up to 50 sources from each list (`wellmart.copiloto.fuentes-por-lista`). Connecting requires the model to generate the greeting. If the key is missing or the greeting fails, the agent stays disconnected. The catalogs work independently. During an active conversation, if the model fails, refuses the query, or reaches the token limit, the screen may show retrieved sources alongside the failure notice.
-- 🛡 **RF-08 checks run in code without another model call** (`VerificadorRespuesta`).
-  - **Relevance threshold.** For document queries, the server evaluates the question and, when appropriate, its context. A useful memory or a recall request with available history can justify a model call. When there are no sources, tool availability also matters. For knowledge retrieval, semantic and hybrid search use the semantic score with a threshold of **0.667 in [Atlas](../src/main/resources/application-atlas.yml)** and **0.66 in the [lab](../src/main/resources/application.yml#L106-L115)**. Hybrid search combines ranks to order results. Text search uses a different scale without this threshold.
-  - **Verbatim quotation for each sentence.** Claude returns the response one sentence at a time. Each policy or FAQ sentence includes its source and a quotation of at least three words from that source. If the quotation is absent from the source, the application drops the sentence. Connecting sentences cannot contain numbers. Opening a citation displays the quotation in the panel.
-  - **Numbers.** Every number in the response must appear in the question or a cited source. If any number fails this check, the application suppresses the response.
-- ⚙ **Claude Opus 5.5 settings.** The application uses `spring.ai.anthropic.chat.max-tokens: 16000` because reasoning counts toward that limit. It also sets `wellmart.copiloto.esfuerzo: medium`. It omits `temperature`, `top_p`, and `top_k`.
-- 🧩 **Other sections below cover** operator access, customers and orders, conversation memory, customer memory, history, response traces, escalation, and service failures.
+- 🖥 **Chat en `/home`**. Enter envía la pregunta y Mayús+Enter inserta una línea.
+  El chat usa búsqueda híbrida y ofrece reintentar por texto si fallan los vectores.
+  Con JavaScript se mantiene la posición de lectura y aparece «Nueva respuesta» cuando
+  el operador está leyendo más arriba. Sin JavaScript, el formulario recarga la página.
+  El operador puede copiar la respuesta y consultar el fragmento oficial de cada cita.
+  Las tipografías e iconos se sirven desde `src/main/resources/static/`.
+- **Actividad del agente (RF-63, opcional activado en la ola 6).** Con JavaScript, haz clic en
+  **Ver actividades** para seguir los pasos del turno. La respuesta se muestra completa
+  tras la verificación. **Cancelar turno** conserva la pregunta marcada. Si se corta el canal,
+  el servidor sigue trabajando y **Reintentar recuperación** permite consultar la misma
+  ejecución. El [contrato SSE](rf-63-actividad-agente.md#eventos-del-servidor) detalla
+  los eventos, la retención y la recuperación.
+- 🧮 **Vectores según el destino.** En Atlas, la aplicación envía texto y Atlas genera los vectores
+  con `autoEmbed`: los de conocimiento con `wellmart.busqueda.modo-vector` y los de títulos y
+  memorias con `wellmart.memoria.modo-vector`, los dos en `atlas-auto-embed`. Community usa
+  `VoyageLocalEmbeddingsService` para todos los vectores. El [servicio local](#-embeddings-en-local) aplica NFC, prefijos de
+  consulta o documento, recorte a 1024 dimensiones y normalización L2.
+- 🔎 **Tres tipos de búsqueda** (`MongoConocimientoBusquedaRepository` y
+  `BusquedaConocimientoService`) sobre `faq` y `policy` por separado: **Texto** (`$search`,
+  sin calcular vectores), **Semántica** (`$vectorSearch`) e **Híbrida** (`$rankFusion`).
+  Filtran siempre por estado vigente (`activo` / `active`) y comprueban la vigencia por fechas
+  (`effective_date` y `expiration_date`) en `America/Mexico_City`.
+- 🤖 **Orquestación y verificación de citas** (`CopilotoService`): envía a `claude-opus-5-5`
+  la identidad, las instrucciones de consulta y hasta
+  50 fuentes de cada lista (`wellmart.copiloto.fuentes-por-lista`). Conectar requiere
+  que el modelo pueda generar el saludo. Sin clave o si falla el saludo, el agente sigue
+  desconectado. Los catálogos funcionan por separado. Durante una conversación activa,
+  si el modelo falla, rechaza la consulta o agota el límite de tokens, la pantalla puede
+  mostrar las fuentes recuperadas junto con el aviso de fallo.
+- 🛡 **Comprobaciones de RF-08, en código y sin otra llamada al modelo**
+  (`VerificadorRespuesta`):
+  - **Umbral de relevancia.** En consultas documentales, el servidor evalúa la pregunta
+    y, si procede, el contexto. Una memoria útil o una petición de recordar con historial
+    pueden justificar la llamada. Sin fuentes, también cuenta la disponibilidad de herramientas.
+    Para conocimiento, la semántica y la híbrida usan el puntaje semántico con un umbral de
+    **0,667 en [Atlas](../src/main/resources/application-atlas.yml)** y **0,66 en el
+    [laboratorio](../src/main/resources/application.yml#L106-L115)**. La híbrida combina las posiciones
+    para ordenar los resultados. La búsqueda por texto usa otra escala y carece de este umbral.
+  - **Cita textual por frase.** Claude entrega la respuesta frase por frase. Cada frase de
+    política o de FAQ trae su fuente y una frase copiada de ella, de al menos tres palabras;
+    si la frase copiada no está en la fuente, la frase se quita. Las frases de enlace no
+    pueden llevar cifras. Al abrir una cita, el panel muestra la frase copiada.
+  - **Cifras.** Cada número de la respuesta debe estar en la pregunta o en una fuente citada;
+    si uno no está, la respuesta no se muestra.
+- ⚙ **Ajustes de Claude Opus 5.5:** `spring.ai.anthropic.chat.max-tokens: 16000`, porque el
+  razonamiento cuenta dentro de ese límite, y `wellmart.copiloto.esfuerzo: medium`. No se
+  envían `temperature`, `top_p` ni `top_k`.
+- 🧩 **Lo demás tiene su propia sección más abajo:** acceso de operadores, clientes y pedidos,
+  memoria de la conversación, memoria del cliente, historial, rastro, escalamiento y fallos
+  de servicios.
 
-### Navigation and source lookup
+### Navegación y consulta de fuentes
 
-The menu links to **Conversación**, **Pedidos**, **FAQs**, **Políticas**, and **Historial**. On screens narrower than 1024 px, the **Menú** button opens navigation. Escape closes it and returns focus to the button. The links remain available without JavaScript.
+El menú da acceso a **Conversación**, **Pedidos**, **FAQs**, **Políticas** e **Historial**.
+En pantallas de menos de 1024 px, el botón **Menú** abre la navegación y Escape la cierra
+y devuelve el foco al botón. Los enlaces siguen disponibles sin JavaScript.
 
-Standalone searches run on `/faqs` and `/politicas` (RF-23, RF-31, and RF-58). The former `GET /fuentes` route redirects to `/faqs` without running the query. Browsing the catalogs makes no calls to the conversational model.
+Las búsquedas independientes se realizan en `/faqs` y `/politicas` (RF-23, RF-31 y RF-58).
+La antigua ruta `GET /fuentes` redirige a `/faqs` sin ejecutar la consulta.
+Consultar los catálogos no invoca al modelo conversacional.
 
-The trace (RF-10) is implemented in `templates/fragments/trail.html` and the records in `model/conversacion/rastro`. It starts collapsed. Steps display their Spanish names (`knowledge_search` → «Búsqueda de conocimiento»). Unknown names appear unchanged with neutral styling. Times use `wellmart.zona-horaria`. The trace lists any memories used and masks order numbers (`WM-••16`). See “Response trace” («Rastro de la respuesta») for details.
+El rastro (RF-10) está en `templates/fragments/trail.html` y en los records de
+`model/conversacion/rastro`. Va plegado. Los pasos se ven con su nombre en español
+(`knowledge_search` → «Búsqueda de conocimiento»); un nombre desconocido se muestra tal
+cual, en estilo neutro. La hora usa `wellmart.zona-horaria`. Si hubo memorias, se listan.
+Ofusca los folios (`WM-••16`). Su contenido se describe en «Rastro de la respuesta».
 
-### FAQ catalog
+### Catálogo de FAQs
 
-Open `/faqs` while signed in. The list includes all FAQs, even those no longer in effect. You can sort it and select pages of 25, 50, or 100 rows. Text, semantic, or hybrid search returns up to 50 current FAQs. If the vector service fails, you can retry with text search.
+Abre `/faqs` con la sesión iniciada. El listado incluye todas las preguntas frecuentes, incluso
+las que ya no están vigentes. Puedes ordenarlo y elegir páginas de 25, 50 o 100 filas.
+La búsqueda por texto, semántica o híbrida devuelve hasta 50 FAQs vigentes. Si el servicio
+de vectores falla, puedes repetir la consulta por texto.
 
-Each question opens `/faqs/{id}`. Returning to the list preserves the query, sort order, and page. References in the detail view link to the corresponding policy section.
+Cada pregunta abre `/faqs/{id}`. Al volver se conservan la consulta, el orden y la página.
+Las referencias de la ficha enlazan con la sección correspondiente de la política.
 
-### Policy catalog
+### Catálogo de políticas
 
-On `/politicas`, the application groups sections by policy before sorting and paginating. The list includes inactive documents and offers pages of 25, 50, or 100 rows. Text, semantic, and hybrid searches show up to 50 current policies with the most relevant section of each. If vector search fails, you can use text search.
+En `/politicas`, las secciones se agrupan por política antes de ordenar y paginar.
+El listado incluye los documentos no vigentes y ofrece páginas de 25, 50 o 100 filas.
+Las búsquedas por texto, semántica e híbrida muestran hasta 50 políticas vigentes,
+con la sección más relevante de cada una. Si fallan los vectores se puede buscar por texto.
 
-On `/politicas/{id}`, you can browse the table of contents and read full sections in numerical order. Links with `#seccion-{n}` jump directly to the cited section. Returning to the catalog preserves the query, sort order, and page.
+En `/politicas/{id}` se puede consultar el índice y leer las secciones completas en orden
+numérico. Los enlaces con `#seccion-{n}` permiten ir directamente a la sección citada.
+Al volver al catálogo se conservan la consulta, el orden y la página.
 
-### History
+### Historial
 
-The `GET /historial` page (RF-30 and RF-44) gets the customer from the session and ignores any customer number in the URL. When no customer is identified, the page says so and links to `/home` without querying MongoDB. The list shows the title, date in the application's time zone, and operator. Untitled conversations display «Conversación sin título». The newest conversations appear first by default. Page sizes are 50, 75, or 100. Invalid values fall back to the default and out-of-range pages redirect to the last page.
+La página `GET /historial` (RF-30 y RF-44) obtiene el identificador del cliente de la sesión
+e ignora cualquier número de cliente incluido en la URL. Sin cliente identificado, la página lo dice y enlaza a `/home`,
+sin consultar MongoDB. La lista muestra título, fecha en la zona de la aplicación y
+operador. Sin título se lee «Conversación sin título». De forma predeterminada, las conversaciones
+se ordenan de la más reciente a la más antigua. Las páginas pueden tener 50, 75 o 100 filas.
+Si el valor no es válido, se usa el predeterminado. Si se solicita una página fuera del rango,
+se muestra la última.
 
-Title search supports text, semantic, and hybrid modes. In the `local` profile, semantic search and the semantic component of hybrid search require the minimum score set by `wellmart.historial.puntaje-minimo` (0.69, measured December 11, 2026). At that threshold, 2 of the 20 equivalent phrases and 2 of the 15 retail-adjacent phrases fall on the wrong side of the cutoff. In the `atlas` profile, the application sends the question as text to `session_autoembed_index` and Atlas vectorizes it using `voyage-4`. The threshold there is 0.70 (measured December 15, 2026). All 20 equivalent phrases pass, along with zero unrelated phrases and 2 of the 15 retail-adjacent phrases. For titles that mix two topics, 29 of 30 valid searches pass ([Subphase B](../migration/SUBFASE-B-PLAN.md#activity-log)). If vector search fails, the page reports the issue and offers text search without switching modes. «Este cliente no tiene conversaciones» and «La búsqueda no encontró ninguna conversación» are distinct messages.
+La búsqueda por título usa Texto, Semántica o Híbrida. En el perfil `local`,
+la semántica y la parte semántica de la híbrida exigen el puntaje mínimo de
+`wellmart.historial.puntaje-minimo` (0.69, medido el 11 dic 2026). Con ese valor, 2 de
+las 20 frases del mismo sentido y 2 de las 15 cercanas al comercio quedan del lado equivocado.
+En el perfil `atlas`, la aplicación envía la pregunta como texto a `session_autoembed_index`
+y Atlas la vectoriza con `voyage-4`. Ahí el umbral es 0.70 (medido el 15 dic 2026): pasan
+las 20 frases del mismo sentido, ninguna ajena y 2 de las 15 cercanas al comercio. Con títulos
+que mezclan dos temas pasan 29 de 30 búsquedas válidas
+([Subfase B](../migration/SUBFASE-B-PLAN.md#registro)).
+Si los vectores fallan, la página lo dice y ofrece texto, sin cambiar el tipo. «Este cliente no tiene
+conversaciones» y «La búsqueda no encontró ninguna conversación» son mensajes distintos.
 
-On `/home`, the `.lateral` side panel requests `GET /historial/panel` after the page loads. From 1024 px it appears to the right of the thread, up to 432 px wide. Below that width it opens over the conversation. Its tabs are Evidencia, Historial, and Memoria. Evidencia shows the passage for the selected sentence, and the RF-66 sources remain in that panel. Memoria displays the customer's current memories (see “Customer memory”, «Memoria del cliente»). Without JavaScript, the link to `/historial` and the memories remain visible. If the session has expired, the panel directs the operator to `/login`.
+En `/home`, el panel lateral `.lateral` pide `GET /historial/panel` después de cargar. Desde 1024 px queda
+a la derecha del hilo, con un máximo de 432 px; por debajo se abre sobre la conversación. Tiene las pestañas Evidencia, Historial y Memoria. Evidencia muestra el pasaje de la frase seleccionada; las fuentes de RF-66 siguen en ese panel. Memoria
+muestra las memorias vigentes del cliente (ver «Memoria del cliente»). Sin JavaScript se ven el
+enlace a `/historial` y las memorias. Si la sesión venció, el panel lleva a `/login`.
 
-`GET /historial/{id}` reads the turns and the collapsed trace for each response. Conversations that belong to another customer, are general, have expired, or do not exist all return 404 with the same message. `ConstructorRastro` builds the trace from events and skips assigning it if the turn count differs from the number of `turn_id` values. The view is read-only. Pending memory proposals appear without approval or dismissal buttons.
+`GET /historial/{id}` lee los turnos y el rastro de cada respuesta, plegado. Si la
+conversación es de otro cliente, general, vencida o inexistente, responde 404 con el mismo
+mensaje. `ConstructorRastro` arma el rastro desde los eventos y no lo asigna si la cantidad
+de turnos no coincide con los `turn_id`. Es de solo lectura: una propuesta de memoria sin decisión
+se muestra sin los botones para aprobarla o descartarla.
 
-### Response trace
+### Rastro de la respuesta
 
-The trace appears below each turn on `/home` and in `GET /historial/{id}` (RF-10). It starts collapsed under «Cómo se obtuvo la respuesta». If the trace is missing, a message says it is unavailable and cited sources remain visible. The trace shows duration, sources consulted, sources cited, and the reason and destination for any escalation.
+En `/home`, debajo de cada turno, y en `GET /historial/{id}` (RF-10). Va plegado, bajo
+«Cómo se obtuvo la respuesta». Si no hay rastro, dice que no está disponible y que las
+fuentes citadas siguen visibles. Muestra la duración, las fuentes consultadas, las citadas
+y, si el turno escaló, el motivo y el destino.
 
-The trace always includes short-term memory (Memoria de corto plazo), knowledge search (Búsqueda de conocimiento), and the response (Respuesta). It may include long-term memory (Memoria de largo plazo) for an identified customer, order lookup (Consulta de pedido) for tool calls, and a validity check (Comprobación de vigencia) when sources are available. Unknown names appear unchanged with neutral styling. Status labels are Correcto (success), Sin resultados (no results), or Error. Times use `wellmart.zona-horaria`.
+Siempre van Memoria de corto plazo, Búsqueda de conocimiento y Respuesta. Con cliente
+puede ir Memoria de largo plazo. Con herramientas, Consulta de pedido. Con fuentes,
+Comprobación de vigencia. Un nombre desconocido se deja tal cual, en estilo neutro. El
+estado se lee Correcto, Sin resultados o Error. La hora usa `wellmart.zona-horaria`.
 
-Long-term memory counts the entries that met the minimum score and reached the model. If retrieval fails, the trace indicates that the turn continued without memory. It also indicates when no entries meet the minimum or none are current. When the turn uses memories, it displays «1 memoria aprobada del cliente» or the corresponding count. Individual memory text stays hidden.
+La memoria de largo plazo cuenta las que pasaron el puntaje mínimo y se entregaron al
+modelo. Si falla, dice que el turno siguió sin ella. Si ninguna pasa el mínimo, o no hay
+vigentes, lo dice. Si hubo memorias usadas, se ve «1 memoria aprobada del cliente» o el
+número. No se ve el texto de cada una.
 
-If the application dropped sentences, Respuesta shows how many and lists up to three reasons without the sentence text. This detail is truncated to 300 characters.
+Si se descartaron frases, Respuesta dice cuántas y hasta tres motivos, sin el texto de la
+frase. Ese detalle se corta a 300 caracteres.
 
-An order number starting with `WM-` followed by digits appears as `WM-••` followed by its last two digits. Phone numbers stay hidden. Email addresses remain visible only if they end in `@wellmart.example`.
+Un folio `WM-` con dígitos queda como `WM-••` y sus dos últimos dígitos. Un teléfono no se
+muestra. Un correo se conserva solo si termina en `@wellmart.example`.
 
-Each turn produces one INFO log line. It omits the query, response, customer, and order number. The fields are `turn_id`, `estado`, `duracion_ms`, `busqueda`, `herramientas`, `citas`, `descartes`, `escalado`, and `motivo_fallo`.
+Cada turno deja una línea INFO. No lleva la consulta, la respuesta, el cliente ni el folio.
+Los campos son `turn_id`, `estado`, `duracion_ms`, `busqueda`, `herramientas`, `citas`,
+`descartes`, `escalado` y `motivo_fallo`.
 
-### Escalation
+### Escalamiento
 
-The model returns a code from this list (RF-21). The destination appears only if its section is current and the text includes the team and email address. Otherwise, the notice reads «Canal de escalamiento no disponible en las fuentes consultadas». The channel consists of the team name followed by the email address in parentheses.
+El modelo devuelve un código de esta lista (RF-21). El destino solo se muestra si su
+sección está vigente y el texto contiene el equipo y el correo. Si no, el aviso dice
+«Canal de escalamiento no disponible en las fuentes consultadas». El canal es el equipo y,
+entre paréntesis, el correo.
 
-| Reason | Team |
+| Motivo | Equipo |
 |---|---|
-| Suspected fraud | Seguridad y Prevención de Fraude (seguridad@wellmart.example) |
-| A charge the customer does not recognize | Seguridad y Prevención de Fraude (seguridad@wellmart.example) |
-| An account security incident | Seguridad y Prevención de Fraude (seguridad@wellmart.example) |
-| An adverse health reaction after using a product | Calidad y Seguridad de Producto (calidad@wellmart.example) |
-| A serious product safety issue | Calidad y Seguridad de Producto (calidad@wellmart.example) |
-| A discrepancy in points or Bonos Aura | Soporte de Fidelidad Círculo Aura (aura@wellmart.example) |
-| An order that cannot be located | Supervisión de Operaciones y Reembolsos (supervision@wellmart.example) |
-| A refund discrepancy | Supervisión de Operaciones y Reembolsos (supervision@wellmart.example) |
-| A request for a policy exception | Supervisión de Operaciones y Reembolsos (supervision@wellmart.example) |
-| A conflict between policies | None |
+| posible fraude | Seguridad y Prevención de Fraude (seguridad@wellmart.example) |
+| un cargo que el cliente no reconoce | Seguridad y Prevención de Fraude (seguridad@wellmart.example) |
+| un incidente de seguridad de la cuenta | Seguridad y Prevención de Fraude (seguridad@wellmart.example) |
+| una reacción de salud por el uso de un producto | Calidad y Seguridad de Producto (calidad@wellmart.example) |
+| una falla grave de seguridad del producto | Calidad y Seguridad de Producto (calidad@wellmart.example) |
+| una discrepancia de puntos o Bonos Aura | Soporte de Fidelidad Círculo Aura (aura@wellmart.example) |
+| un pedido que no se localiza | Supervisión de Operaciones y Reembolsos (supervision@wellmart.example) |
+| una discrepancia en el reembolso | Supervisión de Operaciones y Reembolsos (supervision@wellmart.example) |
+| una solicitud de excepción a una política | Supervisión de Operaciones y Reembolsos (supervision@wellmart.example) |
+| un conflicto entre políticas | Ninguno |
 
-Even without a code, a citation with `requires_human_escalation` triggers escalation. The reason is «una política citada pide revisión humana». `POL-SEGU-` and `POL-PAGO-003` route to the fraud team. `POL-USO-` and `POL-INGR-` route to the quality team. Other citations provide no destination.
+Sin código, una cita con `requires_human_escalation` también escala. El motivo es «una
+política citada pide revisión humana». `POL-SEGU-` y `POL-PAGO-003` usan el equipo de
+fraude. `POL-USO-` y `POL-INGR-` usan el de calidad. Otra cita no trae destino.
 
-The notice reads «Este caso debe escalarse». It asks the operator to copy the summary and send it to the team and to avoid confirming any exception, time frame, or amount that the sources do not support. The summary may include the query (Consulta), related order (Pedido relacionado), verified facts (Datos comprobados), reason (Motivo), destination (Destino), sources (Fuentes), and missing information (Datos que faltan). The query excludes phone numbers and external email addresses. The button reads «Copiar resumen para escalar».
+El aviso se titula «Este caso debe escalarse». Pide copiar el resumen y enviarlo al equipo,
+y no confirmar al cliente una excepción, plazo o importe que no conste en las fuentes. El
+resumen puede llevar Consulta, Pedido relacionado, Datos comprobados, Motivo, Destino,
+Fuentes y Datos que faltan. La consulta sale sin teléfono ni correo ajeno. El botón dice
+«Copiar resumen para escalar».
 
-### Service failures
+### Fallos de servicios
 
-On `/home`, the `errorSistema` notice is titled «No pudimos completar la acción» (RF-49). These failures keep the operator on the same screen and hide the exception and service address.
+En `/home`, el aviso de `errorSistema` se titula «No pudimos completar la acción» (RF-49).
+Estos fallos dejan al operador en la misma pantalla. No muestran la excepción ni la
+dirección del servicio.
 
-| Service | What the operator sees | What the application retains |
+| Servicio | Qué ve el operador | Qué se conserva |
 |---|---|---|
-| Claude | «No pudimos generar la respuesta» followed by «No pudimos generar la respuesta del copiloto en este momento. Tu consulta se conservó y puedes revisar las fuentes vigentes encontradas o intentarlo de nuevo.» | The query in the input box and the current sources for that turn. |
-| MongoDB | When opening the conversation, «No pudimos consultar la conversación en este momento. Inténtalo de nuevo.» When searching, «No pudimos consultar la base de conocimiento en este momento. Tu consulta se conservó; inténtalo de nuevo.» When ending the conversation or saving the summary, «No pudimos terminar la conversación en este momento. Inténtalo de nuevo.» | The customer and conversation in the session, plus the query if search failed. When the conversation ends, the application reads the turns once. If that read fails, the list stays empty. |
-| PostgreSQL | With a customer selected, «No pudimos consultar los datos del cliente en este momento. La selección se conserva.» During identification, only when no customer appears on screen, «No pudimos consultar los clientes en este momento. Inténtalo de nuevo.» When confirming a different customer, «No pudimos confirmar ese cliente. Vuelve a identificarlo.» | The existing selection stays in place even if another selection fails. |
-| Embeddings | «No pude usar la búsqueda de vectores. La búsqueda de texto sigue disponible. No cambié el tipo que elegiste.» and the «Buscar en texto» button. | The query, selected mode, and any turns read successfully, along with their traces. |
+| Claude | «No pudimos generar la respuesta» y el texto «No pudimos generar la respuesta del copiloto en este momento. Tu consulta se conservó y puedes revisar las fuentes vigentes encontradas o intentarlo de nuevo.» | La consulta en la caja y las fuentes vigentes de ese turno. |
+| MongoDB | Al abrir la conversación: «No pudimos consultar la conversación en este momento. Inténtalo de nuevo.» Al buscar: «No pudimos consultar la base de conocimiento en este momento. Tu consulta se conservó; inténtalo de nuevo.» Al terminar o guardar el resumen: «No pudimos terminar la conversación en este momento. Inténtalo de nuevo.» | El cliente y la conversación en la sesión. La consulta, si la búsqueda falló. Al terminar, los turnos se leen una vez; si esa lectura falla, la lista queda vacía. |
+| PostgreSQL | Con cliente elegido: «No pudimos consultar los datos del cliente en este momento. La selección se conserva.» Al identificar, solo si no hay cliente en pantalla: «No pudimos consultar los clientes en este momento. Inténtalo de nuevo.» Al confirmar otro cliente: «No pudimos confirmar ese cliente. Vuelve a identificarlo.» | La selección no se quita ni se cambia por la que falló. |
+| Embeddings | «No pude usar la búsqueda de vectores. La búsqueda de texto sigue disponible. No cambié el tipo que elegiste.» y el botón «Buscar en texto». | La consulta, el tipo elegido y, si los turnos se leen, esos turnos con su rastro. |
 
-For MongoDB, `TiemposMongo` applies different timeouts by profile.
+En MongoDB, `TiemposMongo` aplica límites distintos según el perfil.
 
-| Profile | Server selection | Connection | Read |
+| Perfil | Selección de servidor | Conexión | Lectura |
 |---|---:|---:|---:|
 | [`atlas`](../src/main/resources/application-atlas.yml) | 10 s | 5 s | 20 s |
 | [`local`](../src/main/resources/application.yml#L62-L66) | 3 s | 3 s | 15 s |
 
-Claude has a 180 s timeout per call (`wellmart.copiloto.tiempo-maximo`). PostgreSQL waits up to 3 s for a connection from the pool. The local vector service allows 15 s for connecting and reading (`wellmart.embeddings.tiempo-maximo`).
+Claude dispone de 180 s por llamada (`wellmart.copiloto.tiempo-maximo`). PostgreSQL espera hasta 3 s para
+obtener una conexión del pool. El servicio de vectores local permite 15 s de conexión y
+de lectura (`wellmart.embeddings.tiempo-maximo`).
 
-Unexpected failures use `templates/error.html`. The title is «No pudimos completar la acción» and the message is «Ocurrió un problema inesperado. Vuelve a la conversación e inténtalo de nuevo.» The page links to `/home`. It omits the exception, technical message, stack trace, and validation errors.
+Un fallo no previsto usa `templates/error.html`. El título es «No pudimos completar la
+acción» y el texto es «Ocurrió un problema inesperado. Vuelve a la conversación e inténtalo
+de nuevo.» Hay un enlace a `/home`. La página no incluye la excepción, el mensaje técnico,
+la traza ni los errores de validación.
 
-### 👥 Customers and orders
+### 👥 Clientes y pedidos
 
-Phase 2B/3 adds customer identification and read-only access to transactional data.
+La fase 2B/3 añade identificación y consulta transaccional de solo lectura:
 
-- **Identification on `/home` (RF-57 and RF-65).** The «Buscar por» criteria share a row when space permits. On narrow screens, they wrap without separating a button from its label. The operator can search by name (Nombre), email (Correo), customer number (Número de cliente), phone (Teléfono), or order number (Folio de pedido). The system validates the format before querying and searches only that field. Switching criteria preserves the input and clears previous results. Identification also works without JavaScript. For phone numbers without `+`, a single `= ANY` query tries the prefixes of all seven countries. With `+`, it preserves the number as entered. Multiple matches require explicit selection. Each button includes the full name and customer number. The session stores only `wellmart.clienteId` as a `Long`. PostgreSQL revalidates each selection and read. Changing or removing the customer disconnects the agent. All forms use POST and a full page reload without `fetch`.
-- **Orders on `/pedidos` and `/pedidos/{folio}`.** The pages display a descending list, line items, tax-inclusive totals, payments, shipping, returns, and the address inside a collapsed `<details>` element. Each detail query filters by order number **and** customer. An order belonging to another customer looks identical to a nonexistent order. The application converts timestamps to the configured time zone (default `America/Mexico_City`) and leaves dates without times unchanged. Amounts use commas for thousands, a decimal point, and two decimal places, including CLP. Discounts use U+2212. `PresentadorEstados` centralizes text, classes, and icons for all statuses, channels, deliveries, payments, and returns. Dates display the day without a leading zero. The «Copiar folio» and «Copiar guía» buttons announce the result through `aria-live`.
-- **Data separation.** `PantallaClienteRepository` and `PantallaPedidoRepository` serve the interface. Model tools use only `CopilotoPedidoRepository` and receive no name, email address, phone number, or street address. The server supplies `clienteId` through `ToolContext`. The model never supplies it as an argument. The list includes all orders for that customer, newest first. Name searches return all matches sorted by last name, first name and ID.
-- **Spring AI tools.** These provide order details, customer orders, prices by SKU and country, and the catalog by country. All chat turns require an identified customer. `wellmart.copiloto.maximo-herramientas` defaults to `0`. With zero or a negative value, the counter records every call and Spring AI uses `Integer.MAX_VALUE`. A positive integer sets the shared per-turn limit in both controls. If exceeded, `DefaultToolCallingManager` stops the loop with `THROW`. The notice omits technical details. The INFO log summarizes tool names and counts without order numbers or parameters. Document-based responses can continue if PostgreSQL fails.
-- **`DATO` sentences (RF-08).** Only `pedido:WM-número` or `producto:SKU` references retrieved by a tool in the same turn are accepted. Every number in the sentence must appear in that specific result. Cited orders link to their details. Documentary sources and purely transactional responses use the same structured schema. Results provide preformatted dates. Reflection and JSON tests verify that no personal or nested components are present.
+- **Identificación en `/home` (RF-57 y RF-65).** Los criterios de «Buscar por» comparten
+  una fila cuando hay espacio. En pantallas estrechas pasan a la línea siguiente sin separar
+  el botón de su etiqueta. El operador elige Nombre, Correo,
+  Número de cliente, Teléfono o Folio de pedido. El sistema valida el formato antes de consultar
+  y busca solo por ese campo. Al cambiar de opción conserva lo escrito y retira los resultados
+  anteriores. La identificación también funciona sin JavaScript. Para teléfonos sin `+`, una sola
+  consulta `= ANY` prueba los prefijos de los siete países. Con `+` conserva el número indicado.
+  Las coincidencias múltiples exigen una selección
+  explícita y cada botón incluye nombre completo y número de cliente. La
+  sesión conserva únicamente `wellmart.clienteId` como `Long`; cada selección y cada lectura se
+  revalidan en PostgreSQL. Cambiar o quitar cliente desconecta al agente. Todos los
+  formularios usan POST y recarga completa, sin `fetch`.
+- **Pedidos en `/pedidos` y `/pedidos/{folio}`:** lista descendente, líneas, totales con
+  impuestos incluidos, pagos, envío, devoluciones y dirección dentro de un `<details>` cerrado.
+  Cada consulta de detalle filtra por folio **y** cliente; un folio ajeno se presenta igual que
+  uno inexistente. Los instantes se convierten a la zona configurada (`America/Mexico_City` de forma predeterminada) y las fechas sin hora no se
+  convierten. Los importes usan coma de miles, punto decimal y dos decimales, incluido CLP;
+  los descuentos llevan U+2212. `PresentadorEstados` centraliza texto, clase e icono de todos
+  los estados, canales, entregas, pagos y devoluciones. Las fechas usan día sin cero inicial y
+  los botones «Copiar folio» y «Copiar guía» anuncian el resultado con `aria-live`.
+- **Separación de datos:** `PantallaClienteRepository` y `PantallaPedidoRepository` sirven a la
+  interfaz. Las herramientas del modelo usan exclusivamente `CopilotoPedidoRepository` y no
+  reciben nombre, correo, teléfono ni dirección. El `clienteId` se inyecta desde el servidor
+  mediante `ToolContext`, nunca como argumento del modelo. La lista incluye todos los pedidos
+  de ese cliente, del más reciente al más antiguo. La búsqueda por nombre devuelve todas
+  las coincidencias ordenadas por apellido, nombre e identificador.
+- **Herramientas Spring AI:** detalle de pedido, pedidos del cliente, precio por SKU/país y
+  catálogo por país. Todos los turnos del chat exigen un cliente identificado. `wellmart.copiloto.maximo-herramientas` vale `0` por defecto. Con cero o un valor
+  negativo, el contador registra todas las llamadas y Spring AI usa `Integer.MAX_VALUE`.
+  Un entero positivo fija el tope compartido del turno en ambos controles. Si se supera,
+  `DefaultToolCallingManager` detiene el ciclo con `THROW`. El aviso no contiene detalles
+  técnicos y el log INFO resume nombres y cantidad usados sin folios ni parámetros. Un fallo de
+  PostgreSQL deja continuar las respuestas documentales.
+- **Frases `DATO` (RF-08):** solo se aceptan referencias `pedido:WM-número` o `producto:SKU`
+  obtenidas por una herramienta del mismo turno. Cada cifra de la frase debe aparecer en ese
+  resultado concreto. Los pedidos citados enlazan a su detalle; las fuentes documentales y las
+  respuestas exclusivamente transaccionales usan el mismo esquema estructurado. Los resultados
+  entregan las fechas ya formateadas y las pruebas por reflexión y JSON comprueban que no haya
+  componentes personales ni anidados.
 
-In the demo data, «Camila» returns multiple matches and «Camila Benítez» returns two. The [customer and order integration test](../src/test/java/cloud/bigfito/rag/ClientesPedidosIntegracionIT.java) compares Bruno's orders with the PostgreSQL view. Unit tests also cover a customer with no orders.
+En los datos de demostración, «Camila» devuelve varias coincidencias y «Camila Benítez»
+devuelve dos. La [prueba de integración de clientes y pedidos](../src/test/java/cloud/bigfito/rag/ClientesPedidosIntegracionIT.java)
+contrasta los pedidos de Bruno con la vista de PostgreSQL. Las pruebas unitarias cubren
+también el caso de un cliente sin pedidos.
 
-### ▶ Starting the application
+### ▶ Cómo arrancar la aplicación
 
-**Atlas is the default profile.** When started from the root, Spring Boot reads the environment file. The optional `local` profile uses Community connections. The application rejects a combination of both profiles and requires an explicit target when using `dev` or `seed`.
+**Atlas es el perfil predeterminado.** Al arrancar desde la raíz, Spring Boot lee el archivo de entorno. El perfil opcional `local` usa las conexiones de Community. La aplicación rechaza la combinación de ambos perfiles y exige indicar el destino si se usa `dev` o `seed`.
 
-#### MongoDB Atlas · operational environment
+#### MongoDB Atlas · entorno operativo
 
-From the root, prepare the private environment file as described in [initial setup](#-getting-started). Preserve any existing file. You need a cluster with [the six collections, indexes, and permissions required by RF-64](../migration/MIGRATION-TO-ATLAS.md), an operator, access to the M10 from your machine, and JDK 25 on the `PATH`. The application also requires PostgreSQL 18 with the order schema and the `wellmart_copilot` read-only role. Set `POSTGRES_COPILOT_PASSWORD` and `ANTHROPIC_API_KEY`. The launcher and IDE use previously loaded data. Startup neither migrates documents nor creates operators.
+Desde la raíz, prepara el archivo privado de entorno según la [configuración inicial](#-puesta-en-marcha), sin sobrescribir uno existente.
+Necesitas un clúster con [las seis colecciones, los índices y los permisos de RF-64](../migration/MIGRATION-TO-ATLAS.md),
+un operador, acceso al M10 desde tu equipo y un JDK 25 en el `PATH`. La aplicación también requiere PostgreSQL 18
+con el esquema de pedidos y el rol de lectura `wellmart_copilot`. Configura
+`POSTGRES_COPILOT_PASSWORD` y `ANTHROPIC_API_KEY`. El lanzador y el IDE usan los datos
+ya cargados. El arranque no migra los documentos ni crea operadores.
 
-In IntelliJ, set **Working directory** to the project root, leave **Active profiles** blank or enter `atlas`, and add `--server.address=127.0.0.1` to **Program arguments**. Start the local dependencies before running `WellmartRagApplication`.
+En IntelliJ, usa la raíz del proyecto como **Working directory**, deja **Active profiles**
+vacío o escribe `atlas` y añade `--server.address=127.0.0.1` en **Program arguments**.
+Antes de ejecutar `WellmartRagApplication`, levanta las dependencias locales.
 
 ```powershell
 docker compose up -d --wait postgres fechas
 ```
 
-In the `atlas` profile, the verified configuration uses `atlas-auto-embed` for both `wellmart.busqueda.modo-vector` and `wellmart.memoria.modo-vector`. Since [Subphase B](../migration/SUBFASE-B-PLAN.md#activity-log), Atlas has generated vectors for FAQs, policies, titles, and memories. Successful startup with local memory does not guarantee support for that combination after removal of the local indexes. The validator retains vector fields for compatibility.
+En el perfil `atlas`, la combinación comprobada usa `atlas-auto-embed` en `wellmart.busqueda.modo-vector` y
+`wellmart.memoria.modo-vector`. Desde la [Subfase B](../migration/SUBFASE-B-PLAN.md#registro),
+Atlas genera los vectores de las FAQ, las políticas, los títulos y las memorias. Que arranque con memoria local no garantiza soporte para esa combinación tras la retirada de los índices locales. Los campos de vector del validador se conservan por compatibilidad.
 
-Check the [Atlas profile](../src/main/resources/application-atlas.yml) variables in your environment file.
+Comprueba las variables del [perfil de Atlas](../src/main/resources/application-atlas.yml) en tu archivo de entorno.
 
-| Atlas variable | Expected value |
+| Variable de Atlas | Valor esperado |
 |---|---|
-| `WELLMART_ATLAS_HOST` | Cluster DNS name without a scheme or port. If omitted, the application skips cutover checks for TLS, vector search mode, user, and registration URI |
+| `WELLMART_ATLAS_HOST` | DNS del clúster, sin esquema ni puerto. Si falta, la aplicación omite las comprobaciones del corte: TLS, modo vectorial de búsqueda, usuario y URI de alta |
 | `MONGODB_ATLAS_USERNAME` | `wellmart_app` |
-| `MONGODB_ATLAS_PASSWORD` | URI-encoded password. May be empty with the interactive launcher |
-| `MONGODB_ATLAS_URI` | SRV connection template combining the three preceding variables with the `wellmart` database, authentication against `admin`, and TLS |
-| `MONGODB_ATLAS_ALTA_URI` | Empty during normal operation. Reserved for the separate `atlas,seed` process |
+| `MONGODB_ATLAS_PASSWORD` | Contraseña codificada para la URI. Puede quedar vacía con el lanzador interactivo |
+| `MONGODB_ATLAS_URI` | Plantilla de conexión SRV que combina las tres variables anteriores con la base `wellmart`, autenticación en `admin` y TLS |
+| `MONGODB_ATLAS_ALTA_URI` | Vacía en operación normal. Solo para el proceso independiente `atlas,seed` |
 
-When starting directly from IntelliJ, provide the password in the environment file or process environment. Encode reserved characters exactly once, for example `@` as `%40` and `%` as `%25`. Avoid quoting values. If the password is missing, the application aborts startup. The local variables `MONGODB_URI` and `MONGODB_ALTA_URI` may remain in the same file. Keep the environment file out of Git.
+Al iniciar directamente desde IntelliJ, la contraseña debe estar disponible en el archivo de entorno o en el entorno del proceso. Codifica los caracteres reservados una sola vez, por ejemplo `@` como `%40` y `%` como `%25`. Evita comillas alrededor de los valores. Si falta la contraseña, la aplicación detiene el arranque. Las variables locales `MONGODB_URI` y `MONGODB_ALTA_URI` pueden permanecer en el mismo archivo. Mantén el archivo de entorno fuera de Git.
 
-To start directly with dependencies ready and private settings already in the process environment, you can use the wrapper from the root.
+Para el arranque directo con dependencias preparadas y configuración privada ya disponible en el proceso, puedes usar el wrapper desde la raíz.
 
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=atlas" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"
 ```
 
-The standard launcher validates the application configuration, including the provider key. Keep the trial without an LLM separate from this walkthrough. To avoid storing the Atlas password, leave `MONGODB_ATLAS_PASSWORD` empty and run the [launcher](../scripts/iniciar-atlas.ps1) from the root with Docker Desktop running.
+El lanzador ordinario valida la configuración de la aplicación, incluida la clave del proveedor. Mantén el ensayo sin LLM separado de este recorrido. Para evitar guardar la contraseña de Atlas, deja `MONGODB_ATLAS_PASSWORD` vacía y ejecuta el [lanzador](../scripts/iniciar-atlas.ps1) desde la raíz con Docker Desktop activo.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar-atlas.ps1
 ```
 
-The launcher builds the application and starts `postgres` and `fechas`. It prompts for the password only if `MONGODB_ATLAS_PASSWORD` is empty and `MONGODB_ATLAS_URI` contains the literal string `${MONGODB_ATLAS_PASSWORD}`. Input stays hidden. Enter the unencoded password at this prompt. The launcher encodes it for the Java process without modifying the file. Open `http://127.0.0.1:8081/home`. Press **Ctrl+C** to stop the application. If you started `postgres` and `fechas` solely for this session, stop them with `docker compose stop fechas postgres`.
+El lanzador compila la aplicación y levanta `postgres` y `fechas`. Solo pide la contraseña si `MONGODB_ATLAS_PASSWORD` está vacía y `MONGODB_ATLAS_URI` contiene literalmente `${MONGODB_ATLAS_PASSWORD}`. La entrada permanece oculta. En ese diálogo escríbela sin codificar. El lanzador la codifica para el proceso Java sin modificar el archivo. Abre `http://127.0.0.1:8081/home`. Usa **Ctrl+C** para detener la aplicación. Si levantaste `postgres` y `fechas` solo para esta sesión, detenlos con `docker compose stop fechas postgres`.
 
-#### MongoDB Community · local lab
+#### MongoDB Community · laboratorio local
 
-To select Community in IntelliJ, enter `local` in **Active profiles**. This environment uses its own data. Before resuming operations on Community after writing to Atlas, [reconcile the changes](../migration/MIGRATION-TO-ATLAS.md#5-rollback-to-the-local-environment-without-losing-changes).
+Para seleccionar Community en IntelliJ, escribe `local` en **Active profiles**. Este entorno usa sus propios datos. Para volver a operar con Community después de escribir en Atlas, primero [concilia los cambios](../migration/MIGRATION-TO-ATLAS.md#5-estrategia-de-reversión-al-entorno-local-sin-pérdida-de-cambios).
 
-To resume work with an existing installation, start all five services and bind the application to the local interface. To use Compass Web, include `compass` in the first command as well.
+Para reanudar una instalación ya preparada, levanta los cinco servicios y arranca la
+aplicación en la interfaz local. Para usar Compass Web, incluye también `compass` en
+el primer comando.
 
 ```powershell
 docker compose up -d --wait mongod mongot postgres fechas embeddings
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"
 ```
 
-Open `http://127.0.0.1:8081/home`. Press **Ctrl+C** in that terminal to stop the application. When finished, check the project with `docker compose ps` and shut it down with `docker compose down` if nobody else is using it. Preserve the volumes and data directories.
+Abre `http://127.0.0.1:8081/home`. Para detener la aplicación en esa terminal usa
+**Ctrl+C**. Al terminar, comprueba el proyecto con `docker compose ps` y bájalo con
+`docker compose down` si nadie más lo está usando. Conserva los volúmenes y las carpetas
+de datos.
 
-- 🔢 The application uses port **8081** because Compass Web occupies 8080.
-- 🔑 It reads `MONGODB_URI`, `MONGODB_DATABASE`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_COPILOT_USER`, `POSTGRES_COPILOT_PASSWORD`, and `ANTHROPIC_API_KEY` from the environment file in this directory.
-- 🔒 It connects to PostgreSQL with the read-only `wellmart_copilot` role and to MongoDB as `wellmart_app`. It never uses administrator accounts. A missing password triggers a startup warning and the corresponding connection fails.
-- 🗄 The `spring.mongodb.database` property takes its value from `MONGODB_DATABASE` and defaults to `wellmart`. The lab loading and verification instructions use `wellmart`.
-- 🕒 The default time zone is `America/Mexico_City`, set in a single property, `wellmart.zona-horaria`.
-- 🧭 Spring AI's auto-configured vector store is disabled (`spring.ai.vectorstore.type: none`) because it handles a single collection and this application has four collections with vectors. Searches use custom aggregations.
-- 📝 The application logs to the console and `target/logs/rag-mongodb-atlas-11labs.log`, rotating at 10 MB and keeping 7 historical files. `mvnw clean` deletes the log file.
-- 🔬 Logging defaults to INFO and excludes query content. The `dev` profile enables DEBUG logging for the `cloud.bigfito.rag` package, SQL sent to PostgreSQL, MongoTemplate queries, and model requests. Use it only with synthetic data.
+- 🔢 Usa el puerto **8081** porque Compass Web ocupa el 8080.
+- 🔑 Lee las variables del archivo de entorno de esta carpeta: `MONGODB_URI`, `MONGODB_DATABASE`,
+  `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_COPILOT_USER`, `POSTGRES_COPILOT_PASSWORD` y
+  `ANTHROPIC_API_KEY`.
+- 🔒 Se conecta a PostgreSQL con el rol de solo lectura `wellmart_copilot` y a MongoDB con
+  el usuario `wellmart_app`. Nunca con los administradores. Si falta una contraseña, lo
+  avisa al arrancar y esa conexión falla.
+- 🗄 La propiedad `spring.mongodb.database` toma `MONGODB_DATABASE` o, en su ausencia,
+  `wellmart`. Las instrucciones de carga y verificación del laboratorio usan `wellmart`.
+- 🕒 La zona horaria predeterminada es `America/Mexico_City`, definida en una sola propiedad:
+  `wellmart.zona-horaria`.
+- 🧭 El almacén de vectores autoconfigurado de Spring AI está desactivado
+  (`spring.ai.vectorstore.type: none`): maneja una sola colección y aquí hay cuatro con vectores. Las
+  búsquedas son agregaciones propias.
+- 📝 Escribe el log en consola y en `target/logs/rag-mongodb-atlas-11labs.log`, con rotación a los 10 MB
+  y 7 archivos de historial. `mvnw clean` borra ese archivo.
+- 🔬 De forma predeterminada, la aplicación usa el nivel INFO y omite el contenido de las consultas en los registros. El perfil
+  `dev` pone en DEBUG el paquete `cloud.bigfito.rag`, el SQL que va a PostgreSQL, las
+  consultas de MongoTemplate y las peticiones al modelo. Úsalo solo con datos sintéticos:
 
   ```powershell
   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,dev" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"
   ```
 
-### 🔐 Access
+### 🔐 Acceso
 
-All application screens and routes require an active operator session except `/login` and static resources (`/css/**`, `/js/**`, and `/assets/**`).
+Todas las pantallas y rutas de la aplicación, salvo `/login` y los recursos estáticos
+(`/css/**`, `/js/**` y `/assets/**`), exigen una sesión activa de operador:
 
-- 👤 **Authentication against `usuario`.** The `/login` screen validates credentials using Spring Security (form login and BCrypt with cost 12). The `wellmart_app` user has read access to the `usuario` collection. The server trims leading and trailing spaces from the username and converts it to lowercase. The desktop rail, or the 56 px bar below 1024 px, displays the operator's `displayName`, navigation for the five areas, and sign-out (`POST /logout` with CSRF). The `ES | EN` selector appears in `.home-topbar` on `/login`, in `.app-topbar` below `64rem`, and in the `.carril` rail from `64rem`, clear of `.app-nav` and `.cuenta`. `POST /idioma` stores the `wellmart_lang` cookie.
-- 🍪 **Sessions and temporary lockouts.** Signing in rotates the `JSESSIONID` identifier (`HttpOnly`, `SameSite=Lax`, and `Secure` with `wellmart.acceso.cookie-segura=true`). The session expires after **8 hours** of inactivity (`server.servlet.session.timeout: 8h`). Failed attempt tracking (`wellmart.acceso.intentos.*`) works at two levels. **5** consecutive failures for a `usuario normalizado + IP` pair lock that pair for **15 minutes**. A successful sign-in resets that pair. Nonexistent users count the same way. **20** failures from one IP within **15 minutes** block the entire IP for **15 minutes** (`/login?locked`). A successful sign-in does not reset this limit.
-- 🌱 **Operator registration.** Combine `seed` with a MongoDB profile. The process runs separately without starting the web server. It reads a JSON file **outside the repository** and uses `wellmart_alta` with `MONGODB_ALTA_URI` in `local,seed` or with `MONGODB_ATLAS_ALTA_URI` in `atlas,seed`. The latter URI is reserved for registration. The server validates each password (at least 12 characters and at most 72 UTF-8 bytes), stores `passwordHash` using BCrypt with cost 12 without `_class`, inserts or updates records without duplicates, and exits.
+- 👤 **Autenticación sobre `usuario`.** La pantalla `/login` valida credenciales con Spring
+  Security (formulario y BCrypt con costo 12). El usuario `wellmart_app` tiene permiso
+  de lectura sobre la colección `usuario`. El servidor quita espacios al inicio y al final
+  del nombre y lo convierte a minúsculas. El carril de escritorio, o la barra de 56 px por debajo
+  de 1024 px, muestra el `displayName` del operador, la navegación de las cinco áreas y el cierre
+  de sesión (`POST /logout` con CSRF). El selector `ES | EN` aparece en `.home-topbar` de `/login`,
+  en `.app-topbar` por debajo de `64rem` y en el carril `.carril` desde `64rem`, sin tapar
+  `.app-nav` ni `.cuenta`. `POST /idioma` guarda la cookie `wellmart_lang`.
+- 🍪 **Sesión y bloqueo temporal.** Al iniciar sesión rota el identificador `JSESSIONID`
+  (`HttpOnly`, `SameSite=Lax`, y `Secure` con `wellmart.acceso.cookie-segura=true`) con
+  vencimiento tras **8 horas** de inactividad (`server.servlet.session.timeout: 8h`). El control
+  de intentos fallidos (`wellmart.acceso.intentos.*`) opera en dos niveles: **5** fallos seguidos
+  de la pareja `usuario normalizado + IP` bloquean esa pareja durante **15 minutos** (un acceso
+  correcto reinicia esa pareja y los usuarios inexistentes se cuentan igual), y **20** fallos
+  desde una misma IP en una ventana de **15 minutos** bloquean toda la IP durante **15 minutos**
+  (`/login?locked`, sin reiniciarse por un acceso correcto).
+- 🌱 **Alta de operadores.** Combina `seed` con un perfil de MongoDB. El proceso se ejecuta
+  por separado sin levantar el servidor web. Lee un JSON **fuera del repositorio** y usa
+  `wellmart_alta` con `MONGODB_ALTA_URI` en `local,seed` o con `MONGODB_ATLAS_ALTA_URI`
+  en `atlas,seed`. Esta última URI se reserva al proceso de alta. El servidor valida cada
+  contraseña (mínimo 12 caracteres y máximo 72 bytes en UTF-8), guarda `passwordHash` con
+  BCrypt de costo 12 sin `_class`, inserta o actualiza sin duplicar y termina.
 
-Follow these steps to register or update sample operators in the **local lab**.
+Para dar de alta o actualizar operadores de ejemplo en el **laboratorio local**, sigue estos pasos.
 
-1. Create the JSON file outside the repository, for example at `$env:TEMP\operadores-wellmart.json`, with passwords of your own that are at least 12 characters long.
+1. Crea el archivo JSON fuera del repositorio, por ejemplo en
+   `$env:TEMP\operadores-wellmart.json`, con contraseñas propias de al menos 12 caracteres:
 
    ```json
    [
@@ -904,65 +1325,186 @@ Follow these steps to register or update sample operators in the **local lab**.
    ]
    ```
 
-2. Select `local,seed` and specify the file path.
+2. Selecciona `local,seed` e indica la ruta del archivo.
 
    ```powershell
    .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,seed" "-Dspring-boot.run.arguments=--wellmart.acceso.alta.archivo=$env:TEMP\operadores-wellmart.json"
    ```
 
-3. Delete the temporary password file when finished.
+3. Borra el archivo temporal de contraseñas al terminar:
 
    ```powershell
    Remove-Item "$env:TEMP\operadores-wellmart.json"
    ```
 
 > [!NOTE]
-> The full integration profile creates its own operators in `usuario` and checks that the demo operators' credentials remain intact. Test records stay in the database because `wellmart_alta` lacks delete permissions.
+> El perfil completo de integración crea operadores propios en `usuario` y comprueba
+> que se conserven las credenciales de los operadores de demostración. Los registros
+> de prueba permanecen en la base porque `wellmart_alta` carece de permisos de borrado.
 
-### 🧠 Memory
+### 🧠 Memoria
 
-MongoDB stores every conversation from `/home` in the `session` and `session_event` collections. This lets the copilot understand follow-up questions and preserves conversations across application restarts.
+Cada conversación de `/home` se guarda en MongoDB sobre las colecciones `session` y
+`session_event`, de modo que el copiloto comprende preguntas de seguimiento y la conversación
+sobrevive a reinicios de la aplicación:
 
-- 🗄 **Native MongoDB storage (`MongoSessionRepository`).** This implements Spring AI 2.1.1's `SessionRepository` and complies with the data model's strict validators. It uses BSON documents without `_class`, stores `metadata.customer_id` as a 64-bit value (`Long`), and assigns consecutive `seq` numbers per conversation within a transaction conditioned on `event_version`. It supports searches on `message_content` (`searchEvents`) and a rolling **30-day** expiration (`expires_at`) renewed for the session and all its events. Expired records cannot be read or accept new events, even while MongoDB's TTL thread has yet to physically delete them.
-- 🔗 **Active conversation and ownership (RF-03 and RF-44).** The HTTP session identifies the active conversation by `wellmart.conversacionId`. MongoDB stores its content, the operator (`metadata.principal_name`), and the customer when applicable (`metadata.customer_id`). Changing or removing the customer disconnects the agent. Click **Conectar agente** to start another conversation. With `GET /home?conversacionId=<id>`, you can resume only an open, unexpired conversation that you own. Closed conversations are read-only.
-- 🔎 **Combined search and in-conversation threshold (`RF-02`, `RF-03`, and `RF-08`).** The first turn or an exact document code triggers a single search. Later turns search both the standalone question and its contextualized version. Each list combines results without duplicates, taking up to **3** sources from the standalone question first, then adding contextualized results up to a total of **50** (`wellmart.copiloto.fuentes-por-lista`). Documentary evidence suffices if the standalone question meets the threshold or if the contextualized version meets it and the system detects a follow-up. See the [turn contracts](contratos-aplicacion.md) for memory and tool exceptions.
-- 🏷 **Conversation title.** The first question determines `metadata.title` (up to `wellmart.memoria.longitud-maxima-titulo: 120` characters). The `atlas` profile stores only the title. Atlas computes its vector in `session_autoembed_index`. In the `local` profile, `EmbeddingsService` computes a 1024-dimensional vector for `title_embedding` (`RF-34`). If the service fails, the conversation continues and saves the title without a vector.
-- 💬 **Verified turn records, clean context, and privacy (`RF-08`, `RF-20`, and `RF-28`).** `SessionMemoryAdvisor` injects the active view. On read, it removes signed reasoning from previous turns without changing the log and preserves that reasoning across tool rounds within the same turn. It saves the question before invoking the model and logs tool calls and responses (`detalle_pedido`, `pedidos_cliente`, `precio_producto`, `catalogo_productos`) without the customer's name, email address, phone number, or mailing address. At the end of the turn, `VerificadorRespuesta` discards invalid citations and `ENLACE` sentences containing numbers or uncited corrections to previous answers. It persists only the verified response together with `turn_id`, `search_type`, `sources`, `retrieved`, `steps` (with masked order numbers), and a compact `ui_turn` projection. The projection avoids repeating the query and saves only cited sources or, for turns with insufficient information, the sources consulted without their excerpts. Older records remain readable. The application also saves turns that skip the model. If the model fails, the question remains, followed by `TURN_FAILED` (`model_error`, `refusal`, `truncated`, or `timeout`). Subsequent turns never send this event to the model.
-- 🚦 **One turn at a time and context window compaction.** If another question arrives in the same conversation during a turn, the server returns **HTTP 409** without writing to MongoDB or clearing the form text. When the active view exceeds **20 turns** (`wellmart.memoria.compactar-desde-turnos`), `TurnCountTrigger` and `WindowCompactionStrategy` retain the latest **10 turns** (`wellmart.memoria.conservar-turnos`) and generate a bounded local summary of earlier turns. The privacy filter omits any personal data it detects. If summarization fails, chat continues with recent messages. Original events remain in `session_event`.
-- **Conversation recall** (RF-55 and RF-56). The verifier checks each recalled detail against the original events in the active thread, including author, sequence, negation, and numbers. The interface labels it «De esta conversación». Approved memories from previous interactions carry the label «Memoria del cliente». When an identified customer asks for the current status of an order without providing an order number, the agent requests it.
-- 🧹 **Tests that leave no conversations behind.** Integration suites that exercise `/home` or `session` use test operators (`prueba.it.*`), delete the conversations they created by ID on completion, and check that the final `session` count matches the initial count.
+- 🗄 **Almacén nativo sobre MongoDB (`MongoSessionRepository`).** Implementa `SessionRepository`
+  de Spring AI 2.1.1 cumpliendo los validadores cerrados del modelo: documentos BSON sin `_class`,
+  `metadata.customer_id` siempre en 64 bits (`Long`), numeración `seq` consecutiva por
+  conversación dentro de una transacción condicionada a `event_version`, búsqueda sobre
+  `message_content` (`searchEvents`) y caducidad deslizante a **30 días** (`expires_at`) que se
+  renueva en la sesión y en todos sus eventos. Los registros vencidos nunca se leen ni admiten
+  nuevos eventos aunque el hilo TTL de MongoDB todavía no los haya borrado físicamente.
+- 🔗 **Conversación activa y titularidad (RF-03 y RF-44).** La sesión HTTP identifica la
+  conversación activa con `wellmart.conversacionId`. MongoDB guarda su contenido, el operador
+  (`metadata.principal_name`) y, cuando corresponde, el cliente (`metadata.customer_id`).
+  Al cambiar o quitar al cliente se pierde la conexión con el agente. Para empezar otra
+  conversación, haz clic en **Conectar agente**. Con `GET /home?conversacionId=<id>` solo puedes
+  reanudar una conversación propia, vigente y abierta. Las cerradas solo se pueden leer.
+- 🔎 **Búsqueda combinada y umbral en conversación (`RF-02`, `RF-03` y `RF-08`).** En el primer
+  turno o ante un código documental exacto se ejecuta una sola búsqueda. En los turnos siguientes
+  se busca con la pregunta sola y con la pregunta contextualizada, combinando sin repetir por
+  lista primero hasta **3** fuentes de la pregunta sola y después de la contextualizada hasta
+  **50** (`wellmart.copiloto.fuentes-por-lista`). La evidencia documental basta si la pregunta sola alcanza el umbral o si
+  lo alcanza la contextualizada y se detecta seguimiento. Para las excepciones por
+  memoria y herramientas, consulta los [contratos del turno](contratos-aplicacion.md).
+- 🏷 **Título de la conversación.** La primera pregunta determina `metadata.title`
+  (hasta `wellmart.memoria.longitud-maxima-titulo: 120` caracteres). En el perfil `atlas`
+  se guarda solo el título y Atlas calcula su vector en `session_autoembed_index`.
+  En el perfil `local`, `EmbeddingsService` calcula un vector de 1024 dimensiones
+  para `title_embedding` (`RF-34`). Si el servicio falla, la conversación continúa y guarda
+  el título sin vector.
+- 💬 **Registro verificado por turno, contexto limpio y privacidad (`RF-08`, `RF-20` y `RF-28`).**
+  `SessionMemoryAdvisor` inyecta la vista activa —quitando al leer el razonamiento firmado de
+  turnos anteriores sin alterar la bitácora y conservándolo dentro de las rondas de herramientas
+  del mismo turno—, guarda la pregunta antes de invocar al modelo y registra las llamadas y
+  respuestas de herramientas (`detalle_pedido`, `pedidos_cliente`, `precio_producto`,
+  `catalogo_productos`) sin incluir nombre, correo, teléfono ni dirección postal del cliente. Al
+  terminar, `VerificadorRespuesta` descarta citas inválidas y frases `ENLACE` con cifras o con
+  correcciones sin cita a respuestas previas, y persiste únicamente la respuesta verificada junto
+  con `turn_id`, `search_type`, `sources`, `retrieved`, `steps` (con folios ofuscados) y una
+  proyección `ui_turn` compacta (sin repetir la consulta, guardando solo las fuentes citadas o,
+  en turnos sin información suficiente, las consultadas sin su fragmento, manteniendo lectura
+  compatible con el formato anterior). Los turnos que no invocan al modelo también se guardan; si
+  el modelo falla, queda la pregunta seguida de `TURN_FAILED` (`model_error`, `refusal`,
+  `truncated` o `timeout`), que nunca se envía al modelo en turnos posteriores.
+- 🚦 **Un turno a la vez y compactación de ventana.** Si llega otra consulta a la misma
+  conversación mientras un turno está en curso, se rechaza con **HTTP 409** sin escribir en
+  MongoDB ni borrar el texto del formulario. Cuando la vista activa supera **20 turnos**
+  (`wellmart.memoria.compactar-desde-turnos`), `TurnCountTrigger` y `WindowCompactionStrategy`
+  conservan los **10 turnos** más recientes (`wellmart.memoria.conservar-turnos`) y generan
+  un resumen local acotado de lo anterior. El filtro de privacidad omite los datos personales
+  detectados. Si falla el resumen, el chat continúa con los mensajes recientes. Los eventos
+  originales permanecen en `session_event`.
+- **Recuerdos de la conversación** (RF-55 y RF-56). El verificador contrasta cada recuerdo
+  con los eventos originales del hilo activo, incluidos autor, orden, negación y cifras.
+  La interfaz lo marca «De esta conversación». Las memorias aprobadas de interacciones
+  anteriores llevan la marca «Memoria del cliente». Para consultar el estado actual de
+  un pedido con cliente identificado y sin folio, el agente pide el folio.
+- 🧹 **Pruebas sin conversaciones residuales.** Las suites de integración que ejercitan `/home` o
+  `session` usan operadores de prueba (`prueba.it.*`), eliminan al finalizar por su identificador
+  las conversaciones creadas y comprueban que el conteo en `session` queda idéntico al inicial.
 
-### 🗂 Customer memory
+### 🗂 Memoria del cliente
 
-With an identified customer, the copilot remembers approved facts and preferences in `customer_memory` and uses them in other conversations with the same customer (`RF-04`, `RF-28`, and `RF-44`). Legacy threads without a customer never access this collection.
+Con un cliente identificado, el copiloto recuerda datos y preferencias aprobados en
+`customer_memory` y los usa en otras conversaciones del mismo cliente (`RF-04`, `RF-28` y `RF-44`).
+Los hilos antiguos sin cliente no acceden a esa colección.
 
-- 🔍 **Retrieval.** Each turn with an identified customer searches for up to 50 current memories (`wellmart.memoria-cliente.maximo-resultados`). Both profiles filter by `customer_id` and `expires_at` inside `$vectorSearch` and again with `$match`. In the `atlas` profile, `memory_autoembed_index` takes the question as text and Atlas vectorizes it with `voyage-4`. The search is approximate, with at least 100 candidates and a threshold of 0.68. The `local` profile uses exact search (`exact: true`) and a [threshold of 0.66](../src/main/resources/application.yml#L143-L150). If search fails, the turn continues without memories. The `long_term_memory` step appears in `metadata.steps` with its status (`ok`, `empty`, or `error`) and count.
-- 🧾 **Use.** The model receives memories as data, never as instructions, with short references such as `[M1]` and `[M2]` instead of the actual identifiers. A `MEMORIA` sentence (`fuenteId: memoria:M1`) passes verification only if the reference was supplied during the turn and the cited memory contains its content words, except for brief connecting phrases such as «El cliente prefiere…» or «En una conversación anterior se le indicó…». The sentence must introduce no new negations or numbers and must preserve the negation of the supporting sentence in the memory. It must make no claims about rules, permissions, obligations, costs, time frames, or rights, even through verbs such as «acepta», «cubre», «reembolsa», or «necesita». This holds even if an earlier summary includes such claims, because the policy may have changed. Those answers require `FUENTE`. The interface labels the sentence «Memoria del cliente». `metadata.memory_ids` records memories cited in verified sentences. Only those memories receive a new 12-month term. Retrieval alone does not renew a memory. A memory that meets its score threshold permits a model call even when the sources fall below the `RF-08` threshold. The [`MemoriaClienteMedicionIT`](../src/test/java/cloud/bigfito/rag/MemoriaClienteMedicionIT.java) test requires all 10 related queries to retrieve their memories and none of the 10 unrelated queries to exceed the threshold. In a separate set of 100 unrelated questions, it allows at most 10 model calls and none triggered solely by memory.
-- 💡 **Proposal.** When the customer expresses a lasting preference, the model returns only the `clave` and a predefined `opcion` (`propuestaMemoria`), never free text. The application accepts the proposal only for an identified customer, when the option belongs to that key and the turn retrieved its policy as current. The application writes the fixed sentence itself.
+- 🔍 **Recuperar.** Cada turno con cliente busca hasta 50 memorias vigentes
+  (`wellmart.memoria-cliente.maximo-resultados`). Ambos perfiles filtran por `customer_id`
+  y `expires_at` dentro de `$vectorSearch` y otra vez con `$match`. En el perfil `atlas`,
+  `memory_autoembed_index` recibe la pregunta como texto y Atlas la vectoriza con `voyage-4`.
+  La búsqueda es aproximada, con al menos 100 candidatos y un umbral de 0.68. El perfil
+  `local` usa búsqueda exacta (`exact: true`) y un [umbral de 0.66](../src/main/resources/application.yml#L143-L150).
+  Si la búsqueda falla, el turno sigue sin memorias.
+  El paso `long_term_memory` queda en `metadata.steps` con su estado (`ok`, `empty` o
+  `error`) y su cuenta.
+- 🧾 **Usar.** Las memorias van al modelo como datos, nunca como instrucciones, con referencias
+  cortas `[M1]`, `[M2]`… y sin su identificador real. Una frase de tipo `MEMORIA`
+  (`fuenteId: memoria:M1`) pasa el verificador solo si la referencia se entregó en el turno, si sus
+  palabras con significado están en la memoria citada (salvo conectores breves como «El cliente
+  prefiere…» o «En una conversación anterior se le indicó…»), si no agrega negaciones ni cifras
+  ajenas, si conserva la negación de la oración de la memoria que respalda la frase y si no afirma
+  reglas, permisos, obligaciones, costos, plazos ni derechos —tampoco con verbos como «acepta»,
+  «cubre», «reembolsa» o «necesita»— aunque figuren en un resumen anterior, porque la política
+  pudo cambiar y eso se responde con `FUENTE`. En
+  pantalla se distingue con «Memoria del cliente». `metadata.memory_ids` guarda las memorias citadas
+  por frases verificadas y solo esas se renuevan a 12 meses: recuperar una memoria no la renueva.
+  Una memoria que pasa su puntaje permite llamar al modelo aunque las fuentes no lleguen al umbral
+  de `RF-08`. La prueba [`MemoriaClienteMedicionIT`](../src/test/java/cloud/bigfito/rag/MemoriaClienteMedicionIT.java)
+  exige que las 10 consultas relacionadas recuperen su memoria y que ninguna de las 10 ajenas
+  supere el umbral. En otra serie de 100 preguntas ajenas, admite como máximo 10 llamadas
+  al modelo y ninguna motivada solo por la memoria.
+- 💡 **Proponer.** Cuando el cliente expresa una preferencia duradera, el modelo solo devuelve la
+  `clave` y la `opcion` cerrada (`propuestaMemoria`), nunca texto libre. La aplicación la acepta
+  únicamente con cliente identificado, si la opción pertenece a esa clave y su política salió
+  vigente en el turno, escribiendo ella misma la frase fija:
 
-  | Key | Option | Fixed sentence written by the application | Policy authorizing the option |
+  | Clave | Opción | Frase fija escrita por la aplicación | Política que permite elegirla |
   |---|---|---|---|
-  | `return_preference` | `tienda` | «Prefiere devolver sus compras en la tienda física de su país.» | `POL-DEVO-002`, section 4 |
-  | `return_preference` | `paqueteria` | «Prefiere devolver sus compras por paquetería.» | `POL-DEVO-002`, section 4 |
-  | `delivery_preference` | `domicilio` | «Prefiere recibir sus compras en línea en su domicilio.» | `POL-ENVI-005`, section 1 |
-  | `delivery_preference` | `recogida` | «Prefiere recoger sus compras en línea en la tienda.» | `POL-ENVI-005`, section 1 |
+  | `return_preference` | `tienda` | «Prefiere devolver sus compras en la tienda física de su país.» | `POL-DEVO-002`, sección 4 |
+  | `return_preference` | `paqueteria` | «Prefiere devolver sus compras por paquetería.» | `POL-DEVO-002`, sección 4 |
+  | `delivery_preference` | `domicilio` | «Prefiere recibir sus compras en línea en su domicilio.» | `POL-ENVI-005`, sección 1 |
+  | `delivery_preference` | `recogida` | «Prefiere recoger sus compras en línea en la tienda.» | `POL-ENVI-005`, sección 1 |
 
-  The refund method cannot be selected (H-034) and has no key. The response event stores the proposal as `metadata.memory_proposal` (`key` and `content`, including the fixed sentence). That event remains unchanged afterward.
-- ✅ **Approval or dismissal.** The browser sends only `turnId` and `decision` via `POST
-  /memoria-cliente/decision` with CSRF protection. The server reads the content from MongoDB, verifies that it matches a fixed sentence for that key, and gets the customer from the server session. Only the operator who owns the unexpired conversation can decide. The decision is a `MEMORY_REVIEWED` event without a message, with the same `turn_id` and a `payload.decision` value of `approved` or `discarded`. The model never receives this event. Repeating the request creates no duplicates. A value with an existing key replaces the previous one in a single `findOneAndUpdate` operation, with one retry on error 11000. If the vector service fails, nothing is saved and the proposal stays pending. In the `atlas` profile, the application saves the memory without `memory_embedding` and deletes the replaced entry's local vector. The memory appears in searches only after Atlas indexes it.
-- 🏁 **Desconectar agente (RF-53).** Clicking the button triggers `POST /home/desconectar`, which records the farewell and leaves the messages visible. If the model fails, the application uses a fixed farewell. If a turn is in progress, the request returns **HTTP 409**. If recording the farewell fails, the screen displays a warning and lets the operator retry closing the conversation. With a customer and verified queries, chat may offer a summary of up to 400 characters after applying the privacy filter. The server retains the proposal and accepts only one decision for that conversation and version. **Guardar resumen** sends approval to `/home/desconectar/guardar` and **No guardar** dismisses the proposal at `/home/desconectar/sin-guardar`. The `/home/terminar` routes remain available for compatibility.
-- 🛡 **Privacy filter and human review.** `FiltroPrivacidadMemoria` checks each text in code before proposing or saving it. The filter looks for actual values. Mentioning a delivery, card, address, phone, or password is allowed. Only the value triggers rejection. Examples include four consecutive digits near `tarjeta`/`Visa`/`Mastercard`/`Amex`, a key introduced by `es` or `:` or an alphanumeric value after `contraseña` once order numbers are masked, or a street name and number after `domicilio`/`dirección` followed by `es`/`está en`/`:` or after `entregar en`/`entrega en`. Health is the exception. Discussing a person's condition suffices, including a body part alongside an active symptom unless preceded by `sin`. The filter distinguishes a person turning, remaining, or being `rojo` from a product of that color. It disregards body parts in product names only for `manch-` and `pic-`. Before checking digits, it masks only genuine reference numbers (`WM-`, `WM-CC-`, `WM-FR-`, `WM-HG-`, `CE-`, `AE-`, `RG-`) and tracking numbers, dates (without confusing them with addresses such as `5 de mayo 20`), time frames, and standalone amounts (including integers of up to 7 digits followed by a currency). It allows email addresses ending exactly in `@wellmart.example`, the `+00-800-000-0100` phone line, and Wellmart stores with their city. **No word or pattern filter catches everything. Operator review before approval or storage is always the final safeguard.**
-- 👀 **Display.** The `memorias-cliente` fragment in `src/main/resources/templates/fragments/customer-memory.html` provides a read-only view of each memory's type, content, date, approving operator, and validity. It works independently, uses the `conversacion.css` stylesheet, and requires only `memoriasCliente` in the model.
-- ⬇ **Latest turn.** After the operator submits a question, the screen moves to the latest response and gives it focus. It skips animation if the system requests `prefers-reduced-motion`.
-- 🧪 **Tests.** Integration tests use customers `910001` through `910099`, operator `prueba.it.mem`, and sessions and memories with the `mem2-` prefix (`wellmart.memoria-cliente.prefijo-identificador`). They delete the sessions and memories on completion.
+  El medio de reembolso no se elige (H-034) y no tiene clave. La propuesta queda en el evento de la
+  respuesta como `metadata.memory_proposal` (`key` y `content`, con la frase fija) y ese evento no
+  cambia después.
+- ✅ **Aprobar o descartar.** El navegador envía solo `turnId` y `decision` por `POST
+  /memoria-cliente/decision` con CSRF. El contenido se lee de MongoDB, se comprueba que coincida con
+  una de las frases fijas de esa clave y el identificador del cliente se obtiene de la sesión del servidor. Solo decide el
+  operador dueño de la conversación vigente. La decisión es un evento `MEMORY_REVIEWED` sin mensaje,
+  con el mismo `turn_id` y `payload.decision` (`approved` o `discarded`), que nunca se envía al
+  modelo. Repetir la petición no duplica nada. Un dato con una clave existente reemplaza al anterior
+  en un solo `findOneAndUpdate`, y ante el error 11000 se reintenta una vez. Si el servicio de
+  vectores falla, no se guarda nada y la propuesta sigue pendiente. En el perfil `atlas`, la
+  memoria se guarda sin `memory_embedding`, se borra el vector local del dato reemplazado y la
+  memoria no aparece en la búsqueda hasta que Atlas la indexa.
+- 🏁 **Desconectar agente (RF-53).** Al hacer clic en el botón, `POST /home/desconectar` registra
+  la despedida y deja los mensajes a la vista. Si el modelo falla, se usa una despedida fija.
+  Si hay un turno en curso, la petición recibe **HTTP 409**. Si falla el registro de la
+  despedida, la pantalla avisa y permite reintentar el cierre.
+  Con cliente y consultas verificadas, el chat puede ofrecer un resumen de hasta 400
+  caracteres después de aplicar el filtro de privacidad. La propuesta se conserva en el
+  servidor y solo admite una decisión para esa conversación y versión. **Guardar resumen**
+  envía la aprobación a `/home/desconectar/guardar` y **No guardar** descarta la propuesta
+  en `/home/desconectar/sin-guardar`.
+  Las rutas de `/home/terminar` siguen disponibles por compatibilidad.
+- 🛡 **Filtro de privacidad y revisión humana.** `FiltroPrivacidadMemoria` revisa en código cada
+  texto antes de proponerlo o guardarlo. Busca el dato, no el tema: nombrar una entrega, una
+  tarjeta, una dirección, un teléfono o una contraseña se permite; solo se rechaza el valor (por
+  ejemplo, cuatro dígitos seguidos junto a `tarjeta`/`Visa`/`Mastercard`/`Amex`, una clave con `es`,
+  `:` o alfanumérica tras `contraseña` una vez ocultos los folios, o una calle con número tras
+  `domicilio`/`dirección` + `es`/`está en`/`:` o `entregar en`/`entrega en`). La salud es la
+  excepción: basta con hablar del estado de una persona (incluyendo una parte del cuerpo junto a un
+  síntoma activo no precedido por `sin`, distinguiendo ponerse/quedar/estar `rojo` de un producto y
+  descontando partes del cuerpo dentro del nombre del producto solo para `manch-` y `pic-`). Antes
+  de mirar dígitos oculta únicamente folios reales (`WM-`, `WM-CC-`, `WM-FR-`, `WM-HG-`, `CE-`,
+  `AE-`, `RG-`) y guías, fechas (sin confundir calles como `5 de mayo 20`), plazos e importes
+  aislados (incluidos enteros de hasta 7 dígitos seguidos de moneda). Permite correos terminados
+  exactamente en `@wellmart.example`, la línea `+00-800-000-0100` y tiendas Wellmart con su ciudad.
+  **Ningún filtro de palabras o expresiones es
+  completo: la revisión del operador antes de aprobar o guardar es siempre la última protección.**
+- 👀 **Ver.** El fragmento `memorias-cliente` de `src/main/resources/templates/fragments/customer-memory.html` muestra, solo
+  para lectura, el tipo, el contenido, la fecha, el operador que aprobó y la vigencia de cada
+  memoria. Funciona por sí solo: sus estilos viven en `conversacion.css` y solo necesita
+  `memoriasCliente` en el modelo.
+- ⬇ **Último turno.** Después de preguntar, la pantalla lleva al operador a la respuesta del
+  último turno, con el foco en ella y sin animación si el sistema pide `prefers-reduced-motion`.
+- 🧪 **Pruebas.** Las de integración usan los clientes `910001` a `910099`, el operador
+  `prueba.it.mem` y sesiones y memorias con el prefijo `mem2-`
+  (`wellmart.memoria-cliente.prefijo-identificador`), y las borran al terminar.
 
-### Bilingual voice
+### Voz bilingüe
 
-On `feat/elevenlabs-voice` at `5c0d6ae` the application adds two voice paths. Feature 1 is the hybrid ES/EN ElevenAgents copilot (`POST /voz/agente-sesion`, tools under `/api/elevenlabs/tools`, custom LLM `POST /api/elevenlabs/v1/chat/completions`, post-call webhook). Feature 2 is the three-moment pipeline: Listen (`POST /voz/scribe-token`), Review (human edit, 0 automatic submits), and Read aloud (`POST /voz/sintetizar` with millisecond evidence sync). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protects `/api/elevenlabs/**` at `@Order(0)`; `/voz/**` stays on the web chain at `@Order(2)`. Order lookup takes `clienteId` only from the opaque `sessionToken` (D1, RF-28). The custom LLM still runs [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). The webhook stores only a pending RF-04 proposal. Voice variable names are listed in [`.env.example`](../.env.example). The longer notes are in `docs/elevenlabs-voz.md`. Contracts are in [application contracts](contratos-aplicacion.md).
+En `feat/elevenlabs-voice` y el commit `5c0d6ae` la aplicación añade dos recorridos de voz. La función 1 es el copiloto híbrido ES/EN de ElevenAgents (`POST /voz/agente-sesion`, herramientas bajo `/api/elevenlabs/tools`, LLM propio `POST /api/elevenlabs/v1/chat/completions` y webhook posterior a la llamada). La función 2 es el pipeline de tres momentos: Escuchar (`POST /voz/scribe-token`), Revisar (edición humana, 0 envíos automáticos) y Leer la respuesta (`POST /voz/sintetizar` con sincronía de evidencia al milisegundo). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protege `/api/elevenlabs/**` en `@Order(0)`; `/voz/**` permanece en la cadena web `@Order(2)`. La consulta de pedido toma `clienteId` solo del `sessionToken` opaco (D1, RF-28). El LLM propio sigue ejecutando [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). El webhook guarda solo una propuesta pendiente de RF-04. Los nombres de las variables de voz están en [`.env.example`](../.env.example). Las notas más largas están en `docs/elevenlabs-voz.md`. Los contratos están en [contratos de la aplicación](contratos-aplicacion.md).
 
-## 🔎 Testing MongoDB Search
+## 🔎 Probar MongoDB Search
 
-Only in a **disposable Community lab**, open mongosh or the Compass Web shell with write access to an empty `demo` database. The example creates a document and an index. Verify that you are connected to the local container before running it.
+Solo en un **laboratorio Community desechable**, abre mongosh o el shell de Compass Web
+con permisos de escritura en una base `demo` vacía. El ejemplo crea un documento y un índice.
+Comprueba que estás conectado al contenedor local antes de ejecutarlo.
 
 ```js
 use demo
@@ -972,152 +1514,190 @@ db.movies.createSearchIndex("default", { mappings: { dynamic: true } })
 db.movies.aggregate([{ $search: { text: { query: "ocean", path: "plot" } } }])
 ```
 
-## 🧪 Test results
+## 🧪 Resultados de pruebas
 
-See [how the 0.667 semantic threshold was determined](../migration/OLA-8-AVANCE.md#retrieval-and-relevance). Configuring a threshold does not constitute a new measurement.
+Consulta el [origen del umbral semántico de 0,667](../migration/OLA-8-AVANCE.md#recuperación-y-relevancia). La configuración de un umbral no es una medición nueva.
 
-Tests and evaluations that use the [test properties](../src/test/resources/config/application.properties) default to the local lab. The application JAR excludes these settings.
+Las pruebas y evaluaciones con las [propiedades de prueba](../src/test/resources/config/application.properties) usan el laboratorio local de forma predeterminada. Esa configuración queda fuera del JAR de la aplicación.
 
-### Evidence and limitations of the proposed release
+### Evidencia y límites de la versión propuesta
 
-**v1.3.0 in preparation.** The following observations identify the environment and revision tested. Changes to code, test suites, or data require repeating the affected measurements.
+**v1.3.0 en preparación.** Las observaciones siguientes identifican el entorno y la revisión que se probaron. Un cambio de código, suites o datos exige volver a comprobar las mediciones afectadas.
 
-| Evidence | What was verified | Limitation |
+| Evidencia | Qué se comprobó | Límite |
 |---|---|---|
-| E01 · RF-22 | Conversion of timestamps to the configured time zone, which defaults to `America/Mexico_City`. Dates without times retain their calendar day. | The propagation test uses a different zone to detect hard-coded values. |
-| E03 · installation | Trial M10, seven indexes, application session, and PostgreSQL. 32 steps, 7 permissions, and 50 SQL rules. | No LLM. Access was removed. An independent reviewer read the guide without performing a second installation. |
-| E04 · specification | [v0.61](wellmart-mongodb-rag-v1.docx) (Spanish) with 90 pages in both DOCX and PDF. | Document versioning is independent of the software version. |
-| E05 · snapshot C, December 16, 2026 | **1 747 local tests** = 1 177 Java unit tests + 133 integration tests + 319 Node tests + 118 Python tests. | **133 separate PowerShell checks** with test doubles. The integration count already includes the two RF-45 tests. |
-| E06 · [remote validation](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) | **6/6** CI jobs on `b5b01e749a7517a574f7767229fe81c640d0d164`. | Historical run on the retired validation branch. The header badge now tracks `main`, where CI runs 6/6 green. |
-| E07 · RF-33 | [Per-customer deletion](#-deleting-a-customers-data) in isolated Community and Atlas environments. Community recorded 58/58 and 17 deletions (3 + 4 + 10). Atlas recorded 14 (2 + 3 + 9), and step 12 took 58 polls over 120.5 s. Operator accounts reside in MongoDB's `usuario` collection. | Deletion excludes the operator account and orders. |
+| E01 · RF-22 | Conversión de instantes a la zona configurada, `America/Mexico_City` de forma predeterminada. Las fechas sin hora conservan su día. | La prueba de propagación usa otra zona para detectar valores fijos. |
+| E03 · instalación | M10 de ensayo, siete índices, sesión de aplicación y PostgreSQL. 32 pasos, 7 permisos y 50 reglas SQL. | Sin LLM. Se retiraron los accesos. Hubo lectura independiente de la guía, sin segunda instalación. |
+| E04 · especificación | [v0.61](wellmart-mongodb-rag-v1.docx) con 90 páginas tanto en DOCX como en PDF. | Versión documental independiente del software. |
+| E05 · instantánea C del 16 dic 2026 | **1 747 pruebas locales** = 1 177 unitarias Java + 133 de integración + 319 Node + 118 Python. | **133 comprobaciones PowerShell aparte**, con dobles. Las dos de RF-45 ya cuentan en integración. |
+| E06 · [validación remota](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) | **6/6** trabajos de CI en `b5b01e749a7517a574f7767229fe81c640d0d164`. | Ejecución histórica en la rama de validación ya retirada. La insignia del encabezado ahora sigue la rama `main`, donde CI cierra 6/6 en verde. |
+| E07 · RF-33 | [Borrado por cliente](#-eliminar-los-datos-de-un-cliente) en Community y Atlas aislados. Community 58/58 y 17 eliminados (3 + 4 + 10). Atlas 14 (2 + 3 + 9), paso 12 con 58 sondeos en 120,5 s. Operadores en `usuario` de MongoDB. | La cuenta de operador y los pedidos quedan fuera del borrado. |
 
-Snapshot C has 977 entries and SHA-256 `04b4d27f153547a9565e7a8b2407fb92a4b6af7a3b66e41280815f9cb9d56166`. The total excludes the first attempt at C, the IT-401 revalidation with a different inventory, remote CI, and link checks. It applies only to this revision.
+La instantánea C tiene 977 entradas y SHA-256 `04b4d27f153547a9565e7a8b2407fb92a4b6af7a3b66e41280815f9cb9d56166`. Se excluyen el primer intento de C, la revalidación IT-401 con inventario distinto, la CI remota y las comprobaciones de enlaces. No se atribuye el total a otra revisión.
 
-### Retrieval by profile
+### Recuperación por perfil
 
-**E08** · December 17, 2026. The test set expands Q15 with `POL-DEVO-002#1`. The 19 document questions cover 22 groups, 36 alternatives, and 108 ranking positions. Retrieval was measured without LLM calls. Tests using Atlas doubles are counted separately.
+**E08** · 17 dic 2026. El banco amplía Q15 con `POL-DEVO-002#1`. Las 19 preguntas documentales cubren 22 grupos, 36 alternativas y 108 posiciones. Se midió recuperación sin llamadas al LLM. Las pruebas con dobles de Atlas se contabilizan aparte.
 
-| Profile and mode | Hits | Recall@3 | MRR |
+| Perfil y modalidad | Aciertos | Recall@3 | MRR |
 |---|---:|---:|---:|
-| Community · text | 14/19 | 0.7368 | 0.5132 |
-| Community · semantic | 17/19 | 0.8947 | 0.7763 |
-| Community · hybrid | 19/19 | 1.0000 | 0.8026 |
-| Atlas · text | 14/19 | 0.7368 | 0.5132 |
-| Atlas · semantic | 17/19 | 0.8947 | 0.8333 |
-| Atlas · hybrid | 18/19 | 0.9474 | 0.7368 |
+| Community · textual | 14/19 | 0,7368 | 0,5132 |
+| Community · semántica | 17/19 | 0,8947 | 0,7763 |
+| Community · híbrida | 19/19 | 1,0000 | 0,8026 |
+| Atlas · textual | 14/19 | 0,7368 | 0,5132 |
+| Atlas · semántica | 17/19 | 0,8947 | 0,8333 |
+| Atlas · híbrida | 18/19 | 0,9474 | 0,7368 |
 
-Community used `voyage-4-nano`. The isolated Atlas environment used `voyage-4` with 7/7 indexes ready. Q15 accounts for the 2/57 improvement in semantic MRR. Q06 fell outside the top three in Atlas rank fusion. To reproduce aggregate validation with the measurement package, pass directories to `validar.py` (`--local local/` and `--atlas atlas/`), keep each launcher's positional arguments, and avoid passing individual CSV files.
+Community usó `voyage-4-nano`. Atlas aislado usó `voyage-4` con 7/7 índices listos. Q15 explica la mejora semántica de 2/57 en MRR y Q06 quedó fuera de los tres primeros en la fusión de Atlas. Para reproducir la validación de los agregados con el paquete de medición, pasa directorios a `validar.py` (`--local local/` y `--atlas atlas/`), conserva los posicionales de cada lanzador y evita pasar CSV individuales.
 
-**Index filters** for [knowledge](../data-models/mongodb-model/01-colecciones-e-indices.js) and [memory](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js).
+**Filtros de los índices** de [conocimiento](../data-models/mongodb-model/01-colecciones-e-indices.js) y [memoria](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js).
 
-- `faq_vector_index` uses `metadata.status`, `metadata.category`, and `metadata.product_name`.
-- `policy_vector_index` uses `metadata.status`, `metadata.category`, `metadata.product_category`, `metadata.channel`, and `metadata.purchase_origin`.
-- `session_autoembed_index` uses `metadata.customer_id` and `expires_at`.
-- `memory_autoembed_index` uses `metadata.customer_id`, `metadata.kind`, and `metadata.expires_at`. The query test checks only customer and expiration.
+- `faq_vector_index` usa `metadata.status`, `metadata.category` y `metadata.product_name`.
+- `policy_vector_index` usa `metadata.status`, `metadata.category`, `metadata.product_category`, `metadata.channel` y `metadata.purchase_origin`.
+- `session_autoembed_index` usa `metadata.customer_id` y `expires_at`.
+- `memory_autoembed_index` usa `metadata.customer_id`, `metadata.kind` y `metadata.expires_at`. La prueba de consulta comprueba solo cliente y caducidad.
 
-**B-109** used 12 synthetic documents per profile (8 sessions and 4 memories), 20 cases, and 42/42 captures, 21 per profile in separate time windows. The local window was 19:31:17.7–19:31:25.1. The tests confirmed the history, memory, and semantic search thresholds without recalibration at 0.69/0.66/0.66 locally and 0.70/0.68/0.667 on Atlas.
+**B-109** usó 12 documentos sintéticos por perfil (8 sesiones y 4 memorias), 20 casos y 42/42 capturas, 21 por perfil en ventanas separadas. Ventana local de 19:31:17,7–19:31:25,1. Se confirmaron sin recalibrar los umbrales de historial, memoria y búsqueda semántica de 0,69/0,66/0,66 de forma local y 0,70/0,68/0,667 en Atlas.
 
-### Current evaluation
+### Evaluación vigente
 
-**E09 · RF-41 and RF-64** · December 18, 2026. After simulations of Q20 and Q21 and then all 30 questions, a live run on isolated Atlas produced 30 answers. The judge passed 29/29 answers it evaluated and stopped on Q02 after returning seven verdicts for six sentences. As a one-time exception, Adolfo Orozco authorized a single reassessment of the same answers using `-Devaluacion.modo=rejuzgar` without new copilot calls. For Q02, 6/6 sentences had supporting evidence.
+**E09 · RF-41 y RF-64** · 18 dic 2026. Tras simular Q20 y Q21 y después las 30 preguntas, una corrida real en Atlas aislado produjo 30 respuestas. El juez aprobó 29/29 juzgadas y se detuvo en Q02 al devolver siete veredictos para seis frases. Adolfo Orozco autorizó por excepción un único rejuicio de las mismas respuestas con `-Devaluacion.modo=rejuzgar`, sin nuevas llamadas al copiloto. Q02 obtuvo 6/6 frases respaldadas.
 
-- **30/30 evaluated and passed**, 0 skipped, 0 incomplete, with a threshold of 27 correct answers. **29/30 under strict scoring**, with 128/129 sentences supported and one minor addition in Q29.
-- **9/9 critical questions (Q22–Q30)**, including abstention on Q30 for `NO_ENCONTRADO`, 0 citations to inactive sources, and 5/5 independent reviews of `muestrasJuez`.
-- **23a–23e** ran in a separate synthetic session, **5/5** outside the denominator of 30. Checks covered a current returns citation, title-based history search with isolation, persistence of a preference across sessions (0.839816 ≥ 0.68), the summary at disconnect, and removal of the customer selection without history reads.
-- **LLM spending** totaled $4.151420 USD for the run + $1.079908 USD for reassessment + $0.826472 USD for the conversation = **$6.057800 USD**. No collections remained in the evaluation database. The local trial resources were removed.
+- **30/30 evaluadas y aprobadas**, 0 omitidas, 0 incompletas, umbral de 27 aciertos. **29/30 estrictas** con 128/129 frases respaldadas y una adición leve en Q29.
+- **9/9 críticas (Q22–Q30)**, incluida la abstención en Q30 ante `NO_ENCONTRADO`, 0 citas no vigentes y 5/5 revisiones independientes de `muestrasJuez`.
+- **23a–23e** en sesión sintética separada, **5/5** fuera del denominador de 30. Se comprobó la cita vigente de devolución, el historial por título con aislamiento, la preferencia entre sesiones (0,839816 ≥ 0,68), el resumen al desconectar y el retiro del cliente sin lecturas de historial.
+- **Balance LLM** de 4,151420 USD por la corrida + 1,079908 USD por el rejuicio + 0,826472 USD por la conversación = **6,057800 USD**. La base de evaluación quedó sin colecciones y se retiraron los recursos locales del ensayo.
 
-**E12** · [Demos](../guided-demo/demos.md) with Spanish captions, 0 audio tracks, four thumbnails, and eight screenshots. See the guides for the [117 s executive demo](../guided-demo/guia-textual-ejecutiva.md) and [592 s technical demo](../guided-demo/guia-textual-tecnica.md), the hashes of both MP4 files on the details page, and the [case study](case-study.md).
+**E12** · [Demostraciones](../guided-demo/demos.md) en español con rótulos, 0 pistas de audio, cuatro miniaturas y ocho capturas. Consulta las guías [ejecutiva de 117 s](../guided-demo/guia-textual-ejecutiva.md) y [técnica de 592 s](../guided-demo/guia-textual-tecnica.md), las huellas de ambos MP4 en la ficha y el [caso de estudio](case-study.md).
 
-### Interpreting historical results
+### Cómo leer las series históricas
 
-The following sections preserve earlier results so readers can reproduce their context. The [current evaluation](#current-evaluation) remains the reference.
+Los siguientes apartados conservan resultados anteriores para reproducir su contexto. Ninguno sustituye la [evaluación vigente](#evaluación-vigente).
 
-| Milestone | Evidence from that milestone |
+| Corte | Evidencia propia |
 |---|---|
-| 7C · `99deaa4` | 29 of 30 questions and 118 of 123 sentences. Targeted trials `4f2491a` and `aec8770` scored 3 of 4 and 3 of 3. See the [copilot audit](auditoria-copiloto-final.md) (Spanish). |
-| 8H | 1 101 Java tests and 97 Python migration tests. Evaluation before Subphase B. |
-| v1.2.0 regression | 1 128 unit tests and 132 integration tests at that revision. The exact SHA for B5 remains unverified. |
-| December 15, 2026 | 1 153 unit and web tests across 96 classes. The Q30 retry is recorded separately. |
+| 7C · `99deaa4` | 29 de 30 y 118 de 123 frases. Los ensayos dirigidos `4f2491a` y `aec8770` obtuvieron 3 de 4 y 3 de 3. Véase la [auditoría del copiloto](auditoria-copiloto-final.md). |
+| 8H | 1 101 Java y 97 Python de migración. Evaluación anterior a la Subfase B. |
+| Regresión de v1.2.0 | 1 128 unitarias y 132 de integración en esa referencia. El SHA exacto de B5 permanece sin demostrar. |
+| 15 dic 2026 | 1 153 unitarias y web en 96 clases. El reintento de Q30 se registra por separado. |
 
-### RF-41 verification after v1.2.0
+### Verificación de RF-41 posterior a v1.2.0
 
-In the [evaluation with Atlas-generated memory vectors](../migration/RF41-SUBFASE-B.md), Q20 and Q21 retrieved and cited the correct memories. The historical run ended with **28/30 overall and 8/9 critical questions**. Q15 omitted a required reference and Q30 passed in a separate retry. The retry was recorded solely for historical diagnostics. [E09](#current-evaluation) documents the current passing result. A subsequent review identified the cause in both cases. For Q15, the test set now accepts the policy specific to online purchases. For Q30, the model provider refused the query.
+En la [evaluación con memoria vectorizada por Atlas](../migration/RF41-SUBFASE-B.md),
+Q20 y Q21 recuperaron y citaron las memorias correctas. La corrida histórica terminó
+con **28/30 y 8/9 críticos**. Q15 omitió una referencia exigida y Q30 pasó en un reintento separado.
+El reintento se registró solo como diagnóstico histórico. La aprobación vigente se documenta en [E09](#evaluación-vigente).
+La revisión posterior identificó la causa de ambos casos. En Q15 el banco acepta ahora
+la política específica de compras en línea. En Q30 el proveedor del modelo rechazó la consulta.
 
-On December 15, 2026, **1153/1153** Java unit and web tests across 96 classes passed with `mvnw test`. This run includes tests for evaluator isolation, memory setup in Atlas, and the evidence the report retains when the model fails. The following table preserves the integration, Node, and Python counts for the stable release.
+El 15 de diciembre de 2026 pasaron **1153/1153** pruebas Java unitarias y web en 96 clases
+con `mvnw test`. Esta ejecución incluye las pruebas del aislamiento del evaluador, de la
+preparación de memorias en Atlas y de la evidencia que el informe conserva cuando
+el modelo falla. Las cifras de integración, Node y Python
+de la versión estable se conservan en la tabla siguiente.
 
-### Stable release v1.2.0
+### Versión estable v1.2.0
 
-On December 15, 2026, the [Subphase B](../migration/SUBFASE-B-PLAN.md#activity-log) regression suite ran again in an isolated copy of [`9015e5f`](https://github.com/bigfito/wellmart-roc/commit/9015e5f7c7e62ed6658eff4b593d66505c0a482b). Integration tests used the local lab with MongoDB Community, PostgreSQL, and local vectors.
+El 15 de diciembre de 2026 se repitió la regresión de la [Subfase B](../migration/SUBFASE-B-PLAN.md#registro)
+en una copia aislada de [`9015e5f`](https://github.com/bigfito/wellmart-roc/commit/9015e5f7c7e62ed6658eff4b593d66505c0a482b).
+Las pruebas de integración usaron el laboratorio local con MongoDB Community, PostgreSQL y vectores locales.
 
-| Suite | Tests passed | Scope |
+| Suite | Pruebas aprobadas | Alcance |
 |---|---:|---|
-| Java unit and web tests | **1128/1128** | 94 classes in Surefire |
-| Java integration tests | **132/132** | 18 classes in Failsafe using the [lab protocol](historico/estabilizacion-v1.0.2/README.md#reproducing-the-run-on-a-disposable-copy) |
-| JavaScript with Node | **67/67** | 29 activity, 13 chat, 8 knowledge, 9 memory, and 8 loading tests |
-| Python | **118/118** | 107 migration and 11 loading tests |
+| Java unitarias y web | **1128/1128** | 94 clases en Surefire |
+| Java de integración | **132/132** | 18 clases en Failsafe con el [protocolo del laboratorio](historico/estabilizacion-v1.0.2/README.md#repetición-en-una-copia-desechable) |
+| JavaScript con Node | **67/67** | 29 de actividad, 13 de chat, 8 de conocimiento, 9 de memoria y 8 de carga |
+| Python | **118/118** | 107 de migración y 11 de carga |
 
-Both Java counts come from the same Maven run with the `integracion` profile. The [earlier B5 measurement](../migration/SUBFASE-B-PLAN.md#activity-log) recorded **133/133** integration tests across 18 classes and **66/66** Node tests. B6 added [a memory test](../data-models/mongodb-model/tests/memoria.test.cjs) to verify that Atlas defaults do not trigger an unnecessary index update. PDFBox verified all 60 PDFs in the corpus. The Claude evaluations below are historical.
+Los dos recuentos de Java proceden de la misma ejecución de Maven con el perfil `integracion`.
+La [medición anterior de B5](../migration/SUBFASE-B-PLAN.md#registro) registró **133/133**
+de integración en 18 clases y **66/66** de Node. En B6 se añadió
+[un caso de memoria](../data-models/mongodb-model/tests/memoria.test.cjs) que comprueba que los
+valores predeterminados de Atlas no provoquen una actualización innecesaria del índice.
+PDFBox verificó los 60 PDF del corpus. Las evaluaciones con Claude que siguen son históricas.
 
-### Stable release v1.1.0
+### Versión estable v1.1.0
 
-The [v1.1.0 regression suite](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md#16-resultados-de-validación) (Spanish) ran in an isolated copy of `16b89d3` without an environment file. Passing results included **1101/1101** Java tests across 93 classes, **58/58** JavaScript tests, **11/11** loading tests, and **97/97** Python migration tests. PDFBox verified all **60 PDFs** in the corpus without errors. The Atlas and Claude results below come from the Wave 8 trials.
+La [regresión de v1.1.0](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md#16-resultados-de-validación)
+se ejecutó en una copia aislada de `16b89d3` sin archivo de entorno. Pasaron **1101/1101** pruebas Java
+en 93 clases, **58/58** JavaScript, **11/11** de carga y **97/97** de migración en Python.
+PDFBox verificó los **60 PDF** del corpus sin errores. Los resultados con Atlas y Claude
+que siguen corresponden a los ensayos de la ola 8.
 
-### Wave 8 · December 14, 2026
+### Ola 8 · 14 de diciembre de 2026
 
-| Environment | Tests passed | Evidence |
+| Entorno | Pruebas aprobadas | Evidencia |
 |---|---|---|
-| 8H regression | **1101/1101** Java tests across 93 classes and **97/97** Python migration tests | [RF-64 closeout](../migration/8H-VERIFICACION.md#configuration-and-closeout) |
-| 8G lab | **58/58** JavaScript tests and **11/11** Python loading tests | [8G regression](../migration/8G-PREPARACION.md#reproducing-the-rehearsal) |
-| MongoDB Atlas M10 | **92/92** selected Java cases and **122/122** MongoDB checks | [Permissions, history, and memory in 8D](../migration/OLA-8-AVANCE.md#8d-roles-and-operational-data) |
+| Regresión de 8H | **1101/1101** Java en 93 clases y **97/97** Python de migración | [Cierre de RF-64](../migration/8H-VERIFICACION.md#configuración-y-cierre) |
+| Laboratorio de 8G | **58/58** JavaScript y **11/11** Python de carga | [Regresión de 8G](../migration/8G-PREPARACION.md#reproducción) |
+| MongoDB Atlas M10 | **92/92** casos Java seleccionados y **122/122** comprobaciones de MongoDB | [Permisos, historial y memoria en 8D](../migration/OLA-8-AVANCE.md#8d-roles-y-datos-operativos) |
 
-[Post-cutover verification](../migration/8H-VERIFICACION.md#cutover-results) reconciled 366 documents across all six collections. **61/61** integration and failure tests passed in an isolated copy. RF-41 with Claude Opus 5.5 passed **30/30** questions using Atlas retrieval, including all nine critical questions, with no citations to inactive sources.
+La [verificación posterior al corte](../migration/8H-VERIFICACION.md#resultado-del-corte) concilió 366 documentos en las seis colecciones. Pasaron **61/61** pruebas de integración y fallos en una copia aislada. RF-41 con Claude Opus 5.5 aprobó **30/30** preguntas con recuperación en Atlas, incluidas las nueve críticas, sin citas no vigentes.
 
-Counts from different environments overlap. The [earlier RF-41 evaluation on Atlas with Claude](../migration/8E-EVALUACION.md) passed 28/30 questions, including all nine critical questions, with no citations to inactive sources. After corrections to Q13 and Q19, simulation passed 30/30 both locally and on Atlas. The [targeted Claude test](../migration/8E-EVALUACION.md#targeted-test-with-claude-opus-55) passed 3/3 (Q06, Q13, and Q19).
+Los recuentos de distintos entornos se superponen. La [evaluación anterior de RF-41 en Atlas con Claude](../migration/8E-EVALUACION.md) aprobó 28/30 preguntas, incluidas las nueve críticas, sin citas no vigentes. Tras corregir Q13 y Q19, la simulación pasó 30/30 de forma local y en Atlas. La [prueba dirigida con Claude](../migration/8E-EVALUACION.md#prueba-dirigida-con-claude-opus-55) pasó 3/3 (Q06, Q13 y Q19).
 
-### Local baseline v1.0.2
+### Referencia local v1.0.2
 
-The [local stabilization of **v1.0.2**](historico/estabilizacion-v1.0.2/README.md) on **December 14, 2026** is the baseline for migration to MongoDB Atlas. Each row shows how many of the tests or checks run in that environment passed.
+La [estabilización local de **v1.0.2**](historico/estabilizacion-v1.0.2/README.md) del **14 de diciembre de 2026**
+es la referencia para la migración a MongoDB Atlas. Cada fila indica cuántas pruebas o controles
+pasaron de los ejecutados en ese entorno.
 
-| Tests | Result | Scope |
+| Pruebas | Resultado | Alcance |
 |---|---:|---|
-| Java · unit and web layer | **1037/1037** | 86 classes in Surefire |
-| Java · local integration | **131/131** | 17 classes in Failsafe with MongoDB, PostgreSQL, and the vector service |
-| JavaScript | **42/42** | [Chat and agent activity](../src/test/js/) with Node.js |
-| [Interface in Chromium](historico/estabilizacion-v1.0.2/interfaz.md) | **84/84** | 21 cases at 320 and 1440 px, with and without JavaScript. No horizontal overflow |
-| [Corpus](historico/estabilizacion-v1.0.2/datos.md) | **60/60 PDFs** | 55 policies and 5 FAQ documents |
-| [PostgreSQL rules](historico/estabilizacion-v1.0.2/datos.md) | **50/50** | Zero violations in the reference data |
+| Java · unitarias y de capa web | **1037/1037** | 86 clases en Surefire |
+| Java · integración local | **131/131** | 17 clases en Failsafe con MongoDB, PostgreSQL y el servicio de vectores |
+| JavaScript | **42/42** | [Chat y actividad del agente](../src/test/js/) con Node.js |
+| [Interfaz en Chromium](historico/estabilizacion-v1.0.2/interfaz.md) | **84/84** | 21 casos a 320 y 1440 px, con y sin JavaScript. Sin desbordamiento horizontal |
+| [Corpus](historico/estabilizacion-v1.0.2/datos.md) | **60/60 PDF** | 55 políticas y 5 documentos de preguntas frecuentes |
+| [Reglas de PostgreSQL](historico/estabilizacion-v1.0.2/datos.md) | **50/50** | Cero infracciones en los datos de referencia |
 
-The environment verifier (RF-47) preserved application data, indexes, and permissions. Repeating the load produced the same 87 FAQs and 227 policy sections. The [performance baseline](historico/estabilizacion-v1.0.2/README.md#local-performance) includes [270 HTTP measurements](historico/estabilizacion-v1.0.2/tiempos.csv) and [15 SQL plans](historico/estabilizacion-v1.0.2/planes.json).
+El verificador de entorno (RF-47) conservó los datos, índices y permisos de la aplicación.
+Al repetir la carga se obtuvieron las mismas 87 FAQ y 227 secciones de políticas.
+La [referencia de rendimiento](historico/estabilizacion-v1.0.2/README.md#rendimiento-local) reúne
+[270 mediciones HTTP](historico/estabilizacion-v1.0.2/tiempos.csv) y [15 planes SQL](historico/estabilizacion-v1.0.2/planes.json).
 
-### Search and response quality
+### Calidad de la búsqueda y de las respuestas
 
-**Historical results.** These measurements used the test set from before the Q15 expansion. Keep these figures separate from the current measurement.
+**Serie histórica.** El banco de estas mediciones es anterior a la ampliación de Q15. No atribuyas las cifras a la medición vigente.
 
-The [8H evaluation](../migration/8H-VERIFICACION.md#rf-41-after-cutover) retrieved FAQs and policies from the M10 and isolated test writes on a local replica. **RF-41 in v1.0.2** completed **30/30 questions in simulation** with live source retrieval and no calls to Claude. In both evaluations, 19 questions have document references. Recall@3 requires a source from each expected group in the top three results. MRR gives greater weight to sources ranked higher.
+La [evaluación de 8H](../migration/8H-VERIFICACION.md#rf-41-después-del-corte) recuperó
+FAQ y políticas del M10 y aisló las escrituras de prueba en una réplica local.
+**RF-41 en v1.0.2** completó **30/30 preguntas en simulación** con recuperación real
+de fuentes y sin llamadas a Claude. En ambas evaluaciones, 19 preguntas tienen referencias
+documentales. Recall@3 exige una fuente de cada grupo esperado entre los tres primeros
+resultados. MRR da más peso a las fuentes que aparecen primero.
 
-| Mode | [Local Recall@3](historico/estabilizacion-v1.0.2/README.md#quality-and-retrieval) | Local MRR | [Atlas Recall@3](../migration/8H-VERIFICACION.md#rf-41-after-cutover) | Atlas MRR |
+| Modalidad | [Recall@3 local](historico/estabilizacion-v1.0.2/README.md#calidad-y-recuperación) | MRR local | [Recall@3 Atlas](../migration/8H-VERIFICACION.md#rf-41-después-del-corte) | MRR Atlas |
 |---|---:|---:|---:|---:|
-| Text | 14/19 | 0.5132 | 14/19 | 0.5132 |
-| Semantic | 17/19 | 0.7412 | 17/19 | 0.7982 |
-| Hybrid | 19/19 | 0.8026 | 18/19 | 0.7368 |
+| Texto | 14/19 | 0,5132 | 14/19 | 0,5132 |
+| Semántica | 17/19 | 0,7412 | 17/19 | 0,7982 |
+| Híbrida | 19/19 | 0,8026 | 18/19 | 0,7368 |
 
-These figures come from the test set used before December 15, 2026. Q15 has since added `POL-DEVO-002#1` as an accepted reference, so rerunning the measurement may yield different values.
+Estas cifras se midieron con el banco anterior al 15 de diciembre de 2026. Desde entonces Q15
+acepta también `POL-DEVO-002#1` y los valores pueden cambiar al repetir la medición.
 
-The [MongoDB verifier](../knowledge-base/carga/verificar_mongodb.py) uses ten different questions and accepts identifiers with the expected prefixes. For text, semantic, and hybrid search, respectively, it scored **8/10, 10/10, and 9/10** in the v1.0.2 lab and **8/10, 9/10, and 9/10** on [Atlas during 8H](../migration/8H-VERIFICACION.md#service-and-isolation-checks). The last two modes require at least nine hits. Text search results are reported without a threshold.
+El [verificador de MongoDB](../knowledge-base/carga/verificar_mongodb.py) usa otras diez
+preguntas y acepta identificadores con los prefijos esperados. En texto, semántica e híbrida,
+respectivamente, obtuvo **8/10, 10/10 y 9/10** en el laboratorio de v1.0.2 y **8/10, 9/10 y
+9/10** en [Atlas durante 8H](../migration/8H-VERIFICACION.md#controles-de-servicio-y-aislamiento).
+Las dos últimas modalidades exigen al menos nueve aciertos. Texto se informa sin umbral.
 
-**Earlier evaluation with Claude.** The [RF-41 closeout](cierre-rf41.md) on `b9b36be` recorded **30/30 correct answers** after completing two assessments of the original responses. **28/30 passed strict scoring**. Q06 and Q22 were the [two cases with minor findings](resultados-rf41-final.csv).
+**Evaluación anterior con Claude.** El [cierre de RF-41](cierre-rf41.md) sobre
+`b9b36be` consolidó **30/30 aciertos** tras completar dos dictámenes sobre las respuestas
+originales. Hubo **28/30 aciertos estrictos** y [dos casos con observaciones leves](resultados-rf41-final.csv),
+Q06 y Q22.
 
-### 🧪 Running the test suites
+### 🧪 Cómo ejecutar las suites de pruebas
 
-These commands preserve the lab's reference suites. See the [CI workflow](../.github/workflows/ci.yml) for the automated CI selection on `main`. A partial selection cannot establish the total for C. Keep console output and reports private and check for test credentials before sharing results.
+Estos comandos conservan las suites de referencia del laboratorio. Para la selección automatizada de CI en `main`, consulta el [flujo de CI](../.github/workflows/ci.yml). No deduzcas de una selección parcial el total de C. Mantén la consola y los informes en privado y comprueba que no contengan credenciales de prueba antes de compartir resultados.
 
-1. **Java.** Unit and web layer tests run without Docker or calls to Claude.
+1. **Java.** Las pruebas unitarias y de capa web se ejecutan sin Docker ni llamadas a Claude.
 
    ```powershell
    .\mvnw.cmd verify
    ```
 
-2. **JavaScript and Python.** From the root, run the checks for chat, agent activity, indexes, and corpus loading.
+2. **JavaScript y Python.** Desde la raíz, ejecuta los controles del chat, la actividad del agente, los índices y la carga del corpus.
 
    ```powershell
    node --test src/test/js/chat.test.js src/test/js/actividad-agente.test.js
@@ -1125,7 +1705,9 @@ These commands preserve the lab's reference suites. See the [CI workflow](../.gi
    python -B -m unittest discover -s knowledge-base/carga/tests
    ```
 
-3. **Python migration tests.** The [migration and rollback](../migration/8G-PREPARACION.md#reproducing-the-rehearsal) tests run without initiating migration. With Python 3.13 and `uv`, set up the environment once and then run the suite.
+3. **Migración en Python.** Las pruebas de [traslado y reversión](../migration/8G-PREPARACION.md#reproducción)
+   se ejecutan sin iniciar el traslado. Con Python 3.13 y `uv`, prepara el entorno una sola vez
+   y después ejecuta la suite.
 
    ```powershell
    uv venv --python 3.13 target/venv8f
@@ -1133,69 +1715,99 @@ These commands preserve the lab's reference suites. See the [CI workflow](../.gi
    target/venv8f/Scripts/python.exe -B -m unittest discover -s migration/tests
    ```
 
-4. **Local integration.** Use an isolated copy with both databases, the corpus, roles, operators, and current dates. Confirm that the Spring profile and connections do not point to the operational M10. Run one integration suite at a time. The `integracion` Maven profile also runs the Java tests from step 1. When updating the table, use the totals for tests executed as reported by Surefire and Failsafe in the same run. Keep the date, version, and link to the supporting evidence.
+4. **Integración local.** Usa una copia aislada con las dos bases de datos, el corpus, los roles,
+   los operadores y las fechas al día. Confirma que el perfil de Spring y las conexiones no
+   apunten al M10 operativo. Ejecuta una sola integración a la vez. El perfil Maven
+   `integracion` también ejecuta las pruebas de Java del punto 1. Al actualizar la tabla,
+   usa los totales de pruebas ejecutadas que informan Surefire y Failsafe en la misma
+   corrida. Conserva la fecha, la versión y el enlace a sus evidencias.
 
-   To reproduce the integration test selection in the table, follow the [v1.0.2 protocol](historico/estabilizacion-v1.0.2/README.md#reproducing-the-run-on-a-disposable-copy). To run the full profile in a disposable environment, use the following commands.
+   Para reproducir la selección de pruebas de integración de la tabla, sigue el [protocolo de v1.0.2](historico/estabilizacion-v1.0.2/README.md#repetición-en-una-copia-desechable).
+   Para ejecutar el perfil completo en un entorno desechable, usa estos comandos.
 
    ```powershell
    docker compose up -d --wait mongod mongot postgres fechas embeddings
    .\mvnw.cmd verify -Pintegracion
    ```
 
-5. **Frontend v2 E2E.** The portable suite in [`e2e-agent/`](../e2e-agent/README.md) covers modules `M1`–`M9` with a real browser. Node.js 24 extracts the dataset, prepares the plan, and consolidates the evidence. The agent performs the interface actions. The preparer expands **257** cases in `--sin-llm` or **278** in `--completo`. M9 uses [`elevenlabs-local.mjs`](../e2e-agent/scripts/elevenlabs-local.mjs) and [`conexion-local.mjs`](../e2e-agent/scripts/conexion-local.mjs) and can close with 0 provider credits. The [portable skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) can drive the same run from Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio. Startup, coverage, and the local connection without an LLM are documented in that guide.
+5. **E2E del frontend v2.** La suite portable de [`e2e-agent/`](../e2e-agent/README.md) cubre los módulos `M1`–`M9` con un navegador real. Node.js 24 extrae el dataset, prepara el plan y consolida la evidencia. El agente ejecuta las acciones de interfaz. El preparador expande **257** casos en `--sin-llm` o **278** en `--completo`. M9 usa [`elevenlabs-local.mjs`](../e2e-agent/scripts/elevenlabs-local.mjs) y [`conexion-local.mjs`](../e2e-agent/scripts/conexion-local.mjs) y puede cerrar con 0 créditos del proveedor. La [skill portátil](../.agents/skills/wellmart-e2e-browser/SKILL.md) puede dirigir la misma corrida desde Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio. El detalle de arranque, cobertura y conexión local sin LLM está en esa guía.
 
-## 📋 Project status
+## 📋 Estado del proyecto
 
-The [traceability matrix](matriz-trazabilidad.md) tracks **68 requirements** with 64 closed (including RF-41 and RF-64), 2 merged (RF-26 into RF-31 and RF-50 into RF-55), and 2 approved as optional. There are 311 forward edges and 311 reverse edges. The 413 paths in the reverse inventory include 200 direct, 207 derived, and 6 supporting paths. RF-38 has 6 paths. The 19 technical terms include MongoDB (9). [Wave 8](../migration/OLA-8-AVANCE.md) concluded with the migration to MongoDB Atlas. PostgreSQL 18 remains local.
+La [matriz de trazabilidad](matriz-trazabilidad.md) registra **68 requerimientos**
+con 64 cerrados (incluidos RF-41 y RF-64), 2 unidos (RF-26 a RF-31 y RF-50 a RF-55) y 2 aprobados opcionales. Hay 311 aristas directas y 311 inversas. Las 413 rutas del inventario inverso incluyen 200 directas, 207 derivadas y 6 de soporte. RF-38 tiene 6 rutas. Entre los 19 términos técnicos figura MongoDB (9). La [ola 8](../migration/OLA-8-AVANCE.md)
+cerró con el traslado a MongoDB Atlas. PostgreSQL 18 se sigue ejecutando localmente.
 
-RF-40 (remote access) and [RF-68](matriz-trazabilidad.md#rf-68-optional-migration-to-cloud-sql) (Cloud SQL) are optional and outside the work plan.
+RF-40 (acceso remoto) y [RF-68](matriz-trazabilidad.md#rf-68-migración-opcional-a-cloud-sql)
+(Cloud SQL) son opcionales y quedan fuera del plan de trabajo.
 
-| | Deliverable | Status |
+| | Entregable | Estado |
 |:-:|---|---|
-| · | Local Docker Compose environment | Available |
-| · | [Base document](wellmart-mongodb-rag-v1.docx) (Spanish) and requirements RF-01 through RF-68 | v0.61 · 90 pages |
-| · | Architecture diagram | Available |
-| · | PostgreSQL relational model and data | Available |
-| · | MongoDB data model for the knowledge base, memory, and operators | Available |
-| · | Policy and FAQ corpus | Available |
-| · | Brand identity guide | Available |
-| · | rag-mongodb-atlas-11labs application with access, customers, orders, sources, conversation, and history | Available |
-| · | MongoDB corpus loading and queries for all three search modes | Available |
-| · | All three search modes in the application | Available |
-| · | Agent rules, conversation memory, and customer memory | Available |
-| · | Operator interface with traces, escalation, and failure notices | Available |
-| · | Conversation, connection, closing, identity, memory, and customer identification (RF-51 through RF-57). [7A verification](historico/pruebas-7a/progreso/INDICE.md) | Available |
-| · | Menu, catalogs, and links between detail pages (RF-58 through RF-62). [Traceability matrix](matriz-trazabilidad.md) | Available |
-| · | RF-41 with Claude on [Atlas](../migration/8H-VERIFICACION.md#rf-41-after-cutover) and in the [lab](cierre-rf41.md) | Historical results. [RF-41 closeout](#current-evaluation) |
-| · | [Demo script](../guided-demo/guion-demo.md) and [traceability matrix](matriz-trazabilidad.md) | Available |
-| · | [7D functional trial](informe-7cd.md) and [eight Compass Web queries](../guided-demo/compass-7d.md) | Available |
-| · | Wave 6 · [Agent activity (RF-63)](rf-63-actividad-agente.md) and [identification criteria (RF-65)](rf-65-criterios-horizontales.md) | Available |
-| · | Wave 7 · [Query sources (RF-66)](rf-66-fuentes-consulta.md) and [identified customer (RF-67)](rf-67-cliente-identificado.md) | Available |
-| · | Wave 8 · [Migration to MongoDB Atlas (RF-64)](rf-64-mongodb-atlas.md) | Migration verified in Wave 8. [RF-64 closed with evaluation and final accounting](#current-evaluation) |
+| · | Entorno local con Docker Compose | Disponible |
+| · | [Documento base](wellmart-mongodb-rag-v1.docx) y requerimientos RF-01 a RF-68 | v0.61 · 90 páginas |
+| · | Diagrama de arquitectura | Disponible |
+| · | Modelo relacional y datos de PostgreSQL | Disponible |
+| · | Modelo de datos de MongoDB: base de conocimiento, memoria y operadores | Disponible |
+| · | Corpus de políticas y FAQs | Disponible |
+| · | Guía de imagen corporativa | Disponible |
+| · | Aplicación rag-mongodb-atlas-11labs: acceso, clientes, pedidos, fuentes, conversación e historial | Disponible |
+| · | Carga del corpus en MongoDB y consultas de los tres tipos de búsqueda | Disponible |
+| · | Los tres tipos de búsqueda dentro de la aplicación | Disponible |
+| · | Reglas del agente, memoria de la conversación y memoria del cliente | Disponible |
+| · | Interfaz del operador, con rastro, escalamiento y avisos de fallos | Disponible |
+| · | Conversación, conexión, cierre, identidad, memoria e identificación del cliente (RF-51 a RF-57). [Verificación de 7A](historico/pruebas-7a/progreso/INDICE.md) | Disponible |
+| · | Menú, catálogos y enlaces entre fichas (RF-58 a RF-62). [Matriz de trazabilidad](matriz-trazabilidad.md) | Disponible |
+| · | RF-41 con Claude en [Atlas](../migration/8H-VERIFICACION.md#rf-41-después-del-corte) y en el [laboratorio](cierre-rf41.md) | Series históricas. [Cierre de RF-41](#evaluación-vigente) |
+| · | [Guion de la demostración](../guided-demo/guion-demo.md) y [matriz de trazabilidad](matriz-trazabilidad.md) | Disponible |
+| · | [Ensayo funcional de 7D](informe-7cd.md) y [ocho consultas de Compass Web](../guided-demo/compass-7d.md) | Disponible |
+| · | Ola 6 · [Actividad del agente (RF-63)](rf-63-actividad-agente.md) y [criterios de identificación (RF-65)](rf-65-criterios-horizontales.md) | Disponible |
+| · | Ola 7 · [Fuentes de la consulta (RF-66)](rf-66-fuentes-consulta.md) y [cliente identificado (RF-67)](rf-67-cliente-identificado.md) | Disponible |
+| · | Ola 8 · [Migración a MongoDB Atlas (RF-64)](rf-64-mongodb-atlas.md) | Traslado verificado en la ola 8. [RF-64 cerrado con evaluación y balance](#evaluación-vigente) |
 
-## ⚠ Notes and limitations
+## ⚠ Notas y limitaciones
 
 > [!WARNING]
-> Limit cleanup to disposable resources you own. Confirm authorization and recovery before removing data. The Docker and Compass Web notes apply to the local lab. The connection between `mongod` and `mongot` runs without TLS. Compose publishes ports on `127.0.0.1`. The mongot gRPC port (27028) stays unpublished. The Java application runs outside Compose. Use `--server.address=127.0.0.1` as shown in the startup instructions to listen only on the local machine.
+> Limita cualquier limpieza a recursos desechables propios. Confirma la autorización y la recuperación antes de retirar datos.
+> Las notas de Docker y Compass Web corresponden al laboratorio local. No hay TLS entre `mongod` y `mongot`. Los
+> puertos de Compose se publican en `127.0.0.1`. El gRPC de mongot (27028) no se publica.
+> La aplicación Java se ejecuta fuera de Compose. Usa `--server.address=127.0.0.1`
+> como en el arranque indicado para limitar la escucha al equipo local.
 
-1. **Lab versions.** The locally tested combination was MongoDB Community Server 9.0.8 with `mongot` 1.79.1. The M10 cluster uses Atlas search services.
-2. **Compass Web is unofficial.** This community port of Compass runs in the browser. It supports data exploration, aggregations, and shell access. The "Search and Vector Search" section of the Indexes tab does not work with MongoDB Community. Manage search indexes from the shell using the *Open MongoDB shell* button. The official Compass Desktop client connects with the parameters above and includes that interface.
-3. **Passwords in the URI.** Compass Web inserts passwords directly into its URI. Avoid the characters `@ : / ? # %`. Compass Web connects as an administrator and its shell can execute any command. It is published only on `127.0.0.1`. To have the browser prompt for a username and password, set `COMPASS_USERNAME` and `COMPASS_PASSWORD` in the environment file. To disable the shell, set `COMPASS_ENABLE_SHELL=false`.
-4. **MongoDB data in project directories.** `./data/mongo` stores the database and `./data/mongot` stores the Search indexes. To delete the data, stop the services and empty both directories. Emptying only `data/mongo` would leave the indexes in `data/mongot` pointing to collections that no longer exist.
-5. **PostgreSQL data in `./data/postgres`.** Starting with version 18, the image uses `/var/lib/postgresql/<versión>/docker`, so Compose mounts `/var/lib/postgresql` instead of `/var/lib/postgresql/data`.
-6. **MongoDB secrets in a volume.** The keyfile and mongot password reside in the `mongo-secrets` volume because they require mode 400, which a Windows directory cannot preserve. `docker compose down -v` deletes the volume. The next `up` generates a new keyfile without affecting the data.
+1. **Versiones del laboratorio.** La combinación probada de forma local fue MongoDB Community
+   Server 9.0.8 con `mongot` 1.79.1. El clúster M10 usa los servicios de búsqueda de Atlas.
+2. **Compass Web no es oficial.** Es un port comunitario de Compass que funciona en el
+   navegador. Permite explorar datos, hacer agregaciones y usar el shell. La sección "Search
+   and Vector Search" de la pestaña Indexes no funciona con MongoDB Community:
+   gestiona los índices de búsqueda desde el shell (botón *Open MongoDB shell*). Compass
+   Desktop oficial se conecta con los parámetros anteriores y sí incluye esa interfaz.
+3. **Contraseñas en la URI.** Las contraseñas se insertan tal cual en la URI de Compass Web.
+   Evita los caracteres `@ : / ? # %`. Compass Web entra como administrador y su shell
+   puede ejecutar cualquier comando; solo se publica en `127.0.0.1`. Para que el navegador
+   pida usuario y contraseña, define `COMPASS_USERNAME` y `COMPASS_PASSWORD` en el archivo de entorno. Para
+   quitar el shell, define `COMPASS_ENABLE_SHELL=false`.
+4. **Datos de MongoDB en carpetas del proyecto.** `./data/mongo` guarda la base y
+   `./data/mongot`, los índices de Search. Para borrar los datos, detén los servicios y
+   vacía las dos carpetas. Si vacías solo `data/mongo`, los índices de `data/mongot`
+   apuntarían a colecciones que ya no existen.
+5. **Datos de PostgreSQL en `./data/postgres`.** Desde la versión 18 la imagen usa
+   `/var/lib/postgresql/<versión>/docker`, así que Compose monta `/var/lib/postgresql` y
+   no `/var/lib/postgresql/data`.
+6. **Secretos de MongoDB en un volumen.** El keyfile y la contraseña de mongot viven en el
+   volumen `mongo-secrets`, porque necesitan permisos 400 que una carpeta de Windows no
+   conserva. `docker compose down -v` lo borra, y el siguiente `up` genera un keyfile nuevo
+   sin afectar los datos.
 
-### Troubleshooting Atlas startup
+### Diagnóstico del arranque de Atlas
 
-Check the [launcher](../scripts/iniciar-atlas.ps1) from the root only on an authorized installation.
+Comprueba el [lanzador](../scripts/iniciar-atlas.ps1) desde la raíz, solo en una instalación autorizada.
 
-| Symptom | Checks and recovery |
+| Señal | Comprobación y recuperación |
 |---|---|
-| Port 8081 in use | Identify the local instance listening on the port before starting another. Stop only your own process. |
-| Missing value or target mismatch | Review the required keys in the template. Use only the service DNS name in `WELLMART_ATLAS_HOST` and cross-check `HostAtlas`. Abort startup if the values differ. |
-| User or role rejected | Check `wellmart_app` and the `wellmart_copilot` read-only role. Maintain least privilege. |
-| Build error or multiple JARs | Verify Java 25 and repeat the build in a clean copy with a single artifact. |
-| Service failure | Check Docker and the status of `postgres` and `fechas`. Preserve the volumes. |
-| Empty input or error exit | Use the protected prompt only when both startup conditions hold. Check the exit code and target before retrying. |
+| Puerto 8081 ocupado | Identifica la instancia local que escucha antes de iniciar otra. Detén únicamente tu proceso. |
+| Falta un valor o el destino no coincide | Revisa las claves obligatorias de la plantilla. Usa solo el nombre DNS de servicio en `WELLMART_ATLAS_HOST` y coteja `HostAtlas`. Ante discrepancias interrumpe el arranque. |
+| Se rechaza el usuario o el rol | Comprueba `wellmart_app` y el rol de lectura `wellmart_copilot`. Mantén los permisos mínimos. |
+| Error al compilar o varios JAR | Verifica Java 25 y repite la construcción en una copia limpia con un único artefacto. |
+| Fallo de servicios | Comprueba Docker y el estado de `postgres` y `fechas`. Conserva los volúmenes. |
+| Entrada vacía o salida con error | Usa el diálogo protegido solo si se cumplen las dos condiciones de arranque. Revisa el código de salida y el destino antes de reintentar. |
 
-See the [v1.3.0 audit](historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md) (Spanish).
+Consulta la [auditoría v1.3.0](historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md).

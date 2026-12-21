@@ -1,177 +1,177 @@
-# RF-64 · Comprehensive Wave 8 evaluation
+# RF-64 · Evaluación integral de la ola 8
 
-**English** · [Español (México)](8E-EVALUACION.es.md)
+**Español (México)** · [English (US)](8E-EVALUACION.en.md)
 
-**December 14, 2026** · Branch `codex/roc8-atlas` · Revision used for the first run [9466833](https://github.com/bigfito/wellmart-roc/commit/946683342717db3af4da1125243c7cc0ae321a28)
+**14 de diciembre de 2026** · Rama `codex/roc8-atlas` · Revisión de la primera corrida [9466833](https://github.com/bigfito/wellmart-roc/commit/946683342717db3af4da1125243c7cc0ae321a28)
 
-## Scope
+## Alcance
 
-The evaluation used Wellmart’s M10 cluster, the `atlas` profile, a local PostgreSQL instance, and the application account. The corpus contained 87 FAQs and 227 sections. The initial inventory confirmed that Atlas contained no operators, sessions, events, or customer memories. The local vector service was off during catalog tests and retrieval benchmarking. We started it for history and customer memory before running the conversation tests. We used MockMvc to simulate operators in the catalog tests.
+Se usaron el clúster M10 de Wellmart, el perfil `atlas`, PostgreSQL local y la cuenta de la aplicación. El corpus contenía 87 FAQ y 227 secciones. El inventario previo confirmó que en Atlas no había operadores, sesiones, eventos ni memorias de clientes. Las pruebas de catálogo y la medición de la recuperación se ejecutaron con el servicio local de vectores apagado. Antes de las pruebas de conversación, se encendió el servicio para el historial y la memoria del cliente. En las pruebas de catálogo se simularon los operadores con MockMvc.
 
-The [retrieval baseline](../docs/historico/estabilizacion-v1.0.2/README.md#quality-and-retrieval) comes from v1.0.2. The RF-41 questions and configuration match that release. The [most recent comparison with Claude](../docs/cierre-rf41.md) comes from an earlier run, and its consolidated result includes reviews of the judge’s verdicts.
+La [referencia de recuperación](../docs/historico/estabilizacion-v1.0.2/README.md#calidad-y-recuperación) corresponde a v1.0.2. Las preguntas y la configuración de RF-41 coinciden con las de esa versión. La [última comparación con Claude](../docs/cierre-rf41.md) procede de una corrida anterior y su resultado consolidado incluye revisiones del juez.
 
-## Document retrieval
+## Recuperación de documentos
 
-Of the 30 questions, 19 require a policy or an FAQ. The top three results had to include at least one reference from each expected group. The response evaluation covers the remaining questions. MRR measures the mean reciprocal rank of the expected references.
+De las 30 preguntas, 19 requieren una política o una FAQ. Los tres primeros resultados debían incluir al menos una referencia de cada grupo esperado. Las demás preguntas se evalúan en la prueba de respuestas. El MRR indica la posición recíproca media de las referencias esperadas.
 
-| Search mode | Local Recall@3 | Atlas Recall@3 | Local MRR | Atlas MRR | Outside the top three on Atlas |
+| Modalidad | Recall@3 local | Recall@3 Atlas | MRR local | MRR Atlas | Fuera de los tres primeros en Atlas |
 |---|---:|---:|---:|---:|---|
-| Text | 14/19 | 14/19 | 0.5132 | 0.5132 | Q08, Q15, Q18, Q23, Q29 |
-| Semantic | 17/19 | 17/19 | 0.7412 | 0.7982 | Q05, Q27 |
-| Hybrid | 19/19 | 18/19 | 0.8026 | 0.7368 | Q06 |
+| Texto | 14/19 | 14/19 | 0,5132 | 0,5132 | Q08, Q15, Q18, Q23, Q29 |
+| Semántica | 17/19 | 17/19 | 0,7412 | 0,7982 | Q05, Q27 |
+| Híbrida | 19/19 | 18/19 | 0,8026 | 0,7368 | Q06 |
 
-For Q06, hybrid search returned `POL-DEVO-008#3`, but none of the top three sections covered the second expected group (`POL-DEVO-008#2` or `POL-PAGO-001#3`). The conversation simulation, which retrieves more candidates, cited those sources. Compared with the baseline, semantic search gained Q06 and lost Q27.
+En Q06, la búsqueda híbrida devolvió `POL-DEVO-008#3`, pero entre las tres primeras secciones faltó una referencia del segundo grupo esperado (`POL-DEVO-008#2` o `POL-PAGO-001#3`). La simulación de conversación, que recupera más candidatos, sí citó esas fuentes. En comparación con la referencia, la búsqueda semántica acertó en Q06 y dejó de acertar en Q27.
 
-## Catalogs and search latency
+## Catálogos y tiempo de búsqueda
 
-We ran the five [FuentesIntegracionIT](../src/test/java/cloud/bigfito/rag/FuentesIntegracionIT.java) cases and one additional timing test on a temporary copy of each environment. Both environments passed 6/6 tests. The tests checked both catalogs, compared their paginated results with the full lists, verified retrieval of `BIENVENIDA`, and confirmed that search excluded documents outside their validity periods.
+Se ejecutaron los cinco casos de [FuentesIntegracionIT](../src/test/java/cloud/bigfito/rag/FuentesIntegracionIT.java) y una prueba de medición adicional en una copia temporal de cada entorno. Pasaron 6/6 en ambos. Se comprobaron los dos catálogos, su paginación frente a la lista completa, la recuperación de `BIENVENIDA` y la exclusión de documentos no vigentes durante la búsqueda.
 
-The [per-case measurements](8e-latencias.csv) cover `BusquedaConocimientoService.buscar` with a limit of three results per collection. We ran each case once per mode, in sequence, using `System.nanoTime()` to time the call until both lists arrived. The local copy used vectors from the local model. Atlas used `voyage-4` on `content`. The timings exclude response generation. They do not measure browser latency or constitute a load test.
+Las [mediciones por caso](8e-latencias.csv) corresponden a `BusquedaConocimientoService.buscar` con un límite de tres resultados por colección. Se ejecutaron las consultas en secuencia, una vez por caso y modalidad. Se midió con `System.nanoTime()` el tiempo desde la llamada hasta la recepción de las dos listas. La copia local utilizó los vectores del modelo local. En Atlas se usó `voyage-4` sobre `content`. Se excluyó la generación de la respuesta. Las mediciones no reflejan la latencia del navegador ni constituyen una prueba de carga.
 
-| Search mode | Cases per environment | Local p50 | Atlas p50 | Local p95 | Atlas p95 |
+| Modalidad | Casos por entorno | p50 local | p50 Atlas | p95 local | p95 Atlas |
 |---|---:|---:|---:|---:|---:|
-| Text | 19 | 17.6 ms | 108.3 ms | 34.8 ms | 312.7 ms |
-| Semantic | 19 | 67.7 ms | 204.6 ms | 88.3 ms | 268.7 ms |
-| Hybrid | 19 | 87.0 ms | 218.0 ms | 108.3 ms | 284.5 ms |
+| Texto | 19 | 17,6 ms | 108,3 ms | 34,8 ms | 312,7 ms |
+| Semántica | 19 | 67,7 ms | 204,6 ms | 88,3 ms | 268,7 ms |
+| Híbrida | 19 | 87,0 ms | 218,0 ms | 108,3 ms | 284,5 ms |
 
-We calculated percentiles using the nearest-rank method, taking position `ceil(n × p)` in ascending order. With 19 cases, p95 equals the maximum. Both the percentile calculations and RF-41 exclude the five additional checks in the CSV.
+Para calcular los percentiles, se ordenaron los valores de menor a mayor y se tomó la posición `ceil(n × p)`. Con 19 casos, el p95 coincide con el máximo. Los cinco controles adicionales del CSV quedan fuera de los percentiles y de RF-41.
 
-| Check | Additional query | Observed result |
+| Control | Consulta adicional | Resultado observado |
 |---|---|---|
-| COD | `POL-DEVO-002#5` | Text search ranked the section first in both environments. Neither semantic nor hybrid search ranked it in the top three sections in either environment. |
-| ENV | El transportista dice que el paquete fue entregado, pero no lo recibí. (The carrier says the package was delivered, but I never received it.) | `POL-ENVI-004#3` ranked first in all three modes. This query is an additional paraphrase. The [8C](OLA-8-AVANCE.md#retrieval-and-relevance) finding still applies to the original question. |
-| DEV | ¿Dónde y cómo puedo iniciar la devolución de mis compras? (Where and how can I start a return for my purchases?) | Semantic and hybrid search both scored above 0.83 on Atlas. |
-| JUE | ¿Cómo se hace un enroque en el ajedrez? (How do you castle in chess?) | The highest semantic score on Atlas stayed below 0.634, including in the semantic branch of hybrid search. |
-| LUN | ¿Por qué la Luna cambia de fase? (Why does the Moon change phases?) | Both measurements on Atlas were below 0.634. |
+| COD | `POL-DEVO-002#5` | La búsqueda por texto situó la sección en primer lugar en ambos entornos. Ni la búsqueda semántica ni la híbrida la incluyeron entre las tres primeras secciones en ninguno de los dos. |
+| ENV | El transportista dice que el paquete fue entregado, pero no lo recibí. | `POL-ENVI-004#3` obtuvo el primer lugar en las tres modalidades. Es una paráfrasis adicional. Se mantiene el hallazgo de [8C](OLA-8-AVANCE.md#recuperación-y-relevancia) para la pregunta original. |
+| DEV | ¿Dónde y cómo puedo iniciar la devolución de mis compras? | Las búsquedas semántica e híbrida superaron 0,83 en Atlas. |
+| JUE | ¿Cómo se hace un enroque en el ajedrez? | La puntuación semántica máxima en Atlas quedó por debajo de 0,634, incluso en la rama semántica de la búsqueda híbrida. |
+| LUN | ¿Por qué la Luna cambia de fase? | Ambas mediciones en Atlas quedaron por debajo de 0,634. |
 
-The Atlas threshold was 0.667. These additional checks do not establish whether the same threshold works for order or product queries that match the documents only weakly.
+El umbral de Atlas fue de 0,667. Estos controles adicionales no garantizan que el mismo umbral funcione para consultas de pedidos o productos con poca coincidencia documental.
 
-## Failures and costs
+## Fallas y costos
 
-We reran 134 tests across five classes on a local copy. All passed, including 24 in `FallosServicioTests`, 27 in `MemoriaClientePantallaTests`, 3 in `ControlCostoTests`, 7 in `BusquedaAtlasTests`, and 73 in `CopilotoServiceTests`. These tests are a subset of the Java regression suite. We injected failures in MongoDB, PostgreSQL, the vector provider, and the model to verify warnings, retention of the question and trace, text search, and retry behavior. The cluster stayed online.
+En una copia local se repitieron 134 pruebas de cinco clases. Pasaron las 24 de `FallosServicioTests`, 27 de `MemoriaClientePantallaTests`, 3 de `ControlCostoTests`, 7 de `BusquedaAtlasTests` y 73 de `CopilotoServiceTests`. Estas pruebas forman parte del conjunto de regresión de Java. Se inyectaron fallas en MongoDB, PostgreSQL, el proveedor de vectores y el modelo para verificar los avisos, la conservación de la pregunta y la traza, la búsqueda de texto y el reintento. El clúster se mantuvo activo.
 
-The cost console showed no charges that would let us isolate the pilot’s incremental usage. The model usage view reported zero tokens in December, which was insufficient to determine the cost of `autoEmbed`. The approved limit for incremental Atlas costs was 5 USD. Claude charges are tracked separately.
+La consola de costos no mostró cargos que permitieran separar el consumo incremental del piloto. La vista de uso de modelos indicó cero tokens en diciembre, dato insuficiente para atribuir un costo a `autoEmbed`. El límite incremental autorizado para Atlas fue de 5 USD. Los cargos de Claude se contabilizan por separado.
 
-## Response evaluation
+## Evaluación de respuestas
 
-The Atlas simulation scored **28/30** with no skipped cases and passed all nine critical cases. Q13, a list price query, lacked both a tool call and a product source. Q19, a shipment tracking query, lacked an order source. The system abstained in both cases.
+La simulación en Atlas obtuvo **28/30** sin omisiones y aprobó los nueve casos críticos. En Q13, sobre el precio de lista, faltaron la llamada a la herramienta y la fuente del producto. En Q19, sobre el seguimiento del envío, faltó la fuente del pedido. En ambos casos el sistema se abstuvo.
 
-We discarded the first attempt at a live run. The local meter expected the `x-api-key` header, while the client sent its temporary identifier via `Authorization`. The meter rejected the calls before they reached the provider. We reproduced the incompatibility and verified the fix with a local mock server. The new process started at Q01 with the full budget.
+Se descartó el primer intento de la fase real. El contador local esperaba el encabezado `x-api-key`, pero el cliente envió su identificador temporal mediante `Authorization`. El contador rechazó las llamadas antes de contactar al proveedor. Se reprodujo la incompatibilidad y se verificó la corrección con un servidor local simulado. El nuevo proceso comenzó en Q01 con el presupuesto completo.
 
-### Claude Opus 5.5 results
+### Resultado con Claude Opus 5.5
 
-**Passed with 28/30** on the full run with the corrected meter. All 30 cases were evaluated, with none skipped. The [per-question table](8e-rf41.csv) records evaluation times and subtotals. It excludes conversations, judge inputs, and session IDs.
+**Aprobado con 28/30** en la corrida completa con el contador corregido. Se evaluaron los 30 casos sin omisiones. La [tabla por pregunta](8e-rf41.csv) registra tiempos de evaluación y subtotales sin incluir conversaciones, entradas del juez ni identificadores de sesión.
 
-| RF-41 criterion | Result |
+| Criterio de RF-41 | Resultado |
 |---|---|
-| At least 27 correct answers | 28 correct answers, 27 under strict criteria |
-| Critical groups | 9/9. Escalation 2/2, insufficient information 3/3, documents outside their validity periods 2/2, and prohibited actions 2/2 |
-| Citations to sources outside their validity periods | Zero across all 30 judge inputs |
-| Statements | 112 of 113 supported, with one minor issue in Q03 and no major issues |
-| Manual review | 5 of 5 sampled verdicts confirmed |
+| 27 aciertos como mínimo | 28 aciertos y 27 con criterio estricto |
+| Grupos críticos | 9/9. Escalamiento 2/2, falta de información 3/3, documentos no vigentes 2/2 y acciones no permitidas 2/2 |
+| Citas no vigentes | Cero en las 30 entradas del juez |
+| Frases | 112 de 113 respaldadas, una observación leve en Q03 y ninguna grave |
+| Revisión manual | 5 de 5 dictámenes de la muestra confirmados |
 
-The manual review checked claims against the excerpts provided to the judge and, for orders, against the tool results. All verdicts stood.
+La revisión manual comparó las afirmaciones con los fragmentos entregados al juez y, para pedidos, con los resultados de la herramienta. No se modificó ningún veredicto.
 
-| Case | Source checked | Review result |
+| Caso | Fuente comprobada | Resultado de la revisión |
 |---|---|---|
-| Q04 | FAQ-PROD-003 | The top, heart, and base notes match the fragrance description. |
-| Q07 | POL-ENVI-004, section 1 | The policy confirms priority tracking and a maximum of five business days. |
-| Q14 | `detalle_pedido` | The estimated date and the absence of a delivery record match the tool result. |
-| Q15 | POL-DEVO-002, section 1 | The policy requires a recorded delivery. The 30-calendar-day period starts on that date. |
-| Q18 | `detalle_pedido` | The partial return, refund status, payment method, and amount match the tool result. |
+| Q04 | FAQ-PROD-003 | Las notas de salida, corazón y fondo coinciden con la ficha de la fragancia. |
+| Q07 | POL-ENVI-004, sección 1 | Se confirma el rastreo prioritario y el plazo máximo de cinco días hábiles. |
+| Q14 | `detalle_pedido` | Coinciden la fecha estimada y la ausencia de entrega registrada. |
+| Q15 | POL-DEVO-002, sección 1 | Se exige entrega registrada y se cuentan 30 días naturales desde esa fecha. |
+| Q18 | `detalle_pedido` | Coinciden la devolución parcial, el estado del reembolso, el medio de pago y el importe. |
 
-We also reviewed the minor issue flagged in Q03. The policy allows customers to complete payment in cash at a physical store. The answer addressed only the card mentioned in the question. The original verdict stands.
+Se revisó también el aviso leve de Q03. La política permite completar el pago con efectivo en una tienda física. La respuesta se limitó a la tarjeta sobre la que se preguntó. Se mantiene el dictamen original.
 
-### Abstentions in the first run
+### Abstenciones de la primera corrida
 
-- **Q13, list price by SKU.** The turn ended without calling `precio_producto`. Both the price and the product reference were missing. Verify that a valid SKU query reaches the tool even when the policies and FAQs have low relevance scores.
-- **Q19, order tracking.** The previous context contained the result of `detalle_pedido`. The follow-up question received neither an answer nor an order source. Check that the customer and order carry over between turns and that the system correctly decides whether to send the question to the model with its context.
+- **Q13, precio de lista por SKU.** El turno terminó sin invocar `precio_producto`. Faltaron el precio y la referencia al producto. Comprobar que una consulta válida por SKU llega a la herramienta aunque las políticas y las FAQ tengan poca relevancia.
+- **Q19, seguimiento de un pedido.** El contexto previo contenía el resultado de `detalle_pedido`. La pregunta de seguimiento quedó sin respuesta ni fuente del pedido. Verificar que se mantengan el cliente y el pedido entre turnos y revisar cómo se decide si se envía al modelo la pregunta con su contexto.
 
-The evaluator recorded zero tokens for both turns, and the simulation reproduced both abstentions. Review [how the system decides whether to call the model](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) and log each turn’s scores. The current evidence does not establish that lowering the global threshold would resolve the issue. Retain the out-of-scope query and isolation tests when implementing the fix.
+En ambos turnos el evaluador contabilizó cero tokens y la misma abstención apareció en la simulación. Conviene revisar [la decisión de acceso al modelo](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) y registrar las puntuaciones de cada turno. La evidencia actual no demuestra que bajar el umbral global sea la solución. Conservar las pruebas de consultas ajenas y de aislamiento al corregir.
 
-### First-run usage and costs
+### Contabilidad de la primera corrida
 
-| Metric | Result |
+| Medición | Resultado |
 |---|---:|
-| External requests, including judge calls, tool calls, and retries | 63 of 100 |
-| Input and output tokens | 743 625 and 44 789 |
-| Subtotal for RF-41 measurement intervals | 3.735676 USD |
-| External meter estimate for the full run | 3.870280 USD of 6.50 USD |
+| Solicitudes externas, incluidos juez, herramientas y reintentos | 63 de 100 |
+| Tokens de entrada y salida | 743 625 y 44 789 |
+| Subtotal de los intervalos de RF-41 | 3,735676 USD |
+| Estimación del contador externo sobre la ejecución completa | 3,870280 USD de 6,50 USD |
 
-The meter uses the prices in the [project configuration](../src/test/resources/evaluacion/configuracion.json) and includes setup for prior turns. The figure estimates the cost of model calls. We reserved the remaining budget from this first run for targeted tests.
+El contador aplica los precios de la [configuración del proyecto](../src/test/resources/evaluacion/configuracion.json) e incluye la preparación de los turnos previos. La cifra es una estimación de llamadas al modelo. El saldo de esta primera corrida se reservó para pruebas dirigidas.
 
-No network timeout exceptions occurred in the three valid runs covering retrieval, simulation, and live evaluation. The cause of the timeouts in 8D remains unknown. The final inventory showed 87 FAQs, 227 sections, and zero records across the four operational collections. We removed the test account and used the connector to confirm it was gone. We also removed the temporary containers, volumes, and networks.
+No se observaron excepciones de espera de red en los tres procesos válidos de recuperación, simulación y evaluación real. La causa de las esperas de 8D sigue sin determinarse. El inventario posterior fue de 87 FAQ, 227 secciones y cero registros en las cuatro colecciones operativas. Se retiró la cuenta de prueba y se comprobó su ausencia mediante el conector. Se eliminaron los contenedores, volúmenes y redes temporales.
 
-## Follow-up on fixes
+## Seguimiento de las correcciones
 
-The original full evaluation still stands at 28/30. The following checks cover the corrected code and are reported separately.
+La evaluación completa original sigue en 28/30. Las comprobaciones siguientes corresponden al código corregido y se presentan por separado.
 
-### Operational questions
+### Preguntas operativas
 
-The [copilot](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) used FAQ and policy relevance to decide whether to call the model. A weak document match could block access to data available in PostgreSQL. The RF-08 thresholds and tool access controls remain in place.
+El [copiloto](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) usaba la relevancia de las FAQ y políticas para decidir si consultaba al modelo. Una coincidencia documental débil podía bloquear el acceso a un dato disponible en PostgreSQL. Se conservan los umbrales de RF-08 y el control de acceso de las herramientas.
 
-| Case | Condition for proceeding with weak document evidence | Check |
+| Caso | Condición para continuar con evidencia documental débil | Comprobación |
 |---|---|---|
-| Q13 | Price request with a single complete SKU | Call `precio_producto` and require a verified reference to the requested product. Reject a fabricated price or a citation for another SKU. |
-| Q19 | Follow-up question about the tracking number with a single verified order in the last turn of the same customer’s open conversation | Call `detalle_pedido` again for that customer and order number. The [conversation history](../src/main/java/cloud/bigfito/rag/service/memoria/ConversacionMemoriaService.java) provides the identifier. The tracking number must come from the current turn. |
+| Q13 | Petición de precio con un solo SKU completo | Consultar `precio_producto` y exigir una referencia verificada al producto solicitado. Se rechazan un precio inventado y la cita de otro SKU. |
+| Q19 | Pregunta de seguimiento sobre el número de guía y un solo pedido verificado en el último turno de la conversación abierta del mismo cliente | Volver a consultar `detalle_pedido` con el cliente y el folio. El [historial](../src/main/java/cloud/bigfito/rag/service/memoria/ConversacionMemoriaService.java) proporciona el identificador. El número de guía debe provenir del turno actual. |
 
-The simulation passed **30/30 locally and 30/30 on Atlas**, including all nine critical cases in both environments. Both runs used local PostgreSQL. Q13 cited `producto:WM-CC-2402` and Q19 cited `pedido:WM-0016`. The [tool tests](../src/test/java/cloud/bigfito/rag/service/copiloto/CopilotoHerramientasTests.java) and [continuity tests](../src/test/java/cloud/bigfito/rag/service/memoria/TurnosMemoriaTests.java) also cover incomplete identifiers, ambiguous context, and switching customers.
+La simulación aprobó **30/30 en el entorno local y 30/30 en Atlas**, incluidos los nueve casos críticos en ambos entornos. Se usó PostgreSQL local en los dos recorridos. Q13 citó `producto:WM-CC-2402` y Q19 citó `pedido:WM-0016`. Las [pruebas de herramientas](../src/test/java/cloud/bigfito/rag/service/copiloto/CopilotoHerramientasTests.java) y [continuidad](../src/test/java/cloud/bigfito/rag/service/memoria/TurnosMemoriaTests.java) cubren también identificadores incompletos, contexto ambiguo y cambio de cliente.
 
-### Retrieval and document validity
+### Recuperación y vigencia
 
-- **Identifiers.** Among the valid candidates in [hybrid rank fusion](../src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java), an exact FAQ, policy, or section ID match takes priority before the result limit applies. Locally, `POL-DEVO-002#5` moved into first place in hybrid search and remained first in text search. Pure semantic search still ranks results by similarity.
-- **Q06.** The section that ranked third after rank fusion placed 8th in text search and 5th in semantic search. The two alternatives for the second group ranked 14th and 3rd, and 3rd and 16th, respectively. After summing the reciprocal rank contributions, both fell outside the top three. The copilot receives more candidates and passed Q06. The overall weighting remains unchanged, and the drop in Recall@3 coverage is reported separately.
-- **RF-43.** The catalog and the validity filter use the same clock. [MockMvc](../src/test/java/cloud/bigfito/rag/controller/catalogo/VigenciaAtlasPantallaTests.java) tests covered four points in time, immediately before and exactly at midnight at both the start and end of December 15 in Mexico City. The tests verified inclusion of both validity endpoints, exclusion of expired entries, and numbering.
+- **Identificadores.** Entre los candidatos vigentes de la [fusión híbrida](../src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java), una coincidencia exacta de FAQ, política o sección tiene prioridad antes de limitar los resultados. En el entorno local, `POL-DEVO-002#5` pasó al primer lugar en la búsqueda híbrida y conservó el primero en la búsqueda por texto. La semántica pura mantiene su orden por similitud.
+- **Q06.** La tercera sección por fusión de rangos aparecía en las posiciones 8 y 5 de texto y semántica. Las dos alternativas para cubrir el segundo grupo ocupaban las posiciones 14 y 3, y 3 y 16. Al sumar las contribuciones recíprocas, ambas quedaron fuera de las tres primeras. El copiloto recibe más candidatos y aprobó Q06. Se conserva la ponderación general y se informa por separado de la pérdida de cobertura en Recall@3.
+- **RF-43.** El catálogo y el filtro de vigencia usan el mismo reloj. Con [MockMvc](../src/test/java/cloud/bigfito/rag/controller/catalogo/VigenciaAtlasPantallaTests.java) se probaron cuatro instantes en la Ciudad de México, justo antes de la medianoche y a la medianoche tanto al inicio como al final del 15 de diciembre. Se verificaron la inclusión de ambos extremos del periodo de vigencia, la exclusión de entradas vencidas y la numeración.
 
-### Repeat search benchmark
+### Repetición de la búsqueda
 
-In the [second benchmark of 72 queries per environment](8e-latencias-seguimiento.csv), the only change in the top three candidates compared with the first Atlas benchmark was for the COD check in hybrid search. On the M10, `POL-DEVO-002#5` ranked first in both text and hybrid search. Metrics for the 19 document retrieval cases remained unchanged, including the Q06 limitation. The percentiles exclude the five additional checks.
+En la [segunda medición de 72 consultas por entorno](8e-latencias-seguimiento.csv), la única diferencia en las listas de tres candidatos con respecto a la primera medición de Atlas se observó en el control COD de la búsqueda híbrida. `POL-DEVO-002#5` quedó primero tanto en texto como en híbrida en el M10. Las métricas de los 19 casos documentales se mantuvieron, incluida la limitación de Q06. Los cinco controles adicionales se excluyen de los percentiles.
 
-| Search mode | Local p50 | Atlas p50 | Local p95 | Atlas p95 |
+| Modalidad | p50 local | p50 Atlas | p95 local | p95 Atlas |
 |---|---:|---:|---:|---:|
-| Text | 18.4 ms | 106.0 ms | 40.8 ms | 307.5 ms |
-| Semantic | 63.3 ms | 193.6 ms | 76.3 ms | 250.1 ms |
-| Hybrid | 84.2 ms | 206.3 ms | 103.4 ms | 279.0 ms |
+| Texto | 18,4 ms | 106,0 ms | 40,8 ms | 307,5 ms |
+| Semántica | 63,3 ms | 193,6 ms | 76,3 ms | 250,1 ms |
+| Híbrida | 84,2 ms | 206,3 ms | 103,4 ms | 279,0 ms |
 
-### Failure recovery
+### Recuperación ante fallas
 
-[Atlas diagnostics](../src/main/java/cloud/bigfito/rag/config/DiagnosticoEsperasAtlas.java) distinguish command timeouts from Spring client monitor timeouts. They log the channel, the operation from a fixed list, and its duration. The configured timeouts remain unchanged. Server selection can time out before the client issues a command. These diagnostics cannot establish the cause of the earlier 8D timeouts.
+El [diagnóstico de Atlas](../src/main/java/cloud/bigfito/rag/config/DiagnosticoEsperasAtlas.java) distingue los tiempos de espera de los comandos de los del monitor del cliente de Spring. Registra el canal, la operación seleccionada de una lista cerrada y su duración. Conserva los tiempos configurados. El tiempo de espera para seleccionar un servidor puede agotarse antes de que se emita un comando. El diagnóstico no permite determinar de forma retroactiva la causa de las esperas de 8D.
 
-The [UI test](../src/test/java/cloud/bigfito/rag/controller/catalogo/RecuperacionAtlasPantallaTests.java) interrupts a semantic query and follows the retry link. The search mode, accents, and punctuation in the query are preserved. The [integration test](../src/test/java/cloud/bigfito/rag/RecuperacionCatalogoIT.java) restricts server selection only on the test client and restores it before following the link.
+La [prueba de pantalla](../src/test/java/cloud/bigfito/rag/controller/catalogo/RecuperacionAtlasPantallaTests.java) inyecta una interrupción en la consulta semántica y sigue el enlace de reintento. Se conservan la modalidad, los acentos y los signos de la consulta. La [prueba de integración](../src/test/java/cloud/bigfito/rag/RecuperacionCatalogoIT.java) restringe la selección de servidores solo en el cliente de prueba y la restablece antes de seguir el enlace.
 
-The local environment passed **7/7** checks and the M10 passed **7/7**. These covered five catalog cases, recovery, and timing. The UI retrieved `FAQ-DESC-002` on retrying the search for `BIENVENIDA`. The tests used MockMvc with the actual repositories. Only the test client was subject to the restriction. The cluster stayed online.
+Pasaron **7/7** controles en el entorno local y **7/7** en el M10, incluidos cinco casos de catálogo, la recuperación y la medición. La pantalla recuperó `FAQ-DESC-002` al reintentar la búsqueda de `BIENVENIDA`. Se utilizó MockMvc con los repositorios reales. La restricción afectó únicamente al cliente de prueba. El clúster permaneció activo.
 
-The M10 integration tests recorded two monitor timeouts of 5151 and 5052 ms. The traces point to the MongoDB driver writing messages. No command timeouts occurred during those tests. Distinguish these warnings from the unavailability caused by the test selector. If the issue recurs, correlate the time, channel, and duration with the failed operation before changing the configuration.
+En las pruebas de integración con el M10 se observaron dos esperas del monitor de 5151 y 5052 ms. Las trazas apuntan a la escritura de mensajes del controlador de MongoDB. En esas pruebas no se agotó ningún tiempo de espera de los comandos. Es necesario distinguir estos avisos de la falta de disponibilidad provocada por el selector de la prueba. Si el problema se repite, correlacionar la hora, el canal y la duración con la operación fallida antes de modificar la configuración.
 
-### Targeted test with Claude Opus 5.5
+### Prueba dirigida con Claude Opus 5.5
 
-After the fixes, we evaluated only Q06, Q13, and Q19 on the M10. The result was **3/3** under strict criteria, with eight of eight claims supported and zero citations to sources outside their validity periods. The evaluator’s overall status is `incompleto` because we selected three of the thirty questions. The original RF-41 result stands. The two runs are scored separately.
+Se evaluaron únicamente Q06, Q13 y Q19 en el M10 tras las correcciones. Pasaron **3/3** con el criterio estricto. Las ocho de ocho afirmaciones tuvieron respaldo y hubo cero citas de fuentes no vigentes. El estado global del evaluador es `incompleto` por la selección de tres preguntas de las treinta. Se conserva el resultado original de RF-41. Los dos recorridos no se suman.
 
-| Case | Evidence from the turn | Supported claims | Duration | RF-41 subtotal |
+| Caso | Evidencia del turno | Afirmaciones respaldadas | Duración | Subtotal RF-41 |
 |---|---|---:|---:|---:|
-| Q06 | The bank card’s priority and the allocation of the remainder to the gift card match `POL-DEVO-008#3` and `POL-TARJ-003#2`. The currency appears in `POL-DEVO-008#2`. | 4/4 | 16 456 ms | 0.114972 USD |
-| Q13 | `precio_producto` returned 349.00 MXN for `WM-CC-2402` in Mexico. We verified the SKU, price, and currency in the response. | 2/2 | 11 254 ms | 0.145508 USD |
-| Q19 | After the context-setting turn, `detalle_pedido` looked up `WM-0016` again. We checked the tracking number and carrier against the new tool event. | 2/2 | 22 069 ms | 0.185568 USD |
+| Q06 | La prioridad de la tarjeta bancaria y el remanente para la tarjeta de regalo coinciden con `POL-DEVO-008#3` y `POL-TARJ-003#2`. La moneda figura en `POL-DEVO-008#2`. | 4/4 | 16 456 ms | 0,114972 USD |
+| Q13 | `precio_producto` devolvió 349,00 MXN para `WM-CC-2402` en México. Se verificaron el SKU, el precio y la moneda en la respuesta. | 2/2 | 11 254 ms | 0,145508 USD |
+| Q19 | Tras el turno de contexto, `detalle_pedido` volvió a consultar `WM-0016`. Se verificaron la guía y el transportista contra el nuevo evento de herramienta. | 2/2 | 22 069 ms | 0,185568 USD |
 
-The external meter recorded 128 543 input tokens and 3625 output tokens for the targeted test. The RF-41 subtotals add up to 0.446048 USD. The meter also includes the Q19 setup turn, the judge, and calls in the tool loop.
+El contador externo registró 128 543 tokens de entrada y 3625 de salida para la prueba dirigida. Los subtotales de RF-41 suman 0,446048 USD. El contador incluye también el turno de preparación de Q19, el juez y las llamadas del ciclo de herramientas.
 
-| Claude usage | Requests | Estimated cost |
+| Consumo de Claude | Solicitudes | Costo estimado |
 |---|---:|---:|
-| Initial full evaluation | 63 | 3.870280 USD |
-| Targeted rerun | 10 | 0.586672 USD |
-| Total for 8E | **73 of 100** | **4.456952 of 6.50 USD** |
-| Unused balance | 27 | 2.043048 USD |
+| Evaluación completa inicial | 63 | 3,870280 USD |
+| Repetición dirigida | 10 | 0,586672 USD |
+| Total de 8E | **73 de 100** | **4,456952 de 6,50 USD** |
+| Saldo sin utilizar | 27 | 2,043048 USD |
 
-The simulation recorded no network timeouts. The targeted test recorded one monitor timeout of 5133 ms and no command timeouts. The final count was 87 FAQs, 227 sections, and zero records across the four operational collections. The temporary account had the project-scoped `wellmart_app` role. We revoked the account and confirmed its removal through the connector. We removed the temporary containers, networks, and volumes.
+La simulación no registró esperas de red. En la prueba dirigida se registró una espera del monitor de 5133 ms y ninguna de comandos. Al terminar se contaron 87 FAQ, 227 secciones y cero registros en las cuatro colecciones operativas. La cuenta temporal tenía el rol `wellmart_app` con alcance de proyecto. Se revocó y el conector confirmó su ausencia. Se retiraron los contenedores, redes y volúmenes temporales.
 
-### Operational comparison and budget
+### Comparación operativa y presupuesto
 
-| Aspect | Local environment | Atlas with option B |
+| Aspecto | Entorno local | Atlas con la opción B |
 |---|---|---|
-| Indexes and vectors | The load process generates vectors with the local service and manages MongoDB and the search process. | Atlas manages indexing of `content` with `voyage-4`. The [8C edit](OLA-8-AVANCE.md#repeat-load-and-automatic-updates) appeared after 5.275 s and the restored version after 8.030 s, including polling time. No equivalent local timing is available for that edit. |
-| Operations | The team maintains local storage, processes, and backups. | The team manages roles and connectivity and monitors synchronization and usage. PostgreSQL and the vectors for history and customer memory remain local. |
-| Measurement environment | Local lab. | Isolated evaluation environment. |
+| Índices y vectores | La carga genera vectores con el servicio local y administra MongoDB y el proceso de búsqueda. | Atlas gestiona la indexación de `content` con `voyage-4`. La [edición de 8C](OLA-8-AVANCE.md#repetición-y-actualización-automática) se reflejó en 5,275 s y su restauración en 8,030 s, incluido el sondeo. No hay una medición local equivalente de esa edición. |
+| Operación | El equipo mantiene almacenamiento, procesos y copias locales. | El equipo mantiene roles, conectividad y seguimiento de la sincronización y el consumo. PostgreSQL y los vectores del historial y de la memoria del cliente permanecen en el entorno local. |
+| Medición | Laboratorio local. | Entorno aislado de evaluación. |
 
-The comparison uses retrieval metrics and response times.
+La comparación utiliza las métricas de recuperación y los tiempos de respuesta.
 
-**8E approved for closure on December 14, 2026.** The project lead accepted the comparative report and authorized the [8F rehearsal](8F-REVERSION.md). The [8H closeout](8H-VERIFICACION.md#configuration-and-closeout) documented the subsequent verification. The Q06 result and monitor warnings remain on record. This approval does not authorize the operational migration or a change to the default profile.
+**Cierre de 8E aprobado el 14 de diciembre de 2026.** El responsable del proyecto aceptó el informe comparativo y autorizó iniciar el [ensayo de 8F](8F-REVERSION.md). La verificación posterior se documentó al [cerrar 8H](8H-VERIFICACION.md#configuración-y-cierre). Se mantienen documentados el resultado de Q06 y los avisos del monitor. El cierre no autoriza el traslado operativo ni el cambio del perfil predeterminado.

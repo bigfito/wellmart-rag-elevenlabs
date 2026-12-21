@@ -1,197 +1,197 @@
-# RF-64 · Subphase B · History and memory vectors in Atlas
+# RF-64 · Subfase B · Vectores de historial y memoria en Atlas
 
-**English** · [Español (México)](SUBFASE-B-PLAN.es.md)
+**Español (México)** · [English (US)](SUBFASE-B-PLAN.en.md)
 
-**December 15, 2026 · Subphase B complete, phases B0 through B9**
+**15 de diciembre de 2026 · Subfase B terminada, fases B0 a B9**
 
-[Migration plan, §2.3, §2.4, §3.2, and Phase 3](MIGRATION-TO-ATLAS.md) · [Wave 8 progress](OLA-8-AVANCE.md) · [Assignments](SUBFASE-B-ENCARGOS.md)
+[Plan de migración, §2.3, §2.4, §3.2 y Fase 3](MIGRATION-TO-ATLAS.md) · [Avance de la ola 8](OLA-8-AVANCE.md) · [Encargos](SUBFASE-B-ENCARGOS.md)
 
-## Objective
+## Objetivo
 
-Before Subphase B, the `atlas` profile used the local `voyage-4-nano` service to compute three vectors, one for each conversation title (`session.title_embedding`), one for each approved memory (`customer_memory.memory_embedding`), and one for the question used to search them. This was option B, selected in Wave 8.
+Antes de la Subfase B, en el perfil `atlas`, el servicio local `voyage-4-nano` calculaba tres vectores: el título de cada conversación (`session.title_embedding`), cada memoria aprobada (`customer_memory.memory_embedding`) y la pregunta que se usa para buscarlos. Es la opción B que se eligió en la ola 8.
 
-Subphase B adds two `autoEmbed` indexes in Atlas using `voyage-4` for these texts, following the approach already in use for `faq` and `policy`. This removes the `atlas` profile’s dependency on the `embeddings` container. The `local` profile stays the same.
+La Subfase B añade en Atlas dos índices `autoEmbed` con `voyage-4` para esos textos, como ya ocurre con `faq` y `policy`. Así, el perfil `atlas` deja de depender del contenedor `embeddings`. El perfil `local` no cambia.
 
-## Design decisions
+## Decisiones de diseño
 
-| # | Decision | Rationale |
+| # | Decisión | Motivo |
 |---|---|---|
-| D1 | Add the `wellmart.memoria.modo-vector` property with two possible values, `local` and `atlas-auto-embed`. It defaults to `local` and reuses the `ModoVector` enum from `BusquedaProperties`. | This lets the team enable Subphase B independently of knowledge search and deploy the code before changing the indexes. |
-| D2 | In `atlas-auto-embed` mode, searches send `query.text` normalized to NFC. They use ANN with `numCandidates = max(100, limite)` and retain both the filter and the subsequent `$match` on `customer_id` and expiration. | This works regardless of whether `autoEmbed` supports `exact: true`. Each customer has few enough documents for 100 candidates to cover them all. |
-| D3 | In `atlas-auto-embed` mode, the application neither computes nor stores vectors. It saves the title with `ponerTitulo(id, titulo, null)` and the memory without `memory_embedding`. Replacing a fact removes its old vector. | Atlas generates the vectors for `metadata.title` and `content`. Any leftover local vector would become stale. |
-| D4 | An Atlas provider failure triggers `ExcepcionEmbeddings` through the detection logic already used by `MongoConocimientoBusquedaRepository`. | History displays the existing warning, and the turn proceeds without memories, just as it does when the local service fails today. |
-| D5 | Set the `atlas` profile thresholds (`historial.puntaje-minimo` and `memoria-cliente.puntaje-minimo`) in `application-atlas.yml` after measuring them in B2. The `local` profile keeps 0.69 and 0.66. | Scores from `voyage-4` and `voyage-4-nano` are not comparable. |
-| D6 | Rollback to Community uses `rehidratar_locales.py`, which already rebuilds `title_embedding` and `memory_embedding` from text. | Returning to the lab is independent of Atlas vectors. B5 must confirm that the script processes documents without vectors. |
-| D7 | Create two new `autoEmbed` indexes, `session_autoembed_index` on `metadata.title` and `memory_autoembed_index` on `content`. Leave `session_vector_index` and `memory_vector_index` intact until B9. | The code on `main` searches the existing indexes with local vectors. Changing those indexes would break `main` even if the code stayed the same. The M10 has no hard limit on the number of indexes, which increases from 7 to 9. |
-| D8 | In Atlas mode, the validator accepts `title_embedding` and `memory_embedding` as optional fields. Retain existing vectors until B9. | Until the branch merges, `main` continues to write and read local vectors. |
+| D1 | Nueva propiedad `wellmart.memoria.modo-vector` con los valores `local` y `atlas-auto-embed`. El valor predeterminado es `local`. Reutiliza el enum `ModoVector` de `BusquedaProperties`. | Separa la activación de la Subfase B de la búsqueda de conocimiento. Permite desplegar el código antes de cambiar los índices. |
+| D2 | En `atlas-auto-embed`, las búsquedas envían `query.text` en NFC. Se usa ANN con `numCandidates = max(100, limite)` y se conservan el filtro y el `$match` posterior por `customer_id` y vigencia. | No depende de que `autoEmbed` admita `exact: true`. Cada cliente tiene pocos documentos, así que 100 candidatos los cubren. |
+| D3 | En `atlas-auto-embed` la aplicación no calcula ni guarda vectores. El título se guarda con `ponerTitulo(id, titulo, null)` y la memoria se guarda sin `memory_embedding`. Si se reemplaza un dato, se borra el vector anterior. | Atlas genera el vector de `metadata.title` y de `content`. Un vector local sobrante quedaría desactualizado. |
+| D4 | Un fallo del proveedor de Atlas produce `ExcepcionEmbeddings` mediante el mecanismo de detección que ya usa `MongoConocimientoBusquedaRepository`. | El historial muestra el aviso habitual y el turno continúa sin memorias, igual que cuando hoy falla el servicio local. |
+| D5 | Los umbrales del perfil `atlas` (`historial.puntaje-minimo` y `memoria-cliente.puntaje-minimo`) se fijan en `application-atlas.yml` después de medirlos en B2. El perfil `local` conserva 0,69 y 0,66. | Los puntajes de `voyage-4` y de `voyage-4-nano` no son comparables. |
+| D6 | La reversión a Community usa `rehidratar_locales.py`, que ya reconstruye `title_embedding` y `memory_embedding` a partir del texto. | El regreso al entorno de laboratorio no depende de los vectores de Atlas. B5 debe confirmar que se procesan documentos sin vector. |
+| D7 | Los índices `autoEmbed` son nuevos: `session_autoembed_index` sobre `metadata.title` y `memory_autoembed_index` sobre `content`. `session_vector_index` y `memory_vector_index` no se modifican ni se borran hasta B9. | El código de `main` busca en los índices actuales con vectores locales. Modificar esos índices provocaría fallos en `main` aunque el código siguiera igual. El M10 no tiene un límite rígido de índices: pasa de 7 a 9. |
+| D8 | En modo Atlas, el validador admite `title_embedding` y `memory_embedding`, pero no los exige. Los vectores existentes no se borran hasta B9. | `main` sigue escribiendo y leyendo vectores locales hasta que se fusione la rama. |
 
-## Branch and isolation
+## Rama y aislamiento
 
-- All work takes place on the `atlas-embeddings` branch, created from `main` at `365f5de`. Its working directory is `trabajo-atlas-embeddings/`, excluded via `.git/info/exclude`. The primary working directory stays on `main`. The application runs from there.
-- Each assignment uses a `subfase-b/eN-...` branch created from `atlas-embeddings` and merged back into it. Git disallows a branch named `atlas-embeddings/eN` while `atlas-embeddings` exists.
-- `main` receives a single merge in B8.
-- The branch does not isolate data. Both versions of the application use the `wellmart` database on the M10. Until B8, tests of the application on the branch therefore target only `wellmart_prueba`. Writing to `wellmart` would create titles and memories without local vectors, so `main` would miss them in semantic searches.
-- Compose uses one project, `mongodb-search`. The branch directory shares local ports, databases, and volumes with `main`. Never run local integration tests from both directories at the same time.
+- Todo el trabajo se hace en la rama `atlas-embeddings`, que se crea a partir de `main` en `365f5de`. Su carpeta de trabajo es `trabajo-atlas-embeddings/`, excluida en `.git/info/exclude`. La carpeta principal sigue en `main`, y desde ella se ejecuta la aplicación.
+- Cada encargo usa una rama `subfase-b/eN-...` que se crea a partir de `atlas-embeddings` y se integra en ella. Git no admite una rama `atlas-embeddings/eN` mientras exista `atlas-embeddings`.
+- `main` recibe una sola fusión, en B8.
+- La rama no protege los datos: las dos versiones de la aplicación usan la base `wellmart` del M10. Por eso, hasta B8, la aplicación de la rama solo se prueba contra `wellmart_prueba`. Si escribiera en `wellmart`, crearía títulos y memorias sin vector local, y `main` no los encontraría mediante la búsqueda semántica.
+- Compose usa un solo proyecto, `mongodb-search`. La carpeta de la rama comparte puertos, bases y volúmenes locales con `main`. No se ejecutan a la vez las pruebas de integración local de ambas carpetas.
 
-## Phases
+## Fases
 
-| Phase | Work | Owner | Criteria for advancing |
+| Fase | Qué se hace | Responsable | Para pasar a la siguiente |
 |---|---|---|---|
-| **B0** Approval | Approve sending titles and memories to Voyage through Atlas (DPA). Decide whether to mask `WM-####` order numbers in titles before saving them. Authorize token usage. | Project owner | Decision recorded in this document |
-| **B1** Tools | Run E1 (script `04` with Atlas mode and tests) and E4 (measurement tool) in parallel. | Opus 5.5 subagents (high) | Tests pass and the lead completes the review |
-| **B2** Atlas measurements | Run script `04` in Atlas mode against `wellmart_prueba`. Measure indexing lag and scores and propose both thresholds. Check whether `exact: true` works with `autoEmbed`. Under D2, this result is for information only. Delete the test data. | Lead, with authorization | B2 criteria met. Otherwise, keep option B, discard the branch, and end the plan here. |
-| **B3** Repositories | Assignment E2. | Opus 5.5 subagent (high) | `mvnw test` passes and review is complete |
-| **B4** Services and configuration | Assignment E3 using the B2 thresholds. | Opus 5.5 subagent (high) | `mvnw test` passes and review is complete |
-| **B5** Branch regression testing | Run `mvnw verify`, Node and Python tests, and local integration tests with `-Pintegracion`. Rehearse with two operators and two customers against `wellmart_prueba` in Atlas. Check `rehidratar_locales.py` with documents that lack vectors. | Lead | All checks pass |
-| **B6** New indexes in `wellmart` | Run script `04` in Atlas mode against `wellmart` to create the two D7 indexes and apply the D8 validator. Wait until both indexes are `READY`. Use read-only queries to confirm that they find existing titles and memories. Check that `main` still works. | Lead, with authorization | Indexes are queryable and `main` is unchanged |
-| **B7** Documentation | Assignment E5 on the branch. | Opus 5.5 subagent (high) | Lead review |
-| **B8** Merge and activation | Enable `wellmart.memoria.modo-vector: atlas-auto-embed` and the thresholds in `application-atlas.yml`. Merge `atlas-embeddings` into `main`. Verify each customer’s history and memory using the application on `main`. | Lead, with authorization | Post-merge verification passes |
-| **B9** Cleanup | Drop `session_vector_index` and `memory_vector_index` from `wellmart` and remove `title_embedding` and `memory_embedding` with `$unset`. | Lead, with separate authorization | Counts and searches match expectations |
+| **B0** Aprobación | Aprobar que los títulos y las memorias se envíen a Voyage a través de Atlas (DPA). Decidir si los folios `WM-####` se enmascaran en el título antes de guardarlo. Autorizar el consumo de tokens. | Responsable del proyecto | Decisión registrada en este documento |
+| **B1** Herramientas | Encargos E1 (script `04` con modo Atlas y sus pruebas) y E4 (herramienta de medición), en paralelo. | Subagentes Opus 5.5 (high) | Pruebas aprobadas y revisión del líder |
+| **B2** Medición en Atlas | Aplicar el script `04` en modo Atlas sobre `wellmart_prueba`. Medir el retraso de indexación y los puntajes, y proponer los dos umbrales. Comprobar si `exact: true` funciona con `autoEmbed`; el resultado es solo informativo, por D2. Borrar los datos de prueba. | Líder, con autorización | Criterios de B2 cumplidos. Si no se cumplen, se mantiene la opción B, se descarta la rama y el plan se cierra aquí. |
+| **B3** Repositorios | Encargo E2. | Subagente Opus 5.5 (high) | `mvnw test` sin fallos y revisión completa |
+| **B4** Servicios y configuración | Encargo E3, con los umbrales de B2. | Subagente Opus 5.5 (high) | `mvnw test` sin fallos y revisión completa |
+| **B5** Regresión en la rama | `mvnw verify`, pruebas Node y Python, y la integración local con `-Pintegracion`. Ensayo con dos operadores y dos clientes contra `wellmart_prueba` en Atlas. Comprobar `rehidratar_locales.py` con documentos sin vector. | Líder | Todas las pruebas aprobadas |
+| **B6** Índices nuevos en `wellmart` | Aplicar el script `04` en modo Atlas sobre `wellmart`: crea los dos índices de D7 y aplica el validador de D8. Esperar a que estén en `READY`. Comprobar con consultas de solo lectura que encuentran los títulos y las memorias existentes. Comprobar que `main` sigue funcionando. | Líder, con autorización | Índices consultables y `main` sin cambios |
+| **B7** Documentación | Encargo E5, en la rama. | Subagente Opus 5.5 (high) | Revisión del líder |
+| **B8** Fusión y activación | Activar `wellmart.memoria.modo-vector: atlas-auto-embed` y los umbrales en `application-atlas.yml`. Fusionar `atlas-embeddings` en `main`. Verificar historial y memoria por cliente con la aplicación de `main`. | Líder, con autorización | Verificación posterior satisfactoria |
+| **B9** Retirada | Borrar `session_vector_index` y `memory_vector_index` de `wellmart` y quitar `title_embedding` y `memory_embedding` con `$unset`. | Líder, con autorización aparte | Conteos y búsquedas según lo previsto |
 
-E1 and E4 are independent. E2 starts after B2. E3 starts after E2 because it uses the new methods. E5 starts after B6.
+E1 y E4 son independientes. E2 empieza después de B2, y E3 empieza después de E2, porque usa sus métodos. E5 empieza después de B6.
 
-**Rollback.** Before B8, simply skip the merge. The code on `main` is unchanged, and the two new indexes can be dropped. Between B8 and B9, revert to `wellmart.memoria.modo-vector: local`. Documents created during that interval lack local vectors, so rebuild them with `rehidratar_locales.py`. After B9, recreate both indexes and rehydrate all vectors.
+**Reversión.** Antes de B8 basta con no fusionar: `main` no ha cambiado y los dos índices nuevos se pueden borrar. Entre B8 y B9, se vuelve a `wellmart.memoria.modo-vector: local`; los documentos creados en ese intervalo no tienen vector local y hay que reconstruirlo con `rehidratar_locales.py`. Después de B9 hay que recrear los dos índices y rehidratar todos los vectores.
 
-## B2 criteria
+## Criterios de B2
 
-| Measurement | Criterion |
+| Medición | Criterio |
 |---|---|
-| Indexing lag from document insertion to appearance in `$vectorSearch` | 95th percentile of 120 s or less across 10 titles and 4 memories |
-| History ([casos-puntaje-semantico.json](../src/test/resources/historial/casos-puntaje-semantico.json)) | A threshold lets at least 18 of 20 paraphrases through and blocks all 20 unrelated questions. Report results for questions loosely related to retail. |
-| Memory (cases from [MemoriaClienteMedicionIT](../src/test/java/cloud/bigfito/rag/MemoriaClienteMedicionIT.java)) | A threshold lets all 10 related questions through and blocks all 10 unrelated questions |
-| Isolation | With two synthetic customers, no results are expired or belong to the other customer |
-| Cost | Record token usage during measurement. Estimate usage per turn with a customer, per history search, and per new title or memory. |
+| Retraso de indexación: desde que se inserta un documento hasta que aparece en `$vectorSearch` | Percentil 95 de 120 s o menos, en 10 títulos y 4 memorias |
+| Historial ([casos-puntaje-semantico.json](../src/test/resources/historial/casos-puntaje-semantico.json)) | Hay un umbral con el que pasan al menos 18 de 20 paráfrasis y ninguna de las 20 preguntas ajenas. Se reportan los resultados de las preguntas cercanas al comercio. |
+| Memoria (casos de [MemoriaClienteMedicionIT](../src/test/java/cloud/bigfito/rag/MemoriaClienteMedicionIT.java)) | Hay un umbral con el que pasan las 10 preguntas relacionadas y ninguna de las 10 ajenas |
+| Aislamiento | En la prueba con dos clientes sintéticos no se recuperan resultados vencidos ni de otro cliente |
+| Costo | Se registra el consumo de tokens de la medición y se estima por turno con cliente, por búsqueda de historial y por cada título o memoria nuevos. |
 
-## Known impact
+## Impacto conocido
 
-- **Privacy.** The first 120 characters of the first question form the title. A memory contains text approved by the operator. The system still generates no embeddings for `session_event` or `usuario` (§2.4).
-- **Lag.** A newly approved memory or new conversation appears in semantic search only after Atlas indexes it. History text search finds them immediately.
-- **Dependency.** Even without `embeddings`, the `atlas` profile still works. A Voyage outage affects knowledge, history, and memory at the same time.
-- **Cost from B6 onward.** The new indexes generate embeddings for existing texts and any that `main` continues to create, even before the merge.
-- **Maintenance.** There will be two code paths, `local` with manual vectors and `atlas` with `autoEmbed`.
-- **Wave 8 checks.** `integridad.py`, `inventario.py`, and `verificacion_posterior.py` require local vectors. They remain unchanged as historical evidence from 8H. A new post-cutover verification would need to use the Subphase B contract.
+- **Privacidad.** El título se forma con los primeros 120 caracteres de la primera pregunta. La memoria es texto aprobado por el operador. `session_event` y `usuario` siguen sin vectorizarse (§2.4).
+- **Retraso.** Una memoria recién aprobada o una conversación nueva no aparecen en la búsqueda semántica hasta que Atlas las indexa. La búsqueda por texto del historial las encuentra al instante.
+- **Dependencia.** Sin `embeddings`, el perfil `atlas` sigue funcionando. Un fallo de Voyage afecta a la vez al conocimiento, al historial y a la memoria.
+- **Costo desde B6.** Los índices nuevos vectorizan los textos existentes y los que `main` siga creando, aunque la rama aún no se haya fusionado.
+- **Mantenimiento.** Habrá dos rutas de ejecución: `local` con vectores manuales y `atlas` con `autoEmbed`.
+- **Controles de la ola 8.** `integridad.py`, `inventario.py` y `verificacion_posterior.py` exigen los vectores locales. Son evidencia histórica de 8H y no se modifican. Una nueva verificación posterior tendría que usar el contrato de la Subfase B.
 
-## Out of scope
+## Fuera de alcance
 
-Generating embeddings for `session_event`, changing the `voyage-4` model, or modifying the `local` profile, the `embeddings` service, or the corpus loading process.
+Vectorizar `session_event`, cambiar el modelo `voyage-4` o modificar el perfil `local`, el servicio `embeddings` y la carga del corpus.
 
-## Activity log
+## Registro
 
-- **B0 · December 14, 2026.** The project owner approved phase B0, authorizing the transfer of conversation titles and approved memories to Voyage through Atlas and token usage for Automated Embedding. The owner did not request masking `WM-####` order numbers in titles, so the application continues to store them as before. The data remains synthetic.
-- **B1 · December 14, 2026.** Work on E1 and E4 began on the `subfase-b/e1-script-memoria` and `subfase-b/e4-medicion` branches.
-- **B1 · December 15, 2026.** E1 and E4 passed review and merged into `atlas-embeddings`. In E1, script `04` gained an `atlas_autoembed` mode that creates `session_autoembed_index` and `memory_autoembed_index` without touching the existing indexes. 16 of 16 Node tests pass. E4 added `medicion_subfase_b.py` with test cases in `casos_subfase_b.json`. 107 of 107 Python tests in `migration/tests` pass. None of the tests connected to Atlas. B2 still needs to confirm that the M10 accepts `autoEmbed` on `metadata.title` and that untitled sessions do not block the index.
-- **B2 · December 15, 2026.** The authorized measurement ran through the Atlas connector against `wellmart_prueba` on the M10 cluster. It met the criteria. Scores are available in [b2-puntajes.csv](b2-puntajes.csv).
+- **B0 · 14 de diciembre de 2026.** El responsable aprobó la fase B0. Los títulos de las conversaciones y las memorias aprobadas pueden enviarse a Voyage a través de Atlas, y se autoriza el consumo de tokens de Automated Embedding. No se pidió enmascarar los folios `WM-####` en los títulos, así que se guardan como hasta ahora. Los datos siguen siendo sintéticos.
+- **B1 · 14 de diciembre de 2026.** Comienzan E1 y E4 en las ramas `subfase-b/e1-script-memoria` y `subfase-b/e4-medicion`.
+- **B1 · 15 de diciembre de 2026.** E1 y E4 revisados e integrados en `atlas-embeddings`. E1: el script `04` tiene el modo `atlas_autoembed`, que crea `session_autoembed_index` y `memory_autoembed_index` sin tocar los índices actuales; pasan 16 de 16 pruebas de Node. E4: `medicion_subfase_b.py` con sus casos en `casos_subfase_b.json`; pasan 107 de 107 pruebas de Python de `migration/tests`. Ninguna prueba se conectó a Atlas. Queda por comprobar en B2 que el M10 acepta `autoEmbed` sobre `metadata.title` y que las sesiones sin título no bloquean el índice.
+- **B2 · 15 de diciembre de 2026.** Medición autorizada y ejecutada con el conector de Atlas sobre `wellmart_prueba` del clúster M10. Los criterios se cumplen. Los puntajes están en [b2-puntajes.csv](b2-puntajes.csv).
 
-  | Measurement | Result |
+  | Medición | Resultado |
   |---|---|
-  | Indexes | Atlas accepted `autoEmbed` with `voyage-4` on `metadata.title` and `content`. Both indexes reached `READY` within a few minutes. An untitled session stays out of the index without blocking it. |
-  | Indexing lag | All 31 titles and 9 memories appeared on the first poll, about 5 s after insertion. The criterion was a 95th percentile of 120 s. |
-  | History | For 20 of 20 paraphrases, the expected result ranked first, with scores from 0.7612 to 0.8541. Unrelated questions scored 0.5691 to 0.6605. Questions loosely related to retail scored 0.5934 to 0.7191. |
-  | Memory | For 10 of 10 related questions, the expected result ranked first, with scores from 0.7063 to 0.8328. Unrelated questions scored 0.5693 to 0.6458. |
-  | Isolation | Neither collection returned expired results or results for another customer. |
-  | `exact: true` | Atlas accepts it with `autoEmbed` in both collections. D2 still applies (ANN with 100 candidates). |
+  | Índices | Atlas aceptó `autoEmbed` con `voyage-4` sobre `metadata.title` y sobre `content`. Los dos índices pasaron a `READY` en unos minutos. Una sesión sin título no se indexa y no bloquea el índice. |
+  | Retraso de indexación | Los 31 títulos y las 9 memorias aparecieron en el primer sondeo, unos 5 s después de insertarlos. El criterio era un percentil 95 de 120 s. |
+  | Historial | Paráfrasis: 20 de 20 en primera posición, puntajes de 0,7612 a 0,8541. Ajenas: de 0,5691 a 0,6605. Cercanas al comercio: de 0,5934 a 0,7191. |
+  | Memoria | Relacionadas: 10 de 10 en primera posición, de 0,7063 a 0,8328. Ajenas: de 0,5693 a 0,6458. |
+  | Aislamiento | Ninguna de las dos colecciones devolvió resultados vencidos ni de otro cliente. |
+  | `exact: true` | Atlas lo acepta con `autoEmbed` en las dos colecciones. Se mantiene D2 (ANN con 100 candidatos). |
 
-  **Thresholds for the `atlas` profile.** `historial.puntaje-minimo` = **0.72** (20 of 20 paraphrases passed, with no unrelated or loosely related questions) and `memoria-cliente.puntaje-minimo` = **0.68** (10 of 10 related questions passed and no unrelated questions did). With `voyage-4-nano` and 0.69, history search accepted 18 of 20 paraphrases and 2 loosely related questions.
+  **Umbrales para el perfil `atlas`:** `historial.puntaje-minimo` = **0,72** (pasan 20 de 20 paráfrasis, ninguna ajena y ninguna cercana) y `memoria-cliente.puntaje-minimo` = **0,68** (pasan 10 de 10 relacionadas y ninguna ajena). Con `voyage-4-nano` y 0,69, el historial pasaba 18 de 20 paráfrasis y 2 cercanas.
 
-  **Deviations from the plan.** The connector cannot run `mongosh` or the E4 tool, so the team created the collections without validators and defined the indexes exactly as script `04` does in Atlas mode. It inserted the same E4 cases with the fields the indexes read. A single poll per collection measured the lag at a resolution of about 5 s. Script `04` in Atlas mode and `medicion_subfase_b.py` have yet to run against Atlas. The estimate was about 40 short texts indexed and roughly 85 queries, on the order of 2 000 tokens.
+  **Diferencias con lo planeado.** El conector no ejecuta `mongosh` ni la herramienta de E4, así que las colecciones se crearon sin validadores y los índices con la misma definición que usa el script `04` en modo Atlas. Se insertaron los mismos casos de E4 con los campos que leen los índices. El retraso se midió con un solo sondeo por colección, con una resolución de unos 5 s. El script `04` en modo Atlas y `medicion_subfase_b.py` siguen sin ejecutarse contra Atlas. Se estimaron unos 40 textos cortos indexados y unas 85 consultas, lo que equivale a unos 2 000 tokens.
 
-  **State of `wellmart_prueba`.** The empty `session` and `customer_memory` collections remain in place with `session_autoembed_index` and `memory_autoembed_index` for the B5 rehearsal. The `wellmart` database was unchanged.
-- **B3 · December 15, 2026.** E2 passed review and merged into `atlas-embeddings`. `HistorialRepository` now has `buscarSemanticaTexto` and `buscarHibridaTexto`, and `MemoriaClienteRepository` has `buscarRelevantesTexto`. All three methods query the `autoEmbed` indexes with `query.text` and ANN. A memory with an empty vector is saved without `memory_embedding`, and replacing a fact deletes its previous vector. The code for detecting provider failures is now in `repository/ConsultaAutoEmbed`. Existing methods are unchanged. All 1112 tests passed with `mvnw test` (11 new). For E3, note that the repositories do not normalize text to NFC. To save a memory without a vector, the service passes an empty vector in `NuevaMemoria`.
-- **B4 · December 15, 2026.** E3 passed review and merged into `atlas-embeddings`. `MemoriaProperties` now has `modoVector` (`wellmart.memoria.modo-vector`, defaulting to `local`). In `atlas-auto-embed` mode, `HistorialService`, `MemoriaClienteService`, and `ConversacionMemoriaService` make no calls to `EmbeddingsService`. They pass the NFC-normalized query to the `...Texto` methods, save the memory with an empty vector, and save the title without a vector. The `ValidacionLocal` validator rejects this mode in the `local` profile. The mode and the 0.72 and 0.68 thresholds remain commented out in `application-atlas.yml` until B8 and must be enabled together. All 1128 tests passed with `mvnw test` (16 new).
-- **Open items for B5.** The `ValidacionAtlas` validator lets the `atlas` profile start only with the `wellmart` database. Targeting `wellmart_prueba` from the branch therefore requires a change or a dedicated test. Atlas testing still needs to confirm that hybrid history search receives the semantic score from the `autoEmbed` branch within `$rankFusion`. This requires `session_text_index` in `wellmart_prueba`.
-- **B5 · December 15, 2026 · partial results.** Regression testing on `atlas-embeddings` (`1a2a937`).
+  **Estado de `wellmart_prueba`.** Quedan las colecciones `session` y `customer_memory`, vacías, con `session_autoembed_index` y `memory_autoembed_index`, para el ensayo de B5. La base `wellmart` no se modificó.
+- **B3 · 15 de diciembre de 2026.** E2 revisado e integrado en `atlas-embeddings`. `HistorialRepository` tiene `buscarSemanticaTexto` y `buscarHibridaTexto`, y `MemoriaClienteRepository` tiene `buscarRelevantesTexto`. Las tres consultan los índices `autoEmbed` con `query.text` y ANN. Una memoria con vector vacío se guarda sin `memory_embedding`, y al reemplazar un dato se borra el vector anterior. La detección de fallos del proveedor está en `repository/ConsultaAutoEmbed`. Los métodos existentes no cambian. `mvnw test`: 1112 pruebas, sin fallos (11 nuevas). Para E3: los repositorios no normalizan a NFC, y el servicio guarda sin vector pasando un vector vacío en `NuevaMemoria`.
+- **B4 · 15 de diciembre de 2026.** E3 revisado e integrado en `atlas-embeddings`. `MemoriaProperties` tiene `modoVector` (`wellmart.memoria.modo-vector`, `local` de forma predeterminada). En `atlas-auto-embed`, `HistorialService`, `MemoriaClienteService` y `ConversacionMemoriaService` no llaman a `EmbeddingsService`: envían la consulta en NFC a los métodos `...Texto`, guardan la memoria con vector vacío y el título sin vector. `ValidacionLocal` rechaza ese modo en el perfil `local`. El modo y los umbrales 0,72 y 0,68 quedan comentados en `application-atlas.yml` hasta B8, y deben activarse a la vez. `mvnw test`: 1128 pruebas, sin fallos (16 nuevas).
+- **Pendiente para B5.** `ValidacionAtlas` solo permite iniciar el perfil `atlas` con la base `wellmart`, así que la aplicación de la rama no puede apuntar a `wellmart_prueba` sin un cambio o una prueba dedicada. Falta comprobar en Atlas que la búsqueda híbrida del historial recibe el puntaje semántico de la rama `autoEmbed` dentro de `$rankFusion`; para eso hace falta `session_text_index` en `wellmart_prueba`.
+- **B5 · 15 de diciembre de 2026 · parcial.** Regresión en `atlas-embeddings` (`1a2a937`).
 
-  | Check | Result |
+  | Comprobación | Resultado |
   |---|---|
-  | `mvnw verify` | All 1128 Java tests passed. The build produced the JAR. |
-  | Node | 66 of 66 passed across chat, agent activity, knowledge, memory, and data loading. |
-  | Python | 107 of 107 passed in `migration/tests` and 11 of 11 in `knowledge-base/carga/tests`. |
-  | `rehidratar_locales.py` (D6) | A title or memory without a valid vector enters the pending list for recalculation. The test `test_repara_solo_operativos_ausentes_o_invalidos` covers this behavior. |
-  | Application queries in Atlas | On `wellmart_prueba`, the connector ran the queries generated by `pipelineSemanticaTexto`, `pipelineHibridaTexto`, and `pipelineRelevantesTexto`. They return only unexpired documents for the requested customer. The documents had no local vectors. |
-  | Hybrid history search | `$rankFusion` returns the semantic score from the `autoEmbed` branch in `scoreDetails` (0.789 and 0.821). The 0.72 filter discards results that match only semantically and score below that threshold. |
+  | `mvnw verify` | 1128 pruebas Java, sin fallos. JAR generado. |
+  | Node | 66 de 66: chat, actividad del agente, conocimiento, memoria y carga. |
+  | Python | 107 de 107 en `migration/tests` y 11 de 11 en `knowledge-base/carga/tests`. |
+  | `rehidratar_locales.py` (D6) | Un título o una memoria sin vector válido entra en la lista de pendientes y se recalcula. Lo cubre `test_repara_solo_operativos_ausentes_o_invalidos`. |
+  | Consultas del código en Atlas | Con el conector, sobre `wellmart_prueba`, se ejecutaron las consultas que generan `pipelineSemanticaTexto`, `pipelineHibridaTexto` y `pipelineRelevantesTexto`. Devuelven solo documentos vigentes del cliente consultado. Los documentos no tenían vector local. |
+  | Híbrida del historial | `$rankFusion` entrega el puntaje semántico de la rama `autoEmbed` en `scoreDetails` (0,789 y 0,821). El filtro de 0,72 descarta los resultados que solo llegan por significado con puntaje menor. |
 
-  **Tests skipped.** Local integration testing with `-Pintegracion` requires a dedicated disposable instance with the full lab setup ([v1.0.2 procedure](../docs/historico/estabilizacion-v1.0.2/README.md#reproducing-the-run-on-a-disposable-copy)). The team had not set one up. Docker hosts a PostgreSQL container for another project, which the team left untouched. Unit tests cover the unchanged `local` path.
+  **Sin ejecutar.** La integración local con `-Pintegracion` exige una instancia exclusiva y desechable con el laboratorio completo ([protocolo de v1.0.2](../docs/historico/estabilizacion-v1.0.2/README.md#repetición-en-una-copia-desechable)). No se preparó. En Docker hay un contenedor de PostgreSQL de otro proyecto, que no se tocó. La ruta de ejecución `local` no cambió y las pruebas unitarias la cubren.
 
-  **Coverage gap.** The full application has yet to run against Atlas in `atlas-auto-embed` mode because `ValidacionAtlas` accepts only the `wellmart` database. Testing covered the queries alone. The first full run with live services will take place in B8.
+  **Sin cubrir.** La aplicación completa en modo `atlas-auto-embed` no se ha ejecutado contra Atlas, porque `ValidacionAtlas` solo admite la base `wellmart`. Se probaron las consultas, no los servicios en ejecución. La primera ejecución completa será en B8.
 
-  **B6 prerequisite.** The Atlas connector cannot modify validators (`collMod`). Without the Atlas mode validator, `customer_memory` rejects a memory that lacks `memory_embedding` (code 121). B6 requires running script `04` with `mongosh` and a provisioning identity on `wellmart`.
+  **Requisito de B6.** El conector de Atlas no puede cambiar validadores (`collMod`). Sin el validador del modo Atlas, `customer_memory` rechaza una memoria sin `memory_embedding` (código 121). B6 necesita ejecutar el script `04` con `mongosh` y una identidad de aprovisionamiento sobre `wellmart`.
 
-  **State of `wellmart_prueba`.** The `session` and `customer_memory` collections are empty and have `session_text_index`, `session_autoembed_index`, and `memory_autoembed_index`. Neither collection has a validator.
-- **B5 · December 15, 2026 · local integration.** The team set up a disposable lab copy in `trabajo-atlas-embeddings/` with Compose project `wellmart-subfase-b`, dedicated ports (MongoDB 27117, PostgreSQL 5532, embeddings 8182), data in the branch’s `data/` directory, and an environment file with keys generated for the copy. Setup followed the README instructions for the PostgreSQL schema, data, and role (1000 orders, 50 rules at 0), MongoDB scripts `01`, `04`, `08`, and `07`, corpus loading (87 FAQs and 227 sections), and provisioning four test operators.
+  **Estado de `wellmart_prueba`.** Colecciones `session` y `customer_memory` vacías, con `session_text_index`, `session_autoembed_index` y `memory_autoembed_index`. Sin validadores.
+- **B5 · 15 de diciembre de 2026 · integración local.** Se preparó una copia desechable del laboratorio en `trabajo-atlas-embeddings/`, con el proyecto de Compose `wellmart-subfase-b`, puertos propios (MongoDB 27117, PostgreSQL 5532, embeddings 8182), datos en la carpeta `data/` de la rama y un archivo de entorno con claves generadas para la copia. Se siguieron las instrucciones de instalación del README: esquema, datos y rol de PostgreSQL (1000 pedidos, 50 reglas en 0), scripts `01`, `04`, `08` y `07` de MongoDB, carga del corpus (87 FAQ y 227 secciones) y alta de cuatro operadores de prueba.
 
-  | Check | Result |
+  | Comprobación | Resultado |
   |---|---|
-  | `verificar-entorno.ps1` (RF-47) | `RESULTADO: OK` for all 16 stages, including smoke tests 03, 06, and 09 |
-  | `mvnw verify -Pintegracion` | All 1128 unit tests and **133 of 133 integration tests across 18 classes** passed. The v1.0.2 baseline was 131 across 17 classes |
-  | E1 script `04` | Ran in `local` mode against MongoDB Community 9.0.8 without errors |
+  | `verificar-entorno.ps1` (RF-47) | `RESULTADO: OK` en las 16 etapas, incluidas las pruebas de humo 03, 06 y 09 |
+  | `mvnw verify -Pintegracion` | 1128 pruebas unitarias y **133 de 133 de integración en 18 clases**, sin fallos. La referencia de v1.0.2 era 131 en 17 clases |
+  | Script `04` de E1 | Ejecutado en modo `local` contra MongoDB Community 9.0.8, sin errores |
 
-  The team stopped the copy with `docker compose down`. Its data remains in `trabajo-atlas-embeddings/data/` and its secrets volume in Docker. The lab on `main` was untouched. This completes B5 except for running the full application against Atlas in `atlas-auto-embed` mode, scheduled for B8.
-- **B6 · December 15, 2026 · preparation.** The project owner authorized B6. Because the connector cannot change validators, the team runs script `04` through [aplicar_subfase_b.ps1](aplicar_subfase_b.ps1). The PowerShell script prompts for a provisioning account URI without displaying it, rejects the `wellmart_app`, `wellmart_alta`, and `wellmart_pruebas` accounts and any non-Atlas host, and runs `mongosh` in a disposable container. With no parameters it targets `wellmart_prueba`. With `-Base wellmart` it requires typed confirmation. Script `04` no longer resubmits an index when the only changes are defaults that Atlas added, such as `numPartitions`. This avoids rebuilding `session_text_index`. The plan is to rehearse on `wellmart_prueba`, perform read-only verification through the connector, apply the changes to `wellmart`, and verify again.
-- **B6 · December 15, 2026 · rehearsal on `wellmart_prueba`.** The project owner ran `aplicar_subfase_b.ps1` without parameters. The connector verified the following results.
+  La copia quedó detenida con `docker compose down`. Sus datos siguen en `trabajo-atlas-embeddings/data/` y su volumen de secretos en Docker. El laboratorio de `main` no se tocó. Con esto se completa B5, salvo la ejecución de la aplicación entera en modo `atlas-auto-embed` contra Atlas, que se hará en B8.
+- **B6 · 15 de diciembre de 2026 · preparación.** El responsable autorizó B6. Como el conector no cambia validadores, el script `04` se aplica con [aplicar_subfase_b.ps1](aplicar_subfase_b.ps1): pide la URI de una cuenta de aprovisionamiento sin mostrarla, rechaza las cuentas `wellmart_app`, `wellmart_alta` y `wellmart_pruebas` y cualquier host que no sea de Atlas, y ejecuta `mongosh` en un contenedor desechable. Sin parámetros actúa sobre `wellmart_prueba`; con `-Base wellmart` solicita una confirmación por escrito. El script `04` ya no reenvía un índice cuando Atlas solo le agregó valores predeterminados, como `numPartitions`, de modo que `session_text_index` no se reconstruye. Orden previsto: ensayo en `wellmart_prueba`, verificación de solo lectura con el conector, aplicación en `wellmart` y nueva verificación.
+- **B6 · 15 de diciembre de 2026 · ensayo en `wellmart_prueba`.** El responsable ejecutó `aplicar_subfase_b.ps1` sin parámetros. Verificación con el conector:
 
-  | Check | Result |
+  | Comprobación | Resultado |
   |---|---|
-  | Collections | `session`, `session_event`, and `customer_memory`. The script created `session_event`, which did not previously exist. |
-  | Standard indexes | All nine from the script, three per collection, including TTL indexes. |
-  | Search indexes | `session_text_index`, `session_autoembed_index`, and `memory_autoembed_index` reached `READY` with the expected definitions. The script did not create `session_vector_index` or `memory_vector_index`. |
-  | Validator for `customer_memory` | Accepts a memory without `memory_embedding`. Rejects a 3-dimensional vector and a field outside the schema. |
-  | Search | The application query finds the memory with no vector and a 64-bit `customer_id` (score 0.83). |
+  | Colecciones | `session`, `session_event` y `customer_memory`. El script creó `session_event`, que no existía. |
+  | Índices estándar | Los nueve del script: tres por colección, incluidos los TTL. |
+  | Índices de búsqueda | `session_text_index`, `session_autoembed_index` y `memory_autoembed_index` en `READY`, con la definición esperada. El script no creó `session_vector_index` ni `memory_vector_index`. |
+  | Validador de `customer_memory` | Acepta una memoria sin `memory_embedding`. Rechaza un vector de 3 dimensiones y un campo fuera del modelo. |
+  | Búsqueda | La memoria sin vector, con `customer_id` de 64 bits, se encuentra con la consulta del código (puntaje 0,83). |
 
-  The team deleted the test document. This was the first run of script `04` in `atlas_autoembed` mode against Atlas.
-- **B6 · December 15, 2026 · applying changes to `wellmart`.** The project owner ran `aplicar_subfase_b.ps1 -Base wellmart`. Read-only verification through the connector produced the following results.
+  El documento de prueba se borró. Es la primera ejecución del script `04` en modo `atlas_autoembed` contra Atlas.
+- **B6 · 15 de diciembre de 2026 · aplicación en `wellmart`.** El responsable ejecutó `aplicar_subfase_b.ps1 -Base wellmart`. Verificación de solo lectura con el conector:
 
-  | Check | Result |
+  | Comprobación | Resultado |
   |---|---|
-  | New indexes | `session_autoembed_index` and `memory_autoembed_index` reached `READY` with `autoEmbed` using `voyage-4` and the expected filters |
-  | Existing indexes | `session_text_index`, `session_vector_index`, and `memory_vector_index` remained `READY` with unchanged definitions (1024-dimensional vectors, cosine similarity) |
-  | Standard indexes | All four on `session` and all four on `customer_memory` remained unchanged |
-  | Counts | `faq` 87, `policy` 227, `usuario` 12, `session` 6, `session_event` 32, and `customer_memory` 2, accounting for all 366 documents from cutover. The 6 titles and 2 memories retain their local vectors |
-  | Semantic search | The 6 existing titles and 2 memories appear in the new indexes. A question about home delivery, filtered by customer and expiration, returns the three shipping titles with scores from 0.78 to 0.79. The others score below 0.72 |
+  | Índices nuevos | `session_autoembed_index` y `memory_autoembed_index` en `READY`, con `autoEmbed` de `voyage-4` y los filtros esperados |
+  | Índices actuales | `session_text_index`, `session_vector_index` y `memory_vector_index` en `READY`, con la misma definición (vectores de 1024 dimensiones, coseno) |
+  | Índices estándar | Los cuatro de `session` y los cuatro de `customer_memory`, sin cambios |
+  | Conteos | `faq` 87, `policy` 227, `usuario` 12, `session` 6, `session_event` 32 y `customer_memory` 2: los 366 documentos del corte. Los 6 títulos y las 2 memorias conservan su vector local |
+  | Búsqueda por significado | Los 6 títulos y las 2 memorias existentes aparecen en los índices nuevos. Una pregunta sobre envíos a domicilio, filtrada por cliente y vigencia, devuelve los tres títulos de envíos con puntajes de 0,78 a 0,79; los demás quedan bajo 0,72 |
 
-  The code on `main` is unchanged and still uses the existing indexes. From this point on, Atlas generates embeddings for titles and memories created by `main`. The comparison uses the 8H cutover counts because no one took a count immediately before applying the changes.
-- **B7 · December 15, 2026.** E5 passed review and merged into `atlas-embeddings`. It updates `README.md`, `MODELO-MEMORIA-MONGODB.md`, `rf-64-mongodb-atlas.md`, `operacion-y-decisiones.md`, `matriz-trazabilidad.md`, two execution notes in `MIGRATION-TO-ATLAS.md`, and the architecture diagram JSON. The documents describe the `atlas` profile with the mode enabled as planned for B8. Until then, all three properties remain commented out in `application-atlas.yml`. The `local` profile and historical Wave 8 documents are unchanged. The team still needs to regenerate the diagram HTML and image from the JSON. The `iniciar-atlas.ps1` launcher still starts `embeddings`, which the `atlas` profile will no longer use.
-- **B8 · December 15, 2026.** The project owner authorized this phase. The team enabled `wellmart.memoria.modo-vector: atlas-auto-embed` and the 0.72 and 0.68 thresholds in `application-atlas.yml` on the branch (1128 Java tests, zero failures). The team merged `atlas-embeddings` into `main` locally (`27e3612`) without pushing to `origin`. The project owner started the application from `main` with the `atlas` profile and walked through a scenario for customer 1, asking one question in a conversation, closing it, and approving the summary.
+  `main` sigue usando los índices actuales y no cambió. Desde este momento Atlas vectoriza los títulos y memorias que cree `main`. No se tomó un conteo justo antes de la aplicación; la comparación es contra el corte de 8H.
+- **B7 · 15 de diciembre de 2026.** E5 revisado e integrado en `atlas-embeddings`. Actualiza `README.md`, `MODELO-MEMORIA-MONGODB.md`, `rf-64-mongodb-atlas.md`, `operacion-y-decisiones.md`, `matriz-trazabilidad.md`, dos notas de ejecución en `MIGRATION-TO-ATLAS.md` y el JSON del diagrama de arquitectura. Los documentos describen el perfil `atlas` con el modo activo, que es como quedará en B8: hasta entonces, `application-atlas.yml` mantiene comentadas las tres propiedades. El perfil `local` y los documentos históricos de la ola 8 no cambian. Quedan por regenerar el HTML y la imagen del diagrama a partir del JSON, y el lanzador `iniciar-atlas.ps1` sigue iniciando `embeddings`, que el perfil `atlas` ya no usará.
+- **B8 · 15 de diciembre de 2026.** El responsable autorizó la fase. En la rama se activaron `wellmart.memoria.modo-vector: atlas-auto-embed` y los umbrales 0,72 y 0,68 en `application-atlas.yml` (1128 pruebas Java, sin fallos). `atlas-embeddings` se fusionó en `main` en local (`27e3612`), sin publicar en `origin`. El responsable inició la aplicación desde `main` con el perfil `atlas` e hizo un recorrido con el cliente 1: una conversación con una pregunta, cierre y aprobación del resumen.
 
-  | Check | Result |
+  | Comprobación | Resultado |
   |---|---|
-  | Application log | No errors or warnings. The turn retrieved 2 memories above the minimum score of 0.68 and produced an answer with 2 verified citations |
-  | New conversation | Has a title and no `title_embedding`. The previous 6 retain their vectors |
-  | New memory | Summary saved without `memory_embedding`. The previous 2 retain their vectors |
-  | Counts | `session` 7, `session_event` 38, and `customer_memory` 3. Counts for `faq` 87, `policy` 227, and `usuario` 12 were unchanged |
-  | Semantic search through the connector | The new memory scores 0.82 on retrieval. The new title appears in `session_autoembed_index` with a score of 0.7216 for «reglas para mandar productos a casa» |
+  | Registro de la aplicación | Sin errores ni avisos. El turno recuperó 2 memorias con un puntaje superior al mínimo de 0,68 y respondió con 2 citas verificadas |
+  | Conversación nueva | Tiene título y no tiene `title_embedding`. Las 6 anteriores conservan su vector |
+  | Memoria nueva | Resumen guardado sin `memory_embedding`. Las 2 anteriores conservan su vector |
+  | Conteos | `session` 7, `session_event` 38 y `customer_memory` 3. `faq` 87, `policy` 227 y `usuario` 12, sin cambios |
+  | Búsqueda por significado, con el conector | La memoria nueva se recupera con un puntaje de 0,82. El título nuevo aparece en `session_autoembed_index` con 0,7216 para «reglas para mandar productos a casa» |
 
-  **Walkthrough coverage gap.** The log shows no history searches from the application. The team verified the equivalent query through the connector.
+  **Sin cubrir en el recorrido.** El registro no muestra ninguna búsqueda en el historial desde la aplicación. La consulta equivalente se comprobó con el conector.
 
-  **Observation.** The new title combines two topics (shipping and order status) and scored just above the 0.72 threshold. Single-topic titles scored 0.75 to 0.76 for the same question. The B2 measurement used single-topic titles, so the team should monitor this threshold for titles that combine topics.
-- **Follow-up after B8 · December 15, 2026.** The team regenerated the [HTML diagram](../docs/wellmart-roc-architecture.html) (Spanish) and its [image](../docs/img/arquitectura.png) (Spanish) from the JSON updated in B7. The output passed the tool’s automatic checks, and the image retained its previous dimensions. Testing history search in the UI and completing B9 are still pending.
-- **History test · December 15, 2026.** The project owner searched conversation history in the application. The log shows one semantic search and one hybrid search with 4 results each and no errors or warnings.
-- **B9 · December 15, 2026.** After that test, the project owner authorized cleanup. The team used the connector to perform it on `wellmart`.
+  **Observación.** El título nuevo combina dos temas (envíos y estado de pedidos) y quedó apenas por encima del umbral de 0,72. Los títulos de un solo tema obtuvieron de 0,75 a 0,76 con la misma pregunta. La medición de B2 usó títulos de un solo tema; conviene vigilar este umbral con títulos compuestos.
+- **Pendientes posteriores a B8 · 15 de diciembre de 2026.** Se regeneraron el [HTML del diagrama](../docs/wellmart-roc-architecture.html) y su [imagen](../docs/img/arquitectura.png) a partir del JSON actualizado en B7. La generación pasó las comprobaciones automáticas de la herramienta; la imagen conserva el tamaño de la anterior. Siguen pendientes la prueba de búsqueda en el historial desde la interfaz y la fase B9.
+- **Prueba del historial · 15 de diciembre de 2026.** El responsable buscó en el historial desde la aplicación. El registro muestra una búsqueda semántica y una híbrida con 4 resultados cada una, sin errores ni avisos.
+- **B9 · 15 de diciembre de 2026.** El responsable autorizó la retirada después de esa prueba. Se ejecutó con el conector sobre `wellmart`.
 
-  | Operation | Result |
+  | Operación | Resultado |
   |---|---|
-  | Drop `session_vector_index` and `memory_vector_index` | Both dropped |
-  | Remove `title_embedding` from `session` | Updated 6 documents. None retain the field |
-  | Remove `memory_embedding` from `customer_memory` | Updated 2 documents. None retain the field |
-  | Counts before and after | Unchanged at `faq` 87, `policy` 227, `usuario` 12, `session` 7, `session_event` 38, and `customer_memory` 3 |
-  | Remaining indexes | `session_text_index`, `session_autoembed_index`, and `memory_autoembed_index` are `READY`. Standard indexes are unchanged |
-  | Search after cleanup | Retrieval returns customer 1’s titles and memories with the same scores as before |
+  | Borrar `session_vector_index` y `memory_vector_index` | Borrados |
+  | Quitar `title_embedding` de `session` | 6 documentos modificados; no queda ninguno con ese campo |
+  | Quitar `memory_embedding` de `customer_memory` | 2 documentos modificados; no queda ninguno con ese campo |
+  | Conteos antes y después | Iguales: `faq` 87, `policy` 227, `usuario` 12, `session` 7, `session_event` 38 y `customer_memory` 3 |
+  | Índices restantes | `session_text_index`, `session_autoembed_index` y `memory_autoembed_index` en `READY`; los índices estándar, sin cambios |
+  | Búsqueda tras la retirada | Los títulos y las memorias del cliente 1 se recuperan con los mismos puntajes que antes |
 
-  As of B9, reverting to `local` mode in the `atlas` profile requires recreating both vector indexes and rebuilding the vectors with `rehidratar_locales.py`. The local lab retains its indexes and vectors.
-- **History threshold review with two-topic titles · December 15, 2026.** The team used the connector in `wellmart_prueba` to test `session_autoembed_index` with 10 titles combining two topics from the B2 cases, 20 paraphrases (one per topic), and 10 short searches of two or three words. For comparison, the team ran the same short searches against 10 single-topic titles. Scores are available in [umbral-historial-dos-temas.csv](umbral-historial-dos-temas.csv). The team deleted all 20 test documents.
+  Desde B9, volver al modo `local` en el perfil `atlas` exige recrear los dos índices vectoriales y reconstruir los vectores con `rehidratar_locales.py`. El laboratorio local conserva sus índices y vectores.
+- **Revisión del umbral del historial con títulos de dos temas · 15 de diciembre de 2026.** Medición con el conector en `wellmart_prueba`, sobre `session_autoembed_index`: 10 títulos que combinan dos temas de los casos de B2, con 20 paráfrasis (una por tema) y 10 búsquedas cortas de dos o tres palabras. Como referencia, las mismas búsquedas cortas contra 10 títulos de un solo tema. Los puntajes están en [umbral-historial-dos-temas.csv](umbral-historial-dos-temas.csv). Los 20 documentos de prueba se borraron.
 
-  | Group | Two-topic titles | Single-topic titles |
+  | Grupo | Títulos de dos temas | Títulos de un solo tema |
   |---|---|---|
-  | Paraphrases (20) | 0.7243 to 0.8175, mean 0.772. All expected results ranked first | 0.7612 to 0.8541, mean 0.810 (B2) |
-  | Short searches (10) | 0.6913 to 0.8256, mean 0.758 | 0.7255 to 0.8458, mean 0.785 |
-  | Unrelated questions (20), highest score | 0.6720 | 0.6605 (B2) |
-  | Questions loosely related to retail (15), highest score | 0.6909 | 0.7191 (B2) |
+  | Paráfrasis (20) | De 0,7243 a 0,8175; media 0,772. Todas en primera posición | De 0,7612 a 0,8541; media 0,810 (B2) |
+  | Búsquedas cortas (10) | De 0,6913 a 0,8256; media 0,758 | De 0,7255 a 0,8458; media 0,785 |
+  | Ajenas (20), mejor puntaje | 0,6720 | 0,6605 (B2) |
+  | Cercanas al comercio (15), mejor puntaje | 0,6909 | 0,7191 (B2) |
 
-  | Threshold | Valid, two topics (30) | Valid, one topic (30) | Unrelated (40) | Loosely related, one topic (15) | Loosely related, two topics (15) |
+  | Umbral | Válidas con dos temas (30) | Válidas con un tema (30) | Ajenas (40) | Cercanas, un tema (15) | Cercanas, dos temas (15) |
   |---|---:|---:|---:|---:|---:|
-  | 0.72 (current) | 29 | 30 | 0 | 0 | 0 |
-  | 0.71 | 29 | 30 | 0 | 1 | 0 |
-  | 0.70 | 29 | 30 | 0 | 2 | 0 |
-  | 0.69 | 30 | 30 | 0 | 2 | 1 |
+  | 0,72 (vigente) | 29 | 30 | 0 | 0 | 0 |
+  | 0,71 | 29 | 30 | 0 | 1 | 0 |
+  | 0,70 | 29 | 30 | 0 | 2 | 0 |
+  | 0,69 | 30 | 30 | 0 | 2 | 1 |
 
-  A two-topic title scores about 3 or 4 hundredths lower than a single-topic title. At 0.72, no unrelated or loosely related questions pass, but four valid searches fall within one hundredth of the threshold. Semantic search misses one short query («puntos Aura», 0.6913). Hybrid search retrieves it through keyword matching. The sample is small and synthetic.
-- **History threshold change · December 15, 2026.** Based on those measurements, the project owner decided to lower `wellmart.historial.puntaje-minimo` in the `atlas` profile from 0.72 to **0.70**. At 0.70, the same valid searches in the sample pass with roughly two hundredths more headroom. No unrelated questions pass, and 2 of 15 questions loosely related to retail pass for single-topic titles. The customer memory threshold remains at 0.68, and the `local` profile retains 0.69. The 0.72 values recorded for phases B2 through B9 reflect the threshold in effect at the time.
+  Los títulos con dos temas obtienen unas 3 o 4 centésimas menos que los de un solo tema. Con 0,72 no entra ninguna pregunta ajena ni cercana, pero cuatro búsquedas válidas quedan a menos de una centésima del umbral y una búsqueda corta («puntos Aura», 0,6913) queda fuera en la modalidad semántica. La modalidad híbrida la recupera por coincidencia de palabras. La muestra es pequeña y sintética.
+- **Cambio del umbral del historial · 15 de diciembre de 2026.** Con base en esa medición, el responsable decidió bajar `wellmart.historial.puntaje-minimo` del perfil `atlas` de 0,72 a **0,70**. Con 0,70 pasan las mismas búsquedas válidas de la muestra con unas dos centésimas más de margen, no entra ninguna pregunta ajena y entran 2 de las 15 cercanas al comercio sobre títulos de un solo tema. El umbral de la memoria del cliente sigue en 0,68 y el perfil `local` conserva 0,69. Los valores 0,72 que aparecen en las fases B2 a B9 de este registro son los vigentes en su momento.

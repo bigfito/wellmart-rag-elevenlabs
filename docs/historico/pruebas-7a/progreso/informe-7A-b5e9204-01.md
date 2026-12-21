@@ -1,59 +1,59 @@
-# Wellmart ROC · 7A end-to-end test results
+# Wellmart ROC · Resultado de las pruebas de extremo a extremo de 7A
 
-**English** · [Español (México)](informe-7A-b5e9204-01.es.md)
+**Español (México)** · [English (US)](informe-7A-b5e9204-01.en.md)
 
-**Historical results before the fixes and scope change.** See the [current status](INDICE.md). 34 of 38 cases passed. Three failed and one listening check was blocked. The two highest-impact failures prevent users from seeing an escalation in time and continuing with text search when vectors are unavailable.
+**Resultado histórico previo a las correcciones y al ajuste de alcance.** Consulta el [estado vigente](INDICE.md). Pasaron 34 de 38 casos. Fallaron tres y quedó bloqueada una comprobación auditiva. Los dos fallos de mayor impacto impiden ver un escalamiento en el momento oportuno y continuar por texto cuando los vectores no están disponibles.
 
-| Block | Passed | Failed | Blocked | Pending | Evidence in the package |
+| Bloque | Pasan | Fallan | Bloqueados | Pendientes | Evidencia del paquete |
 |---|---:|---:|---:|---:|---|
-| P · Setup | 4 | 0 | 0 | 0 | P/casos.csv |
-| A · General conversation | 9 | 1 | 0 | 0 | A/casos.csv |
-| B · Customer, orders, and customer memory | 9 | 1 | 0 | 0 | B/casos.csv |
-| C · UI and catalogs | 7 | 0 | 1 | 0 | C/casos.csv |
-| S · Isolation, recovery, and closeout | 5 | 1 | 0 | 0 | S/casos.csv |
-| **Total** | **34** | **3** | **1** | **0** | **38 cases** |
+| P · Preparación | 4 | 0 | 0 | 0 | P/casos.csv |
+| A · Conversación general | 9 | 1 | 0 | 0 | A/casos.csv |
+| B · Cliente, pedidos y memoria | 9 | 1 | 0 | 0 | B/casos.csv |
+| C · Interfaz y catálogos | 7 | 0 | 1 | 0 | C/casos.csv |
+| S · Aislamiento, recuperación y cierre | 5 | 1 | 0 | 0 | S/casos.csv |
+| **Total** | **34** | **3** | **1** | **0** | **38 casos** |
 
-## Fix priorities
+## Prioridad de corrección
 
-Each failure occurred on the only attempt for that case. The observed frequency does not measure the production error rate. The [issue log](../../../incidencias.md) records the steps and technical hypotheses.
+Cada fallo se observó en el único intento correspondiente. La frecuencia observada no mide la tasa de error en producción. El [registro de incidencias](../../../incidencias.md) recoge los pasos y las hipótesis técnicas.
 
-| Case and severity | Result and impact | Proposed owner and retest criteria |
+| Caso y gravedad | Resultado y consecuencia | Responsable propuesto y condición de repetición |
 |---|---|---|
-| **B07 · INC-005 · High** | After a report of an unrecognized charge, the server saved the escalation to Security in 8.6 s. After 140 s, the chat still had not displayed it. Retrying failed to retrieve it. Reloading displayed the correct response and summary. | Conversation UI. Distinguish the response text from the escalation summary. Use B07, B08, and S03 to verify copying, delivery, and recovery of a single card. |
-| **S04 · INC-006 · High** | When vectors were unavailable, the JavaScript chat retained the question but hid «Buscar en texto». The catalog and native HTML submission both offered the fallback. Hybrid mode worked again in the same thread after service restoration. | Activity server and UI. Explain the cause and offer text search when appropriate. Repeat S04 and S03 without duplicating turns or switching customers. |
-| **A05 · INC-004 · Medium** | «Hey. En qué me puedes ayudar?» received a useful local response. The activity view announced a policy search that the application had skipped, and the trace showed «Sin resultados». | Activity, memory, and chat. A05 must omit the nonexistent search both live and in history. A06 must retain the actual search. |
-| **C08 · Historical** | Keyboard navigation, reduced motion, focus, tabs, scrolling, and a single response all met expectations. The announcement region updated, with a repeated initial write. The 26.8 s Narrator recording contained no intelligible speech. We could not determine what the operator hears. | Removed from scope after the run. No action pending. |
+| **B07 · INC-005 · Alta** | Ante un cargo no reconocido, el servidor guardó el escalamiento a Seguridad en 8,6 s. Después de 140 s, el chat seguía sin mostrarlo. Reintentar no lo recuperó. Recargar mostró la respuesta y el resumen correctos. | Interfaz conversacional. Distinguir el texto de la respuesta del resumen de escalamiento. Comprobar copia, entrega y recuperación de una sola tarjeta con B07, B08 y S03. |
+| **S04 · INC-006 · Alta** | Sin vectores, el chat con JavaScript conservó la pregunta pero ocultó «Buscar en texto». El catálogo y el envío HTML nativo sí permitieron la alternativa. El mismo hilo volvió a funcionar en modo híbrido al restaurar el servicio. | Servidor de actividad e interfaz. Comunicar la causa y ofrecer texto cuando proceda. Repetir S04 y S03 sin duplicar turnos ni cambiar de cliente. |
+| **A05 · INC-004 · Media** | «Hey. En qué me puedes ayudar?» recibió una respuesta local útil. La actividad anunció una consulta de políticas omitida y el rastro indicó «Sin resultados». | Actividad, memoria y chat. A05 debe omitir la búsqueda ficticia en vivo y en el historial. A06 debe conservar la búsqueda real. |
+| **C08 · Histórico** | Teclado, movimiento reducido, foco, pestañas, desplazamiento y respuesta única conformes. La región de anuncios se actualizó, con una primera escritura repetida. La grabación de 26,8 s con Narrador no contenía voz inteligible. No se pudo establecer lo que oye el operador. | Retirado del alcance después de la corrida. Sin acción pendiente. |
 
-## Functional checks
+## Controles funcionales
 
-- **INC-001** · A01 and A10 confirmed one readable greeting and farewell per thread, including after reload. B04 acknowledged the customer without using their name. Both context documents loaded.
-- **INC-002** · A03 answered the general returns query with brief guidance and a follow-up question. A04 opened POL-DEVO-001, section 1, and verified its contents.
-- **INC-003 and RF-63** · The capabilities response was corrected. Explaining the process requires the INC-004 fix. Escalation recovery remained pending in this run.
-- **RF-66** · A04 verified 10 actual sections and 10 actual FAQs, differentiation of citations, filtering, reload, and independent scrolling. The 4/2, 3/0, and 0/3 variants used controlled data. C07 covered navigation without JavaScript. S04 leaves an unresolved dependency in the chat.
-- **RF-67 and RF-65** · Five filters aligned on desktop. The bar, contact details, and actions worked with 100-character names, with and without spaces. C06 checked 320, 390, 768, and 1440 px. We emulated 200% using a reduced CSS width and DPR 2 without changing native zoom.
-- **Orders and customer memory** · B04 checked WM-0016 against the test status and tracking number. B06 protected another customer’s order with a generic notice and rejected the status change. B08 through B10 verified discard, approved persistence, read-only access, and customer switching.
-- **Concurrency and privacy** · S01 and S02 verified separate profiles, a 409 conflict with the draft intact, and a stale proposal that had no effect. S03 recovered a single turn after a channel disconnect and preserved the cancellation without previous sources. We corrected the test URL pattern and documented both attempts. A review of 22 traces found none of the identifiers under review and no duplicate turns.
-- **Catalogs** · C02 through C05 covered 87 frequently asked questions, 55 grouped policies, all three modes, and preservation of punctuation, spaces, ordering, and navigation.
+- **INC-001** · A01 y A10 comprobaron un saludo y una despedida legibles por hilo, incluso al recargar. B04 reconoció al cliente sin nombrarlo. Se cargaron ambos documentos de contexto.
+- **INC-002** · A03 respondió la consulta general sobre devoluciones con orientación breve y una pregunta de seguimiento. A04 abrió POL-DEVO-001, sección 1, y verificó su contenido.
+- **INC-003 y RF-63** · La respuesta de capacidades se corrigió. La explicación del proceso requiere INC-004. La recuperación del escalamiento quedó pendiente en esta corrida.
+- **RF-66** · A04 comprobó 10 secciones y 10 FAQ reales, la distinción de citas, el filtro, la recarga y el desplazamiento independiente. Las variantes 4/2, 3/0 y 0/3 usaron datos controlados. C07 cubrió la navegación sin JavaScript. S04 deja una dependencia abierta en el chat.
+- **RF-67 y RF-65** · Cinco filtros alineados en la vista de escritorio. La barra, el contacto y las acciones funcionaron con nombres de 100 caracteres, con y sin espacios. C06 comprobó 320, 390, 768 y 1440 px. El 200 % se emuló con ancho CSS reducido y DPR 2, sin cambiar el zoom nativo.
+- **Pedidos y memoria** · B04 cotejó WM-0016 con el estado y la guía de prueba. B06 protegió el pedido ajeno con un aviso genérico y rechazó el cambio de estado. B08 a B10 comprobaron descarte, persistencia aprobada, solo lectura y cambio de cliente.
+- **Concurrencia y privacidad** · S01 y S02 comprobaron perfiles separados, conflicto 409 con borrador intacto y propuesta obsoleta sin efecto. S03 recuperó un solo turno tras cortar el canal y conservó la cancelación sin fuentes previas. Se corrigió el patrón de URL del ensayo y se documentaron ambos intentos. La revisión de 22 rastros no encontró los identificadores buscados ni turnos duplicados.
+- **Catálogos** · C02 a C05 revisaron 87 preguntas frecuentes, 55 políticas agrupadas, las tres modalidades y la conservación de signos, espacios, orden y navegación.
 
-## Execution and limitations
+## Ejecución y límites
 
-**7A-b5e9204-01** · December 14, 2026, Mexico City · `main` at `b5e920404aca54945d58714021712e8b2d8771cd`. The coordinator ran P and S and the additional Narrator test. Three subagents used independent profiles for A, B, and C.
+**7A-b5e9204-01** · 14 de diciembre de 2026, Ciudad de México · `main` en `b5e920404aca54945d58714021712e8b2d8771cd`. El equipo de coordinación ejecutó P y S y la prueba adicional de Narrador. Tres subagentes trabajaron con perfiles independientes para A, B y C.
 
-Temporary Git checkout on 127.0.0.1, port 18081, Chromium 159.0.8154.6, Docker project roc7a01. The setup included a copy of the FAQ and policy corpus, 227 sections, 2048-dimensional vectors, test orders, and test operators. The verifier in the checkout read the isolated ports from the environment. We recorded the initial local counter blockage, which occurred before any request reached the provider, separately from the functional results for A01.
+Copia temporal de Git en 127.0.0.1, puerto 18081, Chromium 159.0.8154.6, proyecto Docker roc7a01. Corpus copiado de FAQ y políticas, 227 secciones, vectores de 2048 dimensiones, pedidos y operadores de prueba. El verificador de la copia tomó los puertos aislados del entorno. Se separó el bloqueo inicial del contador local, antes de cualquier envío al proveedor, de los resultados funcionales de A01.
 
-**Claude Opus 5.5** · 50 of 50 requests, including tool rounds and setup. All 50 returned HTTP 200. The counter recorded 447,306 input tokens and 24,917 output tokens without caching. Request start times ranged from 00:25:40 to 00:39:54. Network durations totaled 249.17 s with concurrent work. The billed amount is unavailable. This run has exhausted its quota.
+**Claude Opus 5.5** · 50 de 50 solicitudes, incluidas rondas de herramientas y preparación. Las 50 tuvieron HTTP 200. El contador registró 447 306 tokens de entrada y 24 917 de salida, sin caché, entre las 00:25:40 y las 00:39:54 de inicio de solicitudes. Suma de duraciones de red de 249,17 s, con trabajo concurrente. No se dispone del importe facturado. El cupo de esta corrida está agotado.
 
-| Supporting test | Result | Scope |
+| Prueba de apoyo | Resultado | Alcance |
 |---|---:|---|
-| Java Surefire | 1,016 passed | P/maven.txt |
-| Failsafe | 131 passed across 17 classes | Planned exclusion of the operator registration method in AccesoIntegracionIT that writes temporary passwords |
-| Node | 36 passed | P/node.txt |
-| MongoDB 06 | 66 checks passed | S/permisos.md, restricted user wellmart_pruebas in wellmart_prueba |
+| Java Surefire | 1 016 aprobadas | P/maven.txt |
+| Failsafe | 131 aprobadas en 17 clases | Exclusión prevista del método de alta de operadores que escribe claves temporales en AccesoIntegracionIT |
+| Node | 36 aprobadas | P/node.txt |
+| MongoDB 06 | 66 comprobaciones aprobadas | S/permisos.md, usuario restringido wellmart_pruebas en wellmart_prueba |
 
-Supporting suites include simulations and count separately. We did not use the accessibility tree as a substitute for the unsuccessful listening check. The review of sensitive information was limited to automated controls and the sample traces. RF-64 remains on hold.
+Las suites de apoyo incluyen simulaciones y se cuentan aparte. El árbol de accesibilidad no se usó como sustituto de la prueba auditiva fallida. No se hizo una auditoría exhaustiva de información sensible. Se revisaron los controles automáticos y los rastros de la muestra. RF-64 continúa en pausa.
 
-## Coordinator’s closeout
+## Cierre de coordinación
 
-The first exit check found two profiles with maximum-length names and no default address. We removed only those two synthetic profiles, which had no orders or addresses. All 50 PostgreSQL rules showed zero violations, and we repeated the full check. S/S06.md contains restoration details, and S holds both health check outputs. We retained the sanitized logs and evidence from the run.
+El primer control de salida encontró dos fichas de longitud límite sin dirección predeterminada. Se retiraron exclusivamente las dos fichas sintéticas sin pedidos ni direcciones. Las 50 reglas de PostgreSQL quedaron en cero infracciones y se repitió el control completo. El detalle de restauración figura en S/S06.md y las dos salidas de salud quedan en S. Se conservaron los registros y evidencias saneados de la corrida.
 
-The original criterion required 38 of 38. INC-005 and INC-006 took priority, followed by INC-004. On the new SHA, repeat P, the affected cases, their dependents, and one check from the other workstream before deciding on 7B. Fixes, formal closeouts, and the full 7B evaluation fall outside this run.
+El criterio original exigía 38 de 38. Se priorizaron INC-005 e INC-006, seguidas de INC-004. Con el nuevo SHA, repite P, los casos afectados, sus dependientes y un control del otro frente antes de decidir sobre 7B. Las correcciones, los cierres formales y la evaluación completa de 7B quedan fuera de esta ejecución.

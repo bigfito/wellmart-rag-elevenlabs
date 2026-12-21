@@ -130,13 +130,28 @@ function resolverUno(desde, destino) {
   };
 }
 
-function contenidoEnRevision(raiz, ref, ruta) {
+function contenidoEnRevision(raiz, ref, ruta, seguidos) {
+  // Los enlaces a main se publican junto con los documentos de este checkout.
+  // Solo las referencias fijas requieren leer otra revisión de Git.
+  if (ref === "main") {
+    const fisico = path.join(raiz, ruta);
+    if (!seguidos.has(ruta) || !existsSync(fisico) || !statSync(fisico).isFile()) {
+      return { evidencia: true, ausente: true };
+    }
+    return { evidencia: true, texto: readFileSync(fisico, "utf8") };
+  }
   try {
     execFileSync("git", ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], { cwd: raiz, stdio: "ignore" });
   } catch {
     return { evidencia: false };
   }
   try {
+    const tipo = execFileSync("git", ["cat-file", "-t", `${ref}:${ruta}`], {
+      cwd: raiz,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (tipo !== "blob") return { evidencia: true, noEsArchivo: true };
     const bytes = execFileSync("git", ["show", `${ref}:${ruta}`], {
       cwd: raiz,
       encoding: "buffer",
@@ -185,7 +200,7 @@ export function verificar(raiz) {
         const ref = decodeURIComponent(github[1]);
         const ruta = decodeURIComponent(github[2]);
         const ancla = github[3] ?? "";
-        const revision = contenidoEnRevision(raiz, ref, ruta);
+        const revision = contenidoEnRevision(raiz, ref, ruta, seguidos);
         if (!revision.evidencia) {
           problemas.push(`${documento}: sin evidencia local de ${ref}:${ruta}`);
           continue;
@@ -194,12 +209,7 @@ export function verificar(raiz) {
           problemas.push(`${documento}: no está en ${ref} ${ruta}`);
           continue;
         }
-        const tipo = execFileSync("git", ["cat-file", "-t", `${ref}:${ruta}`], {
-          cwd: raiz,
-          encoding: "utf8",
-          stdio: ["ignore", "pipe", "ignore"],
-        }).trim();
-        if (tipo !== "blob") {
+        if (revision.noEsArchivo) {
           problemas.push(`${documento}: ${ref}:${ruta} no es un archivo`);
           continue;
         }

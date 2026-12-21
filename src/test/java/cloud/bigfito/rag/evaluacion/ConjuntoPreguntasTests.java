@@ -18,15 +18,15 @@ class ConjuntoPreguntasTests {
     private final ConjuntoPreguntas conjunto = ConjuntoPreguntas.cargar();
 
     @Test
-    void elDocumentoSeGeneraExactamenteDelJson() throws Exception {
+    void elDocumentoEsMxSeGeneraExactamenteDelJson() throws Exception {
         String documento = Files.readString(Path.of("docs", "preguntas-de-prueba.md"), StandardCharsets.UTF_8);
         assertThat(documento).isEqualTo(DocumentoPreguntas.generar(conjunto));
     }
 
     @Test
-    void elDocumentoEsMxSeGeneraExactamenteDelJson() throws Exception {
-        String documento = Files.readString(Path.of("docs", "preguntas-de-prueba.es.md"), StandardCharsets.UTF_8);
-        assertThat(documento).isEqualTo(DocumentoPreguntas.generarEsMx(conjunto));
+    void elDocumentoEnUsSeGeneraExactamenteDelJson() throws Exception {
+        String documento = Files.readString(Path.of("docs", "preguntas-de-prueba.en.md"), StandardCharsets.UTF_8);
+        assertThat(documento).isEqualTo(DocumentoPreguntas.generarEnUs(conjunto));
     }
 
     @Test

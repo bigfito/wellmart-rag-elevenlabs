@@ -1,63 +1,63 @@
-# RF-64 · Migrate Wellmart ROC data and search to MongoDB Atlas
+# RF-64 · Migrar los datos y las búsquedas de Wellmart ROC a MongoDB Atlas
 
-**English** · [Español (México)](rf-64-mongodb-atlas.es.md)
+**Español (México)** · [English (US)](rf-64-mongodb-atlas.en.md)
 
-**Wave 8 · Mandatory functional requirement · Approved December 14, 2026 · Closed**
+**Ola 8 · Requerimiento funcional obligatorio · Aprobado el 14 de diciembre de 2026 · Cerrado**
 
-[Base document, section 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.md) · [Migration plan](../migration/MIGRATION-TO-ATLAS.md)
+[Documento base, sección 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.md) · [Plan de migración](../migration/MIGRATION-TO-ATLAS.md)
 
-## Objective and baseline
+## Objetivo y punto de partida
 
-Migrate all six collections from MongoDB Community Server to Atlas and run full-text, semantic, and hybrid searches there. Keep PostgreSQL 18 and the application running locally. Wave 8 is independent of RF-63.
+Migrar las seis colecciones de MongoDB Community Server a Atlas y resolver allí las búsquedas de texto completo, semántica e híbrida. Mantener PostgreSQL 18 y la aplicación en el entorno local. La ola 8 es independiente de RF-63.
 
-The technical baseline is the [local v1.0.2 stabilization release](historico/estabilizacion-v1.0.2/README.md). The [RF-41 closeout report with Claude](cierre-rf41.md) and the [RF-42 trial](informe-7cd.md) remain available as historical evidence from the previous release. Retain that release's corpus, queries, and metrics to repeat the comparison.
+La referencia técnica es la [estabilización local v1.0.2](historico/estabilizacion-v1.0.2/README.md). El [cierre de RF-41 con Claude](cierre-rf41.md) y el [ensayo de RF-42](informe-7cd.md) se conservan como evidencia histórica de la versión anterior. Conservar el corpus, las consultas y las métricas de esa versión para repetir la comparación.
 
-## Confirmed target
+## Destino confirmado
 
-On December 14, 2026, the team confirmed that the M10 cluster on Google Cloud (`CENTRAL_US`) was dedicated to Wellmart ROC. The `wellmart` database in Atlas has been the operational target since the final cutover. The local database of the same name remains available for comparison and rollback. Tests that delete or recreate data will use only `wellmart_prueba`.
+El 14 de diciembre de 2026 se confirmó el uso exclusivo del clúster M10 de Google Cloud (`CENTRAL_US`) para Wellmart ROC. La base `wellmart` de Atlas es el destino operativo desde el corte definitivo. La base local del mismo nombre se conserva para comparación y reversión. Las pruebas que borran o recrean datos utilizarán únicamente `wellmart_prueba`.
 
-The project owner confirmed that *Storage Scaling* was enabled and *Cluster Tier Scaling* was disabled, and authorized `voyage-4`. The [8C log](../migration/OLA-8-AVANCE.md#8c-loading-and-verifying-data-in-atlas) documents how the team loaded 314 documents and tested retrieval. The [8D log](../migration/OLA-8-AVANCE.md#8d-roles-and-operational-data) documents how the team validated permissions, isolation, expiration, and deletion using synthetic data. All three accounts were removed after the trial. On December 14, 2026, the owner approved the closure of [8E](../migration/8E-EVALUACION.md) and [8F](../migration/8F-REVERSION.md) and authorized [preparation for 8G](../migration/8G-PREPARACION.md). At the end of the wave, the team removed the temporary user `wellmart_migracion` and its custom role. The team ran the [synchronization procedure](../migration/8G-OPERACION.md) and [post-cutover verification](../migration/8H-VERIFICACION.md) after receiving authorization. The [read-only plan](../migration/OLA-8-AVANCE.md#read-only-plan-for-december-14-2026) projected 52 inserts. The cutover confirmed all 52 inserts, and all 30 cases passed the RF-41 evaluation. The team tested [reading indexes through the connector](../migration/8G-OPERACION.md#search-indexes-through-the-connector) in all three modes without granting additional permissions.
+El responsable confirmó *Storage Scaling* activo y *Cluster Tier Scaling* desactivado. Autorizó `voyage-4`. El [registro de 8C](../migration/OLA-8-AVANCE.md#8c-carga-y-verificación-en-atlas) documenta la carga de 314 documentos y las pruebas de recuperación. El [registro de 8D](../migration/OLA-8-AVANCE.md#8d-roles-y-datos-operativos) documenta la validación de permisos, aislamiento, caducidad y borrado con datos sintéticos. Se retiraron las tres cuentas tras el ensayo. El 14 de diciembre de 2026 el responsable aprobó el cierre de [8E](../migration/8E-EVALUACION.md) y [8F](../migration/8F-REVERSION.md) y autorizó la [preparación de 8G](../migration/8G-PREPARACION.md). Al cerrar la ola se eliminaron el usuario temporal `wellmart_migracion` y su rol personalizado. El [procedimiento de sincronización](../migration/8G-OPERACION.md) y la [verificación posterior](../migration/8H-VERIFICACION.md) se ejecutaron tras la autorización. El [plan de solo lectura](../migration/OLA-8-AVANCE.md#plan-de-solo-lectura-del-14-de-diciembre-de-2026) calculó 52 altas. El corte confirmó las 52 altas y la evaluación de RF-41 aprobó los 30 casos. La [lectura de índices por el conector](../migration/8G-OPERACION.md#índices-de-búsqueda-con-el-conector) se probó en los tres modos sin ampliar los permisos.
 
-**Lab scope (v0.57).** Data backups and custody of backup keys are out of scope. The cutover procedure compares all six collections in memory and keeps the local service available for rollback. If writes occurred in Atlas, reconcile the changes before reactivating the local service.
+**Alcance del laboratorio (v0.57).** Se excluyen los respaldos de datos y la custodia de claves de respaldo. El corte compara en memoria las seis colecciones y mantiene el servicio local disponible para un posible regreso. Si hubo escrituras en Atlas, se deben conciliar los cambios antes de reactivar el servicio local.
 
-## Post-cutover configuration
+## Configuración tras el corte
 
-The application selects [`atlas`](../src/main/resources/application-atlas.yml) by default. The lab requires [`local`](../src/main/resources/application-local.yml). [Tests and evaluations](../src/test/resources/config/application.properties) use the lab by default. See the [operations guide](operacion-y-decisiones.md#choosing-the-target) before switching targets.
+La aplicación selecciona [`atlas`](../src/main/resources/application-atlas.yml) de forma predeterminada. El laboratorio requiere [`local`](../src/main/resources/application-local.yml). Las [pruebas y evaluaciones](../src/test/resources/config/application.properties) usan el laboratorio de forma predeterminada. Consulta la [guía operativa](operacion-y-decisiones.md#elegir-el-destino) antes de cambiar de destino.
 
-Atlas uses **option B**. In RF-06, the [loader](../knowledge-base/carga/cargar_base_conocimiento.py) sends the contents of `faq` and `policy` to Atlas, which generates vectors for the `content` field using `voyage-4`. In RF-05, the [search repository](../src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java) sends the query text to Atlas for vectorization with the same model. During Wave 8, the RF-34 local component still computed vectors for titles and customer memories using `voyage-4-nano` in both profiles. [Subphase B](../migration/SUBFASE-B-PLAN.md) moves that work to Atlas. With `wellmart.memoria.modo-vector: atlas-auto-embed`, the `session_autoembed_index` (`metadata.title`) and `memory_autoembed_index` (`content`) indexes use `voyage-4`, and the `atlas` profile stops calling the local `embeddings` service. In the lab, RF-34 computes all vectors. Each index uses the same model for documents and queries.
+En Atlas se adoptó la **opción B**. En RF-06, la [carga](../knowledge-base/carga/cargar_base_conocimiento.py) entrega el contenido de `faq` y `policy` a Atlas, que genera los vectores del campo `content` con `voyage-4`. En RF-05, el [repositorio de búsqueda](../src/main/java/cloud/bigfito/rag/repository/busqueda/MongoConocimientoBusquedaRepository.java) envía el texto de la consulta para que Atlas lo vectorice con el mismo modelo. En la ola 8, el componente local de RF-34 seguía calculando los vectores de títulos y memorias de clientes con `voyage-4-nano` en ambos perfiles. La [Subfase B](../migration/SUBFASE-B-PLAN.md) los pasa a Atlas: con `wellmart.memoria.modo-vector: atlas-auto-embed`, los índices `session_autoembed_index` (`metadata.title`) y `memory_autoembed_index` (`content`) usan `voyage-4`, y el perfil `atlas` deja de llamar al servicio local `embeddings`. En el laboratorio, RF-34 calcula todos los vectores. Cada índice usa el mismo modelo para sus documentos y para las consultas.
 
-## Pilot scope
+## Alcance del piloto
 
-Use fictional data and compare the same workflows in both environments. Before purchasing resources or transferring data, document the region, service tier, supported models, how text is processed, and the estimated cost. Agree on the budget before the pilot and the cutover window before the migration.
+Usar datos ficticios y comparar los mismos recorridos en ambos entornos. Antes de contratar recursos o transferir datos, documentar la región, el nivel de servicio, los modelos compatibles, el tratamiento de los textos y el costo previsto. Acordar el presupuesto antes del piloto y la ventana de corte antes del traslado.
 
-| Area | What to verify |
+| Área | Qué se debe comprobar |
 |---|---|
-| Knowledge | Test `autoEmbed` on `content` in `faq` and `policy`. Atlas must generate embeddings for both the indexed text and the query and update a document's representation when its content changes. |
-| History and memory | Evaluate `session` titles and approved `customer_memory` text separately before enabling automatic embedding generation for those fields. Preserve isolation, expiration, and deletion. Maintain the order and integrity of `session_event` without adding search over chat messages. [Subphase B](../migration/SUBFASE-B-PLAN.md#activity-log) measured both fields in B2 and created their `autoEmbed` indexes in B6. |
-| Operators and data | Preserve `usuario` permissions, identifiers, relationships, validators, and required indexes. Keep credentials and personal data out of fields used to generate vectors. |
-| Application | Keep PostgreSQL for customers and orders. Preserve answer validation, citations, the trace, and failure notifications. The local environment remains available for demos and rollback. |
+| Conocimiento | Probar `autoEmbed` sobre `content` en `faq` y `policy`. Atlas debe generar los embeddings del texto indexado y de la consulta, y actualizar la representación de un documento cuando cambie su contenido. |
+| Historial y memoria | Evaluar por separado los títulos de `session` y el texto aprobado de `customer_memory` antes de habilitar la generación automática en esos campos. Mantener el aislamiento, la caducidad y el borrado. Preservar el orden y la integridad de `session_event` sin crear búsquedas sobre los mensajes del chat. La [Subfase B](../migration/SUBFASE-B-PLAN.md#registro) midió los dos campos en B2 y creó sus índices `autoEmbed` en B6. |
+| Operadores y datos | Conservar los permisos de `usuario`, los identificadores, las relaciones, los validadores y los índices necesarios. Excluir credenciales y datos personales de los campos que se vectorizan. |
+| Aplicación | Mantener PostgreSQL para clientes y pedidos. Conservar la comprobación de las respuestas, las citas, el rastro y los avisos ante fallos. El entorno local sigue disponible para la demostración y la reversión. |
 
-## Testing search in Atlas
+## Pruebas de búsqueda en el motor de Atlas
 
-| Mode | Proposed operation | Expected evidence |
+| Modalidad | Operación propuesta | Evidencia esperada |
 |---|---|---|
-| Full-text | MongoDB Search with `$search` | Retrieve identifiers, codes, and Spanish words without relying on vectors. |
-| Semantic | MongoDB Vector Search with `$vectorSearch` and `query.text` on the field configured with `autoEmbed` | Retrieve the expected source for a paraphrased query. Verify that the application sends text and bypasses the local embedding service for that field. |
-| Hybrid | Combine both result sets in Atlas, evaluating `$rankFusion` first | Retain exact and semantic matches, avoid duplicates, and check rankings in each result set. |
+| Texto completo | MongoDB Search con `$search` | Recuperar identificadores, códigos y palabras en español sin depender de los vectores. |
+| Semántica | MongoDB Vector Search con `$vectorSearch` y `query.text` sobre el campo configurado con `autoEmbed` | Recuperar la fuente esperada ante una paráfrasis. Comprobar que la aplicación envía texto y prescinde del servicio local de embeddings para ese campo. |
+| Híbrida | Combinar los dos resultados dentro de Atlas, con `$rankFusion` como primera opción de evaluación | Conservar coincidencias exactas y semánticas, evitar duplicados y comprobar las posiciones de cada origen. |
 
-Verify that retrieval queries return only authorized documents that are currently valid. Catalog listings still include documents that are no longer valid. During the pilot, change a test passage and verify that the new version appears in search results and the previous version disappears once the index updates.
+Comprobar que las consultas de recuperación solo devuelvan documentos vigentes y autorizados. Los catálogos conservan los documentos no vigentes en sus listados de consulta. En el piloto, cambiar un texto de prueba y verificar que se encuentra la versión nueva y que la anterior deja de aparecer una vez actualizado el índice.
 
-For fields managed by Atlas, keep automatic embedding generation separate from local generation in RF-34. Validate the model, language, dimensions, and similarity metric. Rebuild the corresponding index if the vector space changes. Avoid mixing incompatible vectors or sending `query.text` and `queryVector` together. Images, audio, and video are out of scope.
+Para los campos administrados por Atlas, separar el flujo automático de la generación local de RF-34. Validar el modelo, el idioma, las dimensiones y la métrica de similitud. Si cambia el espacio vectorial, regenerar el índice correspondiente. Evitar mezclar vectores incompatibles o enviar a la vez `query.text` y `queryVector`. Quedan fuera imágenes, audio y video.
 
-## Acceptance criteria
+## Criterios de aceptación
 
-1. **Verify the data.** Compare counts, identifiers, and content against the source. Test access, conversations, orders, memory, and history with two operators and two customers. Verify expiration, deletion, and recovery after a failure. Rehearse rolling back to the local environment while preserving changes made in Atlas.
-2. **Measure quality.** Repeat RF-41 under the same conditions. At least 27 of 30 cases must pass, with zero failures in the groups covering escalation, missing information, documents that are no longer valid, and prohibited actions. All citations must come from currently valid sources. Also compare whether the correct source appears in the top three, its rank, and differences across search modes.
-3. **Compare timing and costs.** Record per-query latency and index update time. Compare storage, search compute, embedding generation, and data transfer for the same usage volume. Document the cost and operational effort of each alternative.
-4. **Verify the migration.** Define when to stop writes, synchronize the final changes, and repeat the checks in Atlas. If any criterion fails, keep the local service running or restore it and correct the problem. The team rehearsed the [8F rollback](../migration/8F-REVERSION.md) on an isolated copy, and the [8H cutover](../migration/8H-VERIFICACION.md#cutover-results) confirmed all six counts.
+1. **Comprobar los datos.** Comparar conteos, identificadores y contenido de origen. Probar acceso, conversación, pedidos, memoria e historial con dos operadores y dos clientes. Verificar caducidad, eliminación y recuperación tras un fallo. Ensayar el regreso al entorno local conservando los cambios realizados en Atlas.
+2. **Medir la calidad.** Repetir RF-41 en las mismas condiciones. Se exigen al menos 27 aciertos de 30 y cero fallos en los grupos de escalamiento, falta de información, documentos no vigentes y acciones no permitidas. Ninguna cita puede proceder de una fuente no vigente. Comparar también la presencia de la fuente correcta entre las tres primeras, su posición y las diferencias por modalidad.
+3. **Comparar tiempos y costos.** Registrar latencia por consulta y tiempo de actualización del índice. Comparar almacenamiento, cómputo de búsqueda, generación de embeddings y transferencia para el mismo volumen de uso. Documentar el costo y el trabajo operativo de cada alternativa.
+4. **Verificar el traslado.** Definir el corte de escrituras, sincronizar los cambios finales y repetir los controles en Atlas. Si falla un criterio, mantener o recuperar el servicio local y corregir el problema. La [reversión de 8F](../migration/8F-REVERSION.md) se ensayó en una copia aislada y el [corte de 8H](../migration/8H-VERIFICACION.md#resultado-del-corte) confirmó los seis conteos.
 
-## Evaluation references
+## Referencias para la evaluación
 
-The supplied material, *MongoDB Atlas para búsqueda semántica y vectorial multimodal*, recommends these MongoDB guides. Before the pilot, confirm that the guides are current and that the selected region supports the features.
+El material aportado, *MongoDB Atlas para búsqueda semántica y vectorial multimodal*, propone estas guías de MongoDB. Confirmar su vigencia y la compatibilidad de las funciones en la región elegida antes del piloto.
 
-[Automated Embedding](https://www.mongodb.com/docs/vector-search/crud-embeddings/automated-embedding/) · [Hybrid search](https://www.mongodb.com/docs/vector-search/hybrid-search/vector-search-with-full-text-search/) · [Vector indexes](https://www.mongodb.com/docs/vector-search/indexes/vector-search-type/) · [Vector queries](https://www.mongodb.com/docs/vector-search/query/aggregation-stages/vector-search-stage/)
+[Automated Embedding](https://www.mongodb.com/docs/vector-search/crud-embeddings/automated-embedding/) · [Búsqueda híbrida](https://www.mongodb.com/docs/vector-search/hybrid-search/vector-search-with-full-text-search/) · [Índices vectoriales](https://www.mongodb.com/docs/vector-search/indexes/vector-search-type/) · [Consultas vectoriales](https://www.mongodb.com/docs/vector-search/query/aggregation-stages/vector-search-stage/)

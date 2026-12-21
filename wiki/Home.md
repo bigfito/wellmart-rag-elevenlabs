@@ -1,27 +1,27 @@
-**English** · [Español (México)](Inicio.md)
+**Español (México)** · [English (US)](Home-EN.md)
 
-# Wellmart ROC · Project guide
+# Wellmart ROC · Guía del proyecto
 
-**Wellmart ROC** (*Retail Operations Copilot*) helps support staff answer questions like “Can I still return this order?” The operator can open the policy passage, check the delivery date and decide what to tell the customer.
+**Wellmart ROC** (*Retail Operations Copilot*) ayuda al personal de atención a responder preguntas como «¿Todavía puedo devolver este pedido?». El operador puede abrir el pasaje de la política, comprobar la fecha de entrega y decidir qué comunicar al cliente.
 
-Wellmart Care Stores is fictional. Adolfo Orozco built this academic portfolio project with **synthetic customers, orders and conversations**.
+Wellmart Care Stores es una tienda ficticia. Adolfo Orozco creó este proyecto de portafolio académico con **clientes, pedidos y conversaciones sintéticos**.
 
-## Choose your path
+## Elige tu recorrido
 
-| I want to… | Start here |
+| Quiero… | Empieza aquí |
 |---|---|
-| Understand the return example | [What Is Wellmart ROC?](What-Is-Wellmart-ROC.md) |
-| Follow a question from search to citation | [How It Works](How-It-Works.md) |
-| Explore v2 screens or watch the historical videos | [Watch the Demos](Watch-the-Demos.md) |
-| Check who can see an order or save a preference | [Safety, Privacy, and Trust](Safety-Privacy-and-Trust.md) |
-| Compare current tests with the original evaluation | [Results and Evidence](Results-and-Evidence.md) |
-| Run the app or the browser tests | [Try It Yourself](Try-It-Yourself.md) |
-| Check costs or look up a term | [FAQ and Glossary](FAQ-and-Glossary.md) |
+| Entender el ejemplo de devolución | [¿Qué es Wellmart ROC?](Que-Es-Wellmart-ROC.md) |
+| Seguir una consulta desde la búsqueda hasta la cita | [Cómo funciona](Como-Funciona.md) |
+| Explorar las pantallas v2 o ver los videos históricos | [Ver las demos](Ver-las-Demos.md) |
+| Saber quién puede consultar un pedido o guardar una preferencia | [Seguridad, privacidad y confianza](Seguridad-Privacidad-y-Confianza.md) |
+| Comparar las pruebas actuales con la evaluación original | [Resultados y evidencia](Resultados-y-Evidencia.md) |
+| Ejecutar la aplicación o las pruebas de navegador | [Pruébalo tú mismo](Pruebalo-Tu-Mismo.md) |
+| Consultar costos o aclarar un término | [Preguntas frecuentes y glosario](Preguntas-Frecuentes-y-Glosario.md) |
 
-## What you can try today
+## Qué puedes probar hoy
 
-The app includes **23 operational v2 views** and **bilingual voice**. Switch between Spanish and English during a conversation and open the **Evidence Thread** to check a citation. By default, `/home` shows one agent with **Listen**, **Review** and **Read aloud**. Set `WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO=true` to enable the optional ElevenAgents hybrid session. The [real-browser suite](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) covers 257 cases without the model or 278 in full mode, including M9 voice.
+La aplicación integra **23 vistas operativas v2** y **voz bilingüe**. Cambia entre español e inglés durante la conversación y abre el **Hilo de Evidencia** para comprobar una cita. Por defecto, `/home` muestra un solo agente con **Escuchar**, **Revisar** y **Leer la respuesta**. La sesión híbrida de ElevenAgents es opcional y se habilita con `WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO=true`. La [suite de navegador real](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) cubre 257 casos sin modelo o 278 en modo completo, incluido M9 de voz.
 
-**Historical benchmark · `v1.3.0`** — `RF-41` passed **30/30** questions, including **9/9** critical cases, with zero outdated citations. Model usage for the evaluation, reassessment and separate conversation cost USD 6.06, excluding hosting.
+**Evaluación histórica · `v1.3.0`** — `RF-41` aprobó **30/30** preguntas, incluidos **9/9** casos críticos, con cero citas no vigentes. El consumo del modelo para la evaluación, el rejuicio y la conversación separada costó 6.06 USD, sin alojamiento.
 
-[Example of a cited return policy](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/img/demo-01-plazo-politica.png) · [Case study](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) · [Technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md)
+[Ejemplo de una política de devolución citada](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/img/demo-01-plazo-politica.png) · [Caso de estudio](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) · [Guía técnica](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md)

@@ -1,4 +1,4 @@
-[English](What-Is-Wellmart-ROC.md) · **Español (México)**
+**Español (México)** · [English (US)](What-Is-Wellmart-ROC.md)
 
 # ¿Qué es Wellmart ROC?
 
@@ -21,6 +21,6 @@ La interfaz v2 está dirigida al personal de atención de una tienda ficticia. E
 
 Adolfo Orozco mantuvo los registros comerciales en **PostgreSQL** con vistas de solo lectura (D1), usó **Spring AI** para seguir una sola secuencia de pasos en Java (D6) y eligió **MongoDB Atlas** para buscar políticas, historial de conversaciones y memorias aprobadas (D7). La voz reutiliza ese mismo turno verificado: las citas siguen pasando por `RF-08` y la consulta de pedidos sigue usando el cliente ligado a la sesión.
 
-[Leer las decisiones de diseño](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/operacion-y-decisiones.es.md)
+[Leer las decisiones de diseño](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/operacion-y-decisiones.md)
 
 [Siguiente · Cómo funciona →](Como-Funciona.md)

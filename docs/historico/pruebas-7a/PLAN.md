@@ -1,18 +1,18 @@
-# Wellmart ROC · Phase 7A end-to-end test plan
+# Wellmart ROC · Plan de pruebas de extremo a extremo de la etapa 7A
 
-**English** · [Español (México)](PLAN.es.md)
+**Español (México)** · [English (US)](PLAN.en.md)
 
-**Proposal dated December 14, 2026.** Baseline on `main` · `b5e9204`. [First run completed with findings](progreso/INDICE.md).
+**Propuesta del 14 de diciembre de 2026.** Versión de referencia en `main` · `b5e9204`. [Primera ejecución completada con observaciones](progreso/INDICE.md).
 
-## Decision to make
+## Decisión que se busca
 
-Determine whether an operator can handle both a general inquiry and an inquiry involving an identified customer from start to finish, verify the evidence supporting the response, protect data, and resume work after an interruption. Decide whether the version can advance to 7B or needs another stabilization round.
+Determinar si un operador puede atender de principio a fin una consulta general y otra con cliente, comprobar el respaldo de la respuesta, proteger los datos y retomar el trabajo tras una interrupción. Decidir si la versión pasa a 7B o requiere otra ronda de estabilización.
 
-Prioritize [the three issues](../../incidencias.md), [query sources](../../rf-66-fuentes-consulta.md), [customer bar B](../../rf-67-cliente-identificado.md), and [agent activity](../../rf-63-actividad-agente.md). Also test access, catalogs, customer memory, history, tools, privacy, and failure handling. Use the [matrix](../../matriz-trazabilidad.md) and base document v0.46 as functional references.
+Se priorizan [las tres incidencias](../../incidencias.md), [las fuentes de la consulta](../../rf-66-fuentes-consulta.md), [la barra de cliente B](../../rf-67-cliente-identificado.md) y [la actividad del agente](../../rf-63-actividad-agente.md). También se prueban el acceso, los catálogos, la memoria, el historial, las herramientas, la privacidad y el manejo de fallas. Las referencias funcionales son la [matriz](../../matriz-trazabilidad.md) y el documento base v0.46.
 
-The full RF-42 test, formal scoring of the 30 RF-41 questions, and documentation closeout belong to 7B. The questions selected here help detect regressions. RF-64 remains on hold. Migration, code changes, bulk loading, customer deletion, load testing, and all deployments are out of scope.
+El ensayo completo de RF-42, la calificación formal de las 30 preguntas de RF-41 y los cierres documentales corresponden a 7B. Las preguntas seleccionadas aquí sirven para detectar regresiones. RF-64 permanece en pausa. Quedan fuera la migración, los cambios de código, la carga masiva, el borrado de clientes, las pruebas de carga y cualquier despliegue.
 
-## Execution order
+## Orden de ejecución
 
 ```mermaid
 flowchart TD
@@ -30,38 +30,38 @@ flowchart TD
   V -->|No| F["Corregir y repetir los casos afectados"]
 ```
 
-| Block | Cases | Owner | Estimated time |
+| Bloque | Casos | Responsable | Tiempo orientativo |
 |---|---:|---|---:|
-| P · Setup and automated regression testing | 4 | Coordinator | 15–25 min |
-| A · General workflow and grounded response | 10 | Subagent A | 35–50 min |
-| B · Identification, transactions, and continuity | 10 | Subagent B | 45–65 min |
-| C · Catalogs and devices | 7 | Subagent C | 30–45 min |
-| S · Isolation, recovery, and cleanup | 6 | Coordinator with one tester | 25–40 min |
-| Report and decision | — | Coordinator | 10–15 min |
+| P · Preparación y regresión automática | 4 | Coordinación | 15–25 min |
+| A · Recorrido general y respuesta fundamentada | 10 | Subagente A | 35–50 min |
+| B · Identificación, transacciones y continuidad | 10 | Subagente B | 45–65 min |
+| C · Catálogos y dispositivos | 7 | Subagente C | 30–45 min |
+| S · Aislamiento, recuperación y limpieza | 6 | Coordinación con un solo ejecutor | 25–40 min |
+| Informe y decisión | — | Coordinación | 10–15 min |
 
-**Three subagents recommended.** With three, A, B, and C start after P. The expected critical path runs through B. With two, one handles B and the other handles A followed by C. With one, run A, B, and C in that order. Reuse the same testers for P and S if needed. The coordinator does not start a fourth workstream.
+**Tres subagentes recomendados.** Con tres, A, B y C empiezan tras P. La ruta crítica prevista pasa por B. Con dos, uno hace B y el otro A seguido de C. Con uno, ejecuta A, B y C en ese orden. Se reutilizan los mismos ejecutores para P y S si hace falta. La coordinación no abre un cuarto frente.
 
-| Capacity | Estimated elapsed time |
+| Capacidad | Tiempo transcurrido previsto |
 |---|---:|
-| 3 subagents | 95–145 min |
-| 2 subagents | 115–175 min |
-| 1 subagent | 160–240 min |
+| 3 subagentes | 95–145 min |
+| 2 subagentes | 115–175 min |
+| 1 subagente | 160–240 min |
 
-Estimates assume one pass with healthy services, available accounts, and tests ready to run. They exclude repairs, waits for access, and reruns. If the model supports only one turn at a time, alternate calls from A and B and continue UI checks in parallel. Reduce concurrency if browsers share a profile or desktop control is exclusive. Maintain the same coverage.
+Las estimaciones corresponden a una corrida con servicios en buen estado, cuentas disponibles y pruebas preparadas. No incluyen reparaciones, esperas de acceso y repeticiones. Si el modelo solo admite un turno a la vez, alternar las llamadas de A y B y mantener las revisiones de interfaz en paralelo. Si los navegadores comparten perfil o el control del escritorio es exclusivo, reducir la concurrencia. La cobertura se conserva.
 
-## Setup and assignments
+## Preparación y reparto
 
-1. Read [all 37 cases](CASOS.md). Create a run using the [test log](README.md). Record the SHA, URL, `America/Mexico_City` time zone, versions, time, operator for each profile, and reference data. Evidence from previous runs provides background. Each result must correspond to this build.
-2. Use a local test environment with synthetic data, separate from your personal session. Verify the instance origin and port before use. If someone else has an instance running, leave it intact and prepare an isolated copy or reserve a time slot. Changing the port alone does not isolate the databases.
-3. Run P once with no concurrent browsing. Maven writes to `target`, and some integration tests count sessions before and after execution. Never run two suites against the same database at once. Before running the verifier and S05, confirm that wellmart_prueba is disposable and reserved exclusively for this run. Test 06 drops and recreates its temporary database. Use an isolated build copy if the application is already running.
-4. Reserve separate browser profiles even with one tester. Use available fictitious accounts or equivalents. A handles general inquiries with `maria.lopez`. B uses `teresa.aguilar` with Ana Solís, customer 1. C uses `raul.ceballos` with Bruno Keller and a synthetic customer record with a long name if available. Each profile keeps its cookies only for the duration of the run. Avoid opening the same sessions in two workstreams. If accounts are scarce, run sequentially and sign out when switching profiles. S01 requires two distinct operators.
-5. Before B, verify that order WM-0016 belongs to customer 1 and WM-0002 belongs to a different customer. Reserve a disposable copy of the data for customer memory approvals. For B10, reserve a customer other than Ana and Bruno with no existing preferences. Record the initial state without exporting content. If an identical preference already exists, use a clean copy. Never clear Ana’s memory in the shared environment to prepare the test.
-6. For live model tests, use only the application configuration and budget authorized for this run. Record the model, request count, and cost if available. If access or funding is unavailable, mark those cases as blocked and proceed with the others. Never save credentials, session tokens, or authentication files. Keep detailed prompt logging disabled.
-7. Distribute the [assignments](PROMPTS.md) (Spanish). Each workstream writes only to its own log. Report critical defects immediately and all others at the end. Before S, wait for confirmation that no turns are in progress. When finished, repeat the health check and restore the environment to its initial state.
+1. Leer [los 37 casos](CASOS.md). Crear una corrida con [el registro](README.md). Fijar SHA, URL, zona `America/Mexico_City`, versiones, hora, operador por perfil y datos de referencia. La evidencia de ejecuciones anteriores sirve como antecedente. Cada resultado debe corresponder a esta compilación.
+2. Usar un entorno local de prueba con datos sintéticos, separado de la sesión personal. Verificar el origen de la instancia y el puerto antes de usarla. Si hay una instancia de otra persona, dejarla intacta y preparar una copia aislada o reservar una ventana. Cambiar solo el puerto no separa las bases.
+3. Ejecutar P una vez, sin navegación concurrente. Maven escribe en `target` y algunas integraciones cuentan las sesiones antes y después. No ejecutar dos suites contra la misma base. Antes del verificador y de S05, confirmar que wellmart_prueba es desechable y exclusiva. La prueba 06 elimina y recrea su base temporal. Usar una copia de compilación aislada si la aplicación ya está ejecutándose.
+4. Reservar perfiles de navegador independientes, incluso si hay un solo ejecutor. Usar cuentas ficticias disponibles o equivalentes. A trabaja en consulta general con `maria.lopez`. B usa `teresa.aguilar` con Ana Solís, cliente 1. C usa `raul.ceballos` con Bruno Keller y una ficha sintética de nombre largo si existe. Cada perfil conserva sus cookies solo durante la corrida. Evitar abrir las mismas sesiones en dos frentes. Si faltan cuentas, ejecutar las pruebas en serie y cerrar sesión al cambiar de perfil. S01 requiere dos operadores distintos.
+5. Antes de B, comprobar que el pedido WM-0016 pertenece al cliente 1 y que WM-0002 pertenece a otro cliente. Reservar una copia desechable de los datos para las aprobaciones de memoria. Reservar para B10 un cliente distinto de Ana y Bruno, sin preferencias previas. Registrar el estado inicial sin exportar contenido. Si ya hay una preferencia idéntica, usar una copia limpia. Nunca vaciar la memoria de Ana del entorno compartido para preparar la prueba.
+6. Para pruebas con modelo real, usar solo la configuración de la aplicación y el presupuesto habilitado para esta corrida. Registrar modelo, número de peticiones y costo si está disponible. Si el acceso o el presupuesto faltan, marcar esos casos bloqueados y avanzar con los demás. No guardar credenciales, tokens de sesión ni archivos de autenticación. No habilitar registros detallados de prompts.
+7. Entregar [los encargos](PROMPTS.md). Cada frente escribe solo en su registro. Comunicar un defecto crítico al detectarlo y reportar los demás al terminar. Antes de S, esperar confirmación de que no hay turnos en curso. Al terminar, repetir el control de salud y devolver el entorno a su estado inicial.
 
-### Coordinator commands
+### Comandos de coordinación
 
-Run these commands in PowerShell from the root of the test copy. Check each command’s exit code. The test commands belong to P. Run the startup command only if you need your own instance.
+Ejecutar los comandos en PowerShell desde la raíz de la copia de prueba. Comprobar el código de salida de cada comando. Los comandos de pruebas pertenecen a P. Ejecutar el arranque solo si se necesita una instancia propia.
 
 ```powershell
 git rev-parse HEAD
@@ -72,35 +72,35 @@ node --test src/test/js/*.test.js
 .\mvnw.cmd -Pintegracion verify '-Dit.test=*IT,!AccesoIntegracionIT#altaSeedDosVecesLoginRealYEquivalenciaDeTiemposSinTocarOperadoresDeDemostracion'
 ```
 
-The integration profile includes unit and web tests. In FallosServicioTests, review scenarios for MongoDB and PostgreSQL unavailability, context continuity, and draft preservation. Record them as simulations. Keep the [wave 6 exclusion](../../matriz-trazabilidad.md) for the method that writes temporary passwords. Verify that Surefire and Failsafe ran tests, all other classes were included, and no other tests were skipped. Record actual totals separately. If the run discovers zero cases or ignores the exclusion, stop and review the selection. RF-47 smoke tests alone cannot verify RF-09 with the restricted user.
+El perfil de integración incluye las pruebas unitarias y web. Revisar en FallosServicioTests los escenarios de indisponibilidad de MongoDB y PostgreSQL, continuidad del contexto y conservación del borrador. Registrar que son simulaciones. Se mantiene la [exclusión de la ola 6](../../matriz-trazabilidad.md) para el método que escribe contraseñas temporales. Comprobar que Surefire y Failsafe ejecutaron pruebas, que se incluyeron las demás clases y que no hubo otras omisiones. Registrar los totales reales por separado. Si la ejecución descubre cero casos o ignora la exclusión, detener y revisar la selección. Las pruebas de humo de RF-47 no acreditan por sí solas RF-09 con el usuario restringido.
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Open `http://127.0.0.1:8081/home` or the reserved URL. The application must start with up-to-date resources. Use **Conectar agente** and **Desconectar agente**. The [demo script](../../../guided-demo/guion-demo.md) contains historical steps involving «Terminar conversación» and data deletion. Use the cases in this matrix in their place.
+Abrir `http://127.0.0.1:8081/home` o la URL reservada. La aplicación debe arrancar con sus recursos actualizados. Usar **Conectar agente** y **Desconectar agente**. El [guion](../../../guided-demo/guion-demo.md) contiene pasos históricos con «Terminar conversación» y borrado de datos que aquí se reemplazan por los casos de la matriz.
 
-## Criteria and evidence
+## Criterios y evidencias
 
-- **PASA** requires observing all conditions, documenting the outcome, and providing verifiable evidence. A case with multiple variants passes only if all variants pass. Attach results for each variant. Evaluate model responses for meaning, facts, source, and action without requiring exact wording.
-- **FALLA** indicates a reproducible discrepancy or an incorrect result even if a later attempt passes. Open an issue with the case, SHA, environment, steps, expected and observed results, frequency, severity, and evidence. Preserve the first failure.
-- **BLOQUEADA** indicates a missing dependency, data item, or means of verification. If an observed defect is the cause, the first case fails and dependent cases are blocked. **PENDIENTE** means no one has run the case.
-- **Live (Real)** requires the actual application, browser, and local services. Conversation workflows that call the model require live Claude access. **Automated (Automática)** identifies supporting tests or checks. **Isolated (Aislada)** identifies controlled tests on a disposable instance. A test double or mockup can never validate a live workflow.
-- Save only cropped screenshots and sanitized notes in the run directory. For conversations, record the synthetic query, observed response, sources, tool, and times to first activity and final response. For UI checks, note the browser, width, JavaScript setting, and keyboard use. Avoid full HAR files, headers, session identifiers, personal data, and secrets of any kind. Record the relative URL without sensitive parameters.
-- **Critical** for exposure across customers or operators, unauthorized writes, data loss, or a dangerous response. Stop the affected workflow and alert the coordinator. **High** for failures involving an essential workflow, a citation, one of the three issues, or recovery. **Medium or low** for localized problems without functional risk. Classify by observed impact.
+- **PASA** exige observar todas las condiciones, documentar resultado y aportar evidencia verificable. Un mismo caso con varias variantes solo pasa si pasan todas. Adjuntar resultados por variante. Una respuesta del modelo se evalúa por significado, hechos, fuente y acción, sin exigir una redacción exacta.
+- **FALLA** indica una diferencia reproducible o una observación incorrecta incluso si luego pasa. Abrir una incidencia con caso, SHA, entorno, pasos, esperado, observado, frecuencia, gravedad y evidencia. Conservar el primer fallo.
+- **BLOQUEADA** indica que falta una dependencia, un dato o un medio de comprobación. Si la causa es un defecto ya observado, el primer caso falla y sus dependientes quedan bloqueados. **PENDIENTE** indica que nadie lo ejecutó.
+- **Real** exige la aplicación, el navegador y los servicios locales reales. Los recorridos de conversación que llaman al modelo requieren Claude real. **Automática** identifica pruebas o comprobaciones de apoyo. **Aislada** identifica pruebas controladas en una instancia desechable. Un doble o una maqueta nunca acredita un recorrido real.
+- Guardar únicamente capturas de pantalla recortadas y notas saneadas en el directorio de la corrida. En conversación, registrar consulta sintética, respuesta observada, fuentes, herramienta y tiempos hasta primera actividad y respuesta final. En interfaz, anotar navegador, ancho, JavaScript y teclado. Evitar HAR completos, cabeceras, identificadores de sesión, datos personales y cualquier secreto. Registrar la URL relativa sin parámetros sensibles.
+- **Crítica** si hay exposición entre clientes u operadores, escritura no autorizada, pérdida de datos o una respuesta peligrosa. Detener el recorrido afectado y avisar. **Alta** si falla un recorrido esencial, una cita, una de las tres incidencias o la recuperación. **Media o baja** para problemas localizados sin riesgo funcional. Clasificar por impacto observado.
 
-## Boundary data and risks
+## Datos límite y riesgos
 
-| Risk | Prevention or response | Owner |
+| Riesgo | Prevención o respuesta | Responsable |
 |---|---|---|
-| No customer records with maximum-length names | In the synthetic copy, reserve the name «María Fernanda de los Ángeles Gabriela Isabel del Carmen Rodríguez de la Torre y Fernández del Valle» and another name consisting of 100 consecutive W characters. Count the full value after joining the given name and surname. If the schema prevents a variant, document the limitation and provide the automated RF-67 evidence separately. | Coordinator and C |
-| Matches difficult to reproduce | For A04, check different result set sizes and an empty collection. If the real corpus cannot produce a variant, run a separate controlled check with synthetic data. Verify hybrid mode in the chat, text fallback in S04, and all three modes in the catalogs. | A and C |
-| Shared session state | Never exchange cookies. Reserve S01 and S02 for interactions across sessions or tabs. Discard contaminated results and repeat with fresh profiles. | Coordinator |
-| Variable responses or insufficient budget | Check the claim against the source and actual data, preserve the first failure, and do not repeat the test just to obtain a favorable response. | A and B |
-| Failure to recover after an outage | Suspend dependent tests. Restore the copy, record the last healthy state, and recheck P02. | Coordinator |
+| Falta de fichas de longitud máxima | Reservar en la copia sintética el nombre «María Fernanda de los Ángeles Gabriela Isabel del Carmen Rodríguez de la Torre y Fernández del Valle» y otro de 100 letras W seguidas. Contar el valor completo tras unir nombre y apellido. Si el esquema impide una variante, documentar la limitación y aportar la evidencia automática de RF-67 por separado. | Coordinación y C |
+| Coincidencias de difícil reproducción | Para A04 comprobar tamaños distintos y una colección vacía. Si el corpus real no produce una variante, separar la comprobación controlada con datos sintéticos. Comprobar el modo híbrido en el chat, la alternativa de texto en S04 y las tres modalidades en los catálogos. | A y C |
+| Estado de sesión compartido | No intercambiar cookies. Reservar S01 y S02 para el cruce de sesiones o pestañas. Descartar resultados contaminados y repetir con perfiles nuevos. | Coordinación |
+| Respuesta variable o falta de presupuesto | Contrastar la afirmación con la fuente y el dato real, guardar el primer fallo y evitar repetir hasta obtener una respuesta favorable. | A y B |
+| Corte que no se recupera | Suspender las pruebas dependientes. Restaurar la copia, registrar el último estado sano y verificar de nuevo P02. | Coordinación |
 
-## Decision and resumption
+## Decisión y reanudación
 
-The proposed goal is **37 of 37 cases passed** with evidence, no blockers, no open critical or high-severity defects, and no changes left to undo. Publish suite results and case results separately. Automated test counts alone do not establish documentation approval.
+El objetivo propuesto es **37 de 37 casos aprobados** con evidencia, sin bloqueos, defectos críticos o altos abiertos ni cambios pendientes de restauración. Publicar por separado los resultados de las suites y de los casos. Ninguna aprobación documental se deduce del número de pruebas automáticas.
 
-If discrepancies arise, provide a prioritized list, owners, and retest conditions. In a new run, preserve the initial result and repeat the case, its dependents, and a control workflow from the other workstream. After a version change, recheck P and essential workflows on the new SHA. If any condition remains blocked, the assessment stays pending. Once the goal is met, recommend advancing to 7B without automatically changing the status of requirements or issues.
+Si hay diferencias, entregar una lista priorizada, responsables y condiciones de repetición. En una nueva corrida, conservar el resultado inicial, repetir el caso, sus dependientes y un recorrido de control del otro frente. Tras cambiar de versión, volver a verificar P y los recorridos esenciales sobre el nuevo SHA. Si una condición sigue bloqueada, el dictamen queda pendiente. Al cumplir el objetivo, proponer el paso a 7B sin cambiar el estado de los RF ni de las incidencias automáticamente.

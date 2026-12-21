@@ -1,6 +1,6 @@
 # M8 · Internacionalización ES ↔ EN
 
-Seguir el [contrato de ejecución](../AGENTS.md) y el [arranque](../README.es.md#arranque). Generar el dataset y preparar una corrida nueva con `node e2e-agent/scripts/preparar-corrida.mjs idiomas-01 --sin-llm M8`. Son 21 casos comunes. Con autorización expresa para el proveedor y las decisiones de memoria, preparar otra corrida con `--completo` para los 26. Ejecutar en orden a 1440×900 salvo los dos casos móviles a 390×844.
+Seguir el [contrato de ejecución](../AGENTS.md) y el [arranque](../README.md#arranque). Generar el dataset y preparar una corrida nueva con `node e2e-agent/scripts/preparar-corrida.mjs idiomas-01 --sin-llm M8`. Son 21 casos comunes. Con autorización expresa para el proveedor y las decisiones de memoria, preparar otra corrida con `--completo` para los 26. Ejecutar en orden a 1440×900 salvo los dos casos móviles a 390×844.
 
 Para cada ID guardar el JSON y la captura saneada. Anotar ruta pública, idioma del documento, controles observados, referencias del dataset y resultado de cada paso. Revisar consola y red sin conservar cabeceras, cookies ni datos privados. Límites de espera de 30 s para interfaz y 180 s para modelo. Sin una precondición comprobable marcar BLOQUEADA la verificación afectada.
 

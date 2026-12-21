@@ -1,31 +1,34 @@
-# MongoDB data model — Wellmart ROC operators
+# Modelo de datos de MongoDB — operadores de Wellmart ROC
 
-**English** · [Español (México)](MODELO-OPERADORES-MONGODB.es.md)
+**Español (México)** · [English (US)](MODELO-OPERADORES-MONGODB.en.md)
 
-The `wellmart` database has one collection for operators who sign in, `usuario` (RF-29 and RF-38).
+En la base `wellmart`, la colección `usuario` contiene a los operadores que inician sesión (RF-29 y
+RF-38).
 
-See [MODELO-DATOS-MONGODB.md](MODELO-DATOS-MONGODB.md) for the knowledge base and [MODELO-MEMORIA-MONGODB.md](MODELO-MEMORIA-MONGODB.md) for memory.
+La base de conocimiento está en [MODELO-DATOS-MONGODB.md](MODELO-DATOS-MONGODB.md) y la
+memoria, en [MODELO-MEMORIA-MONGODB.md](MODELO-MEMORIA-MONGODB.md).
 
-These are **application users**. The `wellmart_app` account and other **MongoDB users** are created separately by [07-usuarios-y-roles.js](07-usuarios-y-roles.js).
+Son los usuarios **de la aplicación**. Los usuarios **de MongoDB** (`wellmart_app` y los
+demás) no están aquí: los crea [07-usuarios-y-roles.js](07-usuarios-y-roles.js).
 
-## Upgrading an existing database
+## Actualizar una base anterior
 
-MongoDB collection names are case-sensitive. Script 08 stops if it finds `USUARIO` to avoid creating a second, empty collection. Stop the application and operator provisioning, confirm the target database and retain a backup. If both names exist, reconcile the records before proceeding.
+MongoDB distingue mayúsculas de minúsculas. Si ya existe `USUARIO`, el script 08 se detiene para evitar una segunda colección vacía. Detén la aplicación y el alta, confirma la base de destino y conserva un respaldo. Si existen ambos nombres, concilia los datos antes de continuar.
 
-With an administrator connected only to the target, run `db.getSiblingDB("wellmart").getCollection("USUARIO").renameCollection("usuario", false)`. The second argument prevents replacing an existing collection. In Atlas, point both custom roles at `wellmart.usuario` and retain their documented actions. On Community, rerun script 07. Check the count, validator and unique `usuario_username` index before starting the updated application and testing sign-in.
+Con una cuenta administradora conectada únicamente al destino, ejecuta `db.getSiblingDB("wellmart").getCollection("USUARIO").renameCollection("usuario", false)`. El segundo argumento impide sustituir otra colección. En Atlas, cambia el recurso de ambos roles personalizados a `wellmart.usuario` con las acciones de la sección de permisos. En Community, vuelve a ejecutar el script 07. Comprueba el conteo, el validador y el índice único `usuario_username` antes de iniciar la versión actualizada y probar el acceso.
 
-To roll back, stop the application, reverse the rename and restore the previous role resources and application version. The [historical snapshot](../../data-backup/README.md) retains the original name. The restore commands map it to the new name during import.
+Para revertir el cambio con la aplicación detenida, invierte el renombrado y restaura los recursos de los roles y la versión previa de la aplicación. El [respaldo histórico](../../data-backup/README.md) conserva el nombre anterior. Sus comandos de restauración traducen el nombre durante la carga.
 
-## The `usuario` collection
+## Colección `usuario`
 
-One document per operator.
+Un documento por operador.
 
-| Field | Type | Required | Notes |
+| Campo | Tipo | Oblig. | Notas |
 |---|---|:-:|---|
-| `_id` | ObjectId | yes | |
-| `username` | string | yes | Unique username the operator uses to sign in. Must be 3 to 64 characters long and start with a letter or digit. Allowed characters are lowercase unaccented letters, digits, periods, hyphens, and underscores |
-| `passwordHash` | string | yes | BCrypt hash with a cost factor of 12, without the `{bcrypt}` prefix. Never store the password itself |
-| `displayName` | string | yes | Name displayed on screen |
+| `_id` | ObjectId | sí | |
+| `username` | texto | sí | Nombre de usuario único con el que el operador inicia sesión. De 3 a 64 caracteres: letras sin acento en minúsculas, números, punto, guion y guion bajo. Empieza con letra o número |
+| `passwordHash` | texto | sí | Hash BCrypt con factor de costo 12, sin el prefijo `{bcrypt}`. Nunca la contraseña |
+| `displayName` | texto | sí | Nombre que se muestra en pantalla |
 
 ```json
 {
@@ -36,63 +39,70 @@ One document per operator.
 }
 ```
 
-The document has a **closed schema**. The validator rejects all other fields, including `password` and the `_class` field that Spring Data adds by default.
+El documento es **cerrado**: el validador rechaza cualquier otro campo. Eso incluye un campo
+`password` y el campo `_class` que Spring Data agrega de forma predeterminada.
 
-## Relationship to memory
+## Relación con la memoria
 
-The `username` identifies the owner of each conversation and the operator who approved each memory.
+El campo `username` identifica al responsable de cada conversación y a quien aprueba cada memoria.
 
-| Field | Collection |
+| Campo | Colección |
 |---|---|
 | `metadata.principal_name` | `session` |
 | `metadata.approved_by` | `customer_memory` |
 
-See [modelo-memoria.html](modelo-memoria.html) (Spanish) for a diagram of all four collections.
+El diagrama con las cuatro colecciones es [modelo-memoria.html](modelo-memoria.html).
 
-Before looking up the operator, the application converts the input to lowercase and trims leading and trailing spaces. MongoDB does not enforce this relationship. If an operator is deleted, their conversations remain until they expire.
+La aplicación convierte lo que escribe el operador a minúsculas y le quita los espacios de
+los extremos antes de buscarlo. MongoDB no comprueba esta relación: si se borra un operador,
+sus conversaciones siguen hasta que caducan.
 
-## Index
+## Índice
 
-| Collection | Index | Purpose |
+| Colección | Índice | Para qué |
 |---|---|---|
-| `usuario` | `usuario_username` (unique) on `username` | Look up the operator at sign-in and prevent duplicate usernames |
+| `usuario` | `usuario_username`: `username`, único | Buscar al operador al iniciar sesión y evitar nombres de usuario duplicados |
 
-## Who can do what
+## Quién puede hacer qué
 
-| MongoDB user | Permissions on `usuario` | Purpose |
+| Usuario de MongoDB | En `usuario` puede | Para qué |
 |---|---|---|
-| `wellmart_app` | Read | Verify the password at sign-in |
-| `wellmart_alta` | Read, insert, and update | Provision operators (`seed` profile) |
-| Administrator | Full access | Create the collection and delete operators |
+| `wellmart_app` | Leer | Verificar la contraseña al iniciar sesión |
+| `wellmart_alta` | Leer, agregar y modificar | El alta de operadores (perfil `seed`) |
+| Un administrador | Todo | Crear la colección y borrar operadores |
 
-The application normally has read-only access to `usuario`. Operator provisioning runs in a separate process as `wellmart_alta`. On Atlas, use `atlas,seed` with `MONGODB_ATLAS_ALTA_URI`. On Community, use `local,seed` with `MONGODB_ALTA_URI`. Never pass the Atlas provisioning credential to the regular application process. See [configuration by profile](../../migration/8G-CONFIGURACION.md#runtime-profiles).
+La aplicación habitual solo lee `usuario`. El alta utiliza `wellmart_alta` en un proceso separado. En Atlas se combina `atlas,seed` con `MONGODB_ATLAS_ALTA_URI`. En Community se usa `local,seed` con `MONGODB_ALTA_URI`. Nunca suministres la credencial de alta de Atlas al proceso habitual. Consulta la [configuración por perfil](../../migration/8G-CONFIGURACION.md#perfiles-de-ejecución).
 
 ## Scripts
 
-Script `09` drops and recreates the test database. Confirm that `WELLMART_PRUEBA_DB` points to a dedicated, disposable database (default `wellmart_prueba`) and use `wellmart_pruebas`.
+El script `09` elimina y recrea la base de prueba. Confirma que `WELLMART_PRUEBA_DB`
+designa una base desechable y exclusiva (`wellmart_prueba` de forma predeterminada) y usa `wellmart_pruebas`.
 
-| File | Description |
+| Archivo | Qué hace |
 |---|---|
-| [08-operadores-coleccion-e-indices.js](08-operadores-coleccion-e-indices.js) | Creates the collection, validator, and index. You can rerun it without deleting documents. It does not provision any operators |
-| [07-usuarios-y-roles.js](07-usuarios-y-roles.js) | Grants `wellmart_app` read access to `usuario` and creates `wellmart_alta` |
-| [09-prueba-operadores.js](09-prueba-operadores.js) | Tests the collection in the disposable `wellmart_prueba` database, then drops the database |
+| [08-operadores-coleccion-e-indices.js](08-operadores-coleccion-e-indices.js) | Crea la colección con su validador y su índice. Se puede repetir: no borra documentos. No registra operadores |
+| [07-usuarios-y-roles.js](07-usuarios-y-roles.js) | Da a `wellmart_app` la lectura de `usuario` y crea `wellmart_alta` |
+| [09-prueba-operadores.js](09-prueba-operadores.js) | Prueba la colección en la base desechable `wellmart_prueba` y la borra |
 
 ```text
 mongosh "<uri de administrador>" 08-operadores-coleccion-e-indices.js
 mongosh "<uri>" 09-prueba-operadores.js
 ```
 
-## Scope of verification
+## Qué está comprobado y qué no
 
-The following checks ran on MongoDB Community 9.0.8 in a separate, empty container.
+Comprobado en MongoDB Community 9.0.8, en un contenedor aparte y vacío:
 
-- `08` runs twice without errors and preserves existing operators.
-- `09` passes all 20 checks as `wellmart_pruebas`.
-- `wellmart_app` can read `usuario` but cannot insert, update, or delete documents.
-- `wellmart_alta` can read, insert, and update documents. It cannot delete documents or read other collections.
+- `08` se ejecuta dos veces sin error y no borra operadores.
+- `09` pasa sus 20 comprobaciones con el usuario `wellmart_pruebas`.
+- `wellmart_app` lee `usuario`, pero no puede agregar, modificar ni borrar.
+- `wellmart_alta` lee, agrega y modifica. No puede borrar ni leer otras colecciones.
 
-During initial setup, `08` and `07` left `usuario` empty. Its contents depend on the operators provisioned later. Script `09` validates the hash format using mock data. [OperadoresYAltaTests](../../src/test/java/cloud/bigfito/rag/service/acceso/OperadoresYAltaTests.java) separately verifies BCrypt encoding with passwords generated during the test.
+En la instalación inicial, `08` y `07` dejaron `usuario` vacía. El contenido depende de las
+altas posteriores. El script `09` valida la forma de los hashes con datos simulados.
+[OperadoresYAltaTests](../../src/test/java/cloud/bigfito/rag/service/acceso/OperadoresYAltaTests.java)
+comprueba por separado la codificación BCrypt con contraseñas generadas durante la prueba.
 
-## Subsequent implementation
+## Construido después
 
-- Operator provisioning (RF-38) and sign-in (RF-29) are implemented and closed. See `AltaOperadoresService` and `SeguridadConfig`.
+- El alta de operadores (RF-38) y el inicio de sesión (RF-29) ya están programados y cerrados: `AltaOperadoresService` y `SeguridadConfig`.

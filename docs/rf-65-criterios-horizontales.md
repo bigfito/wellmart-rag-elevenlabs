@@ -1,30 +1,42 @@
-# RF-65 · Align customer search criteria horizontally
+# RF-65 · Alinear en horizontal los criterios de búsqueda del cliente
 
-**English** · [Español (México)](rf-65-criterios-horizontales.es.md)
+**Español (México)** · [English (US)](rf-65-criterios-horizontales.en.md)
 
-**Closed · Approved December 13, 2026 · Wave 6 · Priority to be determined**
+**Cerrado · Aprobado el 13 de diciembre de 2026 · Ola 6 · Prioridad por definir**
 
-[Base document, section 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.md)
+[Documento base, sección 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.md)
 
-## Manual test observation
+## Observación de la prueba manual
 
-In the Wave 5 build (`b285dc6`), the «Identifica al cliente» panel stacks all five criteria vertically even though there is room for a single row. This places the input field farther from the first criterion and makes the panel taller.
+En la versión de la ola 5 (`b285dc6`), el panel «Identifica al cliente» presenta los cinco
+criterios en columna aunque hay espacio suficiente para una fila. Esto aleja el campo de
+entrada del primer criterio y aumenta la altura del panel.
 
-![Before the change, all five criteria under «Buscar por» appeared in a single column.](img/rf-65-antes.png)
+![Situación observada antes del cambio. Los cinco criterios de «Buscar por» aparecen en columna.](img/rf-65-antes.png)
 
-## Expected behavior
+## Comportamiento esperado
 
-Under «Buscar por», display **Nombre**, **Correo**, **Número de cliente**, **Teléfono**, and **Folio de pedido** in a single row from left to right. Keep the input field below the options. The change affects only the visual layout of the RF-57 group.
+Bajo «Buscar por», mostrar en una sola fila, de izquierda a derecha, **Nombre**, **Correo**,
+**Número de cliente**, **Teléfono** y **Folio de pedido**. Mantener el campo de entrada
+debajo de las opciones. El cambio afecta solo a la disposición visual del grupo de RF-57.
 
-## Acceptance criteria
+## Criterios de aceptación
 
-1. At the width shown in the screenshot, all five radio buttons line up horizontally, each next to its label. The group fits on a single row whenever space permits.
-2. If space is limited, each option wraps as a unit to the next line, preserving the original order without clipping, overlap, or horizontal scrolling.
-3. The RF-57 single-selection behavior remains in place. Nombre is selected when the panel opens. The operator can choose any criterion with the mouse or keyboard. Focus stays visible.
-4. The interface preserves the entered value, labels, help text, validation rules, and search limited to the selected field. The horizontal layout also works without JavaScript.
+1. Con el ancho de la captura, los cinco botones de opción quedan a la misma altura,
+   cada uno junto a su etiqueta. El grupo ocupa una sola fila siempre que quepa.
+2. Si falta espacio, las opciones completas pasan a la línea siguiente en el mismo orden,
+   sin recortes, superposiciones ni desplazamiento horizontal.
+3. Se conserva la selección única de RF-57. Al abrir el panel queda seleccionado Nombre.
+   El operador puede elegir cada criterio con el mouse o el teclado. El foco permanece visible.
+4. Se conservan el dato escrito, las etiquetas, las ayudas, las validaciones y la búsqueda
+   exclusiva por el campo elegido. La distribución horizontal funciona también sin JavaScript.
 
-## Verification on the integration branch
+## Verificación en la rama de integración
 
-All 18 combinations of viewport width and JavaScript settings passed in Chromium. With JavaScript enabled and disabled, all five criteria fit on one row at 768, 1024, 1279, 1280, 1281, 1422, and 1440 px. They occupied three rows at 375 px and four at 320 px. The checks covered how each option fit, the order of the options, the absence of overflow, field placement, focus, arrow-key selection, and clicks on each label. The entered value remained intact as the selection changed.
+En Chromium pasaron 18 combinaciones de ancho y JavaScript. Con y sin JavaScript, los cinco
+criterios compartieron fila a 768, 1024, 1279, 1280, 1281, 1422 y 1440 px. A 375 px ocuparon
+tres filas y a 320 px, cuatro. Se comprobaron la distribución de cada opción, el orden, la ausencia
+de desbordamiento, la posición del campo, el foco, la selección con las teclas de dirección y el clic sobre cada
+etiqueta. El valor escrito se conservó durante los cambios.
 
-The [7A closeout report](historico/pruebas-7a/progreso/INDICE.md) supplements these checks. [Test cases](historico/pruebas-7a/CASOS.md) B01, B02, and C06 cover RF-65.
+El [cierre de 7A](historico/pruebas-7a/progreso/INDICE.md) complementa la verificación anterior. Los [casos de prueba](historico/pruebas-7a/CASOS.md) B01, B02 y C06 incluyen RF-65 en sus recorridos.
