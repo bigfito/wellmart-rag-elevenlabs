@@ -54,6 +54,7 @@ All command paths are relative to the repository root. In PowerShell, use `power
   - [Access](#-access)
   - [Memory](#-memory-1)
   - [Customer memory](#-customer-memory)
+  - [Bilingual voice](#bilingual-voice)
 - [Testing MongoDB Search](#-testing-mongodb-search)
 - [Test results](#-test-results)
   - [Evidence and limitations of the proposed release](#evidence-and-limitations-of-the-proposed-release)
@@ -149,7 +150,7 @@ This is a design assumption. Moving orders to MongoDB as an operational data lay
 ├── 📦 data-backup/            snapshots verificados (PostgreSQL y MongoDB) y guía de migración a Atlas
 ├── 📚 knowledge-base/         hechos, textos fuente y generador del corpus
 ├── 🧪 frontend-mockups/       maquetas estáticas de la dirección visual vigente (`v2/`)
-├── 🧪 e2e-agent/              portable frontend v2 E2E suite (M1–M8)
+├── 🧪 e2e-agent/              portable frontend v2 E2E suite (M1–M9)
 ├── ☁ migration/              plan, herramientas, pruebas y resultados de la migración a Atlas
 ├── 🎨 branding/               guía de imagen corporativa
 ├── ☕ src/                    aplicación rag-mongodb-atlas-11labs
@@ -164,7 +165,7 @@ This is a design assumption. Moving orders to MongoDB as an operational data lay
 | 🥬 [`data-models/mongodb-model/`](../data-models/mongodb-model/) | Collections, validators, indexes, queries, and tests for the [knowledge base](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md), [memory](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md), and [operators](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md) |
 | 📦 [`data-backup/`](../data-backup/README.md) | Verified snapshots for PostgreSQL 18 and MongoDB Community, restore guides, and the [beginner Atlas migration guide](../data-backup/ATLAS-MIGRATION-GUIDE.md) |
 | 🧪 [`frontend-mockups/`](../frontend-mockups/README.md) | Static screen catalog (`v2/`, including the voice concept). The application uses the v2 frontend integrated in `src/main/resources/` |
-| 🧪 [`e2e-agent/`](../e2e-agent/README.md) | Portable E2E suite with a real browser (`M1`–`M8`). The [preparer](../e2e-agent/scripts/preparar-corrida.mjs) expands 249 cases in `--sin-llm` or 269 in `--completo`. The [skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) runs from Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio |
+| 🧪 [`e2e-agent/`](../e2e-agent/README.md) | Portable E2E suite with a real browser (`M1`–`M9`). The [preparer](../e2e-agent/scripts/preparar-corrida.mjs) expands 257 cases in `--sin-llm` or 278 in `--completo`. The [skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) runs from Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio |
 | 📚 [`knowledge-base/`](../knowledge-base/README.md) | [Fact sheet](../knowledge-base/hechos-wellmart.md), product sheets, source texts, and scripts that generate and verify the PDFs |
 | 🎨 [`branding/`](../branding/) | [BRANDING.md](../branding/BRANDING.md) covers colors, typography, components, and CSS variables |
 | ☕ [`src/main/resources/`](../src/main/resources/) | Shared configuration, `atlas` and `local` profiles, 55 PDFs in `policies/`, and 5 PDFs in `faqs/` |
@@ -955,6 +956,10 @@ With an identified customer, the copilot remembers approved facts and preference
 - ⬇ **Latest turn.** After the operator submits a question, the screen moves to the latest response and gives it focus. It skips animation if the system requests `prefers-reduced-motion`.
 - 🧪 **Tests.** Integration tests use customers `910001` through `910099`, operator `prueba.it.mem`, and sessions and memories with the `mem2-` prefix (`wellmart.memoria-cliente.prefijo-identificador`). They delete the sessions and memories on completion.
 
+### Bilingual voice
+
+On `feat/elevenlabs-voice` at `5c0d6ae` the application adds two voice paths. Feature 1 is the hybrid ES/EN ElevenAgents copilot (`POST /voz/agente-sesion`, tools under `/api/elevenlabs/tools`, custom LLM `POST /api/elevenlabs/v1/chat/completions`, post-call webhook). Feature 2 is the three-moment pipeline: Listen (`POST /voz/scribe-token`), Review (human edit, 0 automatic submits), and Read aloud (`POST /voz/sintetizar` with millisecond evidence sync). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protects `/api/elevenlabs/**` at `@Order(0)`; `/voz/**` stays on the web chain at `@Order(2)`. Order lookup takes `clienteId` only from the opaque `sessionToken` (D1, RF-28). The custom LLM still runs [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). The webhook stores only a pending RF-04 proposal. Voice variable names are listed in [`.env.example`](../.env.example). The longer notes are in `docs/elevenlabs-voz.md`. Contracts are in [application contracts](contratos-aplicacion.md).
+
 ## 🔎 Testing MongoDB Search
 
 Only in a **disposable Community lab**, open mongosh or the Compass Web shell with write access to an empty `demo` database. The example creates a document and an index. Verify that you are connected to the local container before running it.
@@ -1137,7 +1142,7 @@ These commands preserve the lab's reference suites. See the [CI workflow](../.gi
    .\mvnw.cmd verify -Pintegracion
    ```
 
-5. **Frontend v2 E2E.** The portable suite in [`e2e-agent/`](../e2e-agent/README.md) covers modules `M1`–`M8` with a real browser. Node.js 24 extracts the dataset, prepares the plan, and consolidates the evidence. The agent performs the interface actions. The preparer expands **249** cases in `--sin-llm` or **269** in `--completo`. The [portable skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) can drive the same run from Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio. Startup, coverage, and the local connection without an LLM are documented in that guide.
+5. **Frontend v2 E2E.** The portable suite in [`e2e-agent/`](../e2e-agent/README.md) covers modules `M1`–`M9` with a real browser. Node.js 24 extracts the dataset, prepares the plan, and consolidates the evidence. The agent performs the interface actions. The preparer expands **257** cases in `--sin-llm` or **278** in `--completo`. M9 uses [`elevenlabs-local.mjs`](../e2e-agent/scripts/elevenlabs-local.mjs) and [`conexion-local.mjs`](../e2e-agent/scripts/conexion-local.mjs) and can close with 0 provider credits. The [portable skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) can drive the same run from Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio. Startup, coverage, and the local connection without an LLM are documented in that guide.
 
 ## 📋 Project status
 

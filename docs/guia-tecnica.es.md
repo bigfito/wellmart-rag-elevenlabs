@@ -60,6 +60,7 @@ cada cliente. Cuando explica una política o una FAQ, cita la fuente vigente.
   - [Acceso](#-acceso)
   - [Memoria](#-memoria-1)
   - [Memoria del cliente](#-memoria-del-cliente)
+  - [Voz bilingüe](#voz-bilingüe)
 - [Probar MongoDB Search](#-probar-mongodb-search)
 - [Resultados de pruebas](#-resultados-de-pruebas)
   - [Evidencia y límites de la versión propuesta](#evidencia-y-límites-de-la-versión-propuesta)
@@ -184,7 +185,7 @@ posible y no cambia el flujo: cambia la herramienta del paso 5.
 ├── 📦 data-backup/            snapshots verificados (PostgreSQL y MongoDB) y guía de migración a Atlas
 ├── 📚 knowledge-base/         hechos, textos fuente y generador del corpus
 ├── 🧪 frontend-mockups/       maquetas estáticas de la dirección visual vigente (`v2/`)
-├── 🧪 e2e-agent/              suite E2E portable del frontend v2 (M1–M8)
+├── 🧪 e2e-agent/              suite E2E portable del frontend v2 (M1–M9)
 ├── ☁ migration/              plan, herramientas, pruebas y resultados de la migración a Atlas
 ├── 🎨 branding/               guía de imagen corporativa
 ├── ☕ src/                    aplicación rag-mongodb-atlas-11labs
@@ -199,7 +200,7 @@ posible y no cambia el flujo: cambia la herramienta del paso 5.
 | 🥬 [`data-models/mongodb-model/`](../data-models/mongodb-model/) | Colecciones, validadores, índices, consultas y pruebas de la [base de conocimiento](../data-models/mongodb-model/MODELO-DATOS-MONGODB.es.md), de la [memoria](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.es.md) y de los [operadores](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.es.md) |
 | 📦 [`data-backup/`](../data-backup/README.es.md) | Snapshots verificados de PostgreSQL 18 y MongoDB Community, guías de restauración y [guía para migrar a Atlas](../data-backup/ATLAS-MIGRATION-GUIDE.es.md) |
 | 🧪 [`frontend-mockups/`](../frontend-mockups/README.es.md) | Catálogo estático (`v2/`, incluye el concepto de voz). La aplicación usa el frontend v2 integrado en `src/main/resources/` |
-| 🧪 [`e2e-agent/`](../e2e-agent/README.es.md) | Suite E2E portable con navegador real (`M1`–`M8`). El [preparador](../e2e-agent/scripts/preparar-corrida.mjs) expande 249 casos en `--sin-llm` o 269 en `--completo`. La [skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) se ejecuta desde Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio |
+| 🧪 [`e2e-agent/`](../e2e-agent/README.es.md) | Suite E2E portable con navegador real (`M1`–`M9`). El [preparador](../e2e-agent/scripts/preparar-corrida.mjs) expande 257 casos en `--sin-llm` o 278 en `--completo`. La [skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) se ejecuta desde Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio |
 | 📚 [`knowledge-base/`](../knowledge-base/README.es.md) | [Hoja de hechos](../knowledge-base/hechos-wellmart.es.md), fichas de producto, textos fuente y los scripts que generan y verifican los PDF |
 | 🎨 [`branding/`](../branding/) | [BRANDING.md](../branding/BRANDING.es.md): colores, tipografía, componentes y variables CSS |
 | ☕ [`src/main/resources/`](../src/main/resources/) | Configuración común y perfiles `atlas` y `local`, 55 PDF en `policies/` y 5 PDF en `faqs/` |
@@ -1493,6 +1494,10 @@ Una consulta general nunca lee ni escribe esa colección.
   `prueba.it.mem` y sesiones y memorias con el prefijo `mem2-`
   (`wellmart.memoria-cliente.prefijo-identificador`), y las borran al terminar.
 
+### Voz bilingüe
+
+En `feat/elevenlabs-voice` y el commit `5c0d6ae` la aplicación añade dos recorridos de voz. La función 1 es el copiloto híbrido ES/EN de ElevenAgents (`POST /voz/agente-sesion`, herramientas bajo `/api/elevenlabs/tools`, LLM propio `POST /api/elevenlabs/v1/chat/completions` y webhook posterior a la llamada). La función 2 es el pipeline de tres momentos: Escuchar (`POST /voz/scribe-token`), Revisar (edición humana, 0 envíos automáticos) y Leer la respuesta (`POST /voz/sintetizar` con sincronía de evidencia al milisegundo). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protege `/api/elevenlabs/**` en `@Order(0)`; `/voz/**` permanece en la cadena web `@Order(2)`. La consulta de pedido toma `clienteId` solo del `sessionToken` opaco (D1, RF-28). El LLM propio sigue ejecutando [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). El webhook guarda solo una propuesta pendiente de RF-04. Los nombres de las variables de voz están en [`.env.example`](../.env.example). Las notas más largas están en `docs/elevenlabs-voz.es.md`. Los contratos están en [contratos de la aplicación](contratos-aplicacion.es.md).
+
 ## 🔎 Probar MongoDB Search
 
 Solo en un **laboratorio Community desechable**, abre mongosh o el shell de Compass Web
@@ -1723,7 +1728,7 @@ Estos comandos conservan las suites de referencia del laboratorio. Para la selec
    .\mvnw.cmd verify -Pintegracion
    ```
 
-5. **E2E del frontend v2.** La suite portable de [`e2e-agent/`](../e2e-agent/README.es.md) cubre los módulos `M1`–`M8` con un navegador real. Node.js 24 extrae el dataset, prepara el plan y consolida la evidencia. El agente ejecuta las acciones de interfaz. El preparador expande **249** casos en `--sin-llm` o **269** en `--completo`. La [skill portátil](../.agents/skills/wellmart-e2e-browser/SKILL.md) puede dirigir la misma corrida desde Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio. El detalle de arranque, cobertura y conexión local sin LLM está en esa guía.
+5. **E2E del frontend v2.** La suite portable de [`e2e-agent/`](../e2e-agent/README.es.md) cubre los módulos `M1`–`M9` con un navegador real. Node.js 24 extrae el dataset, prepara el plan y consolida la evidencia. El agente ejecuta las acciones de interfaz. El preparador expande **257** casos en `--sin-llm` o **278** en `--completo`. M9 usa [`elevenlabs-local.mjs`](../e2e-agent/scripts/elevenlabs-local.mjs) y [`conexion-local.mjs`](../e2e-agent/scripts/conexion-local.mjs) y puede cerrar con 0 créditos del proveedor. La [skill portátil](../.agents/skills/wellmart-e2e-browser/SKILL.md) puede dirigir la misma corrida desde Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio. El detalle de arranque, cobertura y conexión local sin LLM está en esa guía.
 
 ## 📋 Estado del proyecto
 

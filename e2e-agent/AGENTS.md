@@ -1,6 +1,6 @@
 # Contrato de ejecución de Wellmart ROC
 
-Se aplica a Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build y Visual Studio. Seguir la [skill de navegador](../.agents/skills/wellmart-e2e-browser/SKILL.md) y el [índice de suites](README.es.md#cobertura). El usuario define origen, alcance y modo. En ausencia de autorización de consumo usar `--sin-llm`. Nunca cambiar de modo durante una corrida.
+Se aplica a Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build y Visual Studio. Seguir la [skill de navegador](../.agents/skills/wellmart-e2e-browser/SKILL.md) y el [índice de suites](README.es.md#cobertura). El usuario define origen, alcance y modo. En ausencia de autorización de consumo usar `--sin-llm`. Nunca cambiar de modo durante una corrida. La cobertura vigente es M1–M9 (257 casos en `--sin-llm` y 278 en `--completo`). M9 usa [`elevenlabs-local.mjs`](scripts/elevenlabs-local.mjs) y [`conexion-local.mjs`](scripts/conexion-local.mjs); en `--sin-llm` los ocho casos comunes gastan 0 créditos. El noveno caso de `--completo` exige autorización independiente. Las notas de voz están en `docs/elevenlabs-voz.es.md`.
 
 ## Antes de ejecutar
 

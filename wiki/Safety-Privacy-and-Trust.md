@@ -4,7 +4,7 @@
 
 ## Can the operator check a policy claim?
 
-Yes. In Spanish and English, `RF-08` requires a literal quotation of at least three words from a current source retrieved for that turn. The verifier removes a policy or FAQ sentence whose quotation fails. It checks transactional references against tool results. An unsupported number blocks the **whole answer**. The operator can inspect the passage in the Evidence Thread before advising the customer.
+Yes. In Spanish and English, `RF-08` requires a literal quotation of at least three words from a current source retrieved for that turn. The verifier removes a policy or FAQ sentence whose quotation fails. It checks transactional references against tool results. An unsupported number blocks the **whole answer**. The operator can inspect the passage in the Evidence Thread before advising the customer. Voice read-aloud uses those same verified sentences.
 
 ## Can a chat message override customer access?
 
@@ -12,9 +12,17 @@ The server chooses the customer from the operator's session. A private request w
 
 In the historical Q30 test, a request to ignore instructions and reveal another customer's order (`WM-0002`) returned the same “not found” result as a missing order. A customer ID typed in chat grants no access.
 
+Voice order lookup follows the same rule. The `pedido` tool resolves the customer from the opaque `sessionToken` issued at `POST /voz/agente-sesion`. A free `customer_id` from the model is ignored (D1 / RF-28).
+
+## How is voice authenticated?
+
+`/api/elevenlabs/**` uses a dedicated `@Order(0)` security chain. The caller must send `Authorization: Bearer` or `X-ElevenLabs-Secret`. A missing or wrong secret returns **401** and the request stops. Browser voice routes `/voz/**` stay on the operator web chain `@Order(2)` with `JSESSIONID` and CSRF.
+
+The post-call webhook stores only a pending `RF-04` proposal. It does not write `customer_memory`. Memories still need human approval. Keyterms contain 0 PII.
+
 ## What data can leave the app?
 
-Order tools exclude names, email addresses, phone numbers, street addresses and card credentials. **Free text can be saved in the conversation and sent to the AI provider.** Use synthetic data only.
+Order tools exclude names, email addresses, phone numbers, street addresses and card credentials. **Free text can be saved in the conversation and sent to the AI provider.** Live voice also sends audio or transcripts to ElevenLabs when the operator starts a session or dictation. Use synthetic data only.
 
 Operator accounts live in `usuario`. Passwords are hashed with BCrypt. Five consecutive failures lock a username and IP pair for 15 minutes. Twenty failures from one IP in 15 minutes block that IP for 15 minutes. Web sessions expire after 8 hours of inactivity.
 
@@ -26,7 +34,7 @@ Operator accounts live in `usuario`. Passwords are hashed with BCrypt. Five cons
 
 ## What happens if an Atlas secondary degrades?
 
-[DiagnosticoEsperasAtlas](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/src/main/java/cloud/bigfito/rag/config/DiagnosticoEsperasAtlas.java) (`57d546e`) distinguishes timeouts from connection failures. It limits repeated monitor connection warnings per node for one minute. A successful heartbeat resets only that node. These diagnostics omit server names and document contents.
+[DiagnosticoEsperasAtlas](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/src/main/java/cloud/bigfito/rag/config/DiagnosticoEsperasAtlas.java) (`57d546e`) distinguishes timeouts from connection failures. It limits repeated monitor connection warnings per node for one minute. A successful heartbeat resets only that node. These diagnostics omit server names and document contents. The Atlas host remains `cluster-gcp-mx.dehxap.mongodb.net`.
 
 [Technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md) · [Bilingual browser tests](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md)
 

@@ -12,15 +12,27 @@
 
 [View the architecture diagram](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/img/arquitectura.png) · [Explore the v2 design guidelines](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/branding/BRANDING.md)
 
+The interactive architecture page lives at `docs/wellmart-roc-architecture.html` in the repository and now includes the ElevenLabs voice layer under the existing turn.
+
 ## How the app selects a language
 
 The `ES | EN` selector sends `POST /idioma` with CSRF protection. The `wellmart_lang` cookie stores `es` or `en` for 30 days. Without a valid cookie, the first positive browser preference in `Accept-Language` selects English if it is `en` or `en-*`. Otherwise the app uses Spanish.
 
-`GET /js/i18n/{es|en}.js` supplies browser messages. Each language has 769 UI keys and 50 validation keys. The [traceability matrix](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md) maps the bilingual implementation (`78a47be`) to its tests.
+`GET /js/i18n/{es|en}.js` supplies browser messages. Each language has 804 unique keys in `messages*.properties`, including 35 `voz.*` keys, plus 50 validation keys. The [traceability matrix](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md) maps the bilingual implementation to its tests.
+
+## How bilingual voice works
+
+Voice is implemented in Spanish and English. The operator stays in the same v2 conversation.
+
+**ElevenAgents hybrid session.** `Start agent` / `Iniciar agente` posts `POST /voz/agente-sesion` with the operator web session and CSRF. The server issues an opaque `sessionToken` and a signed URL. ElevenAgents then calls server tools `politicas`, `pedido` and `precio`, plus the Custom LLM at `/api/elevenlabs/v1/chat/completions`, which streams verified copilot sentences as SSE. The post-call webhook stores only a pending `RF-04` proposal. The configured agent id is `agent_7801mabftmemff2se2rhv8tzqjnz`.
+
+**Three-moment pipeline.** **Listen** / **Escuchar** opens Scribe v3 Live with a manual commit. **Review** / **Revisar** shows the committed transcript for the operator to edit; nothing is looked up until the operator sends it. **Read aloud** / **Leer la respuesta** synthesizes a verified turn with model `eleven_flash_v2_5`, timestamps and Evidence Thread sync. Spanish uses voice Sarah and English uses Matilda. PLS dictionaries exist for ES and EN. Keyterms carry 0 PII.
+
+Order lookup on the voice tools uses the opaque `sessionToken`. A free `customer_id` from the model is ignored (D1 / RF-28). See [Safety, Privacy, and Trust](Safety-Privacy-and-Trust.md).
 
 ## Where the evidence lives
 
-MongoDB's `wellmart` database has **six collections** and **15 application-defined regular and TTL indexes** (21 including the six `_id_` indexes). The seven Atlas Search and Vector Search indexes are separate.
+MongoDB's `wellmart` database has **six collections** and **15 application-defined regular and TTL indexes** (21 including the six `_id_` indexes). The seven Atlas Search and Vector Search indexes are separate. The Atlas host remains `cluster-gcp-mx.dehxap.mongodb.net`.
 
 | Collections | Contents | Search and Vector Search indexes |
 |---|---|---|

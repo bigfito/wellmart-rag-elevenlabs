@@ -159,3 +159,20 @@ y [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/histo
    en código complementan las instrucciones de conducta. Consultar
    [CopilotoServiceTests](../src/test/java/cloud/bigfito/rag/service/copiloto/CopilotoServiceTests.java)
    y [VerificadorRespuestaTests](../src/test/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuestaTests.java).
+
+## Voz · `/api/elevenlabs/**` y `/voz/**`
+
+[`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) cubre `/api/elevenlabs/**` en `@Order(0)`: stateless, CSRF desactivado, comparación en tiempo constante de `Authorization: Bearer` o `X-ElevenLabs-Secret`, y 401 JSON si el secreto falta o es incorrecto. Las rutas del operador bajo `/voz/**` permanecen en la cadena web `@Order(2)` con `JSESSIONID` y CSRF. [`SeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java) conserva `@Order(1)` y `@Order(2)`.
+
+| Solicitud | Entradas | Resultado habitual |
+|---|---|---|
+| `POST /api/elevenlabs/tools/politicas` | Consulta e idioma | Búsqueda híbrida bilingüe (`es`/`en`) bajo `Mensajes.conIdioma`. |
+| `POST /api/elevenlabs/tools/pedido` | Folio y `sessionToken` opaco | Filas del pedido del cliente ligado a ese token. Un `customer_id` libre se ignora (D1, RF-28). Sin sesión de voz válida el cuerpo es `REQUIERE_CLIENTE`. Las lecturas usan `CopilotoPedidoRepository` y las vistas `*_en` de solo lectura. |
+| `POST /api/elevenlabs/tools/precio` | SKU y país | Precio de lista con la referencia `producto:<SKU>`. |
+| `POST /api/elevenlabs/v1/chat/completions` | Mensajes al estilo OpenAI; `stream` opcional | SSE predeterminado: `Content-Type: text/event-stream; charset=UTF-8`, `X-Accel-Buffering: no`, fragmentos `data: {json}` y cierre `data: [DONE]`. El turno usa `CopilotoService` y la verificación RF-08 en ES/EN. |
+| `POST /voz/agente-sesion` | Sesión del operador y CSRF | `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}` sin `clienteId` en claro, PII ni secretos. |
+| `POST /voz/scribe-token` | Sesión del operador y CSRF | Token `realtime_scribe`, keyterms base ES/EN y folios `WM-*`, SKU y nombres localizados del cliente activo, con 0 PII. |
+| `POST /voz/sintetizar` | Identificador de conversación e índice de turno | Propiedad RF-44 mediante `obtenerConversacionVigentePropia`. Oraciones verificadas más `[inicioMs, finMs]` de TTS Stream with Timestamps, con respaldo proporcional determinista cuando el PLS expande el texto hablado. |
+| `POST /api/elevenlabs/webhooks/post-call` | Identificador de conversación, token de sesión y resumen | Revoca de forma atómica el `sessionToken`. La privacidad usa `MemoriaClienteService.motivoDeRechazoDelResumen`. Guarda solo una propuesta pendiente de RF-04 (`guardadaEnMemoria: false`) y hace 0 llamadas a `guardarAprobada`. |
+
+Véanse [`ElevenAgentsToolsController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java), [`CustomLlmController`](../src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java), [`VozAgenteSesionController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java), [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) y [`ElevenLabsWebhookController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java). Las notas más largas están en `docs/elevenlabs-voz.es.md`.

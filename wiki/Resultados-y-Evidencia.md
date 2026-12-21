@@ -2,24 +2,22 @@
 
 # Resultados y evidencia
 
-**¿Qué midieron las pruebas?** Los controles actuales cubren el software y la interfaz bilingüe. La evaluación anterior de `RF-41` midió la calidad de las respuestas con un banco fijo de preguntas sintéticas. Ninguna prueba mide tiempos de resolución ni ventas en una tienda real.
+**¿Qué midieron las pruebas?** Los controles actuales cubren el software, la interfaz bilingüe y la voz bilingüe. La evaluación anterior de `RF-41` midió la calidad de las respuestas con un banco fijo de preguntas sintéticas. Ninguna prueba mide tiempos de resolución ni ventas en una tienda real.
 
-## Controles actuales en `main` · `170db20`
+## Controles actuales · `5c0d6ae`
 
 | Área | Evidencia |
 |---|---|
-| Java | 103 clases, **1,305 pruebas**, 0 fallos, errores u omisiones |
-| Node/JS | 17 archivos, **371 casos** (170 Windows + 201 Linux), incluidas las **21/21** autopruebas de `e2e-agent` |
+| Java | 117 clases, **1,485 pruebas**, 0 fallos, errores u omisiones |
+| Node/JS | 20 archivos, **435 pruebas** |
 | Python | 13 pruebas de corpus + 108 de migración = **121 pruebas** |
 | PowerShell | **133/133** comprobaciones de contratos con dobles de prueba |
 | PostgreSQL | **56/56** reglas de integridad cumplidas, 0 violaciones |
-| Navegador real · M1–M8 | **249** casos en `--sin-llm` o **269** en `--completo` |
+| Navegador real · M1–M9 | **257** casos en `--sin-llm` o **278** en `--completo` |
 
-El [README](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/README.es.md) registra 370 casos Node en `78a47be`. Una [prueba de Linux para archivos mayores de 1 MB](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/scripts/ci/verificar-enlaces.test.mjs) eleva la cifra a 371. Ejecutar las 21 autopruebas por separado vuelve a comprobar la infraestructura.
+La [suite de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.es.md) cubre acceso, identificación, pedidos, preguntas frecuentes, políticas, historial, conversación, idioma y voz. Ambos planes comparten casos. Las pruebas en vivo usaron Claude Opus 5.5 para la conversación (M7) y los turnos bilingües (M8). M8 aprobó **21/21** sin modelo y **26/26** en modo completo. M9 cubre la sesión de ElevenAgents, el flujo Escuchar / Revisar / Leer la respuesta y los contratos de `/api/elevenlabs`. El M9 sin conexión usa simuladores locales y **0 créditos**. El humo en vivo es opcional, requiere autorización aparte y queda fuera del camino predeterminado `--sin-llm`. El texto de la suite está en `e2e-agent/suites/M9-voz-elevenlabs.md`.
 
-La [suite de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.es.md) cubre acceso, identificación, pedidos, preguntas frecuentes, políticas, historial, conversación e idioma. Ambos planes comparten casos. Las pruebas en vivo usaron Claude Opus 5.5 para la conversación (M7) y los turnos bilingües (M8). M8 aprobó **21/21** sin modelo y **26/26** en modo completo.
-
-**Entorno de pruebas.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) y PostgreSQL 18.7. MongoDB Atlas M10 ejecuta MongoDB 8.0 con `voyage-4` mediante `autoEmbed`. El laboratorio local usa Community 9.0.8, `mongot` 1.79.1 y `voyage-4-nano`.
+**Entorno de pruebas.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) y PostgreSQL 18.7. MongoDB Atlas M10 ejecuta MongoDB 8.0 con `voyage-4` mediante `autoEmbed` en `cluster-gcp-mx.dehxap.mongodb.net`. El laboratorio local usa Community 9.0.8, `mongot` 1.79.1 y `voyage-4-nano`. La voz usa ElevenLabs con el modelo `eleven_flash_v2_5`.
 
 ## Línea base histórica · `v1.3.0`
 

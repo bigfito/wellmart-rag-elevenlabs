@@ -9,7 +9,7 @@ The same run can be driven by Google Antigravity, Codex, Claude Code, Kimi Code,
 Work from the repository root. Use a test instance with the [SQL seed](../data-models/postgresql-model/02-datos-sinteticos.sql), loaded catalogs and indexes, history titles with citations, and secure operator access. See the [project startup](../README.md). The usual URL is `http://127.0.0.1:8081/login`. Tell the agent the authorized origin if it is different. Do not reinitialize shared data.
 
 1. Give the agent the [portable skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) and the [contract](AGENTS.md). If the environment does not discover skills automatically, ask it to read both files by path from the root. Choose a new run, mode, and modules.
-2. Run these commands once for the run. Omit the module codes to include all eight.
+2. Run these commands once for the run. Omit the module codes to include all nine.
 
 ```sh
 node e2e-agent/scripts/extraer-datos.mjs
@@ -40,12 +40,17 @@ The run name accepts ASCII letters, numbers, hyphens, and underscores. It must s
 | [M6 · History](suites/M6-historial-fuentes.md) | 39 | Two surfaces, 36 combinations, reading, and evidence |
 | [M7 · Conversation](suites/M7-conversacion-ia.md) | 8 or 23 | Two viewports and, in complete mode, 14 submissions and closing |
 | [M8 · Internationalization](suites/M8-internacionalizacion.md) | 21 or 26 | Detection, selector, persistence, catalogs, orders, and ES ↔ EN conversation |
+| [M9 · ElevenLabs voice](suites/M9-voz-elevenlabs.md) | 8 or 9 | Hybrid agent ES/EN, Listen/Review, Read aloud with millisecond sync, and integration security. Offline run uses 0 credits. |
 
-The [preparer](scripts/preparar-corrida.mjs) expands 249 cases in `--sin-llm` or 269 in `--completo`. The second mode requires explicit authorization to use Claude and persist decisions in the lab. Use an instance with the real provider configured securely. Turns, greetings, and farewells may incur charges. To limit the paid run to the conversational module, use `node e2e-agent/scripts/preparar-corrida.mjs conversacion-v2 --completo M7`.
+The [preparer](scripts/preparar-corrida.mjs) expands 257 cases in `--sin-llm` or 278 in `--completo`. The second mode requires explicit authorization to use Claude and persist decisions in the lab. Use an instance with the real provider configured securely. Turns, greetings, and farewells may incur charges. To limit the paid run to the conversational module, use `node e2e-agent/scripts/preparar-corrida.mjs conversacion-v2 --completo M7`.
 
 ## Internationalization
 
 The guide `suites/M8-internacionalizacion.md` details the 21 common cases and the five exclusive to `--completo`. To run only M8 without consumption, generate the dataset and prepare `node e2e-agent/scripts/preparar-corrida.mjs idiomas-01 --sin-llm M8`. Use fresh profiles for the three detection tests and the isolated service for language changes with the agent connected.
+
+## Voice without provider credits
+
+The guide `suites/M9-voz-elevenlabs.md` details the eight common cases and the ninth exclusive to `--completo`. Keep the first eight local in both modes. Start [`conexion-local.mjs`](scripts/conexion-local.mjs) and [`elevenlabs-local.mjs`](scripts/elevenlabs-local.mjs) on loopback. That pair covers the greeting, the farewell, and the local ElevenLabs HTTP and WebSocket stand-ins. The offline M9 run spends 0 ElevenLabs credits and 0 Anthropic credits. To prepare only M9, generate the dataset and run `node e2e-agent/scripts/preparar-corrida.mjs voz-m9-01 --sin-llm M9`. The longer notes are in `docs/elevenlabs-voz.md`.
 
 ## Local connection without an LLM
 

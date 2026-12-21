@@ -2,24 +2,22 @@
 
 # Results and Evidence
 
-**What did the tests measure?** The current checks cover the software and the bilingual interface. The earlier `RF-41` evaluation measured answer quality on a fixed set of synthetic questions. Neither measures resolution times or sales in a live store.
+**What did the tests measure?** The current checks cover the software, the bilingual interface and bilingual voice. The earlier `RF-41` evaluation measured answer quality on a fixed set of synthetic questions. Neither measures resolution times or sales in a live store.
 
-## Current checks on `main` · `170db20`
+## Current checks · `5c0d6ae`
 
 | Area | Evidence |
 |---|---|
-| Java | 103 classes, **1,305 tests**, 0 failures, errors or skipped tests |
-| Node/JS | 17 files, **371 cases** (170 Windows + 201 Linux), including the **21/21** `e2e-agent` self-tests |
+| Java | 117 classes, **1,485 tests**, 0 failures, errors or skipped tests |
+| Node/JS | 20 files, **435 tests** |
 | Python | 13 corpus tests + 108 migration tests = **121 tests** |
 | PowerShell | **133/133** contract checks with test doubles |
 | PostgreSQL | **56/56** integrity rules satisfied, 0 violations |
-| Real browser · M1–M8 | **249** cases in `--sin-llm` or **269** in `--completo` |
+| Real browser · M1–M9 | **257** cases in `--sin-llm` or **278** in `--completo` |
 
-The [README](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/README.md) records 370 Node cases at `78a47be`. A [Linux test for files over 1 MB](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/scripts/ci/verificar-enlaces.test.mjs) brings the count to 371. Running the 21 self-tests separately checks the harness again.
+The [browser suite](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) covers sign-in, customer identification, orders, FAQs, policies, history, conversation, language switching and voice. The two plans overlap. Live tests used Claude Opus 5.5 for conversation (M7) and bilingual turns (M8). M8 passed **21/21** without the model and **26/26** in full mode. M9 covers the ElevenAgents session, the Listen / Review / Read aloud pipeline and the `/api/elevenlabs` contracts. Offline M9 uses local simulators and **0 credits**. The live smoke case is optional, needs separate authorization and stays out of the default `--sin-llm` path. The suite text is in `e2e-agent/suites/M9-voz-elevenlabs.md`.
 
-The [browser suite](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) covers sign-in, customer identification, orders, FAQs, policies, history, conversation and language switching. The two plans overlap. Live tests used Claude Opus 5.5 for conversation (M7) and bilingual turns (M8). M8 passed **21/21** without the model and **26/26** in full mode.
-
-**Test environment.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) and PostgreSQL 18.7. MongoDB Atlas M10 runs MongoDB 8.0 with `voyage-4` via `autoEmbed`. The local lab uses Community 9.0.8, `mongot` 1.79.1 and `voyage-4-nano`.
+**Test environment.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) and PostgreSQL 18.7. MongoDB Atlas M10 runs MongoDB 8.0 with `voyage-4` via `autoEmbed` on `cluster-gcp-mx.dehxap.mongodb.net`. The local lab uses Community 9.0.8, `mongot` 1.79.1 and `voyage-4-nano`. Voice uses ElevenLabs with model `eleven_flash_v2_5`.
 
 ## Historical baseline · `v1.3.0`
 

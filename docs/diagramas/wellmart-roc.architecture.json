@@ -20,6 +20,9 @@
         "frontend": {
           "label": "Pantallas"
         },
+        "security": {
+          "label": "Control de acceso"
+        },
         "external": {
           "label": "Persona o proceso externo"
         }
@@ -27,7 +30,7 @@
     },
     "repository": {
       "url": "https://github.com/bigfito/wellmart-rag-elevenlabs.git",
-      "revision": "cb72a71e1555456612754f584df8e3b63e42d67b"
+      "revision": "5c0d6ae1269555c081759062b7ad94cdf6ac766b"
     }
   },
   "layout": {
@@ -78,8 +81,8 @@
         },
         {
           "path": "src/main/resources/templates/home.html",
-          "line": 254,
-          "end_line": 278
+          "line": 46,
+          "end_line": 68
         }
       ]
     },
@@ -135,8 +138,8 @@
         },
         {
           "path": "src/main/resources/templates/home.html",
-          "line": 139,
-          "end_line": 148
+          "line": 46,
+          "end_line": 58
         }
       ]
     },
@@ -272,8 +275,8 @@
       "sources": [
         {
           "path": "src/main/resources/application.yml",
-          "line": 49,
-          "end_line": 54
+          "line": 68,
+          "end_line": 73
         },
         {
           "path": "src/main/java/cloud/bigfito/rag/service/historial/HistorialService.java",
@@ -340,8 +343,8 @@
         },
         {
           "path": "src/main/resources/application.yml",
-          "line": 111,
-          "end_line": 115
+          "line": 130,
+          "end_line": 133
         }
       ]
     },
@@ -367,8 +370,8 @@
         },
         {
           "path": "src/main/resources/application.yml",
-          "line": 117,
-          "end_line": 127
+          "line": 136,
+          "end_line": 146
         },
         {
           "path": "data-models/mongodb-model/04-memoria-colecciones-e-indices.js",
@@ -567,6 +570,250 @@
           "end_line": 232
         }
       ]
+    },
+    {
+      "id": "voz-ui",
+      "type": "frontend",
+      "label": "Pantallas de voz",
+      "sublabel": "agente-voz.js · voz.js",
+      "pos": [
+        40,
+        760
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/resources/templates/home.html",
+          "line": 75,
+          "end_line": 83
+        },
+        {
+          "path": "src/main/resources/static/js/agente-voz.js",
+          "line": 203,
+          "end_line": 224
+        },
+        {
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 250,
+          "end_line": 260
+        }
+      ]
+    },
+    {
+      "id": "voz-web",
+      "type": "backend",
+      "label": "Rutas /voz/**",
+      "sublabel": "sesión web · CSRF",
+      "pos": [
+        216,
+        760
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java",
+          "line": 37,
+          "end_line": 54
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java",
+          "line": 23,
+          "end_line": 40
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java",
+          "line": 82,
+          "end_line": 89
+        }
+      ]
+    },
+    {
+      "id": "voz-sesion",
+      "type": "backend",
+      "label": "RegistroSesionVoz",
+      "sublabel": "sessionToken opaco",
+      "pos": [
+        392,
+        760
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/RegistroSesionVoz.java",
+          "line": 37,
+          "end_line": 51
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java",
+          "line": 47,
+          "end_line": 54
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java",
+          "line": 70,
+          "end_line": 75
+        }
+      ]
+    },
+    {
+      "id": "voz-scribe",
+      "type": "backend",
+      "label": "Scribe y keyterms",
+      "sublabel": "Scribe v3 Live · commit manual",
+      "pos": [
+        568,
+        760
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/KeytermsClienteService.java",
+          "line": 53,
+          "end_line": 60
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java",
+          "line": 64,
+          "end_line": 70
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 57,
+          "end_line": 59
+        }
+      ]
+    },
+    {
+      "id": "voz-tts",
+      "type": "backend",
+      "label": "TTS y evidencia",
+      "sublabel": "timestamps · AlineadorAudioEvidencia",
+      "pos": [
+        744,
+        760
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/AlineadorAudioEvidencia.java",
+          "line": 31,
+          "end_line": 59
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java",
+          "line": 86,
+          "end_line": 100
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsHttpClient.java",
+          "line": 61,
+          "end_line": 67
+        }
+      ]
+    },
+    {
+      "id": "elevenlabs",
+      "type": "external",
+      "label": "ElevenLabs API",
+      "sublabel": "Agents · Scribe · TTS",
+      "pos": [
+        1282,
+        760
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/resources/application.yml",
+          "line": 40,
+          "end_line": 46
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsHttpClient.java",
+          "line": 49,
+          "end_line": 57
+        },
+        {
+          "path": "src/main/resources/static/js/voz.js",
+          "line": 155,
+          "end_line": 158
+        }
+      ]
+    },
+    {
+      "id": "voz-seguridad",
+      "type": "security",
+      "label": "Cadena @Order(0)",
+      "sublabel": "Bearer o X-ElevenLabs-Secret",
+      "tag": "401 fail-closed",
+      "pos": [
+        920,
+        760
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java",
+          "line": 37,
+          "end_line": 47
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java",
+          "line": 79,
+          "end_line": 90
+        }
+      ]
+    },
+    {
+      "id": "voz-api",
+      "type": "backend",
+      "label": "API /api/elevenlabs/**",
+      "sublabel": "tools · Custom LLM · webhook",
+      "pos": [
+        1096,
+        760
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java",
+          "line": 32,
+          "end_line": 33
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java",
+          "line": 53,
+          "end_line": 54
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java",
+          "line": 26,
+          "end_line": 27
+        }
+      ]
     }
   ],
   "boundaries": [
@@ -609,6 +856,26 @@
       "label": "Sin conexión directa a las bases",
       "wraps": [
         "claude"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Voz ElevenLabs · ES/EN",
+      "wraps": [
+        "voz-ui",
+        "voz-web",
+        "voz-sesion",
+        "voz-scribe",
+        "voz-tts",
+        "voz-seguridad",
+        "voz-api"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Integración ElevenLabs · 401 si falta el secreto",
+      "wraps": [
+        "voz-seguridad"
       ]
     }
   ],
@@ -747,11 +1014,11 @@
       "toSide": "bottom",
       "via": [
         [
-          1362.0,
+          1362,
           714
         ],
         [
-          628.0,
+          628,
           714
         ]
       ]
@@ -797,6 +1064,55 @@
       "label": "si usa semántica",
       "fromSide": "top",
       "toSide": "bottom"
+    },
+    {
+      "id": "voz-ui-web",
+      "from": "voz-ui",
+      "to": "voz-web",
+      "variant": "emphasis"
+    },
+    {
+      "id": "voz-web-sesion",
+      "from": "voz-web",
+      "to": "voz-sesion",
+      "variant": "emphasis"
+    },
+    {
+      "id": "voz-web-scribe",
+      "from": "voz-web",
+      "to": "voz-scribe"
+    },
+    {
+      "id": "voz-scribe-api",
+      "from": "voz-scribe",
+      "to": "elevenlabs"
+    },
+    {
+      "id": "voz-web-tts",
+      "from": "voz-web",
+      "to": "voz-tts"
+    },
+    {
+      "id": "voz-tts-api",
+      "from": "voz-tts",
+      "to": "elevenlabs"
+    },
+    {
+      "id": "voz-el-seguridad",
+      "from": "elevenlabs",
+      "to": "voz-seguridad",
+      "variant": "security"
+    },
+    {
+      "id": "voz-seguridad-api",
+      "from": "voz-seguridad",
+      "to": "voz-api",
+      "variant": "security"
+    },
+    {
+      "id": "voz-api-sesion",
+      "from": "voz-api",
+      "to": "voz-sesion"
     }
   ],
   "cards": [
@@ -824,7 +1140,16 @@
       "items": [
         "POST /idioma, la cookie wellmart_lang y GET /js/i18n/{idioma}.js fijan el idioma de pantallas y prompts.",
         "Claude recibe identidad-agente[_en] e instrucciones-sistema[_en]. Las herramientas leen columnas *_en de las vistas v_*.",
-        "El verificador comprueba citas ES/EN (RF-08). e2e-agent recorre las suites M1–M8 en un navegador real."
+        "El verificador comprueba citas ES/EN (RF-08). e2e-agent recorre las suites M1–M9 en un navegador real."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Voz bilingüe ElevenLabs",
+      "items": [
+        "ElevenAgents híbrido ES/EN usa herramientas politicas, pedido y precio, Custom LLM SSE y POST /voz/agente-sesion.",
+        "El flujo Escuchar, Revisar y Leer la respuesta usa Scribe v3 Live, commit manual y TTS con timestamps.",
+        "El pedido de voz resuelve al cliente con sessionToken. El webhook solo deja una propuesta RF-04 pendiente."
       ]
     }
   ]

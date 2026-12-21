@@ -60,15 +60,15 @@ Las búsquedas textual y vectorial recuperan políticas y preguntas frecuentes v
 - [Recuperación entre los 3 primeros](docs/guia-tecnica.es.md#recuperación-por-perfil) en 19 preguntas. Las búsquedas textual y semántica encontraron las fuentes esperadas en 14/19 y 17/19 en ambos perfiles. La híbrida alcanzó 19/19 en Community y 18/19 en Atlas.
 - **Calidad de las respuestas** · [30/30 evaluadas y aprobadas](docs/guia-tecnica.es.md#evaluación-vigente), 29/30 estrictas, 9/9 críticas (Q22–Q30), 0 citas no vigentes y 5/5 revisiones independientes. La conversación separada (23a–23e) superó 5/5 controles. El gasto total de LLM con conversación y rejuicio fue de 6,057800 USD.
 
-## Estado verificado actual en `main`
+## Estado verificado actual en `feat/elevenlabs-voice`
 
-El corte histórico de `v1.3.0` permanece en [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). Las cifras siguientes corresponden a la rama `main` en el commit `78a47be`, sin un tag de release nuevo.
+El corte histórico de `v1.3.0` permanece en [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). Las cifras siguientes corresponden a la rama `feat/elevenlabs-voice` en el commit `5c0d6ae`, sin un tag de release nuevo.
 
-- **Java.** Surefire ejecutó **1 305** pruebas en **103** clases, con 0 fallos, 0 errores y 0 omitidas.
-- **Node/JS.** **370** casos en **17** archivos (`200` Linux + `170` Windows). Las **21** autopruebas de `e2e-agent/scripts` forman parte de ese inventario y también pasan 21/21 al ejecutarlas solas.
-- **PowerShell.** **133** comprobaciones de contratos con dobles.
-- **Python de corpus.** **13** pruebas y paridad ES↔EN de **87/87** FAQs y **55/55** políticas (**227/227** secciones).
-- **Suite E2E.** [M1–M8](e2e-agent/README.es.md) se ejecutó en navegador real. M8 cerró **21/21** en `--sin-llm` y **26/26** en `--completo` con el modelo configurado `claude-opus-5-5` (Claude Opus 5.5). El preparador expande 249 casos en `--sin-llm` y 269 en `--completo`.
+- **Java.** Surefire ejecutó **1 485** pruebas en **117** clases, con 0 fallos.
+- **Node/JS.** **435** casos en **20** archivos, incluidos 5 archivos JS del frontend con 114 pruebas y `e2e-agent/scripts/*.test.mjs` (incluido `elevenlabs-local.test.mjs`).
+- **PowerShell.** **133** comprobaciones de contratos con dobles (2/2 contratos).
+- **Python.** **121** pruebas (**13** de corpus + **108** de migración) y paridad ES↔EN de **87/87** FAQs y **55/55** políticas (**227/227** secciones).
+- **Suite E2E.** [M1–M9](e2e-agent/README.es.md) se ejecutó en navegador real. M8 cerró **21/21** en `--sin-llm` y **26/26** en `--completo` con el modelo configurado `claude-opus-5-5` (Claude Opus 5.5). M9 cerró **8/8** en `--sin-llm` con 0 créditos de ElevenLabs o Anthropic. El preparador expande 257 casos en `--sin-llm` y 278 en `--completo`.
 
 La [skill portátil](.agents/skills/wellmart-e2e-browser/SKILL.md) puede dirigir la misma corrida desde Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio.
 
@@ -83,6 +83,10 @@ La interfaz, los catálogos, el copiloto y el corpus operan en español o en ing
 - **Corpus y datos.** `knowledge-base/fuentes/` y `knowledge-base/fuentes-en/` cubren 87 FAQs y 55 políticas / 227 secciones por idioma. MongoDB guarda 174 FAQs y 454 secciones, con `metadata.locale` y sufijo `@en` en los `_id` ingleses. PostgreSQL expone columnas `_en` de catálogo en las vistas de solo lectura.
 
 **Carga y reindexación.** En local, `python knowledge-base\carga\cargar_base_conocimiento.py` lee los TXT de ambos idiomas, aplica `01-colecciones-e-indices.js` y deja 174 FAQs y 454 secciones. En Atlas vacío la misma carga usa `CARGA_EMBEDDINGS=atlas_autoembed` y solo admite `faq` y `policy` vacías. Si `wellmart` ya tiene los 628 documentos, verifica con `--skip-repeat`. Si solo conserva el corpus en español, la ampliación inserta las traducciones `@en` sin vaciar las colecciones. El detalle está en [knowledge-base/README.es.md](knowledge-base/README.es.md). El modelo documental está en [MODELO-DATOS-MONGODB.es.md](data-models/mongodb-model/MODELO-DATOS-MONGODB.es.md) y el relacional en [MODELO-DATOS-POSTGRESQL.es.md](data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.es.md).
+
+## Voz bilingüe
+
+En `feat/elevenlabs-voice` y el commit `5c0d6ae`, el operador puede iniciar el copiloto híbrido ES/EN de ElevenAgents o usar el pipeline de tres momentos (Escuchar, Revisar, Leer la respuesta). `/api/elevenlabs/**` usa una cadena `@Order(0)` propia; `/voz/**` permanece en la sesión web. Las herramientas de pedido toman al cliente solo del `sessionToken` opaco de voz (D1, RF-28). Las respuestas siguen pasando RF-08, y un resumen posterior a la llamada queda solo como propuesta pendiente de RF-04. Las notas más largas están en `docs/elevenlabs-voz.es.md`. M9 sin conexión usa los simuladores locales y gasta 0 créditos.
 
 ## Arranque rápido
 

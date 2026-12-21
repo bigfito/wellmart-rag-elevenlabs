@@ -9,7 +9,7 @@ La misma corrida puede dirigirla Google Antigravity, Codex, Claude Code, Kimi Co
 Trabajar desde la raíz del repositorio. Usar una instancia de pruebas con la [semilla SQL](../data-models/postgresql-model/02-datos-sinteticos.sql), catálogos e índices cargados, títulos de historial con citas y acceso seguro de operador. Consultar el [arranque del proyecto](../README.es.md). La URL habitual es `http://127.0.0.1:8081/login`. Indicar al agente el origen autorizado si es distinto. No reinicializar datos compartidos.
 
 1. Dar al agente la [skill portátil](../.agents/skills/wellmart-e2e-browser/SKILL.md) y el [contrato](AGENTS.md). Si su entorno no descubre skills automáticamente, pedirle que lea ambos archivos por ruta desde la raíz. Elegir una corrida nueva, modo y módulos.
-2. Ejecutar estos comandos una sola vez para la corrida. Omitir los códigos de módulo para incluir los ocho.
+2. Ejecutar estos comandos una sola vez para la corrida. Omitir los códigos de módulo para incluir los nueve.
 
 ```sh
 node e2e-agent/scripts/extraer-datos.mjs
@@ -40,12 +40,17 @@ El nombre de corrida admite letras ASCII, números, guiones y guiones bajos. Deb
 | [M6 · Historial](suites/M6-historial-fuentes.md) | 39 | Dos superficies, 36 combinaciones, lectura y evidencia |
 | [M7 · Conversación](suites/M7-conversacion-ia.md) | 8 o 23 | Dos viewports y, en completo, 14 envíos y cierre |
 | [M8 · Internacionalización](suites/M8-internacionalizacion.md) | 21 o 26 | Detección, selector, persistencia, catálogos, pedidos y conversación ES ↔ EN |
+| [M9 · Voz ElevenLabs](suites/M9-voz-elevenlabs.md) | 8 o 9 | Agente híbrido ES/EN, Escuchar/Revisar, Leer la respuesta con sincronía al milisegundo y seguridad de la integración. La corrida sin proveedor usa 0 créditos. |
 
-El [preparador](scripts/preparar-corrida.mjs) expande 249 casos en `--sin-llm` o 269 en `--completo`. El segundo modo requiere autorización explícita para usar Claude y persistir decisiones en el laboratorio. Usar una instancia con el proveedor real configurado de forma segura. Los turnos, los saludos y las despedidas pueden generar cargos. Para limitar la corrida de pago al módulo conversacional, usar `node e2e-agent/scripts/preparar-corrida.mjs conversacion-v2 --completo M7`.
+El [preparador](scripts/preparar-corrida.mjs) expande 257 casos en `--sin-llm` o 278 en `--completo`. El segundo modo requiere autorización explícita para usar Claude y persistir decisiones en el laboratorio. Usar una instancia con el proveedor real configurado de forma segura. Los turnos, los saludos y las despedidas pueden generar cargos. Para limitar la corrida de pago al módulo conversacional, usar `node e2e-agent/scripts/preparar-corrida.mjs conversacion-v2 --completo M7`.
 
 ## Internacionalización
 
 La guía `suites/M8-internacionalizacion.md` detalla los 21 casos comunes y los cinco exclusivos de `--completo`. Para ejecutar solo M8 sin consumo, generar el dataset y preparar `node e2e-agent/scripts/preparar-corrida.mjs idiomas-01 --sin-llm M8`. Usar perfiles nuevos para las tres pruebas de detección y el servicio aislado para los cambios de idioma con el agente conectado.
+
+## Voz sin créditos del proveedor
+
+La guía `suites/M9-voz-elevenlabs.md` detalla los ocho casos comunes y el noveno exclusivo de `--completo`. Mantener los ocho primeros en local en ambos modos. Arrancar [`conexion-local.mjs`](scripts/conexion-local.mjs) y [`elevenlabs-local.mjs`](scripts/elevenlabs-local.mjs) en loopback. Ese par cubre el saludo, la despedida y los sustitutos HTTP y WebSocket locales de ElevenLabs. La corrida M9 sin proveedor gasta 0 créditos de ElevenLabs y 0 de Anthropic. Para preparar solo M9, generar el dataset y ejecutar `node e2e-agent/scripts/preparar-corrida.mjs voz-m9-01 --sin-llm M9`. Las notas más largas están en `docs/elevenlabs-voz.es.md`.
 
 ## Conexión local sin LLM
 
