@@ -2,7 +2,7 @@
 
 [English](elevenlabs-voz.md) · **Español (México)**
 
-Esta guía describe el incremento de voz bilingüe en la rama `feat/elevenlabs-voice` y el commit `5c0d6ae`. El repositorio público es [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). El clúster operativo de Atlas es `cluster-gcp-mx.dehxap.mongodb.net` (`voyage-4` autoEmbed, colección `usuario`).
+Esta guía describe la interfaz de voz bilingüe de Wellmart ROC. El repositorio público es [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). El clúster operativo de Atlas es `cluster-gcp-mx.dehxap.mongodb.net` (`voyage-4` autoEmbed, colección `usuario`).
 
 Páginas relacionadas: [portada del proyecto](../README.es.md), [guía técnica](guia-tecnica.es.md), [contratos de la aplicación](contratos-aplicacion.es.md), [suite M9](../e2e-agent/suites/M9-voz-elevenlabs.md), [plantilla de entorno](../.env.example) y la [arquitectura interactiva](wellmart-roc-architecture.html).
 
@@ -24,6 +24,8 @@ La voz añade dos recorridos del operador sobre el copiloto existente. Ambos reu
 
 [`ElevenLabsProperties`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsProperties.java) enlaza `wellmart.voz.*`. El modelo TTS predeterminado es `eleven_flash_v2_5` y puede configurarse a `eleven_v4_turbo`. Scribe usa `scribe_v3_live` con cierre manual. El formato de salida predeterminado es `mp3_44100_128`. [`ElevenLabsApiClient`](../src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsApiClient.java), [`ElevenLabsHttpClient`](../src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsHttpClient.java) y [`LectorTts`](../src/main/java/cloud/bigfito/rag/service/voz/LectorTts.java) envían `?output_format=` y aceptan fragmentos de cierre de TTS con `alignment` en `null` o con `audio_base64` vacío.
 
+En `/home`, **Conectar agente** inicia la conversación con Spring AI y Claude Opus 5.5. El operador puede dictar, revisar y enviar la consulta, y pedir **Leer la respuesta** en cada turno verificado. El panel de ElevenAgents y su script solo se cargan si `wellmart.voz.habilitado` y `wellmart.voz.agente-conversacional.habilitado` están activos. El segundo vale `false` por defecto. Ocultar el panel conserva los endpoints de integración.
+
 ### Función 1 · ElevenAgents híbrido ES/EN
 
 El agente aprovisionado es **Wellmart ROC Voice Copilot**, id `agent_7801mabftmemff2se2rhv8tzqjnz`. Usa `eleven_flash_v2_5`, parte del español y puede cambiar a inglés en cada turno. Las voces premade son `EXAVITQu4vr4xnSDxMaL` (Sarah, ES) y `XrExE9yKIg1WjnnlVkGX` (Matilda, EN, afinada para `eleven_v2_5_flash`). Consumen 0 cupos de voz.
@@ -38,10 +40,10 @@ El agente aprovisionado es **Wellmart ROC Voice Copilot**, id `agent_7801mabftme
 
 ### Función 2 · Pipeline modular de tres momentos
 
-El operador también puede trabajar sin el agente conversacional. [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) expone los dos endpoints web. Los tres momentos son Escuchar, Revisar y Leer la respuesta.
+Este es el flujo predeterminado de voz. [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) expone los dos endpoints web. Los tres momentos son Escuchar, Revisar y Leer la respuesta.
 
-1. **Escuchar.** `POST /voz/scribe-token` ([`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) y [`KeytermsClienteService`](../src/main/java/cloud/bigfito/rag/service/voz/KeytermsClienteService.java), `@Order(2)` con `JSESSIONID` y CSRF) devuelve un token `realtime_scribe`, los keyterms base ES/EN y los folios `WM-*`, SKU y nombres localizados del cliente activo. Una lista blanca y un filtro anti-PII dejan 0 PII en esa lista. El navegador usa Scribe v3 Live con `CommitStrategy.MANUAL` y `update_keyterms`.
-2. **Revisar.** El operador edita el texto entendido en `#customer-query`. La página hace 0 envíos automáticos.
+1. **Escuchar.** `POST /voz/scribe-token` ([`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) y [`KeytermsClienteService`](../src/main/java/cloud/bigfito/rag/service/voz/KeytermsClienteService.java), `@Order(2)` con `JSESSIONID` y CSRF) devuelve un token `realtime_scribe`, los keyterms base ES/EN y los folios `WM-*`, SKU y nombres localizados del cliente activo. Una lista blanca y un filtro anti-PII dejan 0 PII en esa lista. El navegador usa Scribe v3 Live con `CommitStrategy.MANUAL` y `update_keyterms`. El navegador abre el WebSocket con `audio_format=pcm_16000` y envía mensajes `input_audio_chunk` con audio mono PCM16 little-endian en Base64, `sample_rate: 16000` y `commit: false`. **Terminar y revisar** detiene el micrófono y envía un último `input_audio_chunk` con `audio_base_64: ""` y `commit: true`.
+2. **Revisar.** El operador revisa en `#customer-query` el texto de `committed_transcript` o el último parcial si vence el plazo de espera. Solo **Enviar** consulta al copiloto.
 3. **Leer la respuesta.** `POST /voz/sintetizar` ([`VozPipelineService`](../src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java) y [`AlineadorAudioEvidencia`](../src/main/java/cloud/bigfito/rag/service/voz/AlineadorAudioEvidencia.java)) comprueba la propiedad RF-44 con `obtenerConversacionVigentePropia`, sintetiza las oraciones verificadas con TTS Stream with Timestamps (`voiceId[locale]`, modelo y el PLS del idioma) y devuelve `[inicioMs, finMs]` exactos por oración. Si la expansión del PLS cambia el texto hablado, un respaldo proporcional determinista sigue entregando esos intervalos. `voz.js` mantiene la sincronía al milisegundo sobre `WellmartEvidencia` y el salto por clic en escritorio y en el viewport `390x844`. El fragmento de respuesta es [`copilot-response.html`](../src/main/resources/templates/fragments/copilot-response.html).
 
 ## Seguridad · `@Order(0)` y `@Order(2)`
@@ -71,6 +73,8 @@ Copia los nombres desde [`.env.example`](../.env.example). No versiones valores 
 | Variable | Función |
 |---|---|
 | `WELLMART_VOZ_HABILITADO` | Activa o desactiva los recorridos de voz. |
+| `WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO` | Muestra ElevenAgents en `/home` si la voz está activa. Por defecto vale `false`. |
+| `ELEVENLABS_SCRIBE_MODEL` | Modelo de transcripción. Por defecto se usa `scribe_v3_live` con cierre manual. |
 | `ELEVENLABS_APIKEY` | Clave de la API saliente de ElevenLabs. |
 | `ELEVENLABS_WEBHOOK_SECRET` | Secreto compartido de `/api/elevenlabs/**`. |
 | `ELEVENLABS_BASE_URL` | URL base del proveedor. El valor de la plantilla es `https://api.elevenlabs.io`. |
@@ -98,6 +102,6 @@ Una llamada en vivo consume créditos del proveedor. Prefiere la suite M9 sin co
 
 [`M9-voz-elevenlabs.md`](../e2e-agent/suites/M9-voz-elevenlabs.md) se ejecuta con 0 créditos de ElevenLabs y 0 créditos de Anthropic. Arranca [`conexion-local.mjs`](../e2e-agent/scripts/conexion-local.mjs) y [`elevenlabs-local.mjs`](../e2e-agent/scripts/elevenlabs-local.mjs) en loopback y sigue el arranque aislado de la suite. `--sin-llm` expande 8 casos de M9; `--completo` añade un noveno caso de humo en vivo que sigue exigiendo autorización independiente.
 
-En este commit, M9 cerró **8/8 PASA** en un navegador real (Chromium Headless Shell 159 / Playwright 1.66.1) a `1440x900` y `390x844`, con 0 errores de consola o de red. El preparador expande **257** casos en `--sin-llm` (249 de M1–M8 + 8 de M9) y **278** en `--completo` (269 de M1–M8 + 9 de M9). Consulta la [guía E2E](../e2e-agent/README.es.md).
+En `5c0d6ae`, M9 cerró **8/8 PASA** en un navegador real (Chromium Headless Shell 159 / Playwright 1.66.1) a `1440x900` y `390x844`, con 0 errores de consola o de red. El preparador expande **257** casos en `--sin-llm` (249 de M1–M8 + 8 de M9) y **278** en `--completo` (269 de M1–M8 + 9 de M9). Consulta la [guía E2E](../e2e-agent/README.es.md).
 
 Totales locales verificados en `5c0d6ae`: Java **117** clases / **1485** pruebas, 0 fallos; Node **20** archivos / **435** pruebas, 0 fallos; Python **121** (13 de corpus + 108 de migración); PowerShell **133** comprobaciones (2/2 contratos).

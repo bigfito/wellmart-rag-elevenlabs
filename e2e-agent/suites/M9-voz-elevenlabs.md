@@ -32,6 +32,7 @@ $env:WELLMART_ENV_FILE = 'target/e2e-agent/voz-m9-01/sin-configuracion-local'
 $env:SPRING_AI_ANTHROPIC_BASE_URL = 'http://127.0.0.1:18081'
 $env:ANTHROPIC_API_KEY = 'local'
 $env:WELLMART_VOZ_HABILITADO = 'true'
+$env:WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO = 'true'
 $env:WELLMART_VOZ_BASE_URL = 'http://127.0.0.1:18082'
 $env:ELEVENLABS_BASE_URL = $env:WELLMART_VOZ_BASE_URL
 $env:ELEVENLABS_APIKEY = 'clave-local-e7'
@@ -59,9 +60,14 @@ WellmartAgenteVoz.configurar({
 });
 WellmartVoz.configurar({
   crearWebSocket(destino) {
-    const idioma = new URL(destino).searchParams.get("language_code");
+    const parametros = new URL(destino).searchParams;
+    const idioma = parametros.get("language_code");
     if (!["es", "en"].includes(idioma)) throw Error("Idioma inesperado");
-    return new WebSocket(origenVoz + "/v1/speech-to-text/realtime?language_code=" + idioma);
+    if (parametros.get("audio_format") !== "pcm_16000" || parametros.get("commit_strategy") !== "manual") {
+      throw Error("Formato o cierre inesperado");
+    }
+    return new WebSocket(origenVoz + "/v1/speech-to-text/realtime?language_code=" + idioma
+      + "&audio_format=pcm_16000&commit_strategy=manual");
   },
   capturarMicrofono: () => new MediaStream()
 });
@@ -94,7 +100,7 @@ Pulsar `#voz-agente-detener`. Confirmar socket cerrado, `WellmartAgenteVoz.estad
 
 En ES esperar «¿Puedo devolver» y luego «¿Puedo devolver este producto?». En EN esperar «Can I return» y después «Can I return this product?».
 
-Antes de `#voz-escuchar` contar eventos `submit` del `#query-form`, solicitudes de envío del chat y turnos del hilo. Exigir `CommitStrategy.MANUAL` (valor `manual`), `update_keyterms` y `partial_transcript` visible en `#voz-escucha-parcial`. Pulsar `#voz-terminar-revisar` una vez. Confirmar `commit` y `committed_transcript`, cierre del socket, estado `revision`, `#voz-revisar-panel` visible y texto final en `#customer-query`. Editar sin enviar y comprobar que los tres contadores permanecen iguales. El respaldo por espera agotada no demuestra recepción del mensaje final.
+Antes de `#voz-escuchar` contar eventos `submit` del `#query-form`, solicitudes de envío del chat y turnos del hilo. Exigir `audio_format=pcm_16000`, `CommitStrategy.MANUAL` (valor `manual`), `update_keyterms` y `partial_transcript` visible en `#voz-escucha-parcial`. Pulsar `#voz-terminar-revisar` una vez. Confirmar el cierre manual con `{"message_type":"input_audio_chunk","audio_base_64":"","sample_rate":16000,"commit":true}` y la recepción de `committed_transcript`, cierre del socket, estado `revision`, `#voz-revisar-panel` visible y texto final en `#customer-query`. Editar sin enviar y comprobar que los tres contadores permanecen iguales. El respaldo por espera agotada no demuestra recepción del mensaje final.
 
 ### Momento 3 · Lectura sincronizada
 

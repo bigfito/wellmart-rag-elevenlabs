@@ -24,7 +24,8 @@ public record ElevenLabsProperties(
         @DefaultValue("") String agentId,
         @NotNull @DefaultValue("15s") Duration tiempoMaximo,
         @Valid @DefaultValue Tts tts,
-        @Valid @DefaultValue Scribe scribe
+        @Valid @DefaultValue Scribe scribe,
+        @Valid @DefaultValue AgenteConversacional agenteConversacional
 ) {
     /** Un tiempo menor a un milisegundo se convertiría en una espera ilimitada. */
     @AssertTrue
@@ -55,6 +56,8 @@ public record ElevenLabsProperties(
     public String toString() {
         return "ElevenLabsProperties[habilitado=" + habilitado + ", apiKey=***, webhookSecret=***]";
     }
+
+    public record AgenteConversacional(@DefaultValue("false") boolean habilitado) {}
 
     /** Modelo, voces y diccionarios de síntesis por idioma. */
     public record Tts(

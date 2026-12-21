@@ -53,7 +53,7 @@ class ElevenLabsApiClientTests {
 
     private ElevenLabsApiClient cliente(boolean habilitado, String clave, Duration espera) {
         return new ElevenLabsHttpClient(new ElevenLabsProperties(
-                habilitado, clave, "", baseUrl, "", espera, null, null));
+                habilitado, clave, "", baseUrl, "", espera, null, null, new ElevenLabsProperties.AgenteConversacional(false)));
     }
 
     private void responder(int estado, String cuerpo) {

@@ -41,6 +41,7 @@ class ElevenLabsPropertiesTests {
                 assertThat(ctx).hasNotFailed();
                 var voz = ctx.getBean(ElevenLabsProperties.class);
                 assertThat(voz.habilitado()).isTrue();
+                assertThat(voz.agenteConversacional().habilitado()).isFalse();
                 assertThat(voz.apiKey()).isEmpty();
                 assertThat(voz.webhookSecret()).isEmpty();
                 assertThat(voz.agentId()).isEmpty();
@@ -52,6 +53,17 @@ class ElevenLabsPropertiesTests {
                 assertThat(voz.scribe().estrategiaCierre()).isEqualTo("manual");
             });
         }
+    }
+
+    @Test
+    void permiteActivarElAgenteYCambiarScribe() throws IOException {
+        conYaml().withPropertyValues("WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO=true",
+                "ELEVENLABS_SCRIBE_MODEL=scribe_prueba").run(ctx -> {
+            var voz = ctx.getBean(ElevenLabsProperties.class);
+            assertThat(voz.agenteConversacional().habilitado()).isTrue();
+            assertThat(voz.scribe().modelo()).isEqualTo("scribe_prueba");
+            assertThat(voz.scribe().estrategiaCierre()).isEqualTo("manual");
+        });
     }
 
     @Test

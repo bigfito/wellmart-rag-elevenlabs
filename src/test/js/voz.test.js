@@ -193,6 +193,7 @@ function entorno(idioma = "es", conTurno = false, opciones = {}) {
       mostrarProducto: datos => productos.push(datos),
       resaltarFuente: datos => fuentes.push(datos)
     },
+    btoa,
     Event: EventoFalso,
     requestAnimationFrame: callback => { marcos.set(++secuencia, callback); return secuencia; },
     cancelAnimationFrame: id => marcos.delete(id),
@@ -262,7 +263,7 @@ for (const idioma of ["es", "en"]) {
     const ws = env.sockets[0];
     assert.match(ws.url, /model_id=scribe_v3_live/);
     assert.match(ws.url, new RegExp("language_code=" + idioma));
-    assert.match(ws.url, /commit_strategy=manual/);
+    assert.match(ws.url, /commit_strategy=manual&audio_format=pcm_16000&token=/);
     assert.match(ws.url, new RegExp("token=token-" + idioma));
     assert.deepEqual(ws.enviados[0], { message_type: "update_keyterms", keyterms: ["Wellmart", "WM-CC-2401"] });
     ws.mensaje({ message_type: "partial_transcript", text: "<script>alert(1)</script>" });
@@ -276,6 +277,171 @@ for (const idioma of ["es", "en"]) {
   });
 }
 
+function microfono(env, sampleRate = 48000) {
+  const cierres = [];
+  const pista = { kind: "audio", readyState: "live", stop: () => cierres.push("pista") };
+  const recurso = { getTracks: () => [pista, { stop: () => cierres.push("otra") }] };
+  const nodo = nombre => ({
+    connect(destino) { this.destino = destino; },
+    disconnect() { cierres.push(nombre); }
+  });
+  const fuente = nodo("fuente");
+  const procesador = nodo("procesador");
+  const contexto = {
+    sampleRate, destination: {},
+    createMediaStreamSource(stream) { assert.equal(stream, recurso); return fuente; },
+    createScriptProcessor(tamano, canales) { assert.equal(canales, 1); return procesador; },
+    close() { cierres.push("contexto"); return Promise.reject(new Error("ya cerrado")); }
+  };
+  env.window.navigator = { mediaDevices: { getUserMedia(config) {
+    assert.deepEqual({ ...config.audio }, {
+      channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true
+    });
+    return Promise.resolve(recurso);
+  } } };
+  env.api.configurar({
+    capturarMicrofono: null,
+    crearAudioContext(config) {
+      if (config && sampleRate === 44100) throw new Error("frecuencia impuesta");
+      if (sampleRate !== 44100) assert.equal(config.sampleRate, 16000);
+      return contexto;
+    }
+  });
+  function verificarCierre() {
+    assert.equal(procesador.onaudioprocess, null);
+    assert.deepEqual(cierres, ["fuente", "procesador", "contexto", "pista", "otra"]);
+  }
+  return { fuente, procesador, contexto, verificarCierre };
+}
+
+function bloque(muestras) {
+  return { inputBuffer: { getChannelData(canal) { assert.equal(canal, 0); return muestras; } } };
+}
+
+for (const frecuencia of [16000, 44100, 48000]) {
+  test("PCM16 mono LE a 16 kHz desde " + frecuencia + " conserva fase y se detiene antes del commit", async () => {
+    const env = entorno();
+    const { fuente, procesador, contexto, verificarCierre } = microfono(env, frecuencia);
+    await abrirEscucha(env);
+    assert.equal(fuente.destino, procesador);
+    assert.equal(procesador.destino, contexto.destination);
+    const ws = env.sockets[0];
+    const procesar = procesador.onaudioprocess;
+    const entrada = Float32Array.from({ length: Math.ceil(4096 * frecuencia / 16000) }, (_, i) => (i % 9 - 4) / 3);
+    for (let i = 0; i < entrada.length; i += 1024) procesar(bloque(entrada.subarray(i, i + 1024)));
+    const audio = ws.enviados.slice(1);
+    assert.equal(audio.length, 2);
+    for (const mensaje of audio) {
+      assert.equal(mensaje.message_type, "input_audio_chunk");
+      assert.equal(mensaje.sample_rate, 16000);
+      assert.equal(mensaje.commit, false);
+      assert.equal(Buffer.from(mensaje.audio_base_64, "base64").length, 4096);
+    }
+    const pcm = Buffer.concat(audio.map(m => Buffer.from(m.audio_base_64, "base64")));
+    for (let i = 0; i < 4096; i++) {
+      const x = i * frecuencia / 16000;
+      const j = Math.floor(x);
+      const muestra = entrada[j] * (1 - (x - j)) + (entrada[j + 1] ?? entrada[j]) * (x - j);
+      const esperado = Math.max(-32768, Math.min(32767, Math.round(muestra * (muestra < 0 ? 32768 : 32767))));
+      assert.ok(Math.abs(pcm.readInt16LE(2 * i) - esperado) <= 1, "muestra " + i);
+    }
+    const enviar = ws.send.bind(ws);
+    ws.send = valor => { verificarCierre(); enviar(valor); };
+    const pendiente = env.api.terminarYRevisar();
+    procesar(bloque(entrada));
+    assert.equal(ws.enviados.length, 4);
+    assert.equal(ws.enviados.at(-1).commit, true);
+    ws.mensaje({ message_type: "committed_transcript", text: "Listo" });
+    assert.equal(await pendiente, true);
+    verificarCierre();
+  });
+}
+
+for (const motivo of ["error", "escribir", "cierre", "fallo de envío"]) {
+  test("libera contexto, nodos y pistas por " + motivo, async () => {
+    const env = entorno();
+    const { procesador, verificarCierre } = microfono(env);
+    await abrirEscucha(env);
+    const ws = env.sockets[0];
+    if (motivo === "error") ws.onerror();
+    if (motivo === "escribir") env.api.escribirEnSuLugar();
+    if (motivo === "cierre") ws.close(1000);
+    if (motivo === "fallo de envío") {
+      ws.send = () => { throw new Error("fallo"); };
+      procesador.onaudioprocess(bloque(new Float32Array(6144)));
+      assert.equal(env.api.estado().escucha, "error");
+    }
+    verificarCierre();
+  });
+}
+
+test("si falla la conexión a 16 kHz cierra ese contexto y reintenta a frecuencia nativa", async () => {
+  const env = entorno();
+  const { contexto, verificarCierre } = microfono(env);
+  let descartados = 0;
+  env.api.configurar({
+    crearAudioContext: config => config ? {
+      createMediaStreamSource() { throw new Error("frecuencia incompatible"); },
+      close() { descartados++; }
+    } : contexto
+  });
+  await abrirEscucha(env);
+  assert.equal(descartados, 1);
+  assert.equal(env.api.estado().escucha, "escuchando");
+  env.api.escribirEnSuLugar();
+  verificarCierre();
+});
+
+test("si el procesador no arranca libera el contexto, la fuente y las pistas", async () => {
+  const env = entorno();
+  const { contexto, verificarCierre } = microfono(env);
+  contexto.state = "suspended";
+  contexto.resume = () => Promise.reject(new Error("audio bloqueado"));
+  await abrirEscucha(env);
+  await drenar();
+  assert.equal(env.api.estado().escucha, "error");
+  assert.equal(env.sockets[0].closeCode, 1000);
+  verificarCierre();
+});
+
+test("sin contexto ni pistas activas mantiene la revisión y libera el recurso", async () => {
+  for (const estado of ["live", "ended", "vacío"]) {
+    const env = entorno();
+    let paradas = 0;
+    const pista = { readyState: estado, stop: () => { paradas++; } };
+    env.api.configurar({
+      capturarMicrofono: () => ({ getTracks: () => estado === "vacío" ? [] : [pista] }),
+      crearAudioContext: estado === "live" ? null : () => assert.fail("sin pista activa")
+    });
+    await abrirEscucha(env);
+    assert.equal(env.api.estado().escucha, "escuchando");
+    env.api.escribirEnSuLugar();
+    assert.equal(paradas, estado === "vacío" ? 0 : 1);
+  }
+});
+
+test("permiso tardío durante commit libera la pista y el timeout deja el parcial para revisión", async () => {
+  const env = entorno();
+  let permitir;
+  let paradas = 0;
+  let submits = 0;
+  env.formulario.addEventListener("submit", () => { submits++; });
+  env.api.configurar({ capturarMicrofono: () => new Promise(resolve => { permitir = resolve; }) });
+  await abrirEscucha(env);
+  env.sockets[0].mensaje({ message_type: "partial_transcript", text: "Parcial" });
+  const pendiente = env.api.terminarYRevisar();
+  permitir({ getTracks: () => [{ stop: () => { paradas++; } }] });
+  await drenar();
+  assert.equal(paradas, 1);
+  const [temporizador] = env.temporizadores.values();
+  assert.equal(temporizador.ms, 20);
+  temporizador.callback();
+  assert.equal(await pendiente, true);
+  assert.equal(env.campo.value, "Parcial");
+  assert.equal(env.revision.hidden, false);
+  assert.equal(submits, 0);
+});
+
 test("Revisar envía commit, deposita texto, emite input, enfoca y nunca envía el formulario", async () => {
   const env = entorno();
   let submits = 0;
@@ -286,7 +452,10 @@ test("Revisar envía commit, deposita texto, emite input, enfoca y nunca envía 
   const ws = env.sockets[0];
   ws.mensaje({ message_type: "partial_transcript", text: "Parcial" });
   const pendiente = env.api.terminarYRevisar();
-  assert.deepEqual(ws.enviados.at(-1), { message_type: "commit" });
+  assert.equal(env.capturasDetenidas(), 1);
+  assert.deepEqual(ws.enviados.at(-1), {
+    message_type: "input_audio_chunk", audio_base_64: "", sample_rate: 16000, commit: true
+  });
   ws.mensaje({ message_type: "committed_transcript", text: "Texto confirmado" });
   assert.equal(await pendiente, true);
   assert.equal(env.campo.value, "Texto confirmado");

@@ -16,13 +16,14 @@
   var botonPausar = document.getElementById("voz-leer-pausar");
   var botonDetener = document.getElementById("voz-leer-detener");
   var estadoLecturaNodo = document.getElementById("voz-lectura-estado");
-  var opciones = { crearWebSocket: null, capturarMicrofono: null, crearAudio: null, timeoutCommitMs: 1500 };
+  var opciones = { crearWebSocket: null, capturarMicrofono: null, crearAudioContext: null, crearAudio: null, timeoutCommitMs: 1500 };
 
   var secuenciaEscucha = 0;
   var estadoEscucha = "desconectada";
   var socketEscucha = null;
   var tokenEscucha = null;
   var captura = null;
+  var frecuenciaPCM = 16000;
   var inicioEscucha = null;
   var esperandoCommit = null;
   var timeoutCommit = null;
@@ -58,16 +59,108 @@
     botonEscuchar.disabled = estadoEscucha === "inactiva" || Boolean(campo.disabled || !panelChat.dataset.conversacionId);
   }
 
+  function liberarMicrofono(recurso) {
+    if (!recurso) { return; }
+    if (typeof recurso.getTracks === "function") {
+      recurso.getTracks().forEach(function (pista) {
+        try { pista.stop(); } catch (_) { /* Continuar con las demás pistas. */ }
+      });
+    } else if (typeof recurso === "function") { recurso(); }
+    else if (typeof recurso.stop === "function") { recurso.stop(); }
+  }
+
+  function cerrarContexto(contexto) {
+    try {
+      if (contexto) { Promise.resolve(contexto.close()).catch(function () {}); }
+    } catch (_) { /* El cierre del contexto no debe impedir liberar el micrófono. */ }
+  }
+
   function detenerCaptura() {
     var actual = captura;
     captura = null;
-    try {
-      if (typeof actual === "function") { actual(); }
-      else if (actual && typeof actual.stop === "function") { actual.stop(); }
-      else if (actual && typeof actual.getTracks === "function") {
-        actual.getTracks().forEach(function (pista) { pista.stop(); });
+    if (!actual) { return; }
+    if (actual.procesador) { actual.procesador.onaudioprocess = null; }
+    [actual.fuente, actual.procesador].forEach(function (nodo) {
+      try { if (nodo) { nodo.disconnect(); } } catch (_) { /* Ya desconectado. */ }
+    });
+    cerrarContexto(actual.contexto);
+    try { liberarMicrofono(actual.recurso); } catch (_) { /* Recurso ya liberado. */ }
+  }
+
+  function enviarAudio(ws, base64, commit) {
+    ws.send(JSON.stringify({
+      message_type: "input_audio_chunk", audio_base_64: base64, sample_rate: frecuenciaPCM, commit: commit
+    }));
+  }
+
+  function codificarPCM(muestras) {
+    var bytes = "";
+    for (var i = 0; i < muestras.length; i++) {
+      var valor = muestras[i];
+      bytes += String.fromCharCode(valor & 255, (valor >> 8) & 255);
+    }
+    return window.btoa(bytes);
+  }
+
+  function crearProcesadorPCM(frecuencia, enviar) {
+    if (!Number.isFinite(frecuencia) || frecuencia <= 0) { throw new Error("invalid_sample_rate"); }
+    // Fase en unidades de 1/16000 de muestra de entrada, sin redondear entre bloques.
+    var fase = 0;
+    var anterior = 0;
+    var pcm = new Int16Array(2048); // 128 ms a 16 kHz.
+    var cantidad = 0;
+    return function (entrada) {
+      if (!entrada.length) { return; }
+      while (fase <= (entrada.length - 1) * frecuenciaPCM) {
+        var posicion = fase / frecuenciaPCM;
+        var indice = Math.floor(posicion);
+        var a = indice < 0 ? anterior : entrada[indice];
+        var b = entrada[indice + 1] ?? a;
+        var valor = Math.max(-1, Math.min(1, a + (b - a) * (posicion - indice)));
+        pcm[cantidad++] = Math.round(valor * (valor < 0 ? 32768 : 32767));
+        fase += frecuencia;
+        if (cantidad === pcm.length) {
+          enviar(codificarPCM(pcm));
+          cantidad = 0;
+        }
       }
-    } catch (_) { /* La escritura permanece disponible. */ }
+      anterior = entrada[entrada.length - 1];
+      fase -= entrada.length * frecuenciaPCM;
+    };
+  }
+
+  function iniciarAudio(actual, ws) {
+    var recurso = actual.recurso;
+    if (!recurso || typeof recurso.getTracks !== "function" || !recurso.getTracks().some(function (pista) {
+      return (!pista.kind || pista.kind === "audio") && pista.readyState !== "ended" && pista.enabled !== false;
+    })) { return; }
+    var Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!Contexto && !opciones.crearAudioContext) { return; }
+    var crear = opciones.crearAudioContext || function (config) { return new Contexto(config); };
+    try {
+      actual.contexto = crear({ sampleRate: frecuenciaPCM });
+      actual.fuente = actual.contexto.createMediaStreamSource(recurso);
+    } catch (_) {
+      // Algunos navegadores solo admiten la frecuencia nativa al conectar el micrófono.
+      cerrarContexto(actual.contexto);
+      actual.contexto = null;
+      actual.contexto = crear();
+      actual.fuente = actual.contexto.createMediaStreamSource(recurso);
+    }
+    var contexto = actual.contexto;
+    actual.procesador = contexto.createScriptProcessor(1024, 1, 1);
+    var procesar = crearProcesadorPCM(contexto.sampleRate, function (base64) {
+      enviarAudio(ws, base64, false);
+    });
+    actual.procesador.onaudioprocess = function (evento) {
+      if (captura !== actual || ws !== socketEscucha || ws.readyState !== 1 || esperandoCommit) { return; }
+      try { procesar(evento.inputBuffer.getChannelData(0)); }
+      catch (_) { falloEscucha("voz.escuchar.error", "No se pudo transcribir el audio; intente de nuevo o escriba la consulta."); }
+    };
+    actual.fuente.connect(actual.procesador);
+    // La salida se deja en silencio para que el operador no oiga su propio micrófono.
+    actual.procesador.connect(contexto.destination);
+    if (contexto.state === "suspended") { return contexto.resume(); }
   }
 
   function limpiarCommit() {
@@ -127,7 +220,9 @@
     if (!window.navigator || !window.navigator.mediaDevices || typeof window.navigator.mediaDevices.getUserMedia !== "function") {
       return Promise.reject(new Error("microphone_unavailable"));
     }
-    return window.navigator.mediaDevices.getUserMedia({ audio: true });
+    return window.navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
   }
 
   function atenderMensajeEscucha(evento, ws) {
@@ -155,7 +250,7 @@
     var url = "wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=" + encodeURIComponent(datos.modelId)
       + "&language_code=" + encodeURIComponent(datos.languageCode)
       + "&commit_strategy=" + encodeURIComponent(datos.commitStrategy)
-      + "&token=" + encodeURIComponent(datos.token);
+      + "&audio_format=pcm_16000&token=" + encodeURIComponent(datos.token);
     var crear = opciones.crearWebSocket || function (destino) { return new window.WebSocket(destino); };
     var ws = crear(url);
     socketEscucha = ws;
@@ -165,17 +260,16 @@
         try { ws.send(JSON.stringify({ message_type: "update_keyterms", keyterms: datos.keyterms })); } catch (_) { /* Sigue sin keyterms. */ }
       }
       Promise.resolve().then(capturarMicrofono).then(function (recurso) {
-        if (ws !== socketEscucha || intento !== secuenciaEscucha) {
-          try {
-            if (recurso && typeof recurso.getTracks === "function") { recurso.getTracks().forEach(function (pista) { pista.stop(); }); }
-          } catch (_) { /* Recurso tardío descartado. */ }
+        if (ws !== socketEscucha || intento !== secuenciaEscucha || esperandoCommit) {
+          liberarMicrofono(recurso);
           return;
         }
-        captura = recurso || null;
+        captura = { recurso: recurso };
         estadoEscucha = "escuchando";
         estadoEscuchaNodo.textContent = t("voz.escuchar.titulo", "Escuchando al cliente");
+        return iniciarAudio(captura, ws);
       }).catch(function () {
-        if (ws === socketEscucha && intento === secuenciaEscucha) {
+        if (ws === socketEscucha && intento === secuenciaEscucha && !esperandoCommit) {
           falloEscucha("voz.escuchar.sinMicrofono", "No se detectó un micrófono; conecte uno o escriba la consulta.");
         }
       });
@@ -257,7 +351,8 @@
     if (esperandoCommit) { return new Promise(function (resolve) { var previo = esperandoCommit; esperandoCommit = function (valor) { previo(valor); resolve(valor); }; }); }
     return new Promise(function (resolve) {
       esperandoCommit = resolve;
-      try { socketEscucha.send(JSON.stringify({ message_type: "commit" })); }
+      detenerCaptura();
+      try { enviarAudio(socketEscucha, "", true); }
       catch (_) { completarRevision(parcialNodo.textContent); return; }
       limpiarCommit();
       timeoutCommit = window.setTimeout(function () { completarRevision(parcialNodo.textContent); }, opciones.timeoutCommitMs);
@@ -571,7 +666,7 @@
     estado: function () { return { escucha: estadoEscucha, lectura: estadoLectura, fraseActiva: indiceActivo }; },
     configurar: function (nuevas) {
       if (!nuevas) { return; }
-      ["crearWebSocket", "capturarMicrofono", "crearAudio", "timeoutCommitMs"].forEach(function (clave) {
+      ["crearWebSocket", "capturarMicrofono", "crearAudioContext", "crearAudio", "timeoutCommitMs"].forEach(function (clave) {
         if (Object.prototype.hasOwnProperty.call(nuevas, clave)) { opciones[clave] = nuevas[clave]; }
       });
     }

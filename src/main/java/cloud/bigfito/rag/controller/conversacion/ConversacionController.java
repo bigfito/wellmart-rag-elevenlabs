@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+import cloud.bigfito.rag.config.voz.ElevenLabsProperties;
 import cloud.bigfito.rag.controller.cliente.ClienteController;
 import cloud.bigfito.rag.controller.fuentes.FuentesController;
 import cloud.bigfito.rag.controller.memoriacliente.PropuestaMemoriaController;
@@ -120,6 +121,14 @@ public class ConversacionController {
     private final @Nullable CierreConversacionService cierreService;
     private final @Nullable HistorialService historialService;
     private final @Nullable ServicioEjecucionAgente ejecuciones;
+
+    private boolean mostrarAgenteVoz;
+
+    @Autowired
+    void configurarVoz(ObjectProvider<ElevenLabsProperties> proveedor) {
+        var voz = proveedor.getIfAvailable();
+        mostrarAgenteVoz = voz != null && voz.habilitado() && voz.agenteConversacional().habilitado();
+    }
 
     @Autowired
     public ConversacionController(
@@ -1751,6 +1760,7 @@ public class ConversacionController {
     }
 
     private void prepararCatalogos(Model model) {
+        model.addAttribute("mostrarAgenteVoz", mostrarAgenteVoz);
         model.addAttribute("presentador", presentadorEstados);
         model.addAttribute("modalidades", List.of(
                 TipoBusqueda.TEXTO,

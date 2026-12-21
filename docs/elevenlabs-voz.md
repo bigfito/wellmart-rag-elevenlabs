@@ -2,7 +2,7 @@
 
 **English** · [Español (México)](elevenlabs-voz.es.md)
 
-This guide describes the bilingual voice increment on branch `feat/elevenlabs-voice` at commit `5c0d6ae`. The public repository is [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). The operational Atlas cluster is `cluster-gcp-mx.dehxap.mongodb.net` (`voyage-4` autoEmbed, collection `usuario`).
+This guide describes the bilingual voice interface in Wellmart ROC. The public repository is [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). The operational Atlas cluster is `cluster-gcp-mx.dehxap.mongodb.net` (`voyage-4` autoEmbed, collection `usuario`).
 
 Related pages: [project overview](../README.md), [technical guide](guia-tecnica.md), [application contracts](contratos-aplicacion.md), [M9 suite](../e2e-agent/suites/M9-voz-elevenlabs.md), [environment template](../.env.example), and the [interactive architecture](wellmart-roc-architecture.html) (Spanish).
 
@@ -24,6 +24,8 @@ Voice adds two operator paths on top of the existing copilot. Both reuse the cur
 
 [`ElevenLabsProperties`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsProperties.java) binds `wellmart.voz.*`. The default TTS model is `eleven_flash_v2_5` and can be set to `eleven_v4_turbo`. Scribe uses `scribe_v3_live` with manual commit. The default output format is `mp3_44100_128`. [`ElevenLabsApiClient`](../src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsApiClient.java), [`ElevenLabsHttpClient`](../src/main/java/cloud/bigfito/rag/service/voz/ElevenLabsHttpClient.java), and [`LectorTts`](../src/main/java/cloud/bigfito/rag/service/voz/LectorTts.java) send `?output_format=` and accept closing TTS chunks whose `alignment` is `null` or whose `audio_base64` is empty.
 
+On `/home`, **Connect agent** starts the conversation with Spring AI and Claude Opus 5.5. The operator can dictate, review and send a query, then choose **Read aloud** on each verified turn. The ElevenAgents panel and its script load only when both `wellmart.voz.habilitado` and `wellmart.voz.agente-conversacional.habilitado` are enabled. The latter defaults to `false`. Hiding the panel leaves the integration endpoints available.
+
 ### Feature 1 · ElevenAgents hybrid ES/EN
 
 The provisioned agent is **Wellmart ROC Voice Copilot**, id `agent_7801mabftmemff2se2rhv8tzqjnz`. It uses `eleven_flash_v2_5`, starts in Spanish, and can switch to English on each turn. Premade voices are `EXAVITQu4vr4xnSDxMaL` (Sarah, ES) and `XrExE9yKIg1WjnnlVkGX` (Matilda, EN, fine-tuned for `eleven_v2_5_flash`). They consume 0 voice slots.
@@ -38,10 +40,10 @@ The provisioned agent is **Wellmart ROC Voice Copilot**, id `agent_7801mabftmemf
 
 ### Feature 2 · Modular three-moment pipeline
 
-The operator can also work without the conversational agent. [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) exposes the two web endpoints. The three moments are Escuchar / Listen, Revisar / Review, and Leer la respuesta / Read aloud.
+This is the default voice workflow. [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) exposes the two web endpoints. The three moments are Escuchar / Listen, Revisar / Review, and Leer la respuesta / Read aloud.
 
-1. **Listen.** `POST /voz/scribe-token` ([`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) and [`KeytermsClienteService`](../src/main/java/cloud/bigfito/rag/service/voz/KeytermsClienteService.java), `@Order(2)` with `JSESSIONID` and CSRF) returns a `realtime_scribe` token, the base ES/EN keyterms, and the active customer's `WM-*` folios, SKUs, and localized product names. A whitelist and an anti-PII filter keep 0 PII in that list. The browser uses Scribe v3 Live with `CommitStrategy.MANUAL` and `update_keyterms`.
-2. **Review.** The operator edits the understood text in `#customer-query`. The page performs 0 automatic submits.
+1. **Listen.** `POST /voz/scribe-token` ([`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) and [`KeytermsClienteService`](../src/main/java/cloud/bigfito/rag/service/voz/KeytermsClienteService.java), `@Order(2)` with `JSESSIONID` and CSRF) returns a `realtime_scribe` token, the base ES/EN keyterms, and the active customer's `WM-*` folios, SKUs, and localized product names. A whitelist and an anti-PII filter keep 0 PII in that list. The browser uses Scribe v3 Live with `CommitStrategy.MANUAL` and `update_keyterms`. The browser opens the WebSocket with `audio_format=pcm_16000` and sends `input_audio_chunk` messages with Base64-encoded mono PCM16 little-endian audio, `sample_rate: 16000` and `commit: false`. **Finish and review** stops the microphone and sends a final `input_audio_chunk` with `audio_base_64: ""` and `commit: true`.
+2. **Review.** The operator reviews the `committed_transcript` text in `#customer-query`, or the latest partial transcript if the wait times out. Only **Send** submits the query to the copilot.
 3. **Read aloud.** `POST /voz/sintetizar` ([`VozPipelineService`](../src/main/java/cloud/bigfito/rag/service/voz/VozPipelineService.java) and [`AlineadorAudioEvidencia`](../src/main/java/cloud/bigfito/rag/service/voz/AlineadorAudioEvidencia.java)) checks RF-44 ownership with `obtenerConversacionVigentePropia`, synthesizes the verified sentences with TTS Stream with Timestamps (`voiceId[locale]`, model, and the PLS of that language), and returns exact `[inicioMs, finMs]` per sentence. When a PLS expansion changes the spoken text, a deterministic proportional fallback still yields those intervals. `voz.js` keeps millisecond sync on `WellmartEvidencia` and click-to-seek on desktop and on a `390x844` viewport. The response fragment is [`copilot-response.html`](../src/main/resources/templates/fragments/copilot-response.html).
 
 ## Security · `@Order(0)` and `@Order(2)`
@@ -71,6 +73,8 @@ Copy names from [`.env.example`](../.env.example). Do not commit real values. Ke
 | Variable | Role |
 |---|---|
 | `WELLMART_VOZ_HABILITADO` | Turns the voice paths on or off. |
+| `WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO` | Shows ElevenAgents on `/home` when voice is enabled. Defaults to `false`. |
+| `ELEVENLABS_SCRIBE_MODEL` | Transcription model. Defaults to `scribe_v3_live` with manual commit. |
 | `ELEVENLABS_APIKEY` | Outbound ElevenLabs API key. |
 | `ELEVENLABS_WEBHOOK_SECRET` | Shared secret for `/api/elevenlabs/**`. |
 | `ELEVENLABS_BASE_URL` | Provider base URL. The template default is `https://api.elevenlabs.io`. |
@@ -98,6 +102,6 @@ A live call consumes provider credits. Prefer the offline M9 suite unless a sepa
 
 [`M9-voz-elevenlabs.md`](../e2e-agent/suites/M9-voz-elevenlabs.md) runs with 0 ElevenLabs credits and 0 Anthropic credits. Start [`conexion-local.mjs`](../e2e-agent/scripts/conexion-local.mjs) and [`elevenlabs-local.mjs`](../e2e-agent/scripts/elevenlabs-local.mjs) on loopback, then follow the suite's isolated startup. `--sin-llm` expands 8 M9 cases; `--completo` adds a ninth live smoke case that still requires independent authorization.
 
-On this commit, M9 closed **8/8 PASA** in a real browser (Chromium Headless Shell 159 / Playwright 1.66.1) at `1440x900` and `390x844`, with 0 console or network errors. The preparer expands **257** cases in `--sin-llm` (249 for M1–M8 + 8 for M9) and **278** in `--completo` (269 for M1–M8 + 9 for M9). See the [E2E guide](../e2e-agent/README.md).
+On `5c0d6ae`, M9 closed **8/8 PASA** in a real browser (Chromium Headless Shell 159 / Playwright 1.66.1) at `1440x900` and `390x844`, with 0 console or network errors. The preparer expands **257** cases in `--sin-llm` (249 for M1–M8 + 8 for M9) and **278** in `--completo` (269 for M1–M8 + 9 for M9). See the [E2E guide](../e2e-agent/README.md).
 
 Verified local totals on `5c0d6ae`: Java **117** classes / **1485** tests, 0 failures; Node **20** files / **435** tests, 0 failures; Python **121** (13 corpus + 108 migration); PowerShell **133** checks (2/2 contracts).

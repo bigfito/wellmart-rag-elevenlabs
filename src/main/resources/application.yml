@@ -54,8 +54,10 @@ wellmart:
       pronunciation-dictionary-version-es: ${ELEVENLABS_DICT_VER_ES:}
       pronunciation-dictionary-id-en: ${ELEVENLABS_DICT_ID_EN:}
       pronunciation-dictionary-version-en: ${ELEVENLABS_DICT_VER_EN:}
+    agente-conversacional:
+      habilitado: ${WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO:false}
     scribe:
-      modelo: scribe_v3_live
+      modelo: ${ELEVENLABS_SCRIBE_MODEL:scribe_v3_live}
       estrategia-cierre: manual
   # Tiempos del driver de MongoDB. Spring Boot 4.2 no los ofrece junto a spring.mongodb.
   mongodb:

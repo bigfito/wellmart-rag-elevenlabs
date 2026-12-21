@@ -75,7 +75,7 @@ function transcribir(enviar, idioma) {
   return mensaje => {
     if (mensaje.message_type === "update_keyterms") {
       enviar({ message_type: "partial_transcript", text: ingles ? "Can I return" : "¿Puedo devolver" });
-    } else if (mensaje.message_type === "commit") {
+    } else if (mensaje.message_type === "input_audio_chunk" && mensaje.commit === true) {
       enviar({ message_type: "committed_transcript", text: ingles ? "Can I return this product?" : "¿Puedo devolver este producto?" });
     }
   };

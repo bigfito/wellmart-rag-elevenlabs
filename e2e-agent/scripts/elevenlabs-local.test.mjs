@@ -174,11 +174,12 @@ for (const idioma of ["es", "en"]) {
 
   test("Scribe " + idioma + " envía parcial tras keyterms y texto definitivo al commit", { timeout: 5000 }, async t => {
     const { ws } = await iniciar(t);
-    const url = ws + "/v1/speech-to-text/realtime?commit_strategy=manual&language_code=" + idioma;
+    const url = ws + "/v1/speech-to-text/realtime?commit_strategy=manual&audio_format=pcm_16000&language_code=" + idioma;
     const { enviar, recibir, cerrar } = await conectar(t, url);
+    enviar({ message_type: "input_audio_chunk", audio_base_64: "AAA=", sample_rate: 16000, commit: false });
     enviar({ message_type: "update_keyterms", keyterms: Array(40).fill("Wellmart") });
     assert.deepEqual(await recibir(), { message_type: "partial_transcript", text: ingles ? "Can I return" : "¿Puedo devolver" });
-    enviar({ message_type: "commit" });
+    enviar({ message_type: "input_audio_chunk", audio_base_64: "", sample_rate: 16000, commit: true });
     assert.deepEqual(await recibir(), {
       message_type: "committed_transcript", text: ingles ? "Can I return this product?" : "¿Puedo devolver este producto?",
     });

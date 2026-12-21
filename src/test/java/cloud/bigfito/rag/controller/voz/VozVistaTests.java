@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import cloud.bigfito.rag.config.i18n.IdiomaConfig;
+import cloud.bigfito.rag.config.voz.ElevenLabsProperties;
 import cloud.bigfito.rag.controller.conversacion.ConversacionController;
 import cloud.bigfito.rag.model.busqueda.ColeccionConocimiento;
 import cloud.bigfito.rag.model.busqueda.OrigenHibrido;
@@ -22,13 +23,18 @@ import cloud.bigfito.rag.service.copiloto.CopilotoService;
 import cloud.bigfito.rag.service.pedido.PresentadorEstados;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -101,14 +107,25 @@ class VozVistaTests {
         }
     }
 
-    @Test
-    void homeEnEspanolRenderizaElevenAgentsYConservaElChat() throws Exception {
-        verificarHome("es");
+    @ParameterizedTest
+    @ValueSource(strings = {"es", "en"})
+    void porDefectoSoloMuestraElAgenteDelChat(String idioma) throws Exception {
+        Document home = verificarHome(mockMvc, idioma);
+        assertThat(home.select("#voz-agente, #voz-agente-iniciar, #voz-agente-detener, script[src=/js/agente-voz.js]"))
+                .isEmpty();
     }
 
-    @Test
-    void homeEnInglesRenderizaElevenAgentsYConservaElChat() throws Exception {
-        verificarHome("en");
+    @Nested
+    @EnableConfigurationProperties(ElevenLabsProperties.class)
+    @TestPropertySource(properties = {"wellmart.voz.habilitado=true",
+            "wellmart.voz.agente-conversacional.habilitado=true"})
+    class AgenteHabilitado {
+        @ParameterizedTest
+        @ValueSource(strings = {"es", "en"})
+        void renderizaElevenAgentsYConservaElChat(String idioma, @Autowired MockMvc mvc) throws Exception {
+            Document home = verificarHome(mvc, idioma);
+            verificarAgente(home, TEXTOS.get(idioma));
+        }
     }
 
     @Test
@@ -138,7 +155,7 @@ class VozVistaTests {
         }
     }
 
-    private void verificarHome(String idioma) throws Exception {
+    private Document verificarHome(MockMvc mockMvc, String idioma) throws Exception {
         String html = mockMvc.perform(get("/home").with(csrf())
                         .header("Accept-Language", idioma))
                 .andExpect(status().isOk())
@@ -150,30 +167,9 @@ class VozVistaTests {
         assertThat(home.select("head link[rel=stylesheet]").eachAttr("href"))
                 .containsExactly("/css/wellmart.css", "/css/base.css", "/css/conversacion.css", "/css/voz.css");
         List<String> scripts = home.select("head script[src]").eachAttr("src");
-        assertThat(scripts).contains("/js/evidencia.js", "/js/chat.js", "/js/agente-voz.js", "/js/voz.js");
-        assertThat(scripts.indexOf("/js/agente-voz.js")).isGreaterThan(scripts.indexOf("/js/chat.js"));
-        assertThat(scripts.indexOf("/js/agente-voz.js")).isGreaterThan(scripts.indexOf("/js/evidencia.js"));
-        assertThat(scripts.indexOf("/js/voz.js")).isGreaterThan(scripts.indexOf("/js/agente-voz.js"));
+        assertThat(scripts).contains("/js/evidencia.js", "/js/chat.js", "/js/voz.js");
         assertThat(home.select("meta[name=_csrf]").attr("content")).isNotBlank();
         assertThat(home.select("meta[name=_csrf_header]").attr("content")).isNotBlank();
-
-        assertThat(home.select("#voz-agente")).hasSize(1);
-        assertThat(home.select("#voz-agente").attr("data-sesion-url")).isEqualTo("/voz/agente-sesion");
-        assertThat(home.select("#voz-agente").attr("aria-label")).isEqualTo(texto.get("titulo"));
-        assertThat(home.select("#voz-agente-iniciar").text()).isEqualTo(texto.get("iniciar"));
-        assertThat(home.select("#voz-agente-iniciar").attr("data-icon")).isEqualTo("phone");
-        assertThat(home.select("#voz-agente-detener").text()).isEqualTo(texto.get("detener"));
-        assertThat(home.select("#voz-agente-detener").hasAttr("hidden")).isTrue();
-        assertThat(home.select("#voz-agente-detener").hasAttr("disabled")).isTrue();
-        assertThat(home.select("#voz-agente-estado").text()).isEqualTo(texto.get("estado"));
-        assertThat(home.select("#voz-agente-estado").attr("aria-live")).isEqualTo("polite");
-        assertThat(home.select("#voz-agente-aviso").text()).isEqualTo(texto.get("aviso"));
-        assertThat(home.select("#voz-agente-transcripcion").hasAttr("hidden")).isTrue();
-        assertThat(home.select("#voz-agente-transcripcion").attr("aria-live")).isEqualTo("polite");
-        assertThat(home.select("#voz-agente-alerta").text()).isEqualTo(texto.get("alerta"));
-        assertThat(home.select("#voz-agente-alerta").attr("role")).isEqualTo("alert");
-        assertThat(home.select("#voz-agente-alerta").hasAttr("hidden")).isTrue();
-        assertThat(home.select("#voz-agente-propuesta").text()).isEqualTo(texto.get("propuesta"));
 
         assertThat(home.select("#query-form").attr("data-scribe-token-url")).isEqualTo("/voz/scribe-token");
         assertThat(home.select("#query-form").attr("data-sintetizar-url")).isEqualTo("/voz/sintetizar");
@@ -201,5 +197,31 @@ class VozVistaTests {
         assertThat(home.select("#query-form")).hasSize(1);
         assertThat(home.select("#customer-query")).hasSize(1);
         assertThat(home.select("#send-submit")).hasSize(1);
+        return home;
+    }
+
+    private void verificarAgente(Document home, Map<String, String> texto) {
+        List<String> scripts = home.select("head script[src]").eachAttr("src");
+        assertThat(scripts).contains("/js/evidencia.js", "/js/chat.js", "/js/agente-voz.js", "/js/voz.js");
+        assertThat(scripts.indexOf("/js/agente-voz.js")).isGreaterThan(scripts.indexOf("/js/chat.js"));
+        assertThat(scripts.indexOf("/js/agente-voz.js")).isGreaterThan(scripts.indexOf("/js/evidencia.js"));
+        assertThat(scripts.indexOf("/js/voz.js")).isGreaterThan(scripts.indexOf("/js/agente-voz.js"));
+        assertThat(home.select("#voz-agente")).hasSize(1);
+        assertThat(home.select("#voz-agente").attr("data-sesion-url")).isEqualTo("/voz/agente-sesion");
+        assertThat(home.select("#voz-agente").attr("aria-label")).isEqualTo(texto.get("titulo"));
+        assertThat(home.select("#voz-agente-iniciar").text()).isEqualTo(texto.get("iniciar"));
+        assertThat(home.select("#voz-agente-iniciar").attr("data-icon")).isEqualTo("phone");
+        assertThat(home.select("#voz-agente-detener").text()).isEqualTo(texto.get("detener"));
+        assertThat(home.select("#voz-agente-detener").hasAttr("hidden")).isTrue();
+        assertThat(home.select("#voz-agente-detener").hasAttr("disabled")).isTrue();
+        assertThat(home.select("#voz-agente-estado").text()).isEqualTo(texto.get("estado"));
+        assertThat(home.select("#voz-agente-estado").attr("aria-live")).isEqualTo("polite");
+        assertThat(home.select("#voz-agente-aviso").text()).isEqualTo(texto.get("aviso"));
+        assertThat(home.select("#voz-agente-transcripcion").hasAttr("hidden")).isTrue();
+        assertThat(home.select("#voz-agente-transcripcion").attr("aria-live")).isEqualTo("polite");
+        assertThat(home.select("#voz-agente-alerta").text()).isEqualTo(texto.get("alerta"));
+        assertThat(home.select("#voz-agente-alerta").attr("role")).isEqualTo("alert");
+        assertThat(home.select("#voz-agente-alerta").hasAttr("hidden")).isTrue();
+        assertThat(home.select("#voz-agente-propuesta").text()).isEqualTo(texto.get("propuesta"));
     }
 }
