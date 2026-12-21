@@ -392,7 +392,7 @@ test("si falla la conexión a 16 kHz cierra ese contexto y reintenta a frecuenci
   verificarCierre();
 });
 
-test("si el procesador no arranca libera el contexto, la fuente y las pistas", async () => {
+test("si el procesador no arranca libera el contexto, la fuente y las pistas y muestra error de transcripción", async () => {
   const env = entorno();
   const { contexto, verificarCierre } = microfono(env);
   contexto.state = "suspended";
@@ -400,8 +400,31 @@ test("si el procesador no arranca libera el contexto, la fuente y las pistas", a
   await abrirEscucha(env);
   await drenar();
   assert.equal(env.api.estado().escucha, "error");
+  assert.equal(env.estadoEscucha.textContent, "No se pudo transcribir el audio; intente de nuevo o escriba la consulta.");
   assert.equal(env.sockets[0].closeCode, 1000);
   verificarCierre();
+});
+
+test("terminarYRevisar vacía el fragmento PCM pendiente menor a 128 ms junto al commit", async () => {
+  const env = entorno();
+  const { procesador, verificarCierre } = microfono(env, 16000);
+  await abrirEscucha(env);
+  const ws = env.sockets[0];
+  const entrada = new Float32Array(500).fill(0.5);
+  procesador.onaudioprocess(bloque(entrada));
+  assert.equal(ws.enviados.length, 1, "menos de 2048 muestras quedan en búfer");
+  const pendiente = env.api.terminarYRevisar();
+  verificarCierre();
+  assert.equal(ws.enviados.length, 2);
+  const cierre = ws.enviados[1];
+  assert.equal(cierre.message_type, "input_audio_chunk");
+  assert.equal(cierre.sample_rate, 16000);
+  assert.equal(cierre.commit, true);
+  const pcm = Buffer.from(cierre.audio_base_64, "base64");
+  assert.equal(pcm.length, 500 * 2);
+  assert.equal(pcm.readInt16LE(0), Math.round(0.5 * 32767));
+  ws.mensaje({ message_type: "committed_transcript", text: "Folio final" });
+  assert.equal(await pendiente, true);
 });
 
 test("sin contexto ni pistas activas mantiene la revisión y libera el recurso", async () => {

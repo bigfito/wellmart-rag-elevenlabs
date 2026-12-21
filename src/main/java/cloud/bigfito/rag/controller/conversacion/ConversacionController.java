@@ -127,7 +127,8 @@ public class ConversacionController {
     @Autowired
     void configurarVoz(ObjectProvider<ElevenLabsProperties> proveedor) {
         var voz = proveedor.getIfAvailable();
-        mostrarAgenteVoz = voz != null && voz.habilitado() && voz.agenteConversacional().habilitado();
+        mostrarAgenteVoz = voz != null && voz.habilitado()
+                && voz.agenteConversacional() != null && voz.agenteConversacional().habilitado();
     }
 
     @Autowired

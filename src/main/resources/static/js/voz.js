@@ -109,23 +109,31 @@
     var anterior = 0;
     var pcm = new Int16Array(2048); // 128 ms a 16 kHz.
     var cantidad = 0;
-    return function (entrada) {
-      if (!entrada.length) { return; }
-      while (fase <= (entrada.length - 1) * frecuenciaPCM) {
-        var posicion = fase / frecuenciaPCM;
-        var indice = Math.floor(posicion);
-        var a = indice < 0 ? anterior : entrada[indice];
-        var b = entrada[indice + 1] ?? a;
-        var valor = Math.max(-1, Math.min(1, a + (b - a) * (posicion - indice)));
-        pcm[cantidad++] = Math.round(valor * (valor < 0 ? 32768 : 32767));
-        fase += frecuencia;
-        if (cantidad === pcm.length) {
-          enviar(codificarPCM(pcm));
-          cantidad = 0;
+    return {
+      procesar: function (entrada) {
+        if (!entrada.length) { return; }
+        while (fase <= (entrada.length - 1) * frecuenciaPCM) {
+          var posicion = fase / frecuenciaPCM;
+          var indice = Math.floor(posicion);
+          var a = indice < 0 ? anterior : entrada[indice];
+          var b = entrada[indice + 1] ?? a;
+          var valor = Math.max(-1, Math.min(1, a + (b - a) * (posicion - indice)));
+          pcm[cantidad++] = Math.round(valor * (valor < 0 ? 32768 : 32767));
+          fase += frecuencia;
+          if (cantidad === pcm.length) {
+            enviar(codificarPCM(pcm));
+            cantidad = 0;
+          }
         }
+        anterior = entrada[entrada.length - 1];
+        fase -= entrada.length * frecuenciaPCM;
+      },
+      vaciar: function () {
+        if (cantidad === 0) { return ""; }
+        var pendiente = codificarPCM(pcm.subarray(0, cantidad));
+        cantidad = 0;
+        return pendiente;
       }
-      anterior = entrada[entrada.length - 1];
-      fase -= entrada.length * frecuenciaPCM;
     };
   }
 
@@ -149,12 +157,13 @@
     }
     var contexto = actual.contexto;
     actual.procesador = contexto.createScriptProcessor(1024, 1, 1);
-    var procesar = crearProcesadorPCM(contexto.sampleRate, function (base64) {
+    var pcm = crearProcesadorPCM(contexto.sampleRate, function (base64) {
       enviarAudio(ws, base64, false);
     });
+    actual.vaciar = pcm.vaciar;
     actual.procesador.onaudioprocess = function (evento) {
       if (captura !== actual || ws !== socketEscucha || ws.readyState !== 1 || esperandoCommit) { return; }
-      try { procesar(evento.inputBuffer.getChannelData(0)); }
+      try { pcm.procesar(evento.inputBuffer.getChannelData(0)); }
       catch (_) { falloEscucha("voz.escuchar.error", "No se pudo transcribir el audio; intente de nuevo o escriba la consulta."); }
     };
     actual.fuente.connect(actual.procesador);
@@ -267,8 +276,12 @@
         captura = { recurso: recurso };
         estadoEscucha = "escuchando";
         estadoEscuchaNodo.textContent = t("voz.escuchar.titulo", "Escuchando al cliente");
-        return iniciarAudio(captura, ws);
-      }).catch(function () {
+        return Promise.resolve().then(function () { return iniciarAudio(captura, ws); }).catch(function () {
+          if (ws === socketEscucha && intento === secuenciaEscucha && !esperandoCommit) {
+            falloEscucha("voz.escuchar.error", "No se pudo transcribir el audio; intente de nuevo o escriba la consulta.");
+          }
+        });
+      }, function () {
         if (ws === socketEscucha && intento === secuenciaEscucha && !esperandoCommit) {
           falloEscucha("voz.escuchar.sinMicrofono", "No se detectó un micrófono; conecte uno o escriba la consulta.");
         }
@@ -351,8 +364,9 @@
     if (esperandoCommit) { return new Promise(function (resolve) { var previo = esperandoCommit; esperandoCommit = function (valor) { previo(valor); resolve(valor); }; }); }
     return new Promise(function (resolve) {
       esperandoCommit = resolve;
+      var restante = captura && typeof captura.vaciar === "function" ? captura.vaciar() : "";
       detenerCaptura();
-      try { enviarAudio(socketEscucha, "", true); }
+      try { enviarAudio(socketEscucha, restante, true); }
       catch (_) { completarRevision(parcialNodo.textContent); return; }
       limpiarCommit();
       timeoutCommit = window.setTimeout(function () { completarRevision(parcialNodo.textContent); }, opciones.timeoutCommitMs);

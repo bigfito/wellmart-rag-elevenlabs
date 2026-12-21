@@ -128,6 +128,34 @@ class VozVistaTests {
         }
     }
 
+    @Nested
+    @EnableConfigurationProperties(ElevenLabsProperties.class)
+    @TestPropertySource(properties = {"wellmart.voz.habilitado=true",
+            "wellmart.voz.agente-conversacional.habilitado=false"})
+    class AgenteDeshabilitadoConVozHabilitada {
+        @ParameterizedTest
+        @ValueSource(strings = {"es", "en"})
+        void ocultaElevenAgentsYConservaElChat(String idioma, @Autowired MockMvc mvc) throws Exception {
+            Document home = verificarHome(mvc, idioma);
+            assertThat(home.select("#voz-agente, #voz-agente-iniciar, #voz-agente-detener, script[src=/js/agente-voz.js]"))
+                    .isEmpty();
+        }
+    }
+
+    @Nested
+    @EnableConfigurationProperties(ElevenLabsProperties.class)
+    @TestPropertySource(properties = {"wellmart.voz.habilitado=false",
+            "wellmart.voz.agente-conversacional.habilitado=true"})
+    class VozDeshabilitadaConAgenteHabilitado {
+        @ParameterizedTest
+        @ValueSource(strings = {"es", "en"})
+        void ocultaElevenAgentsCuandoVozEstaDeshabilitada(String idioma, @Autowired MockMvc mvc) throws Exception {
+            Document home = verificarHome(mvc, idioma);
+            assertThat(home.select("#voz-agente, #voz-agente-iniciar, #voz-agente-detener, script[src=/js/agente-voz.js]"))
+                    .isEmpty();
+        }
+    }
+
     @Test
     void turnoConFuentesRenderizaLecturaLocalizadaEnEspanolEIngles() throws Exception {
         var fuente = new ResultadoFuente(1, 0.0328d, "POL-DEVO-002#5", ColeccionConocimiento.POLICY,
