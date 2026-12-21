@@ -66,7 +66,7 @@ Orders stay in PostgreSQL (D1). `POST /api/elevenlabs/tools/pedido` takes `clien
 
 ## Pronunciation dictionaries and keyterms
 
-[`pronunciacion-es.pls`](../src/main/resources/voz/pronunciacion-es.pls) and [`pronunciacion-en.pls`](../src/main/resources/voz/pronunciacion-en.pls) are W3C PLS 1.0 lexicons with 24 lexemes each. [`keyterms-es.txt`](../src/main/resources/voz/keyterms-es.txt) and [`keyterms-en.txt`](../src/main/resources/voz/keyterms-en.txt) hold 36 terms each and 0 PII. The catalogs add 35 `voz.*` keys in `messages*.properties` (804 unique keys per language). [`MensajesCliente`](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java) exports 187 keys in `/js/i18n/{es|en}.js`.
+[`pronunciacion-es.pls`](../src/main/resources/voz/pronunciacion-es.pls) and [`pronunciacion-en.pls`](../src/main/resources/voz/pronunciacion-en.pls) are W3C PLS 1.0 lexicons with 24 lexemes each. [`keyterms-es.txt`](../src/main/resources/voz/keyterms-es.txt) and [`keyterms-en.txt`](../src/main/resources/voz/keyterms-en.txt) hold 36 terms each and 0 PII. The catalogs add 37 `voz.*` keys in `messages*.properties` (806 unique keys per language). [`MensajesCliente`](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java) exports 189 keys in `/js/i18n/{es|en}.js`.
 
 ## Configuration
 

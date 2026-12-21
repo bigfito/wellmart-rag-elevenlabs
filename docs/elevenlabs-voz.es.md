@@ -66,7 +66,7 @@ Los pedidos permanecen en PostgreSQL (D1). `POST /api/elevenlabs/tools/pedido` t
 
 ## Diccionarios de pronunciación y keyterms
 
-[`pronunciacion-es.pls`](../src/main/resources/voz/pronunciacion-es.pls) y [`pronunciacion-en.pls`](../src/main/resources/voz/pronunciacion-en.pls) son léxicos W3C PLS 1.0 con 24 lexemas cada uno. [`keyterms-es.txt`](../src/main/resources/voz/keyterms-es.txt) y [`keyterms-en.txt`](../src/main/resources/voz/keyterms-en.txt) tienen 36 términos cada uno y 0 PII. Los catálogos añaden 35 claves `voz.*` en `messages*.properties` (804 claves únicas por idioma). [`MensajesCliente`](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java) exporta 187 claves en `/js/i18n/{es|en}.js`.
+[`pronunciacion-es.pls`](../src/main/resources/voz/pronunciacion-es.pls) y [`pronunciacion-en.pls`](../src/main/resources/voz/pronunciacion-en.pls) son léxicos W3C PLS 1.0 con 24 lexemas cada uno. [`keyterms-es.txt`](../src/main/resources/voz/keyterms-es.txt) y [`keyterms-en.txt`](../src/main/resources/voz/keyterms-en.txt) tienen 36 términos cada uno y 0 PII. Los catálogos añaden 37 claves `voz.*` en `messages*.properties` (806 claves únicas por idioma). [`MensajesCliente`](../src/main/java/cloud/bigfito/rag/controller/idioma/MensajesCliente.java) exporta 189 claves en `/js/i18n/{es|en}.js`.
 
 ## Configuración
 

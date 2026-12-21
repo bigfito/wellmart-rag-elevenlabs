@@ -600,6 +600,7 @@
     audio.addEventListener("error", function () { falloLectura(intento); });
     audio.addEventListener("ended", function () {
       if (intento !== secuenciaSintesis) { return; }
+      var focoEnPausa = document.activeElement === botonPausar;
       reproduciendo = false;
       estadoLectura = "completada";
       detenerMarco();
@@ -611,7 +612,9 @@
       limpiarFinLectura();
       temporizadorFinLectura = window.setTimeout(function () {
         if (intento === secuenciaSintesis && estadoLectura === "completada") {
-          detenerLectura(barraLectura.contains(document.activeElement));
+          var activo = document.activeElement;
+          var focoSueltoDesdePausa = focoEnPausa && (!activo || activo === document.body);
+          detenerLectura(barraLectura.contains(activo) || focoSueltoDesdePausa);
         }
       }, opciones.timeoutFinLecturaMs);
     });

@@ -713,6 +713,24 @@ for (const dentro of [true, false]) {
   });
 }
 
+test("autocierre recupera el foco si estaba en Pausar y el navegador lo soltó al deshabilitarlo", async () => {
+  const env = await iniciarLectura();
+  env.pausar.focus();
+  env.audios[0].emit("ended");
+  env.document.activeElement = env.document.body;
+  const [fin] = env.temporizadores.values();
+  fin.callback();
+  assert.equal(env.document.activeElement, env.turno.leer);
+
+  const otro = await iniciarLectura();
+  otro.pausar.focus();
+  otro.audios[0].emit("ended");
+  otro.campo.focus();
+  const [finOtro] = otro.temporizadores.values();
+  finOtro.callback();
+  assert.equal(otro.document.activeElement, otro.campo);
+});
+
 test("mover el control tras ended cancela el cierre y permite reanudar desde la frase", async () => {
   const env = await iniciarLectura();
   env.api.configurar({ timeoutFinLecturaMs: 50 });

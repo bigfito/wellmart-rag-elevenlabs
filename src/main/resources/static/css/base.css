@@ -81,11 +81,11 @@ a { color: var(--wm-color-enlace); }
 /* Campos */
 .field { display: grid; gap: var(--wm-espacio-1); }
 .field > label, .opciones legend { font-size: var(--wm-tamano-etiqueta); line-height: var(--wm-interlineado-etiqueta); font-weight: var(--wm-peso-seminegrita); }
-input:not([type="checkbox"], [type="radio"], [type="hidden"]), select {
+input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"]), select {
   width: 100%; min-height: var(--wm-alto-control); padding: 0.625rem var(--wm-espacio-3);
   background: var(--wm-color-fondo-superficie); border: 1px solid var(--wm-color-borde-control); border-radius: var(--wm-radio-md);
 }
-input:not([type="checkbox"], [type="radio"]):focus-visible, select:focus-visible { border-color: var(--wm-color-primario-700); }
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus-visible, select:focus-visible { border-color: var(--wm-color-primario-700); }
 [aria-invalid="true"] { border: 2px solid var(--wm-color-error-texto) !important; }
 ::placeholder { color: var(--wm-color-texto-secundario); opacity: 1; }
 .select-wrap { position: relative; }
