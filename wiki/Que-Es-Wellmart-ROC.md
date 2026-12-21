@@ -2,37 +2,24 @@
 
 # ¿Qué es Wellmart ROC?
 
-Imagina que un cliente llega al mostrador de soporte y pregunta:
+> Compré un artículo en línea **hace 35 días** y lo recibí **hace 21 días**. ¿Aún puedo solicitar una devolución?
 
-> *«Compré un producto en línea hace **35 días** y me llegó hace **21 días**. ¿Aún puedo devolverlo?»*
+**Sí, la solicitud sigue dentro del plazo.** Wellmart cuenta 30 días naturales desde la entrega. Antes de prometer un reembolso, el operador aún debe revisar el estado del artículo, el empaque y las exclusiones aplicables.
 
-Un chatbot básico suele ver el primer número (35), compararlo contra «30 días» y responder erróneamente que **no**.
+## Qué puede comprobar el operador
 
-**La respuesta correcta es sí** —siempre que el artículo cumpla las condiciones de devolución— porque la política vigente de Wellmart cuenta los 30 días naturales a partir de la **fecha de entrega**, no de la compra. Aun así, decir que sí no promete un reembolso automático: siguen aplicando empaque, estado del artículo y exclusiones.
+1. **¿Qué fecha cuenta?** Abre el pasaje citado en el Hilo de Evidencia. Cada idioma cuenta con 87 preguntas frecuentes y 227 secciones de 55 políticas. El copiloto usa fuentes vigentes en el idioma seleccionado.
+2. **¿Cuándo llegó este pedido?** Identifica al cliente y revisa el registro de entrega. La aplicación limita las consultas privadas a ese cliente. Para una pregunta general sobre políticas no hace falta identificarlo.
+3. **¿Qué pasa si el cliente cambia al inglés?** Selecciona `EN`. Se conservan la conversación y el cliente. Los mensajes anteriores mantienen su redacción original y las respuestas nuevas usan fuentes en inglés.
 
-Wellmart ROC nació para ayudar al operador humano a acertar en ese tipo de matices: rápido, consistente y con respaldo verificable.
+## ¿Quién toma la decisión?
 
-## Qué SÍ hace Wellmart ROC
+La interfaz v2 está dirigida al personal de atención de una tienda ficticia. El copiloto puede consultar un precio o un pago, pero no puede modificar un pedido, cancelarlo ni emitir un reembolso. El operador decide si guarda una preferencia o escala un problema como un cargo no reconocido.
 
-- **Encuentra la regla vigente.** Busca en 87 preguntas frecuentes y 227 secciones de 55 políticas de la tienda, ignorando versiones vencidas al responder.
-- **Consulta el pedido del cliente correcto.** Revisa pedidos, entregas, pagos, devoluciones y precios, pero solo del cliente que el operador tiene seleccionado en su sesión.
-- **Muestra la evidencia.** Coloca el pasaje literal citado junto a cada afirmación para que el operador lo compruebe en segundos.
-- **Recuerda con responsabilidad.** Conserva el contexto de la conversación durante 30 días y solo guarda preferencias de largo plazo cuando un operador humano presiona **Aprobar**.
-- **Sabe cuándo detenerse.** Rechaza acciones prohibidas (como modificar un pedido o mostrar datos de otro cliente) y señala casos que requieren atención humana (como un cargo no reconocido).
+## Tres decisiones de diseño
 
-## Qué NO hace Wellmart ROC
+Adolfo Orozco mantuvo los registros comerciales en **PostgreSQL** con vistas de solo lectura (D1), usó **Spring AI** para seguir una sola secuencia de pasos en Java (D6) y eligió **MongoDB Atlas** para buscar políticas, historial de conversaciones y memorias aprobadas (D7).
 
-- **No** es una tienda pública para clientes finales; es una herramienta interna para agentes de soporte.
-- **No** modifica, cancela ni reembolsa pedidos: es estrictamente de solo lectura.
-- **No** autoriza devoluciones sin la revisión humana del estado físico del producto.
-- **No** opera sobre una tienda real. Wellmart Care Stores es ficticia y todos los datos son sintéticos.
+[Leer las decisiones de diseño](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/operacion-y-decisiones.es.md)
 
-## Tres decisiones de diseño de Adolfo Orozco
-
-Para mantener el asistente confiable, Adolfo tomó tres decisiones claras:
-
-1. **Mantener los pedidos en una base separada de solo lectura (PostgreSQL).** En lugar de duplicarlos, los pedidos siguen en su propia bóveda. La IA puede *pedir* consultar una orden; la aplicación decide *de quién* es y oculta datos de contacto (correo, teléfono y dirección).
-2. **Usar un flujo único y predecible (Spring AI en Java).** En lugar de coordinar varios agentes autónomos complejos, cada pregunta sigue una secuencia lineal fácil de auditar.
-3. **Reunir políticas y memoria en un solo repositorio buscable (MongoDB Atlas).** Políticas, preguntas frecuentes, conversaciones recientes y memorias aprobadas conviven con búsqueda por palabras clave y búsqueda por significado.
-
-Siguiente: [Cómo funciona →](Como-Funciona.md)
+[Siguiente · Cómo funciona →](Como-Funciona.md)

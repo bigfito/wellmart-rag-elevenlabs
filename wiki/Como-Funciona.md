@@ -2,37 +2,38 @@
 
 # Cómo funciona
 
-## Una analogía sencilla
+## Sigue una consulta de devolución
 
-Imagina que Wellmart ROC es un **asistente de soporte cuidadoso que trabaja detrás de un mostrador con tres carpetas bajo llave** y un supervisor a su lado:
+1. **Elige el idioma.** Usa `ES | EN` en el inicio de sesión, en el encabezado de pantallas estrechas o en la barra lateral de escritorio. Cambiar de idioma conserva el cliente y el hilo. Los mensajes previos mantienen su idioma original.
+2. **Busca la regla.** La búsqueda híbrida combina palabras exactas y significado. Filtra preguntas frecuentes y secciones de políticas por `metadata.locale` y comprueba la vigencia. Un turno nuevo en inglés usa fuentes en inglés aunque el anterior haya sido en español.
+3. **Comprueba el pedido si hace falta.** Ante una consulta privada sin cliente seleccionado, la aplicación pide identificarlo antes de buscar o llamar a Claude. Una vez identificado, la aplicación limita la consulta de pedidos a ese cliente.
+4. **Redacta y comprueba.** Claude Opus 5.5 recibe instrucciones específicas en español o inglés. El verificador determinista `RF-08` comprueba citas y cifras en ambos idiomas. Consulta [Seguridad, privacidad y confianza](Seguridad-Privacidad-y-Confianza.md).
+5. **Abre la evidencia.** Selecciona una frase en el **Hilo de Evidencia**. El pasaje citado aparece a un lado en escritorio o debajo en pantallas pequeñas. Un botón `producto:<SKU>` abre los detalles del producto que respaldan la respuesta.
 
-- **Carpeta 1 — Reglas de la tienda (conocimiento en MongoDB):** Todas las políticas y preguntas frecuentes vigentes. Las hojas vencidas están marcadas como *no vigentes* y se excluyen de las respuestas.
-- **Carpeta 2 — Libreta de memoria (memoria en MongoDB):** Notas de la conversación actual (se borran solas a los 30 días) y una sección pequeña de preferencias del cliente que un operador humano aprobó guardar (se borran tras 12 meses sin uso).
-- **Carpeta 3 — Registro de pedidos (PostgreSQL):** Un libro de solo lectura con pedidos, entregas, pagos y precios. Solo el supervisor (la aplicación en Java) puede abrirlo — y únicamente para el cliente que está siendo atendido.
+[Ver el diagrama de arquitectura](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/img/arquitectura.png) · [Explorar la guía de diseño v2](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/branding/BRANDING.es.md)
 
-El modelo de IA (**Claude**) ayuda a leer la pregunta y redactar una respuesta clara, **pero nunca tiene las llaves de ninguna carpeta**.
+## Cómo elige el idioma la aplicación
 
-![Diagrama que muestra cómo una pregunta en Wellmart ROC recorre la app, las bases de datos, el modelo de IA y el verificador](https://raw.githubusercontent.com/bigfito/wellmart-rag-elevenlabs/main/docs/img/arquitectura.png)
+El selector `ES | EN` envía `POST /idioma` con protección CSRF. La cookie `wellmart_lang` guarda `es` o `en` durante 30 días. Sin una cookie válida, se elige inglés si la primera preferencia de peso positivo del navegador en `Accept-Language` es `en` o `en-*`. En los demás casos se usa español.
 
-## Paso a paso: siguiendo una pregunta
+`GET /js/i18n/{es|en}.js` entrega los mensajes al navegador. Cada idioma tiene 769 claves de interfaz y 50 de validación. La [matriz de trazabilidad](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.es.md) relaciona la implementación bilingüe (`78a47be`) con sus pruebas.
 
-1. **Inicio de sesión.** El operador entra con su cuenta. La aplicación sabe qué cliente (si hay uno) está seleccionado en ese momento.
-2. **Preguntas simples se resuelven al instante.** Saludos, preguntas sobre qué puede hacer el asistente o temas fuera de la tienda se responden de inmediato sin llamar a la IA ni generar costo.
-3. **Búsqueda en las carpetas correctas.** Combinando *palabras exactas* (ideal para códigos como `POL-DEVO-001`) y *significado* (ideal para preguntas cotidianas), la aplicación reúne las políticas y preguntas vigentes más relevantes y —si hay cliente activo— sus memorias aprobadas.
-4. **La IA redacta un borrador.** Recibe la pregunta y los pasajes recuperados. Si necesita datos de un pedido o un precio, pide una de cuatro consultas de solo lectura (máximo **3 por pregunta**).
-5. **Verificación automática antes de mostrar nada.** Código determinista (sin IA) revisa cada oración y cada número:
-   - ¿Cada cita está copiada palabra por palabra de una regla **vigente** consultada en este turno?
-   - ¿Cada número (como `35`, `21` o `30`) proviene realmente de la pregunta, de la política citada o del registro del pedido?
-   - Si un solo número no se puede comprobar, la aplicación **retiene toda la respuesta** en lugar de mostrar una suposición.
-6. **Respuesta verificada y rastro.** El operador ve la respuesta, el pasaje resaltado y, si desea, el paso a paso de cómo se obtuvo.
+## Dónde se guarda la evidencia
 
-## Dos tipos de memoria
+La base `wellmart` de MongoDB tiene **seis colecciones** y **15 índices regulares y TTL propios** (21 con los seis índices `_id_`). Los siete índices de Search y Vector Search de Atlas se cuentan aparte.
 
-| Tipo de memoria | Qué recuerda | Cuánto dura | Quién la aprueba |
-|---|---|---|---|
-| **Hilo de corto plazo** | La conversación en curso | 30 días desde el último mensaje | Automática (en el chat activo) |
-| **Memoria de largo plazo** | Un dato útil o resumen (ej. canal preferido de devolución) | 12 meses desde su último uso | **El operador humano debe aprobarla** |
+| Colecciones | Contenido | Índices de Search y Vector Search |
+|---|---|---|
+| `faq` | 174 preguntas frecuentes (87 ES + 87 EN) | `faq_search_index`, `faq_vector_index` |
+| `policy` | 454 secciones (227 ES + 227 EN) de 55 políticas | `policy_search_index`, `policy_vector_index` |
+| `session`, `session_event` | Hilos y sus eventos | `session_text_index`, `session_autoembed_index` en `session` |
+| `customer_memory` | Memorias aprobadas del cliente | `memory_autoembed_index` |
+| `usuario` | Cuentas de operadores | Ninguno |
 
-Una memoria de largo plazo ayuda a personalizar el trato, **pero nunca puede inventar por sí sola un precio, un plazo ni un derecho**.
+En Community, los dos índices vectoriales de memoria se llaman `session_vector_index` y `memory_vector_index`, como muestra el [script de memoria](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-models/mongodb-model/04-memoria-colecciones-e-indices.js).
 
-Siguiente: [Ver las demos →](Ver-las-Demos.md)
+La búsqueda textual usa `lucene.spanish` por defecto y `lucene.english` mediante `multi.en`. Para la búsqueda semántica, Atlas genera vectores con `autoEmbed` y `voyage-4`. El laboratorio local usa `voyage-4-nano`.
+
+**PostgreSQL 18.7** conserva pedidos y datos del catálogo. Las tablas `pais`, `categoria` y `producto` tienen columnas `*_en`. Cuatro de las seis vistas de solo lectura exponen 11 columnas en inglés en total. El [snapshot](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.es.md) superó 56/56 controles de integridad.
+
+[Siguiente · Ver las demos →](Ver-las-Demos.md)

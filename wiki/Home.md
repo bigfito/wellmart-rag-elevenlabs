@@ -1,29 +1,27 @@
 **English** · [Español (México)](Inicio.md)
 
-# Welcome to the Wellmart ROC Wiki
+# Wellmart ROC · Project guide
 
-**Wellmart ROC** (*Retail Operations Copilot*) is an AI assistant built for customer-support staff at a fictional store. When an employee asks a question about a return, a warranty, or an order, the assistant checks the store's **current official rules** and—only when needed—looks up that **specific customer's order**. Every answer includes a **clickable quote** from the exact rule it used.
+**Wellmart ROC** (*Retail Operations Copilot*) helps support staff answer questions like “Can I still return this order?” The operator can open the policy passage, check the delivery date and decide what to tell the customer.
 
-> **Good to know up front:** Wellmart is a fictional company and every customer, order, and conversation in this project is **synthetic (made-up) test data**. This is an academic engineering portfolio project, not a live store.
+Wellmart Care Stores is fictional. Adolfo Orozco built this academic portfolio project with **synthetic customers, orders and conversations**.
 
-![Wellmart ROC showing a cited return policy next to its answer](https://raw.githubusercontent.com/bigfito/wellmart-rag-elevenlabs/main/guided-demo/img/demo-01-plazo-politica.png)
+## Choose your path
 
-## Choose Your Path
+| I want to… | Start here |
+|---|---|
+| Understand the return example | [What Is Wellmart ROC?](What-Is-Wellmart-ROC.md) |
+| Follow a question from search to citation | [How It Works](How-It-Works.md) |
+| Explore v2 screens or watch the historical videos | [Watch the Demos](Watch-the-Demos.md) |
+| Check who can see an order or save a preference | [Safety, Privacy, and Trust](Safety-Privacy-and-Trust.md) |
+| Compare current tests with the original evaluation | [Results and Evidence](Results-and-Evidence.md) |
+| Run the app or the browser tests | [Try It Yourself](Try-It-Yourself.md) |
+| Check costs or look up a term | [FAQ and Glossary](FAQ-and-Glossary.md) |
 
-| I want to… | Start here | Reading time |
-|---|---|---:|
-| Understand the project in plain English | [What Is Wellmart ROC?](What-Is-Wellmart-ROC.md) | 2 min |
-| See how a question turns into a verified answer | [How It Works](How-It-Works.md) | 3 min |
-| Watch silent demos or click through the screens | [Watch the Demos](Watch-the-Demos.md) | 2 min |
-| Know how it prevents lies and protects privacy | [Safety, Privacy, and Trust](Safety-Privacy-and-Trust.md) | 3 min |
-| Check the actual test scores and limitations | [Results and Evidence](Results-and-Evidence.md) | 3 min |
-| Explore it on my own computer | [Try It Yourself](Try-It-Yourself.md) | 5 min |
-| Find quick answers and simple definitions | [FAQ and Glossary](FAQ-and-Glossary.md) | 3 min |
+## What you can try today
 
-## At a Glance
+On `main` (`170db20`), the app includes **23 operational v2 views**. Switch between Spanish and English during a conversation and open the **Evidence Thread** to check a citation. The [real-browser suite](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) covers 249 cases without the model or 269 in full mode.
 
-- **Built by:** Adolfo Orozco
-- **Core promise:** Helpful AI answers backed by real, verifiable sources—never guessing dates, prices, or policies.
-- **Tested results (synthetic data):** **30/30** questions passed (including **9/9** critical safety checks) and **0** outdated policy citations.
-- **Cost transparency:** Total AI usage for the final evaluation round was **$6.06 USD** (excluding cloud database hosting).
-- **Ready for deep dives:** Technical readers can jump straight to the [full Case Study](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) or [Technical Guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md).
+**Historical benchmark · `v1.3.0`** — `RF-41` passed **30/30** questions, including **9/9** critical cases, with zero outdated citations. Model usage for the evaluation, reassessment and separate conversation cost USD 6.06, excluding hosting.
+
+[Example of a cited return policy](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/img/demo-01-plazo-politica.png) · [Case study](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) · [Technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md)

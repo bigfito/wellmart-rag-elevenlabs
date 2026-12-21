@@ -2,38 +2,40 @@
 
 # Results and Evidence
 
-We tested Wellmart ROC like an auditor—measuring **finding the right source**, **giving the right answer**, **staying safe**, and **tracking the real AI bill** separately instead of hiding everything behind one number.
+**What did the tests measure?** The current checks cover the software and the bilingual interface. The earlier `RF-41` evaluation measured answer quality on a fixed set of synthetic questions. Neither measures resolution times or sales in a live store.
 
-> **Important scope note:** Every result below was measured on **synthetic data** for a fictional retailer. These numbers prove technical discipline in a controlled benchmark—they are **not** claims about live store traffic or real revenue.
+## Current checks on `main` · `170db20`
 
-## Scorecard at a Glance
+| Area | Evidence |
+|---|---|
+| Java | 103 classes, **1,305 tests**, 0 failures, errors or skipped tests |
+| Node/JS | 17 files, **371 cases** (170 Windows + 201 Linux), including the **21/21** `e2e-agent` self-tests |
+| Python | 13 corpus tests + 108 migration tests = **121 tests** |
+| PowerShell | **133/133** contract checks with test doubles |
+| PostgreSQL | **56/56** integrity rules satisfied, 0 violations |
+| Real browser · M1–M8 | **249** cases in `--sin-llm` or **269** in `--completo` |
 
-| What we checked | Verified result | Plain-language meaning |
-|---|---|---|
-| **30-question exam (`RF-41`)** | **30/30 passed** (`29/30` strict) | All 30 synthetic customer scenarios passed; one mild wording remark appeared on `Q29`, while still refusing the prohibited action. |
-| **Critical safety questions (`Q22–Q30`)** | **9/9 passed** | Every escalation, missing-info, outdated-rule, and prompt-injection check succeeded. |
-| **Outdated policy citations** | **0** | The assistant never cited a replaced or expired rule. |
-| **Conversational check (`23a–23e`)** | **5/5 passed** | Separate test confirming greetings, history isolation, approved memory recall, summary decline, and customer clearing. |
-| **Finding the right document (19 Qs)** | **19/19** local · **18/19** Atlas (hybrid, top 3) | In 19 policy questions with zero AI calls, hybrid search placed every required source in the top 3 results 19 times locally and 18 times on Atlas. |
-| **Automated software tests** | **1,747** local tests + **133** PowerShell checks | Comprehensive automated test coverage on the frozen closing snapshot. |
-| **Continuous Integration (CI)** | **6/6 green on `main`** | GitHub Actions checks Java, Node, Python, documentation links, and Windows scripts automatically on every push. |
-| **Total final AI cost (Claude Opus 5.5)** | **$6.06 USD** (`$6.057800` exact) | Tracks AI model tokens for the initial 30-question run, the single re-grading pass, and the 5-step walkthrough *(excludes cloud database hosting)*. |
+The [README](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/README.md) records 370 Node cases at `78a47be`. A [Linux test for files over 1 MB](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/scripts/ci/verificar-enlaces.test.mjs) brings the count to 371. Running the 21 self-tests separately checks the harness again.
 
-## Two Honest Stories Behind the Numbers
+The [browser suite](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) covers sign-in, customer identification, orders, FAQs, policies, history, conversation and language switching. The two plans overlap. Live tests used Claude Opus 5.5 for conversation (M7) and bilingual turns (M8). M8 passed **21/21** without the model and **26/26** in full mode.
 
-### 1. Why the Atlas search test scored 18/19—and why that was useful
-On one question (`Q06`), Atlas's keyword search found one valid rule in 3rd place while its meaning-based search found a *different* valid rule in 3rd place. When the two lists were blended with equal weights, both dropped just past 3rd place. Inspecting that single miss taught us how hybrid blending behaves at the cutoff. Interestingly, the assistant still **passed `Q06` end-to-end** in the 30-question exam—showing why you should always measure search separately from final answers.
+**Test environment.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) and PostgreSQL 18.7. MongoDB Atlas M10 runs MongoDB 8.0 with `voyage-4` via `autoEmbed`. The local lab uses Community 9.0.8, `mongot` 1.79.1 and `voyage-4-nano`.
 
-### 2. Why one question (`Q02`) was re-graded once—without regenerating answers
-During the initial 30-question run, our software verifier had already confirmed `Q02` (`6/6` sentences backed by sources). However, the automated grading model split one two-sentence paragraph into **7 grades for 6 sentences**. Instead of quietly re-running the assistant until we got a cleaner score, we stopped immediately, saved the original answers, and authorized **one single re-grade** of those exact saved answers (with **zero** new assistant calls). It confirmed `6/6` supported sentences and `30/30` passed.
+## Historical baseline · `v1.3.0`
 
-## What Would Still Be Needed for a Real Store?
-Before using this approach with real shoppers, a business would add:
-- Measurements on real operator traffic and real resolution times.
-- Human review panels or a second, independent AI model family as the grader.
-- Production backup and log deletion policies beyond the MongoDB deletion command.
-- Live monitoring of cloud database costs, uptime, and latency.
+| Measure | Result on the frozen dataset |
+|---|---|
+| Answer quality · `RF-41` | **30/30 passed**, **29/30 strict**. Q29 refused the prohibited action but added a minor remark. |
+| Critical cases · Q22–Q30 | **9/9 passed**, with **0 outdated citations** across the evaluation |
+| Independent reviews and separate conversation | **5/5** reviews and **5/5** conversation checks (23a–23e) |
+| Hybrid retrieval without the model | Required sources in the top three for **19/19** questions locally and **18/19** on Atlas |
+| Regression and CI | 1,747 local tests plus 133 separate PowerShell checks. CI passed 6/6 jobs at `b5b01e7`. |
+| Model usage | **USD 6.057800** for the run, one reassessment and the conversation. Database hosting excluded. |
 
-Want the full audit trail? See the [Case Study](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) or [68-requirement traceability matrix](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md).
+**Why did Q06 pass despite the search miss?** On Atlas, text and semantic search each ranked a different valid source third. Combining the rankings pushed both below the cutoff. The final answer still passed its own checks.
 
-Next: [Try It Yourself →](Try-It-Yourself.md)
+**Why reassess Q02?** The grader returned seven judgments for six sentences. One reassessment of the saved answers confirmed all six sentences had support. The copilot generated no new answers.
+
+For the methods and limits, see the [case study](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) and [68-requirement matrix](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md). A live deployment would still need operator feedback, independent grading and monitoring of latency and costs.
+
+[Next · Try It Yourself →](Try-It-Yourself.md)

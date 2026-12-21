@@ -2,102 +2,43 @@
 
 # Try It Yourself
 
-Pick whichever option matches how much time you have.
+## Preview the screens without an account
 
----
+Open [frontend-mockups/v2/index.html](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/v2/index.html) from a local copy of the project. Pick any of the 23 v2 views. The [mockup guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/README.md) explains which interactions work offline.
 
-## Option 1 · Click Through the Screens (30 seconds, no install)
+## Run the bilingual app locally
 
-If you just want to see what Wellmart ROC looks and feels like:
+Use Docker Compose, Java 25 and PowerShell at the project root. Follow the [configuration guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md#-getting-started) to set up your private environment. Choose the `local` profile for Community. Atlas is the default.
 
-1. Go to [github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs), click **Code → Download ZIP**, and unzip it.
-2. Double-click `frontend-mockups/v2/index.html` to open it in your browser.
-3. Click any of the **23 interactive sample screens** (sign-in, Ana Solís's conversation, order `WM-0016`, cited policies, agent activity, and error states).
+**Use an isolated lab.** Restoring with `--clean` or `--drop` can replace existing data. Check the destination and compare SHA-256 values with the [snapshot inventory](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.md#inventory) before restoring. Skip restoration if your lab is ready.
 
-> **Note:** Option 1 uses static sample screens—no databases or accounts needed.
+| Snapshot · 20261220 | What to expect |
+|---|---|
+| `postgresql-snapshot-20261220.dump` | PostgreSQL 18.7 · 12 tables, **5,773 rows**, bilingual `*_en` columns, 6 views and **56/56** integrity rules |
+| `mongodb-snapshot-20261220.archive.gz` | MongoDB Community 9.0.8 · **859 documents** in 6 collections, including 174 FAQs and 454 policy sections across ES/EN and 12 operator accounts in `usuario` |
 
----
+1. [Restore PostgreSQL](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.md#restore-postgresql-18-docker-compose). Reapply the read-only role and view permissions, then start `fechas` to update order dates.
+2. [Restore MongoDB Community](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.md#restore-mongodb-community-server-docker-compose) directly into `wellmart`. The archive already uses lowercase `usuario`, so omit `--nsFrom` and `--nsTo`. Recreate the database users and seven search indexes. If you need operator access, follow the `local,seed` instructions in that guide.
+3. Start the prepared lab from PowerShell.
 
-## Option 2 · Run the Real App on Your Computer (Docker + Preloaded Data)
-
-The repository ships with **ready-to-use database snapshots** in [`data-backup/`](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.md) so you can start the real app locally with PostgreSQL 18 and MongoDB Community Server—**no cloud account required**.
-
-### What You Need
-- **Git** (or the downloaded ZIP)
-- **Docker Desktop** running on your computer
-- **Java 25** *(only needed for the optional step that sets your own operator password)*
-- *(Optional)* An **Anthropic API key** (`ANTHROPIC_API_KEY`) — **only** if you want the AI to generate live answers. Sign-in, catalogs, order lookups, and local keyword/meaning search work **completely free without any API key**.
-
-### Step-by-Step (Windows PowerShell, from the project folder)
-
-1. **Create your private settings file (`.env`):**
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-   Open `.env` and replace the example passwords (`cambiaEstaPassword...`) with your own simple local passwords (avoid `@ : / ? # %`). Add `ANTHROPIC_API_KEY` only if you want live AI answers.
-
-2. **Start the local databases and search/vector services:**
-   ```powershell
-   docker compose up -d --wait mongod mongot postgres embeddings compass
-   ```
-   *(The first run downloads the Docker images and the 374 MB local embedding model—grab a coffee for a couple of minutes!)*
-
-3. **Load the prebuilt PostgreSQL 18 orders snapshot (5,773 rows):**
-   ```powershell
-   docker compose cp data-backup/postgresql-snapshot-20261220.dump postgres:/tmp/pg.dump
-   docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner --no-privileges --exit-on-error /tmp/pg.dump && rm -f /tmp/pg.dump'
-
-   $env:POSTGRES_COPILOT_PASSWORD = "<same-password-as-in-.env>"
-   docker compose cp data-models/postgresql-model/03-rol-solo-lectura.sql postgres:/tmp/03.sql
-   docker compose exec -T -e "POSTGRES_COPILOT_PASSWORD=$($env:POSTGRES_COPILOT_PASSWORD)" postgres sh -c 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v copilot_password="$POSTGRES_COPILOT_PASSWORD" -f /tmp/03.sql && rm -f /tmp/03.sql'
-   Remove-Item Env:POSTGRES_COPILOT_PASSWORD -ErrorAction SilentlyContinue
-
-   docker compose up -d --wait fechas
-   ```
-
-4. **Load the prebuilt MongoDB Community snapshot (859 bilingual ES/EN documents), users, and 7 search indexes:**
-   ```powershell
-   docker compose cp data-backup/mongodb-snapshot-20261220.archive.gz mongod:/tmp/mdb.archive.gz
-   docker compose exec -T mongod sh -c 'mongorestore --host=localhost --port=27017 -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase=admin --gzip --archive=/tmp/mdb.archive.gz --drop && rm -f /tmp/mdb.archive.gz'
-
-   $env:WELLMART_APP_PASSWORD = "<same-password-as-in-MONGODB_URI>"
-   $env:WELLMART_ALTA_PASSWORD = "<same-password-as-in-MONGODB_ALTA_URI>"
-   $env:WELLMART_PRUEBAS_PASSWORD = "<another-local-password>"
-   docker compose cp data-models/mongodb-model/07-usuarios-y-roles.js mongod:/tmp/07.js
-   docker compose exec -T -e "WELLMART_APP_PASSWORD=$($env:WELLMART_APP_PASSWORD)" -e "WELLMART_ALTA_PASSWORD=$($env:WELLMART_ALTA_PASSWORD)" -e "WELLMART_PRUEBAS_PASSWORD=$($env:WELLMART_PRUEBAS_PASSWORD)" mongod sh -c 'mongosh --quiet --norc -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase admin /tmp/07.js && rm -f /tmp/07.js'
-   Remove-Item Env:WELLMART_APP_PASSWORD, Env:WELLMART_ALTA_PASSWORD, Env:WELLMART_PRUEBAS_PASSWORD -ErrorAction SilentlyContinue
-
-   docker compose run --rm --no-deps --entrypoint sh -v "${PWD}/data-models/mongodb-model:/scripts:ro" -e "WELLMART_DB=wellmart" -e "WELLMART_VECTOR_MODE=local" mongod -c 'set -eu; mongosh --quiet --norc "mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongod:27017/admin?authSource=admin&directConnection=true" /scripts/01-colecciones-e-indices.js; mongosh --quiet --norc "mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongod:27017/admin?authSource=admin&directConnection=true" /scripts/04-memoria-colecciones-e-indices.js'
-   ```
-
-5. **Give yourself a login password (example: `maria.lopez`):**
-   ```powershell
-   $seedFile = Join-Path $env:TEMP "wellmart-operadores-seed.json"
-   '[{"username":"maria.lopez","displayName":"María López","password":"<choose-12-plus-chars>"}]' | Set-Content -Encoding UTF8 -Path $seedFile
-   $env:WELLMART_ALTA_ARCHIVO = $seedFile
-   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,seed"
-   Remove-Item $seedFile -Force -ErrorAction SilentlyContinue
-   Remove-Item Env:WELLMART_ALTA_ARCHIVO -ErrorAction SilentlyContinue
-   ```
-
-6. **Start the app in Docker:**
-   ```powershell
-   $env:SPRING_PROFILES_ACTIVE='local'; docker compose up -d --wait
-   ```
-
-7. **Open the app!**
-   Visit `http://127.0.0.1:8081/login` and sign in as `maria.lopez`.
-
-   *(Bonus: inspect MongoDB visually in Compass Web at `http://127.0.0.1:8080`.)*
-
-### Stopping When You're Done
 ```powershell
-docker compose stop
+$env:SPRING_PROFILES_ACTIVE='local'
+docker compose up -d --wait
 ```
 
----
+Open `http://127.0.0.1:8081/login`. Switch languages, open the FAQ catalog and check an order for the selected customer. These steps and local vector search work without external keys. Live generative answers require an authorized `ANTHROPIC_API_KEY` and can incur charges. When finished, use `docker compose stop` in your dedicated lab.
 
-## Option 3 · Connect to Your Own MongoDB Atlas Cluster (Cloud)
-Want to try the cloud setup? Follow our beginner-friendly step-by-step guide: [ATLAS-MIGRATION-GUIDE.md](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/ATLAS-MIGRATION-GUIDE.md).
+The local configuration files are [docker/mongod.conf](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docker/mongod.conf) and [docker/mongot.conf](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docker/mongot.conf). Earlier evidence, including the [v1.3.0 audit](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md), is under `docs/historico/`.
 
-Next: [FAQ and Glossary →](FAQ-and-Glossary.md)
+## Test in a real browser
+
+Follow the [E2E guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) with Node.js 24 and the [portable browser skill](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/.agents/skills/wellmart-e2e-browser/SKILL.md). Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build or Visual Studio can drive the test with browser control. Node prepares the cases and consolidates the evidence.
+
+- **M1–M8 · `--sin-llm`** covers 249 cases. Use the isolated local service for M7 and the M8 chat cases because greetings and farewells can call the provider.
+- **M1–M8 · `--completo`** covers 269 cases. Get explicit authorization to use Claude and save decisions in the lab.
+
+## Try Atlas
+
+Follow the [Atlas migration guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/ATLAS-MIGRATION-GUIDE.md) for an M10 cluster, roles, network access and `autoEmbed`. PostgreSQL stays local.
+
+[Next · FAQ and Glossary →](FAQ-and-Glossary.md)

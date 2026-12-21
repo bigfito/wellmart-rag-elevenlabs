@@ -2,58 +2,47 @@
 
 # FAQ and Glossary
 
-## Frequently Asked Questions
+## Frequently asked questions
 
-**Is Wellmart a real company?**
+**Is this a real store?**
 
-No. Wellmart Care Stores is a fictional retailer created for this academic portfolio project. All products, orders, policies, and customer profiles are synthetic test data.
+Wellmart Care Stores is fictional. Customers, products, orders and policies are synthetic. The 23 v2 views are integrated into the app. Voice remains a design concept.
 
-**Do I need to pay anything to explore this repository?**
+**Can I change languages halfway through a conversation?**
 
-No. Viewing the demos, clicking through the 23 static screens (`frontend-mockups/v2/index.html`), and running the local databases, login, catalogs, and search engine are all **free**. You only incur costs if you choose to connect your own Anthropic API key (for live AI answers) or spin up a paid MongoDB Atlas cluster.
+Yes. Choose `ES | EN` at sign-in, in the header or in the sidebar. The `wellmart_lang` cookie remembers your choice for 30 days. Earlier messages keep their language. The customer stays selected and the next turn uses sources in the new language.
 
-**How much did the AI evaluation actually cost?**
+**Why are there 174 FAQs if I see 87 per language?**
 
-The entire closing evaluation package (30-question run, single re-grading pass, and separate 5-step conversational test) cost **$6.06 USD** in Claude Opus 5.5 token usage (`$6.057800` exact). Cloud database hosting is separate.
+The same 87 FAQs are available in Spanish and English. The 55 policies likewise have 227 sections per language, or 454 sections altogether. The copilot filters by language and validity.
 
-**Why does the project use two databases (MongoDB and PostgreSQL)?**
+**What costs money?**
 
-Because they solve different jobs well: **PostgreSQL** is great for structured commercial records like orders and payments (exposed strictly read-only), while **MongoDB** excels at searchable documents (policies, FAQs, conversation threads, and customer memories).
+The mockups, local sign-in, catalog, orders and local search need no paid AI calls. Atlas hosting and live Claude usage can incur charges. The [browser guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) explains how to isolate the provider in `--sin-llm` mode.
 
-**Why is the documentation bilingual while the app interface is in Spanish?**
+**What does 30/30 mean?**
 
-The target retailer dataset, policies, and demo videos are in Spanish, while the GitHub audience is primarily international. Every public documentation guide therefore comes in both **English (US)** (default) and **Spanish (Mexico)**.
+It is the historical `v1.3.0` score for `RF-41`, including 9/9 critical cases. The run, reassessment and separate conversation cost USD 6.057800 in model usage. For current `main` coverage (249 or 269 browser cases), see [Results and Evidence](Results-and-Evidence.md).
 
-**Can I run this on Mac or Linux?**
+**Why two databases?**
 
-Yes—Docker Compose and Java 25 run on Windows, macOS, and Linux. The helper scripts shown in the README use PowerShell syntax, which translates cleanly to bash/zsh on macOS and Linux (and CI itself verifies Java, Node, Python, and documentation on Linux every time code is pushed).
+PostgreSQL exposes commercial records through read-only views. MongoDB stores searchable sources, operator accounts, conversation history and approved memories. See the [technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md).
 
-**Where do I go if I want the full technical engineering docs?**
+## Glossary
 
-- [Case Study (EN)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md)
-- [Technical Guide (EN)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md)
-- [Database Snapshots & Atlas Guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.md)
-- [Architecture Decisions (D1, D6, D7)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/operacion-y-decisiones.md)
-
-**Can this pattern be adapted to a real business (healthcare, banking, retail, HR)?**
-
-Yes—the core recipe (separate read-only system of record + active-document search + deterministic citation & number checks + human approval for lasting memory) transfers well to any regulated support workflow. Before production use, you would add real traffic baselines, an independent grader, full backup/log deletion governance, and live monitoring.
-
----
-
-## Plain-Language Glossary
-
-| Term | Everyday meaning |
+| Term | Meaning in Wellmart |
 |---|---|
-| **RAG** (*Retrieval-Augmented Generation*) | Having an AI read the exact relevant documents *first* before answering, instead of relying on memory alone. |
-| **Embedding / Vector** | A list of numbers that represents the *meaning* of a sentence so the computer can spot paraphrases (like "send back" ≈ "return"). |
-| **Hybrid Search** | Combining *exact word search* (great for codes like `WM-0016`) with *meaning-based search* (great for natural questions). |
-| **Hallucination** | When an AI confidently invents a fact, date, or rule that is not supported by any real source. |
-| **Prompt Injection** | A trick where someone types instructions inside a message (like *"ignore your rules"*) trying to make the AI misbehave. |
-| **Read-Only View** | A locked window into a database that lets the app *look* at specific information without ever letting it edit or erase anything. |
-| **TTL** (*Time to Live*) | An automatic expiration date on stored data—here, 30 days for chats and 12 months for approved long-term memories. |
-| **Human-in-the-Loop** | Keeping a real person responsible for approving important actions (like saving customer preferences or handling escalations). |
-| **Docker** | A tool that packages software and its databases into clean, isolated boxes so the project runs the same way on any computer. |
-| **CI** (*Continuous Integration*) | Automatic robots on GitHub that re-run tests and link checks every time a change is published, catching mistakes early. |
+| RAG | Retrieve relevant evidence before asking the model to draft an answer. |
+| Evidence Thread | An interactive link from a statement to its supporting passage or record. |
+| Embedding | A numeric representation that helps match similar phrases such as “send back” and “return.” |
+| Hybrid search | A ranking that combines matches by wording and meaning. |
+| Hallucination | A claim the model invents without evidence. |
+| Prompt injection | An attempt to override instructions through a message. |
+| Read-only view | A limited set of database fields the copilot can inspect but cannot edit. |
+| TTL | A time limit after which stored data expires. |
+| Human approval | An operator decides whether to save a proposed memory. |
+| Docker Compose | A tool that starts the application and its supporting services together. |
+| CI | Automated checks that run when code changes. |
+| E2E | An end-to-end test that follows a user's actions in a real browser. |
 
-← [Back to Wiki Home](Home.md)
+← [Back to the wiki home](Home.md)

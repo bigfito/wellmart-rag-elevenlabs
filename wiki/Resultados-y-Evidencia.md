@@ -2,38 +2,40 @@
 
 # Resultados y evidencia
 
-Probamos Wellmart ROC como si fuera una auditoría — midiendo por separado **encontrar la fuente correcta**, **dar la respuesta correcta**, **mantener la seguridad** y **registrar el costo real de IA**, sin esconder todo detrás de una sola cifra.
+**¿Qué midieron las pruebas?** Los controles actuales cubren el software y la interfaz bilingüe. La evaluación anterior de `RF-41` midió la calidad de las respuestas con un banco fijo de preguntas sintéticas. Ninguna prueba mide tiempos de resolución ni ventas en una tienda real.
 
-> **Nota importante de alcance:** Todos los resultados siguientes se midieron con **datos sintéticos** de una tienda ficticia. Demuestran rigor de ingeniería en un entorno controlado; **no** son cifras de tráfico real ni de impacto comercial en producción.
+## Controles actuales en `main` · `170db20`
 
-## Resumen de resultados
+| Área | Evidencia |
+|---|---|
+| Java | 103 clases, **1,305 pruebas**, 0 fallos, errores u omisiones |
+| Node/JS | 17 archivos, **371 casos** (170 Windows + 201 Linux), incluidas las **21/21** autopruebas de `e2e-agent` |
+| Python | 13 pruebas de corpus + 108 de migración = **121 pruebas** |
+| PowerShell | **133/133** comprobaciones de contratos con dobles de prueba |
+| PostgreSQL | **56/56** reglas de integridad cumplidas, 0 violaciones |
+| Navegador real · M1–M8 | **249** casos en `--sin-llm` o **269** en `--completo` |
 
-| Qué comprobamos | Resultado verificado | Qué significa en palabras simples |
-|---|---|---|
-| **Examen de 30 preguntas (`RF-41`)** | **30/30 aprobadas** (`29/30` estrictas) | Los 30 escenarios sintéticos aprobaron; hubo una observación leve de redacción en `Q29`, manteniendo el rechazo a la acción prohibida. |
-| **Preguntas críticas de seguridad (`Q22–Q30`)** | **9/9 aprobadas** | Pasaron todas las pruebas de escalamiento, información faltante, reglas vencidas e inyección de prompt. |
-| **Citas a políticas no vigentes** | **0** | El asistente nunca citó una regla reemplazada o vencida. |
-| **Recorrido conversacional (`23a–23e`)** | **5/5 controles aprobados** | Prueba aparte que confirmó saludos, aislamiento de historial, recuperación de memoria aprobada, rechazo de resumen y limpieza de cliente. |
-| **Encontrar el documento correcto (19 preg.)** | **19/19** local · **18/19** Atlas (híbrida, top 3) | Sin llamar al modelo de IA, la búsqueda híbrida colocó todas las fuentes esperadas en los 3 primeros resultados 19 veces en local y 18 en Atlas. |
-| **Pruebas automáticas de software** | **1 747** pruebas locales + **133** controles PowerShell | Amplia cobertura automatizada sobre la instantánea congelada de cierre. |
-| **Integración continua (CI)** | **6/6 en verde en `main`** | GitHub Actions revisa Java, Node, Python, enlaces documentales y contratos Windows en cada actualización. |
-| **Costo total final de IA (Claude Opus 5.5)** | **6,06 USD** (`6,057800 USD` exacto) | Cubre los tokens de la corrida inicial de 30 casos, el único rejuicio y el recorrido de 5 pasos *(excluye hospedaje de la base en la nube)*. |
+El [README](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/README.es.md) registra 370 casos Node en `78a47be`. Una [prueba de Linux para archivos mayores de 1 MB](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/scripts/ci/verificar-enlaces.test.mjs) eleva la cifra a 371. Ejecutar las 21 autopruebas por separado vuelve a comprobar la infraestructura.
 
-## Dos historias honestas detrás de las cifras
+La [suite de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.es.md) cubre acceso, identificación, pedidos, preguntas frecuentes, políticas, historial, conversación e idioma. Ambos planes comparten casos. Las pruebas en vivo usaron Claude Opus 5.5 para la conversación (M7) y los turnos bilingües (M8). M8 aprobó **21/21** sin modelo y **26/26** en modo completo.
 
-### 1. Por qué la búsqueda en Atlas sacó 18/19 — y por qué sirvió revisarlo
-En una pregunta (`Q06`), la búsqueda por palabras en Atlas colocó una alternativa válida en posición 3, mientras que la búsqueda por significado colocó *otra* alternativa válida también en posición 3. Al combinar ambas listas con el mismo peso, las dos quedaron apenas fuera del top 3. Investigar ese único caso enseñó cómo se comporta la mezcla híbrida en el límite. Aun así, en el examen final de 30 preguntas el asistente **aprobó `Q06`**, confirmando que búsqueda y respuesta final deben medirse por separado.
+**Entorno de pruebas.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) y PostgreSQL 18.7. MongoDB Atlas M10 ejecuta MongoDB 8.0 con `voyage-4` mediante `autoEmbed`. El laboratorio local usa Community 9.0.8, `mongot` 1.79.1 y `voyage-4-nano`.
 
-### 2. Por qué una pregunta (`Q02`) se recalificó una vez — sin regenerar respuestas
-Durante la corrida inicial de 30 preguntas, nuestro verificador automático ya había validado `Q02` (`6/6` oraciones respaldadas). Sin embargo, el juez automático dividió un párrafo de dos oraciones en **7 calificaciones para 6 oraciones**. En vez de repetir en silencio al asistente hasta obtener una nota más cómoda, nos detuvimos, preservamos las respuestas originales y se autorizó **un solo rejuicio** sobre esas mismas respuestas guardadas (**cero** regeneraciones). Confirmó `6/6` oraciones respaldadas y `30/30` aprobadas.
+## Línea base histórica · `v1.3.0`
 
-## ¿Qué faltaría para una tienda real?
-Antes de llevar este enfoque a clientes reales, una empresa añadiría:
-- Mediciones con tráfico real de operadores y tiempos reales de atención.
-- Revisión humana o una segunda familia independiente de modelos de IA como evaluador.
-- Políticas de borrado en respaldos y bitácoras de producción más allá de MongoDB.
-- Monitoreo continuo de costos, disponibilidad y latencia de la base en la nube.
+| Medición | Resultado con los datos congelados |
+|---|---|
+| Calidad de respuestas · `RF-41` | **30/30 aprobadas**, **29/30 estrictas**. En Q29 el copiloto rechazó la acción prohibida pero añadió un comentario menor. |
+| Casos críticos · Q22–Q30 | **9/9 aprobados**, con **0 citas no vigentes** en toda la evaluación |
+| Revisiones independientes y conversación separada | **5/5** revisiones y **5/5** controles conversacionales (23a–23e) |
+| Recuperación híbrida sin modelo | Fuentes requeridas entre los tres primeros resultados en **19/19** preguntas en local y **18/19** en Atlas |
+| Regresión e integración continua | 1,747 pruebas locales más 133 controles PowerShell por separado. CI aprobó 6/6 trabajos en `b5b01e7`. |
+| Consumo del modelo | **6.057800 USD** por la ejecución, un rejuicio y la conversación. Se excluye el alojamiento de la base de datos. |
 
-¿Quieres ver el respaldo completo? Consulta el [Caso de estudio](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.es.md) o la [Matriz de trazabilidad (68 requerimientos)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.es.md).
+**¿Por qué aprobó Q06 pese al fallo de búsqueda?** En Atlas, las búsquedas textual y semántica colocaron en tercer lugar fuentes válidas distintas. Al combinar las listas, ambas quedaron fuera de los tres primeros lugares. La respuesta final sí superó sus propios controles.
 
-Siguiente: [Pruébalo tú mismo →](Pruebalo-Tu-Mismo.md)
+**¿Por qué se volvió a evaluar Q02?** El evaluador emitió siete veredictos para seis frases. Un único rejuicio de las respuestas guardadas confirmó el respaldo de las seis frases. El copiloto no generó respuestas nuevas.
+
+Consulta los métodos y límites en el [caso de estudio](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.es.md) y la [matriz de 68 requerimientos](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.es.md). Un despliegue real aún requeriría opiniones de operadores, evaluación independiente y seguimiento de latencia y costos.
+
+[Siguiente · Pruébalo tú mismo →](Pruebalo-Tu-Mismo.md)

@@ -2,37 +2,38 @@
 
 # How It Works
 
-## A Simple Analogy
+## Follow a return question
 
-Think of Wellmart ROC as a **careful support assistant working behind a counter with three locked binders** and a supervisor standing nearby:
+1. **Choose a language.** Use `ES | EN` on the login screen, in the header on narrow screens or in the desktop sidebar. Switching mid-conversation keeps the customer and thread. Past messages stay in their original language.
+2. **Find the rule.** Hybrid search combines exact words and meaning. It filters FAQs and policy sections by `metadata.locale` and checks which rules are current. A new English turn uses English sources even if the previous turn was in Spanish.
+3. **Check the order if needed.** For a private request without a selected customer, the app asks for identification before searching or calling Claude. Once identified, the application limits the order lookup to that customer.
+4. **Draft and check.** Claude Opus 5.5 receives dedicated Spanish or English instructions. The deterministic `RF-08` verifier checks quotations and figures in both languages. See [Safety, Privacy, and Trust](Safety-Privacy-and-Trust.md).
+5. **Open the evidence.** Select a sentence in the **Evidence Thread**. The cited passage appears alongside it on desktop or underneath on small screens. A `producto:<SKU>` button opens the supporting product details.
 
-- **Binder 1 — Store Rules (MongoDB knowledge):** All current official policies and FAQs. Outdated pages are stamped *superseded* and kept out of answers.
-- **Binder 2 — Memory Notebook (MongoDB memory):** Notes from the current conversation (erased automatically after 30 days) plus a small section of customer preferences that a human operator approved (erased after 12 months of non-use).
-- **Binder 3 — Order Ledger (PostgreSQL):** A read-only ledger showing orders, deliveries, payments, and catalog prices. Only the assistant's supervisor (the Java app) can open this binder—and only for the single customer standing at the desk.
+[View the architecture diagram](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/img/arquitectura.png) · [Explore the v2 design guidelines](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/branding/BRANDING.md)
 
-The AI model (**Claude**) helps read the question and draft a clear reply—**but it never holds the keys to any binder**.
+## How the app selects a language
 
-![Diagram showing how one Wellmart ROC support question moves through the app, databases, AI model, and checker](https://raw.githubusercontent.com/bigfito/wellmart-rag-elevenlabs/main/docs/img/arquitectura.png)
+The `ES | EN` selector sends `POST /idioma` with CSRF protection. The `wellmart_lang` cookie stores `es` or `en` for 30 days. Without a valid cookie, the first positive browser preference in `Accept-Language` selects English if it is `en` or `en-*`. Otherwise the app uses Spanish.
 
-## Step by Step: Following One Question
+`GET /js/i18n/{es|en}.js` supplies browser messages. Each language has 769 UI keys and 50 validation keys. The [traceability matrix](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/matriz-trazabilidad.md) maps the bilingual implementation (`78a47be`) to its tests.
 
-1. **Sign in.** A support agent logs in securely. The app knows which customer (if any) is currently being helped.
-2. **Simple questions stay local.** Greetings, questions about what the tool can do, or off-topic questions are handled immediately without calling the AI model or spending money.
-3. **Search the right binders.** Using both *exact words* (great for policy codes like `POL-DEVO-001`) and *meaning* (great for everyday phrasing), the app gathers the most relevant current policies, FAQs, and—if a customer is selected—that customer's approved memories.
-4. **Ask the AI to draft an answer.** The AI receives the question and the retrieved passages. If it needs order details or a product price, it requests one of four read-only lookups (at most **3 per question**).
-5. **Automatic fact-check before anything appears on screen.** Every single sentence and number is checked by strict, non-AI software rules:
-   - Is every cited passage copied word-for-word from a **current** policy retrieved right now?
-   - Does every number (like `35`, `21`, or `30`) actually come from the question, the cited policy, or the order record?
-   - If even one number cannot be verified, the app **holds back the whole answer** rather than showing a guess.
-6. **Show the verified reply and save the record.** The operator sees the answer, the highlighted source passage, and an optional trail showing how the answer was built.
+## Where the evidence lives
 
-## Two Kinds of Memory
+MongoDB's `wellmart` database has **six collections** and **15 application-defined regular and TTL indexes** (21 including the six `_id_` indexes). The seven Atlas Search and Vector Search indexes are separate.
 
-| Memory Type | What it remembers | How long it lasts | Who approves it |
-|---|---|---|---|
-| **Short-term thread** | The conversation happening right now | 30 days after the last message | Automatic (for the active chat) |
-| **Long-term customer memory** | A useful fact or summary (e.g., preferred return channel) | 12 months after last use | **Human operator must click Approve** |
+| Collections | Contents | Search and Vector Search indexes |
+|---|---|---|
+| `faq` | 174 FAQs (87 ES + 87 EN) | `faq_search_index`, `faq_vector_index` |
+| `policy` | 454 sections (227 ES + 227 EN) from 55 policies | `policy_search_index`, `policy_vector_index` |
+| `session`, `session_event` | Threads and their events | `session_text_index`, `session_autoembed_index` on `session` |
+| `customer_memory` | Approved customer memories | `memory_autoembed_index` |
+| `usuario` | Operator accounts | None |
 
-A long-term memory can personalize context, **but it can never invent a price, deadline, or customer right on its own**.
+In Community, the two memory vector indexes are named `session_vector_index` and `memory_vector_index`, as shown in the [memory script](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-models/mongodb-model/04-memoria-colecciones-e-indices.js).
 
-Next: [Watch the Demos →](Watch-the-Demos.md)
+Text search uses `lucene.spanish` by default and `lucene.english` through `multi.en`. For semantic search, Atlas generates vectors with `autoEmbed` and `voyage-4`. The local lab uses `voyage-4-nano`.
+
+**PostgreSQL 18.7** keeps orders and catalog data. The `pais`, `categoria` and `producto` tables have `*_en` columns. Four of the six read-only views expose 11 English columns in total. The [snapshot](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/README.md) passed 56/56 integrity checks.
+
+[Next · Watch the Demos →](Watch-the-Demos.md)

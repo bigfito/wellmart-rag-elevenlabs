@@ -2,40 +2,25 @@
 
 # Watch the Demos
 
-You can explore Wellmart ROC in three effortless ways—**no installation required**.
+## Explore the current v2 interface
 
-## 1. Silent Video Demos (Spanish captions, 0 audio tracks)
+The **23 operational views** are integrated in `src/main/resources/` (`53fc465`) and follow the [brand guidelines v1.4](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/branding/BRANDING.md). To explore them without a server, open [frontend-mockups/v2/index.html](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/v2/index.html) in a local copy of the repository. Keep its CSS and JavaScript folders alongside it.
 
-Both video walkthroughs are silent MP4s with on-screen Spanish captions and are published as downloadable assets on [Release v1.3.0](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0).
+1. Open the conversation and select a citation to follow the Evidence Thread to the quoted passage.
+2. Compare an order detail view with the screen for another customer's order. Explore the working, canceled and reconnecting states.
+3. Open the [voice concept](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/v2/concepto-voz.html). It is a future design with no microphone, audio or backend.
 
-### Executive Demo · 1 min 57 s (117 s)
-Best for managers, recruiters, and non-technical visitors. Shows the 35-day / 21-day return question from asking to verified answer.
+The [static catalog](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/README.md) uses sample answers and stops form submissions. The old `v1/` mockups remain in Git history. To switch languages in a live chat, follow [Try It Yourself](Try-It-Yourself.md).
 
-[![Executive demo thumbnail](https://raw.githubusercontent.com/bigfito/wellmart-rag-elevenlabs/main/guided-demo/img/miniatura-ejecutiva-respuesta.png)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/demos.md#video-1--executive-demo-117-s)
+## Watch the historical videos · `v1.3.0`
 
-- [Video details & download checksums](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/demos.md#video-1--executive-demo-117-s)
-- [Read the Executive Text Guide instead](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/guia-textual-ejecutiva.md)
+[Download both MP4s from release v1.3.0](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0). Both have Spanish captions and zero audio tracks. They show the interface at that release, before v2 and the bilingual selector.
 
-### Technical Demo · 9 min 52 s (592 s)
-Walks step by step through citations, source filtering, order lookups, reasoning trace, customer memory approval, and database isolation.
+| Video | What to watch for | Resources |
+|---|---|---|
+| Executive · 1 min 57 s (117 s) | Why a purchase made 35 days ago can still qualify when delivery was 21 days ago | [Preview and checksum](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/demos.md#video-1--executive-demo-117-s) · [Text guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/guia-textual-ejecutiva.md) |
+| Technical · 9 min 52 s (592 s) | Source selection, order access, the activity trace and memory approval | [Preview and checksum](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s) · [Text guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/guia-textual-tecnica.md) |
 
-[![Technical demo thumbnail](https://raw.githubusercontent.com/bigfito/wellmart-rag-elevenlabs/main/guided-demo/img/miniatura-tecnica-siete-pasos.png)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s)
+For a step-by-step map, open the [interactive architecture diagram](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/wellmart-roc-architecture.html) locally in a browser.
 
-- [Video details & download checksums](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/demos.md#video-2--technical-demo-592-s--9-min-52-s)
-- [Read the Technical Text Guide instead](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/guia-textual-tecnica.md)
-
-## 2. Click Through the Interactive Screens (No Install)
-
-Want to feel the interface without running Docker or databases? Wellmart ROC includes **23 static clickable screens** exported straight from the real app templates (with synthetic demo data).
-
-1. Download or clone the repository from [github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs).
-2. Open `frontend-mockups/v2/index.html` in any web browser.
-3. Click through Ana Solís's conversation, order `WM-0016`, source highlighting, agent activity states, and sign-in screens.
-
-> See [frontend-mockups/README.md](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/README.md) for details.
-
-## 3. Explore the Visual Architecture Map
-
-Open the [interactive architecture diagram (Spanish)](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/wellmart-roc-architecture.html) (or download it to click each step in your browser).
-
-Next: [Safety, Privacy, and Trust →](Safety-Privacy-and-Trust.md)
+[Next · Safety, Privacy, and Trust →](Safety-Privacy-and-Trust.md)
