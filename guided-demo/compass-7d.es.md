@@ -21,6 +21,10 @@
 
 ## Índices y conocimiento
 
+La colección `usuario` contiene las cuentas de operadores. Señala solo el nombre de la colección y mantén ocultos los documentos.
+
+Cada idioma tiene 87 FAQ y 227 secciones de 55 políticas. En `faq` y `policy`, `metadata.locale` distingue `es` de `en`. El `_id` inglés añade `@en`, como en `FAQ-DEVO-007@en` y `POL-ENVI-004#1@en`. La búsqueda léxica usa `lucene.spanish` y `lucene.english` según el idioma. Las vistas filtran `es`. Para comparar en C02 y C03 cambia el filtro a `en` y añade `@en` solo al `_id` de C02. C03 conserva el mismo `metadata.policy_id`.
+
 ### C01 · faq
 
 Ejecuta en `faq` y repite en `policy`, `session` y `customer_memory`. El [modelo de conocimiento](../data-models/mongodb-model/01-colecciones-e-indices.js) y el [de memoria](../data-models/mongodb-model/04-memoria-colecciones-e-indices.js) definen estos siete índices de búsqueda. Los índices ordinarios, como `evento_orden` de `session_event`, se revisan aparte en **Indexes**.
@@ -48,7 +52,7 @@ La FAQ sintética de devoluciones parciales debe mostrar una pregunta, estado `a
 
 ```json
 [
-  { "$match": { "_id": "FAQ-DEVO-007", "metadata.status": "activo" } },
+  { "$match": { "_id": "FAQ-DEVO-007", "metadata.status": "activo", "metadata.locale": "es" } },
   { "$project": {
     "_id": 0, "faq": "$metadata.faq_id", "pregunta": "$metadata.question",
     "estado": "$metadata.status", "dimensiones": { "$size": "$faq_embedding" }
@@ -63,7 +67,7 @@ Distingue retraso (§1) y extravío confirmado (§2) en [POL-ENVI-004](../knowle
 ```json
 [
   { "$match": {
-    "metadata.policy_id": "POL-ENVI-004", "metadata.status": "active",
+    "metadata.policy_id": "POL-ENVI-004", "metadata.status": "active", "metadata.locale": "es",
     "metadata.section_number": { "$in": [1, 2] }
   } },
   { "$sort": { "metadata.section_number": 1 } },
@@ -91,7 +95,7 @@ Texto completo. En el corpus de referencia se espera una lista vacía. Para comp
       "must": [{ "text": {
         "query": "me arrepentí", "path": ["content", "metadata.keywords", "metadata.conditions"]
       } }],
-      "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }]
+      "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }, { "equals": { "path": "metadata.locale", "value": "es" } }]
     }
   } },
   { "$limit": 5 },
@@ -110,7 +114,7 @@ Usa el [contrato de la aplicación](../src/main/java/cloud/bigfito/rag/service/e
   { "$vectorSearch": {
     "index": "faq_vector_index", "path": "faq_embedding",
     "queryVector": "<VECTOR_CONSULTA_1024>", "numCandidates": 200, "limit": 50,
-    "filter": { "metadata.status": "activo" }
+    "filter": { "metadata.status": "activo", "metadata.locale": "es" }
   } },
   { "$limit": 5 },
   { "$project": { "_id": 0, "faq": "$metadata.faq_id", "puntaje": { "$meta": "vectorSearchScore" } } }
@@ -121,7 +125,7 @@ Se esperan coincidencias semánticas, entre ellas preguntas de devoluciones. La 
 
 ### C06 · faq
 
-**Plantilla híbrida.** Usa el mismo parámetro real que en C05. Las ramas de texto y semántica aportan hasta 20 documentos cada una, con pesos iguales. Si el texto no encuentra coincidencias, solo contribuye la rama semántica.
+**Plantilla híbrida.** Usa el mismo parámetro real que en C05. Las ramas de texto y semántica aportan hasta 100 documentos cada una, con pesos iguales. Si el texto no encuentra coincidencias, solo contribuye la rama semántica.
 
 ```json
 [
@@ -134,16 +138,16 @@ Se esperan coincidencias semánticas, entre ellas preguntas de devoluciones. La 
             "must": [{ "text": {
               "query": "me arrepentí", "path": ["content", "metadata.keywords", "metadata.conditions"]
             } }],
-            "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }]
+            "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }, { "equals": { "path": "metadata.locale", "value": "es" } }]
           }
         } },
-        { "$limit": 20 }
+        { "$limit": 100 }
       ],
       "semantica": [
         { "$vectorSearch": {
           "index": "faq_vector_index", "path": "faq_embedding",
-          "queryVector": "<VECTOR_CONSULTA_1024>", "numCandidates": 200, "limit": 20,
-          "filter": { "metadata.status": "activo" }
+          "queryVector": "<VECTOR_CONSULTA_1024>", "numCandidates": 200, "limit": 100,
+          "filter": { "metadata.status": "activo", "metadata.locale": "es" }
         } }
       ]
     } },
@@ -160,6 +164,8 @@ Compara las posiciones de los identificadores. Los puntajes de texto, vector y f
 ## Persistencia del caso
 
 ### C07 · session
+
+Toda conversación nueva en `session` requiere `metadata.customer_id`. El validador JSON permite omitirlo únicamente para leer hilos históricos. Esos hilos no se pueden reactivar.
 
 En la copia limpia, ejecuta al terminar el turno de pedido y otra vez al recuperar la preferencia en el nuevo hilo. El parámetro `metadata.customer_id` vale **1**. Se selecciona la conversación vigente más reciente y se enlaza internamente con `session_event`. Solo se muestran los últimos ocho eventos en orden ascendente.
 
@@ -221,6 +227,8 @@ Si Compass no admite la agregación, revisa la pestaña **Memoria** de la aplica
 
 **Solo lectura en la base `wellmart` del M10.** El 15 de diciembre de 2026 se ejecutaron las ocho consultas contra Atlas después del ensayo técnico del guion. C01, C04, C07 y C08 funcionan sin cambios. C02, C03, C05 y C06 necesitan las versiones de este apartado, porque en Atlas los documentos no guardan vectores: los índices `autoEmbed` los generan con `voyage-4` a partir del texto.
 
+El M10 actual es `cluster-gcp-mx`. Los ejemplos bilingües usan los filtros actuales y hasta 100 resultados por rama híbrida. El ensayo histórico conserva sus mediciones originales.
+
 Ejecuta las consultas con una cuenta de lectura y mantén las precauciones de la [preparación privada](#preparación-privada). Las búsquedas vectoriales envían el texto de la consulta a Atlas para vectorizarlo. Usa solo consultas sintéticas.
 
 ### Índices de búsqueda en Atlas
@@ -240,7 +248,7 @@ La versión del laboratorio calcula el tamaño de `faq_embedding` y en Atlas ter
 
 ```json
 [
-  { "$match": { "_id": "FAQ-DEVO-007", "metadata.status": "activo" } },
+  { "$match": { "_id": "FAQ-DEVO-007", "metadata.status": "activo", "metadata.locale": "es" } },
   { "$project": {
     "_id": 0, "faq": "$metadata.faq_id", "pregunta": "$metadata.question",
     "estado": "$metadata.status",
@@ -256,7 +264,7 @@ Se esperan las secciones 1 y 2 de `POL-ENVI-004`, en orden, con estado `active` 
 ```json
 [
   { "$match": {
-    "metadata.policy_id": "POL-ENVI-004", "metadata.status": "active",
+    "metadata.policy_id": "POL-ENVI-004", "metadata.status": "active", "metadata.locale": "es",
     "metadata.section_number": { "$in": [1, 2] }
   } },
   { "$sort": { "metadata.section_number": 1 } },
@@ -277,7 +285,7 @@ Semántica. La consulta envía el texto en `query.text` sobre el campo `content`
   { "$vectorSearch": {
     "index": "faq_vector_index", "path": "content",
     "query": { "text": "me arrepentí" }, "numCandidates": 200, "limit": 50,
-    "filter": { "metadata.status": "activo" }
+    "filter": { "metadata.status": "activo", "metadata.locale": "es" }
   } },
   { "$limit": 5 },
   { "$project": { "_id": 0, "faq": "$metadata.faq_id", "puntaje": { "$meta": "vectorSearchScore" } } }
@@ -299,16 +307,16 @@ Híbrida. La rama de texto no encuentra `me arrepentí`, así que el orden coinc
             "must": [{ "text": {
               "query": "me arrepentí", "path": ["content", "metadata.keywords", "metadata.conditions"]
             } }],
-            "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }]
+            "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }, { "equals": { "path": "metadata.locale", "value": "es" } }]
           }
         } },
-        { "$limit": 20 }
+        { "$limit": 100 }
       ],
       "semantica": [
         { "$vectorSearch": {
           "index": "faq_vector_index", "path": "content",
-          "query": { "text": "me arrepentí" }, "numCandidates": 200, "limit": 20,
-          "filter": { "metadata.status": "activo" }
+          "query": { "text": "me arrepentí" }, "numCandidates": 200, "limit": 100,
+          "filter": { "metadata.status": "activo", "metadata.locale": "es" }
         } }
       ]
     } },

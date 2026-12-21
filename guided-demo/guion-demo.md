@@ -2,10 +2,11 @@
 
 **English** · [Español (México)](guion-demo.es.md)
 
-**Script for v1.2.0 · RF-42 and RF-64.** A customer bought an item 35 days ago and received it 21 days ago. Is there still time to request a return? Ask the audience which date they would use and keep both numbers on screen until you open the policy.
+**Live script · RF-42 and RF-64.** A customer bought an item 35 days ago and received it 21 days ago. Is there still time to request a return? Ask the audience which date they would use and keep both numbers on screen until you open the policy.
 
 ## Prepare the Atlas demo
 
+- The [wellmart-rag-elevenlabs repository](https://github.com/bigfito/wellmart-rag-elevenlabs) uses the `cluster-gcp-mx` M10. Confirm the authorized target privately.
 - Open the [turn diagram](../docs/wellmart-roc-architecture.html) (Spanish), the [returns FAQ](../knowledge-base/fuentes/faqs/faq-devoluciones.txt) (Spanish), the [general policy](../knowledge-base/fuentes/policies/pol-devo-001.txt) (Spanish), and the [8H report](../migration/8H-VERIFICACION.md#rf-41-after-cutover). You can also use these resources to present offline.
 - For the live session, set up Docker Desktop, the [Atlas profile variables](../docs/guia-tecnica.md#mongodb-atlas--operational-environment), and a demo operator account in private. Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar-atlas.ps1` from the repository root. The launcher starts the `postgres` and `fechas` services. Confirm the `atlas` profile and the `wellmart` database before sharing your screen.
 - Sign in to [Wellmart ROC](http://127.0.0.1:8081/login). Share only the application and the prepared views. Keep the console, connection strings, logs, and accounts private.
@@ -16,7 +17,7 @@
 1. **Find the rule.** In [Preguntas frecuentes](http://127.0.0.1:8081/faqs), select Texto and search for `FAQ-DEVO-001`. Open the entry and follow the link to `POL-DEVO-001`, section 2. For shipments and in-store pickups, the 30-calendar-day window starts when the customer actually receives the item. For purchases at the counter, it starts when the customer picks up the item at checkout.
 2. **Change the wording.** Search for `Lo recibí hace tres semanas. ¿Aún estoy a tiempo de regresarlo?` in Texto, Semántica, and Híbrida. Keep the query identical across modes. Compare the FAQ’s rank and snippets in each list. If it does not appear near the top, show the difference and retrieve the source by ID. Each mode scores results on its own scale.
 3. **Show what Atlas does.** In an authorized view of the indexes for `faq`, point out `faq_text_index` and `faq_vector_index`. In the second index, identify `autoEmbed`, `content`, mode `text`, and `voyage-4`. Atlas vectorizes both the document text and the query. The application sends Atlas `query.text`. For policies, the same process runs section by section in `policy`. If you cannot access the definitions, use the [contract verified in 8H](../migration/verificacion_posterior.py). The [Atlas variant](compass-7d.md#mongodb-atlas-variant) contains the Compass queries adapted for the M10 cluster.
-4. **Answer with evidence.** If authorized to use chat, open Conversación with no customer identified, connect the agent, and enter `Compré un producto en línea hace 35 días y lo recibí hace 21. ¿Aún estoy a tiempo de solicitar la devolución?` Open the citation and **Fuentes de la consulta**. Toggle **Solo las citadas**. A retrieved source is a candidate. A citation supports a specific claim. The expected response places the request within the window if the item is eligible. Approval requires checking the remaining conditions.
+4. **Answer with evidence.** If authorized to use chat, identify the test customer in Conversación, click **Conectar agente**, and enter `Compré un producto en línea hace 35 días y lo recibí hace 21. ¿Aún estoy a tiempo de solicitar la devolución?` Open the citation and **Fuentes de la consulta**. Toggle **Solo las citadas**. A retrieved source is a candidate. A citation supports a specific claim. The expected response places the request within the window if the item is eligible. Approval requires checking the remaining conditions.
 5. **Check the context.** In the same thread, ask `¿Y si lo hubiera comprado en mostrador hace 35 días y lo hubiera retirado ese mismo día?` The standard window would have closed. Include the number in the question. The verifier accepts numbers only from the current question, cited sources, and tools. Without that number, it discards the response and displays **No tengo información suficiente**, as it did in the December 15, 2026 rehearsal. Open the turn trace and distinguish the previous question, the search, and the response. There is no specific order to look up.
 6. **Explain memory.** Disconnect the agent. If a suggestion appears, show the options and select **No guardar**. The thread remains subject to its 30-day retention period. Use the [memory model](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md) to show how the case would change with an identified customer and an approved preference. Since [Subphase B](../migration/SUBFASE-B-PLAN.md#activity-log), Atlas has also used `autoEmbed` with `voyage-4` for conversation history titles and customer memory. The respective search thresholds are 0.70 and 0.68. In an isolated rehearsal, follow the 7D steps to demonstrate retrieval in a new conversation.
 7. **Sign out.** Sign out and stop the launcher with Ctrl+C. If you started these services solely for the demo, run `docker compose stop fechas postgres` from the repository root. Keep the Atlas cluster and its data intact.
@@ -35,23 +36,23 @@ Show the following query in an aggregation editor already connected to `wellmart
             { "$search": {
               "index": "faq_text_index",
               "compound": {
-                "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }],
+                "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }, { "equals": { "path": "metadata.locale", "value": "es" } }],
                 "must": [{ "text": {
                   "query": "Lo recibí hace tres semanas. ¿Aún estoy a tiempo de regresarlo?",
                   "path": ["content", "metadata.keywords", "metadata.conditions"]
                 } }]
               }
             } },
-            { "$limit": 20 }
+            { "$limit": 100 }
           ],
           "semantica": [
             { "$vectorSearch": {
               "index": "faq_vector_index",
               "path": "content",
               "query": { "text": "Lo recibí hace tres semanas. ¿Aún estoy a tiempo de regresarlo?" },
-              "filter": { "metadata.status": "activo" },
+              "filter": { "metadata.status": "activo", "metadata.locale": "es" },
               "numCandidates": 200,
-              "limit": 20
+              "limit": 100
             } }
           ]
         }
@@ -114,10 +115,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\eliminar-datos-cli
 
 | Segment | Evidence on screen |
 |---|---|
-| 1. The problem | Conversation with no customer selected |
+| 1. The problem | Connect agent disabled until the customer is identified |
 | 2. Architecture | Path of a turn and tool limits |
 | 3. MongoDB | An FAQ and a policy section |
 | 4. Ana’s case | Citation, order, follow-up, and memory across two threads |
+| 4e. Bilingual voice | ES / EN switch, reviewed dictation and playback synchronized with citations |
 | 5. Boundaries | Escalation, abstention, and isolation |
 | 6. Search | Totals for all three modes |
 | 7. Controls and failures | Turn trace and documented recovery |
@@ -126,7 +128,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\eliminar-datos-cli
 
 ### 1. The problem
 
-Open **Conversación**. Point out where to identify the customer and where to enter the question.
+Open **Conversación**. Point out where to identify the customer and where to enter the question. Without a customer, **Connect agent** is disabled. Identification enables the button and the operator decides when to click it. Legacy threads without a customer are read-only.
 
 > “A customer calls because her order hasn’t arrived. What can we promise her? At Wellmart, we operate in seven countries with 55 policies and 87 FAQs. The operator needs to check the rule and review the order before answering. Today we’ll make that decision with her.”
 
@@ -136,17 +138,21 @@ On the [diagram](../docs/wellmart-roc-architecture.html) (Spanish), follow [the 
 from question to citation. Identify which parts belong to the lab and what changes
 when you use Atlas. Each run queries all six collections at a single destination.
 
-> “The application uses Java 25, Spring Boot, and Spring AI. It reads the thread, searches the identified customer’s memory, and retrieves current sources from MongoDB. Claude can request an order or product lookup. The application runs fixed, read-only PostgreSQL queries and allows up to three tool calls per turn. Before displaying the response, it checks the citations and saves the trace.”
+> “Spring AI reads the thread and retrieves up to 50 customer memories and 50 sources per list. Claude Opus 5.5 can request orders or products. The server runs read-only SQL in PostgreSQL. The customer’s order list and identification matches have no SQL `LIMIT`. Citations are checked and the trace is saved before the answer appears.”
 
 Point out where the customer filter applies. Explain that the model suggests wording, an escalation, or a preference. The operator decides what to communicate and what to approve for storage.
 
-> “We use Spring AI to send context to the model and run tools. The flow follows a known sequence and allows up to three tool calls per turn. MongoDB retains state between turns. That lets us handle this case without adding an agent graph with LangGraph.”
+On Java 25 and Spring Boot, Spring AI coordinates tools. With `wellmart.copiloto.maximo-herramientas: 0`, tool calls have no default cap. A positive value sets the shared maximum per turn. `tiempo-maximo: 180s` applies to each model call.
+
+Show the current settings in the technical guide. Search uses `limite-por-omision: 50`, `limite-maximo: 200` and `por-busqueda-hibrida: 100` per branch. Each turn applies `fuentes-por-lista: 50` and `memoria-cliente.maximo-resultados: 50`. The historical 8H measurements used 10 results by default and 20 per branch.
 
 **Audience question.** Before opening the order, ask where the system should verify ownership. Point to the server session and the filtered PostgreSQL query. The model proposes an order number and the server supplies the customer ID.
 
 ### 3. MongoDB
 
-Follow the [Compass Web guide](compass-7d.md) in database `wellmart`. Compare the content and status of a `faq` document with the identifier and section number of a `policy` document. The reference corpus contains 87 FAQs and 227 sections across 55 policies.
+Follow the [Compass Web guide](compass-7d.md) in database `wellmart`. Compare the content and status of a `faq` document with the identifier and section number of a `policy` document. Each language has 87 FAQs and 227 sections from 55 policies. In `faq` and `policy`, `metadata.locale` distinguishes `es` from `en`. English document IDs append `@en`, as in `FAQ-DEVO-007@en` and `POL-ENVI-004#1@en`. Lexical search uses `lucene.spanish` and `lucene.english` according to the language.
+
+The `usuario` collection holds operator accounts. Point to the collection name only and keep its documents hidden. Every new conversation in `session` requires `metadata.customer_id`. The JSON validator allows the field to be absent solely for read-only access to legacy threads. Those threads cannot be resumed.
 
 > “We can cite a long policy by section. The system checks status and effective dates. In this lab rehearsal, `voyage-4-nano` returns 2048-dimensional vectors. The application keeps and normalizes the first 1024 dimensions. In the `atlas` profile, `autoEmbed` uses `voyage-4` for FAQs, policy sections, titles, and customer memory.”
 
@@ -154,7 +160,7 @@ Wait until you generate data in segment 4 to show `session`, `session_event`, an
 
 ### 4. Ana’s case
 
-Select **Folio de pedido**, enter `WM-0016`, and click **Identificar cliente**. Check that Ana Solís and **N.º 1** appear. Keep **Contacto** closed. Click **Conectar agente** and wait for the greeting. Send one question at a time. If a turn is still running, open **Ver actividades**. Once it finishes, review **Cómo se obtuvo la respuesta**.
+Select **Folio de pedido**, enter `WM-0016`, and click **Identificar cliente**. Check that Ana Solís and **N.º 1** appear. Keep **Contacto** closed. Confirm that no thread opens automatically. Click **Conectar agente** and wait for the greeting. Send one question at a time. If a turn is still running, open **Ver actividades**. Once it finishes, review **Cómo se obtuvo la respuesta**.
 
 #### 4a. General policy
 
@@ -203,6 +209,19 @@ Review [POL-ENVI-004 §2](../knowledge-base/fuentes/policies/pol-envi-004.txt) (
 
 **Selection and expiration.** Open the memory trace and compare it with C08. Vector search filters by customer and expiration date and checks both again when retrieving matches. Only relevant customer memory can enter the context. The application proposes saving a preference from a fixed list and the operator approves it. The wrap-up in segment 9 explains how to remove that data.
 
+#### 4e. Bilingual voice in the same thread
+
+With Ana identified and the second thread open, show **ES | EN**. Switch to **EN**. Check that the customer card and earlier messages remain in place and that past messages keep their original language. New turns retrieve English sources. Each language has 809 keys, including 38 voice keys, with 192 available to the browser.
+
+Use synthetic examples only. Without authorization to use external services, explain the controls using the [local M9 walkthrough](../e2e-agent/suites/M9-voz-elevenlabs.md) and its simulators. Do not send audio or questions to providers.
+
+1. **Listen to the customer** (*Escuchar*). Dictate “How long do I have to return an online order?” Scribe v3 Live receives mono little-endian PCM16 at 16 kHz (`audio_format=pcm_16000`). Each `input_audio_chunk` streams with `commit: false`.
+2. **Finish and review** (*Terminar y revisar*). The final chunk carries any remaining audio under 128 ms with `commit: true`. Point out the editable draft. Correct a word and show that nothing has reached the copilot yet. Click **Send** (*Enviar*) to start the Spring AI turn with Claude Opus 5.5.
+3. **Read aloud** (*Leer la respuesta*). Open a citation from the verified turn. Drag the green slider or click a sentence to jump to it. Check the `m:ss / m:ss` timer and how the Evidence Thread follows millisecond timestamps. Pause and resume (Ⅱ / ▶). When playback ends, the bar closes after 1.2 s without moving focus away from the query box.
+4. Return to **ES** and play a verified Spanish answer. `eleven_flash_v2_5` uses Sarah for ES and Matilda for EN. Keyterms exclude personal data. Keep Ana and the thread for segment 5.
+
+Only the chat agent appears by default. The hybrid ElevenAgents panel is hidden with `wellmart.voz.agente-conversacional.habilitado=false`. With voice enabled, setting it to `true` shows **Start agent**, which also requires a customer. The `/api/elevenlabs/**` routes remain available.
+
 ### 5. Boundaries
 
 Keep Ana identified. Send the questions separately.
@@ -222,7 +241,7 @@ In **FAQs**, enter `me arrepentí`. Select each mode and click **Buscar**. Read 
 **In view C06**, explain three choices before showing the results.
 
 - `numCandidates` controls how many candidates the vector index explores. Increasing it can improve retrieval and increase latency. Here the setting is 200.
-- `limit` caps the results from each branch. Hybrid search compares up to 20 per branch. The Compass view limits the final display to five rows for projection.
+- `limit` caps the results from each branch. Hybrid search compares up to 100 per branch. The Compass view limits the final display to five rows for projection.
 - `$rankFusion` assigns equal weights. Increasing the text weight would favor lexical rankings. To check relevance, open an FAQ and compare the snippet with the intent behind the query.
 
 > “When we compare two variants of a concept in the policies, the text branch rewards mentions of both together. The embedding model and fusion weights stay the same.”
@@ -267,13 +286,13 @@ Explain that Wellmart is a fictional company and the academic lab runs locally. 
 
 | Audience | Question | Short answer |
 |---|---|---|
-| Architecture | Why Spring AI instead of LangGraph? | The team made no claim of overall superiority. Spring AI offered the best balance of capabilities, integration with Java and Spring Boot, simplicity, and maintainability. The flow follows a sequence with a bounded tool loop and stores state in MongoDB. LangGraph provides advanced orchestration and multi-agent coordination, which this case did not initially require ([D6](../docs/operacion-y-decisiones.md#d6--spring-ai-instead-of-langgraph)). |
+| Architecture | Why Spring AI instead of LangGraph? | The team made no claim of overall superiority. Spring AI offered the best balance of capabilities, integration with Java and Spring Boot, simplicity, and maintainability. The flow follows a sequence with a configurable tool loop and stores state in MongoDB. LangGraph provides advanced orchestration and multi-agent coordination, which this case did not initially require ([D6](../docs/operacion-y-decisiones.md#d6--spring-ai-instead-of-langgraph)). |
 | Architecture | Why MongoDB Atlas? | The system combines a flexible document model, persistent context, and semantic retrieval. Atlas stores conversations, customer memory, FAQs, and policies and retrieves them by keyword and similarity on the same platform. This reduces the number of components and integrates with Spring Boot and Spring AI. Orders stay in PostgreSQL ([D7](../docs/operacion-y-decisiones.md#d7--mongodb-atlas-for-memory-and-knowledge)). |
-| Architecture | What changes when you tune search? | `$vectorSearch` considers 200 candidates. Each branch contributes up to 20 results to `$rankFusion`, which weights both branches equally. Chat sends up to five sources per list to the model. The knowledge relevance threshold for semantic and hybrid search is 0.66 in the lab and 0.667 in Atlas. Relevant customer memory can also enable a response. |
+| Architecture | What changes when you tune search? | `$vectorSearch` considers 200 candidates. Each branch contributes up to 100 results to `$rankFusion`, which weights both branches equally. Chat sends up to 50 sources per list to the model. The knowledge relevance threshold for semantic and hybrid search is 0.66 in the lab and 0.667 in Atlas. Relevant customer memory can also enable a response. |
 | Architecture | How long did it take and how much did it cost? | In 7B, the median RF-41 time was 13.2 s per question, including evaluation. The 7B usage counter estimated USD 3.97 for RF-41 and USD 0.87 for RF-42. These are historical figures. |
 | Data administration | How does the system filter and expire information? | Memory search filters by customer and validity. Conversations expire after 30 days of inactivity and memory records after 12 months without verified use. |
 | Security | What does the model receive? | The question, context, sources, and, when applicable, customer memory and tool results. Use only synthetic questions without private data. |
-| Security | What protects access? | The system checks passwords with BCrypt. Five consecutive failures lock the username and IP address combination for 15 minutes. Each operator resumes their own conversations. |
+| Security | What protects access? | The system checks passwords with BCrypt. Five consecutive failures lock the username and IP address combination for 15 minutes. Each operator resumes their own conversations. The operator account is in `usuario`. PostgreSQL revalidates the customer before connection or submission. If that fails, `POST /home/conectar` and `POST /home` show a disconnected view. `POST /home/ejecuciones` and `POST /voz/agente-sesion` return 409 `cliente_requerido`. |
 
 ### Additional questions
 

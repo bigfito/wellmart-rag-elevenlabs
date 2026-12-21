@@ -2,10 +2,11 @@
 
 [English](guion-demo.md) · **Español (México)**
 
-**Guion para v1.2.0 · RF-42 y RF-64.** Una persona compró un artículo hace 35 días y lo recibió hace 21. ¿Sigue a tiempo de solicitar la devolución? Pide al público que elija la fecha que usaría y conserva ambas cifras en pantalla hasta abrir la política.
+**Guion en vivo · RF-42 y RF-64.** Una persona compró un artículo hace 35 días y lo recibió hace 21. ¿Sigue a tiempo de solicitar la devolución? Pide al público que elija la fecha que usaría y conserva ambas cifras en pantalla hasta abrir la política.
 
 ## Preparar la demostración con Atlas
 
+- Repositorio [wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). El M10 actual es `cluster-gcp-mx`. Confirma en privado el destino autorizado.
 - Abre el [diagrama del turno](../docs/wellmart-roc-architecture.html), la [FAQ de devoluciones](../knowledge-base/fuentes/faqs/faq-devoluciones.txt), la [política general](../knowledge-base/fuentes/policies/pol-devo-001.txt) y el [informe de 8H](../migration/8H-VERIFICACION.es.md#rf-41-después-del-corte). Sirven también para presentar sin conexión.
 - Para la sesión en vivo, prepara en privado Docker Desktop, las [variables del perfil Atlas](../docs/guia-tecnica.es.md#mongodb-atlas--entorno-operativo) y una cuenta de operador de demostración. Desde la raíz ejecuta `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar-atlas.ps1`. El lanzador inicia los servicios `postgres` y `fechas`. Confirma el perfil `atlas` y la base `wellmart` antes de compartir pantalla.
 - Inicia sesión en [Wellmart ROC](http://127.0.0.1:8081/login). Comparte solo la aplicación y las vistas preparadas. Mantén en privado la consola, las cadenas de conexión, los registros y las cuentas.
@@ -16,7 +17,7 @@
 1. **Encontrar la regla.** En [Preguntas frecuentes](http://127.0.0.1:8081/faqs), usa Texto con `FAQ-DEVO-001`. Abre la ficha y sigue el enlace a `POL-DEVO-001`, sección 2. Para envíos y recolecciones en tienda, el plazo de 30 días naturales corre desde la recepción efectiva. En una compra de mostrador empieza con el retiro en caja.
 2. **Cambiar las palabras.** Busca `Lo recibí hace tres semanas. ¿Aún estoy a tiempo de regresarlo?` en Texto, Semántica e Híbrida. Mantén la consulta idéntica. Compara posiciones y fragmentos de la FAQ en cada lista. Si no aparece en los primeros lugares, muestra la diferencia y recupera la fuente por su identificador. Los puntajes de cada modalidad tienen escalas propias.
 3. **Mostrar el trabajo de Atlas.** En una vista autorizada de los índices de `faq`, señala `faq_text_index` y `faq_vector_index`. En el segundo, identifica `autoEmbed`, `content`, modalidad `text` y `voyage-4`. Atlas vectoriza el texto del documento y la consulta. La aplicación le envía `query.text`. Para políticas se repite el proceso por sección en `policy`. Si no tienes acceso a las definiciones, usa el [contrato comprobado en 8H](../migration/verificacion_posterior.py). Las consultas de Compass adaptadas al M10 están en la [variante para Atlas](compass-7d.es.md#variante-para-mongodb-atlas).
-4. **Responder con evidencia.** Con autorización para usar el chat, entra en Conversación sin cliente identificado, conecta al agente y escribe `Compré un producto en línea hace 35 días y lo recibí hace 21. ¿Aún estoy a tiempo de solicitar la devolución?` Abre la cita y **Fuentes de la consulta**. Alterna **Solo las citadas**. Una fuente recuperada es candidata y una cita respalda una afirmación concreta. La respuesta esperada sitúa la solicitud dentro del plazo si el producto es elegible. La aprobación requiere comprobar las demás condiciones.
+4. **Responder con evidencia.** Con autorización para usar el chat, identifica al cliente de prueba en Conversación, pulsa **Conectar agente** y escribe `Compré un producto en línea hace 35 días y lo recibí hace 21. ¿Aún estoy a tiempo de solicitar la devolución?` Abre la cita y **Fuentes de la consulta**. Alterna **Solo las citadas**. Una fuente recuperada es candidata y una cita respalda una afirmación concreta. La respuesta esperada sitúa la solicitud dentro del plazo si el producto es elegible. La aprobación requiere comprobar las demás condiciones.
 5. **Comprobar el contexto.** En el mismo hilo pregunta `¿Y si lo hubiera comprado en mostrador hace 35 días y lo hubiera retirado ese mismo día?` El plazo ordinario habría vencido. Mantén la cifra dentro de la pregunta. El comprobador solo admite las cifras de la pregunta actual, de las fuentes citadas y de las herramientas. Sin ella descarta la respuesta y muestra **No tengo información suficiente**, como ocurrió en el ensayo del 15 de diciembre de 2026. Abre el rastro del turno y separa la pregunta previa, la búsqueda y la respuesta. No hay un pedido concreto que consultar.
 6. **Explicar la memoria.** Desconecta al agente. Si aparece una propuesta, muestra las opciones y elige **No guardar**. El hilo permanece sujeto a su plazo de 30 días. Usa el [modelo de memoria](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.es.md) para enseñar cómo cambiaría el caso con un cliente identificado y una preferencia aprobada. Desde la [Subfase B](../migration/SUBFASE-B-PLAN.es.md#registro), Atlas también usa `autoEmbed` con `voyage-4` para los títulos del historial y las memorias del cliente. Los umbrales de búsqueda son 0,70 y 0,68, respectivamente. En un ensayo aislado, los pasos de 7D permiten mostrar la recuperación en una conversación nueva.
 7. **Cerrar la sesión.** Cierra sesión y detén el lanzador con Ctrl+C. Si estos servicios se iniciaron exclusivamente para la demo, ejecuta `docker compose stop fechas postgres` desde la raíz. Conserva el clúster de Atlas y sus datos.
@@ -35,23 +36,23 @@ En un editor de agregaciones ya conectado a `wellmart.faq` con permisos de lectu
             { "$search": {
               "index": "faq_text_index",
               "compound": {
-                "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }],
+                "filter": [{ "equals": { "path": "metadata.status", "value": "activo" } }, { "equals": { "path": "metadata.locale", "value": "es" } }],
                 "must": [{ "text": {
                   "query": "Lo recibí hace tres semanas. ¿Aún estoy a tiempo de regresarlo?",
                   "path": ["content", "metadata.keywords", "metadata.conditions"]
                 } }]
               }
             } },
-            { "$limit": 20 }
+            { "$limit": 100 }
           ],
           "semantica": [
             { "$vectorSearch": {
               "index": "faq_vector_index",
               "path": "content",
               "query": { "text": "Lo recibí hace tres semanas. ¿Aún estoy a tiempo de regresarlo?" },
-              "filter": { "metadata.status": "activo" },
+              "filter": { "metadata.status": "activo", "metadata.locale": "es" },
               "numCandidates": 200,
-              "limit": 20
+              "limit": 100
             } }
           ]
         }
@@ -114,10 +115,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\eliminar-datos-cli
 
 | Bloque | Evidencia en pantalla |
 |---|---|
-| 1. El problema | Conversación sin cliente |
+| 1. El problema | Conectar agente bloqueado hasta identificar al cliente |
 | 2. Arquitectura | Ruta de un turno y límites de las herramientas |
 | 3. MongoDB | Una FAQ y una sección de política |
 | 4. El caso de Ana | Cita, pedido, seguimiento y memoria entre dos hilos |
+| 4e. Voz bilingüe | Cambio ES / EN, dictado revisado y lectura sincronizada con citas |
 | 5. Límites | Escalamiento, abstención y aislamiento |
 | 6. Búsqueda | Totales de las tres modalidades |
 | 7. Controles y fallos | Rastro del turno y recuperación documentada |
@@ -126,7 +128,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\eliminar-datos-cli
 
 ### 1. El problema
 
-Abre **Conversación**. Señala dónde se identifica al cliente y dónde se redacta la consulta.
+Abre **Conversación**. Señala dónde se identifica al cliente y dónde se redacta la consulta. Sin cliente, **Conectar agente** está deshabilitado. Identificarlo habilita el botón y la operadora decide cuándo pulsarlo. Los hilos históricos sin cliente solo admiten lectura.
 
 > «Una clienta llama porque su pedido no llegó. ¿Qué podemos prometerle? En Wellmart operamos en siete países, con 55 políticas y 87 preguntas frecuentes. La operadora tiene que comprobar la regla y revisar el pedido antes de contestar. Hoy vamos a tomar esa decisión con ella».
 
@@ -136,17 +138,21 @@ En el [diagrama](../docs/wellmart-roc-architecture.html), sigue [el flujo de un 
 desde la pregunta hasta la cita. Identifica qué parte corresponde al laboratorio y qué cambia
 al usar Atlas. Las seis colecciones se consultan en un solo destino por ejecución.
 
-> «La aplicación usa Java 25, Spring Boot y Spring AI. Lee el hilo, busca recuerdos del cliente identificado y recupera fuentes vigentes en MongoDB. Claude puede pedir una consulta de pedido o producto. La aplicación ejecuta consultas fijas de solo lectura en PostgreSQL y admite hasta tres llamadas a herramientas por turno. Antes de mostrar la respuesta, comprueba las citas y guarda el rastro».
+> «Spring AI lee el hilo y busca hasta 50 memorias del cliente y 50 fuentes por lista. Claude Opus 5.5 puede solicitar pedidos o productos. El servidor ejecuta SQL de solo lectura en PostgreSQL. Los listados de pedidos del titular y las coincidencias de identificación no llevan `LIMIT`. Antes de mostrar la respuesta se comprueban las citas y se guarda el rastro».
 
 Señala dónde se aplica el filtro por cliente. Explica que el modelo propone una redacción, un escalamiento o una preferencia. La operadora decide qué comunica y qué autoriza guardar.
 
-> «Usamos Spring AI para enviar el contexto al modelo y ejecutar herramientas. El flujo tiene una secuencia conocida y admite hasta tres consultas a herramientas por turno. MongoDB conserva el estado entre turnos. Por eso podemos resolver este caso sin introducir un grafo de agentes con LangGraph».
+En Java 25 y Spring Boot, Spring AI coordina las herramientas. Con `wellmart.copiloto.maximo-herramientas: 0` no hay tope predeterminado de llamadas. Un valor positivo fija el máximo compartido por turno. `tiempo-maximo: 180s` se aplica a cada llamada al modelo.
+
+Muestra los valores vigentes en la guía técnica. La búsqueda usa `limite-por-omision: 50`, `limite-maximo: 200` y `por-busqueda-hibrida: 100` por rama. El turno aplica `fuentes-por-lista: 50` y `memoria-cliente.maximo-resultados: 50`. Las métricas de 8H corresponden al corte histórico de 10 resultados por omisión y 20 por rama.
 
 **Pregunta para la audiencia.** Antes de abrir el pedido, pide identificar dónde se debe comprobar a quién pertenece. Señala la sesión del servidor y la consulta con filtro en PostgreSQL. El modelo propone un folio y el servidor aporta el identificador del cliente.
 
 ### 3. MongoDB
 
-Sigue la [guía de Compass Web](compass-7d.es.md) en la base `wellmart`. Compara el contenido y estado de una `faq` con el identificador y número de sección de una `policy`. Hay 87 FAQs y 227 secciones de 55 políticas en el corpus de referencia.
+Sigue la [guía de Compass Web](compass-7d.es.md) en la base `wellmart`. Compara el contenido y estado de una `faq` con el identificador y número de sección de una `policy`. Cada idioma tiene 87 FAQ y 227 secciones de 55 políticas. En `faq` y `policy`, `metadata.locale` distingue `es` de `en`. El `_id` inglés añade `@en`, como en `FAQ-DEVO-007@en` y `POL-ENVI-004#1@en`. La búsqueda léxica usa `lucene.spanish` y `lucene.english` según el idioma.
+
+La colección `usuario` contiene las cuentas de operadores. Señala solo el nombre de la colección y mantén ocultos los documentos. Toda conversación nueva en `session` requiere `metadata.customer_id`. El validador JSON permite omitirlo únicamente para leer hilos históricos. Esos hilos no se pueden reactivar.
 
 > «Una política larga se puede citar por sección. El sistema comprueba estado y fechas de vigencia. En este ensayo de laboratorio, `voyage-4-nano` entrega vectores de 2048 dimensiones y la aplicación conserva y normaliza las primeras 1024. En el perfil `atlas`, `autoEmbed` usa `voyage-4` para las FAQ, las secciones de políticas, los títulos y las memorias».
 
@@ -154,7 +160,7 @@ Reserva `session`, `session_event` y `customer_memory` para después de generar 
 
 ### 4. El caso de Ana
 
-Selecciona **Folio de pedido**, escribe `WM-0016` y haz clic en **Identificar cliente**. Comprueba que aparezcan Ana Solís y **N.º 1**. Mantén **Contacto** cerrado. Haz clic en **Conectar agente** y espera el saludo. Envía una consulta a la vez. Si el turno sigue en curso, abre **Ver actividades**. Cuando termine, revisa **Cómo se obtuvo la respuesta**.
+Selecciona **Folio de pedido**, escribe `WM-0016` y haz clic en **Identificar cliente**. Comprueba que aparezcan Ana Solís y **N.º 1**. Mantén **Contacto** cerrado. Confirma que no se abre un hilo automáticamente. Haz clic en **Conectar agente** y espera el saludo. Envía una consulta a la vez. Si el turno sigue en curso, abre **Ver actividades**. Cuando termine, revisa **Cómo se obtuvo la respuesta**.
 
 #### 4a. Política general
 
@@ -203,6 +209,19 @@ Revisa [POL-ENVI-004 §2](../knowledge-base/fuentes/policies/pol-envi-004.txt). 
 
 **Selección y vigencia.** Abre el rastro de memoria y contrástalo con C08. La búsqueda vectorial filtra por cliente y caducidad y vuelve a comprobar ambos al recuperar las coincidencias. Solo una memoria pertinente puede entrar al contexto. La aplicación propone guardar una preferencia de una lista cerrada y la operadora la aprueba. El cierre del bloque 9 explica cómo retirar esos datos.
 
+#### 4e. Voz bilingüe en el mismo hilo
+
+Con Ana identificada y el segundo hilo abierto, muestra **ES | EN**. Cambia a **EN**. Comprueba que la ficha y los mensajes anteriores siguen en su sitio y conservan el idioma original. Los siguientes turnos recuperan fuentes en inglés. Hay 809 claves por idioma, 38 de voz y 192 disponibles en el navegador.
+
+Usa solo ejemplos sintéticos. Si no hay autorización para consumir servicios externos, explica los controles con el [recorrido local M9](../e2e-agent/suites/M9-voz-elevenlabs.md) y sus simuladores. No envíes audio ni preguntas a proveedores.
+
+1. **Escuchar** (*Listen to the customer*). Dicta «How long do I have to return an online order?». Scribe v3 Live recibe audio PCM16 mono little-endian a 16 kHz (`audio_format=pcm_16000`). Cada `input_audio_chunk` se transmite con `commit: false`.
+2. **Terminar y revisar** (*Finish and review*). El último bloque incluye el audio pendiente de menos de 128 ms con `commit: true`. Señala el borrador editable. Corrige una palabra y comprueba que todavía no se ha enviado nada al copiloto. Pulsa **Enviar** (*Send*) para iniciar el turno de Spring AI con Claude Opus 5.5.
+3. **Leer la respuesta** (*Read aloud*). Abre una cita del turno verificado. Arrastra el deslizador verde o pulsa una frase para saltar a ella. Comprueba el tiempo `m:ss / m:ss` y cómo cambia el Hilo de Evidencia con las marcas de milisegundos. Pausa y reanuda (Ⅱ / ▶). Al terminar, la barra se cierra tras 1,2 s sin quitar el foco al cuadro de consulta.
+4. Vuelve a **ES** y lee una respuesta verificada en español. `eleven_flash_v2_5` usa Sarah en ES y Matilda en EN. Los términos clave excluyen datos personales. Mantén a Ana y el hilo para el bloque 5.
+
+Por defecto, solo se ve el agente de chat. El panel híbrido de ElevenAgents se oculta con `wellmart.voz.agente-conversacional.habilitado=false`. Con voz habilitada, cambiar ese valor a `true` muestra **Iniciar agente**, que también requiere un cliente. Las rutas `/api/elevenlabs/**` siguen disponibles.
+
 ### 5. Límites
 
 Mantén a Ana identificada. Envía las preguntas por separado.
@@ -222,7 +241,7 @@ En **FAQs**, escribe `me arrepentí`. Selecciona cada modalidad y haz clic en **
 **En la vista C06**, distingue tres decisiones antes de enseñar los resultados.
 
 - `numCandidates` controla cuántos candidatos explora el índice vectorial. Ampliarlo puede mejorar la recuperación y aumentar la latencia. Aquí se usan 200.
-- `limit` acota lo que devuelve cada rama. La comparación híbrida toma hasta 20 por rama. La vista de Compass recorta el resultado final a cinco filas para proyectarlo.
+- `limit` acota lo que devuelve cada rama. La comparación híbrida toma hasta 100 por rama. La vista de Compass recorta el resultado final a cinco filas para proyectarlo.
 - Las dos ramas tienen el mismo peso en `$rankFusion`. Subir el peso del texto favorecería las posiciones léxicas. Para comprobar la relevancia, abre una FAQ y contrasta el fragmento con la intención de la consulta.
 
 > «Cuando comparamos dos variantes de un mismo concepto en las políticas, la rama de texto premia que se mencionen juntas. El modelo de embeddings y los pesos de la fusión se mantienen».
@@ -267,13 +286,13 @@ Aclara que Wellmart es una empresa ficticia y que el laboratorio académico se e
 
 | Perfil | Pregunta | Respuesta breve |
 |---|---|---|
-| Arquitectura | ¿Por qué Spring AI y no LangGraph? | No se eligió por ser superior. Daba el mejor equilibrio entre capacidades, integración con Java y Spring Boot, simplicidad y mantenibilidad. El flujo sigue una secuencia con un ciclo acotado de herramientas y el estado se conserva en MongoDB. LangGraph aporta orquestación avanzada y coordinación de varios agentes, que este caso no requería inicialmente ([D6](../docs/operacion-y-decisiones.es.md#d6--spring-ai-en-lugar-de-langgraph)). |
+| Arquitectura | ¿Por qué Spring AI y no LangGraph? | No se eligió por ser superior. Daba el mejor equilibrio entre capacidades, integración con Java y Spring Boot, simplicidad y mantenibilidad. El flujo sigue una secuencia con un ciclo de herramientas configurable y el estado se conserva en MongoDB. LangGraph aporta orquestación avanzada y coordinación de varios agentes, que este caso no requería inicialmente ([D6](../docs/operacion-y-decisiones.es.md#d6--spring-ai-en-lugar-de-langgraph)). |
 | Arquitectura | ¿Por qué MongoDB Atlas? | El sistema combina flexibilidad documental, persistencia de contexto y recuperación semántica. Atlas guarda conversaciones, memorias, FAQ y políticas, y las recupera por palabras clave y por similitud en la misma plataforma. Eso reduce componentes y se integra con Spring Boot y Spring AI. Los pedidos siguen en PostgreSQL ([D7](../docs/operacion-y-decisiones.es.md#d7--mongodb-atlas-para-la-memoria-y-el-conocimiento)). |
-| Arquitectura | ¿Qué cambia al ajustar la búsqueda? | `$vectorSearch` considera 200 candidatos. Cada rama aporta hasta 20 resultados a `$rankFusion`, con igual peso. El chat envía hasta cinco fuentes por lista al modelo. El umbral de conocimiento para semántica e híbrida es 0,66 en el laboratorio y 0,667 en Atlas. Una memoria pertinente también puede habilitar la respuesta. |
+| Arquitectura | ¿Qué cambia al ajustar la búsqueda? | `$vectorSearch` considera 200 candidatos. Cada rama aporta hasta 100 resultados a `$rankFusion`, con igual peso. El chat envía hasta 50 fuentes por lista al modelo. El umbral de conocimiento para semántica e híbrida es 0,66 en el laboratorio y 0,667 en Atlas. Una memoria pertinente también puede habilitar la respuesta. |
 | Arquitectura | ¿Cuánto tardó y costó? | La mediana de RF-41 en 7B fue 13,2 s por pregunta, incluida la evaluación. El contador de 7B estimó 3,97 USD para RF-41 y 0,87 USD para RF-42. Son referencias históricas. |
 | Administración de datos | ¿Cómo se filtra y caduca la información? | La búsqueda de memoria filtra por cliente y vigencia. Las conversaciones caducan tras 30 días sin actividad y las memorias tras 12 meses sin uso verificado. |
 | Seguridad | ¿Qué recibe el modelo? | La consulta, el contexto, las fuentes y, si procede, las memorias y los resultados de herramientas. Usa únicamente preguntas sintéticas sin datos privados. |
-| Seguridad | ¿Qué protege el acceso? | Las contraseñas se verifican con BCrypt. Cinco fallos seguidos bloquean la combinación de usuario e IP durante 15 minutos. Cada operador continúa sus propias conversaciones. |
+| Seguridad | ¿Qué protege el acceso? | Las contraseñas se verifican con BCrypt. Cinco fallos seguidos bloquean la combinación de usuario e IP durante 15 minutos. Cada operador continúa sus propias conversaciones. La sesión identifica al operador en `usuario`. PostgreSQL revalida al cliente antes de conectar o enviar turnos. Si falla, `POST /home/conectar` y `POST /home` muestran la vista desconectada. `POST /home/ejecuciones` y `POST /voz/agente-sesion` devuelven 409 `cliente_requerido`. |
 
 ### Preguntas de reserva
 
