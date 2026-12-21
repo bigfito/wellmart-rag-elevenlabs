@@ -109,11 +109,12 @@ class ElevenLabsApiClientTests {
         responder(200, FRAGMENTO + separador + segundo);
         var resultado = cliente.sintetizarConTimestamps(TTS);
         assertThat(recibida.metodo()).isEqualTo("POST");
-        assertThat(recibida.ruta()).isEqualTo("/v1/text-to-speech/voz-es/stream/with-timestamps");
+        assertThat(recibida.ruta()).isEqualTo("/v1/text-to-speech/voz-es/stream/with-timestamps?output_format=mp3_44100_128");
+        assertThat(recibida.cuerpo()).doesNotContain("output_format");
         assertThat(recibida.clave()).isEqualTo(CLAVE);
         var json = JsonMapper.builder().build();
         assertThat(json.readTree(recibida.cuerpo())).isEqualTo(json.readTree("""
-                {"text":"¡A!","model_id":"eleven_flash_v2_5","language_code":"es","output_format":"mp3_44100_128",
+                {"text":"¡A!","model_id":"eleven_flash_v2_5","language_code":"es",
                  "pronunciation_dictionary_locators":[{"pronunciation_dictionary_id":"dic-es","version_id":"v1"}]}
                 """));
         assertThat(resultado.audioBase64()).isEqualTo("YWJj");
@@ -135,7 +136,61 @@ class ElevenLabsApiClientTests {
         responder(200, FRAGMENTO);
         var solicitud = new TtsSolicitud("voz", "¡A", "eleven_v4_turbo", null, "", "dic", null);
         assertThat(cliente.sintetizarConTimestamps(solicitud).audioBase64()).isEqualTo("YQ==");
+        assertThat(recibida.ruta()).isEqualTo("/v1/text-to-speech/voz/stream/with-timestamps");
         assertThat(recibida.cuerpo()).doesNotContain("language_code", "output_format", "pronunciation_dictionary");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"audio_base64\":\"\",\"alignment\":null}",
+            "{\"audio_base64\":null,\"alignment\":null}",
+            "{\"audio_base64\":\"\",\"alignment\":{\"characters\":[],\"character_start_times_seconds\":[],"
+                    + "\"character_end_times_seconds\":[]}}"})
+    void cierreVacioConservaAudioYMarcas(String cierre) {
+        responder(200, FRAGMENTO + "\n" + cierre);
+        var resultado = cliente.sintetizarConTimestamps(TTS);
+        assertThat(resultado.audioBase64()).isEqualTo("YQ==");
+        assertThat(resultado.alineacion().caracteres()).containsExactly("¡", "A");
+        assertThat(resultado.alineacion().iniciosSegundos()).containsExactly(0.0, 0.125);
+        assertThat(resultado.alineacion().finesSegundos()).containsExactly(0.125, 0.25);
+    }
+
+    @Test
+    void conservaAudioFinalAunqueNoTengaMarcasNuevas() {
+        responder(200, FRAGMENTO + "\n{\"audio_base64\":\"YmM=\",\"alignment\":null}");
+        var resultado = cliente.sintetizarConTimestamps(TTS);
+        assertThat(resultado.audioBase64()).isEqualTo("YWJj");
+        assertThat(resultado.alineacion().caracteres()).containsExactly("¡", "A");
+        assertThat(resultado.alineacion().finesSegundos()).containsExactly(0.125, 0.25);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "{\"audio_base64\":\"\",\"alignment\":null}",
+            "{\"audio_base64\":\"YQ==\",\"alignment\":null}"})
+    void rechazaFlujosSinAlineacion(String flujo) {
+        exigirSintesisInvalida(flujo);
+    }
+
+    @Test
+    void rechazaFlujoConMarcasPeroSinAudio() {
+        exigirSintesisInvalida(FRAGMENTO.replace("YQ==", ""));
+    }
+
+    @Test
+    void noIgnoraBase64CorruptoNiEnElCierreSinMarcas() {
+        exigirSintesisInvalida(FRAGMENTO + "\n{\"audio_base64\":\"!@@\",\"alignment\":null}");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"[-1,0.125]", "[0,0.01]", "[0,0.3]", "[0,1e999]", "[0]"})
+    void rechazaMarcasInvalidasAunqueElCierreNoTengaAudio(String inicios) {
+        exigirSintesisInvalida(FRAGMENTO + "\n" + FRAGMENTO.replace("YQ==", "").replace("[0,0.125]", inicios));
+    }
+
+    private void exigirSintesisInvalida(String flujo) {
+        responder(200, flujo);
+        assertThatThrownBy(() -> cliente.sintetizarConTimestamps(TTS))
+                .isInstanceOfSatisfying(ElevenLabsApiException.class, error ->
+                        assertThat(error.categoria()).isEqualTo(Categoria.RESPUESTA_INVALIDA));
     }
 
     @Test

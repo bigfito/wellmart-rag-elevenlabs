@@ -59,8 +59,11 @@ final class ElevenLabsHttpClient implements ElevenLabsApiClient {
 
     @Override
     public TtsConAlineacionRespuesta sintetizarConTimestamps(TtsSolicitud solicitud) {
-        var peticion = http.post().uri("/v1/text-to-speech/{voz}/stream/with-timestamps", solicitud.voiceId())
-                .contentType(MediaType.APPLICATION_JSON).body(cuerpo(solicitud));
+        String ruta = "/v1/text-to-speech/{voz}/stream/with-timestamps";
+        var peticion = StringUtils.hasText(solicitud.formatoSalida())
+                ? http.post().uri(ruta + "?output_format={formato}", solicitud.voiceId(), solicitud.formatoSalida())
+                : http.post().uri(ruta, solicitud.voiceId());
+        peticion.contentType(MediaType.APPLICATION_JSON).body(cuerpo(solicitud));
         return ejecutar(peticion, LectorTts::leer);
     }
 
@@ -70,9 +73,6 @@ final class ElevenLabsHttpClient implements ElevenLabsApiClient {
         json.put("model_id", solicitud.modelo());
         if (StringUtils.hasText(solicitud.codigoIdioma())) {
             json.put("language_code", solicitud.codigoIdioma());
-        }
-        if (StringUtils.hasText(solicitud.formatoSalida())) {
-            json.put("output_format", solicitud.formatoSalida());
         }
         if (StringUtils.hasText(solicitud.pronunciationDictionaryId())
                 && StringUtils.hasText(solicitud.pronunciationDictionaryVersion())) {

@@ -47,13 +47,17 @@ final class LectorTts {
     }
 
     private void agregar(Fragmento fragmento) {
-        if (fragmento == null || fragmento.audio() == null || fragmento.audio().isBlank()
-                || fragmento.marcas() == null) {
+        if (fragmento == null) {
             throw new IllegalArgumentException("Fragmento incompleto");
         }
-        // Cada fragmento puede llevar su propio relleno Base64.
-        audio.writeBytes(Base64.getDecoder().decode(fragmento.audio()));
+        // El cierre puede traer solo audio, solo marcas o ninguno. Se valida el conjunto en leer().
+        if (fragmento.audio() != null && !fragmento.audio().isEmpty()) {
+            audio.writeBytes(Base64.getDecoder().decode(fragmento.audio()));
+        }
         Marcas marcas = fragmento.marcas();
+        if (marcas == null) {
+            return;
+        }
         if (marcas.caracteres() == null || marcas.inicios() == null || marcas.fines() == null
                 || marcas.caracteres().size() != marcas.inicios().size()
                 || marcas.caracteres().size() != marcas.fines().size()) {
@@ -66,7 +70,7 @@ final class LectorTts {
             String caracter = marcas.caracteres().get(i);
             Double inicio = marcas.inicios().get(i);
             Double fin = marcas.fines().get(i);
-            if (caracter == null || inicio == null || fin == null || inicio < 0 || fin < inicio
+            if (caracter == null || caracter.isEmpty() || inicio == null || fin == null || inicio < 0 || fin < inicio
                     || !Double.isFinite(inicio) || !Double.isFinite(fin)) {
                 throw new IllegalArgumentException("Intervalo de carácter inválido");
             }
