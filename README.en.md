@@ -45,7 +45,7 @@ All measurements were collected on synthetic data from the demonstration store (
 
 - **Answer quality and retrieval:** on a synthetic 30-question evaluation bank, the copilot reached [**30/30 passed cases**](docs/guia-tecnica.en.md#current-evaluation) (`29/30` strict, `9/9` critical cases, `0` outdated citations, and `5/5` conversation checks; total LLM spend of `6.06 USD`). On the 19 measurable document questions, [top-3 hybrid retrieval](docs/guia-tecnica.en.md#retrieval-by-profile) reached **19/19** in the local lab and **18/19** on Atlas (compared to `14/19` lexical and `17/19` semantic).
 - **Automated regression on `v1.0.0` (`main`):**
-  - **Java (Surefire):** **1,828** tests across **129** classes with `0` failures (`323` covering the PII-free operational audit log).
+  - **Java (Surefire):** **1,839** tests across **130** classes with `0` failures, errors, or skipped tests (`323` covering the PII-free operational audit log).
   - **Node/JS:** **459** cases across **21** files (`138` frontend tests across `6` files: `actividad-agente`, `agente-voz`, `chat`, `conexion-agente`, `evidencia`, and `voz`).
   - **PowerShell and Python:** **133** PowerShell contract checks with test doubles and **121** Python tests (`13` corpus + `108` migration), verifying ES↔EN parity across **87/87** FAQs and **55/55** policies (**227/227** sections).
   - **Continuous integration in this repository:** **6/6** green jobs on `main` for release `v1.0.0` ([run `50956745321`](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321)).

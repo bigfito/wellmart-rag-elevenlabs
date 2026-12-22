@@ -84,6 +84,19 @@ RF-47 requires operational isolation. A configurable name alone cannot guarantee
 
 The [log](../src/main/resources/application.yml) goes to `target/logs/rag-mongodb-atlas-11labs.log`. The operational audit log is separate, in `target/logs/auditoria-operativa.log`. Before cleanup, keep only the evidence you need outside the repository, without personal information or credentials. When reporting a failure, include the revision, time, stage, error category, and verification result. Omit the customer’s question and debug profile contents.
 
+## Health probes and metadata (Spring Boot Actuator)
+
+The Spring Boot Actuator 4.2.1 [configuration](../src/main/resources/application.yml) exposes only `health` and `info`. With `probes.enabled: true` and `show-details: never`, health routes allow public `GET` and `HEAD` requests without creating an HTTP session or revealing internal details.
+
+| Route | Purpose |
+|---|---|
+| `/actuator/health` | Check the overall health of the application. |
+| `/actuator/health/liveness` | Check whether the application is alive. Docker’s `HEALTHCHECK` uses this probe. |
+| `/actuator/health/readiness` | Check whether the application is ready to receive traffic. |
+| `/actuator/info` | View the build metadata that `build-info` generates. Requires an authenticated session. |
+
+Actuator does not expose `env`, `beans`, `configprops`, `heapdump`, `mappings`, `loggers`, or `threaddump` over HTTP.
+
 ## Operational audit log
 
 The audit runs entirely on the server and does not persist events in MongoDB or PostgreSQL. [`logback-spring.xml`](../src/main/resources/logback-spring.xml) writes the `wellmart.auditoria` logger to the console and to the rotating file `target/logs/auditoria-operativa.log`. `WELLMART_AUDIT_LOG_FILE` changes the path. If it is empty, [`RutaArchivoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/RutaArchivoAuditoria.java) places the file next to the main log.

@@ -9,6 +9,7 @@
 - The [wellmart-rag-elevenlabs repository](https://github.com/bigfito/wellmart-rag-elevenlabs) connects to the MongoDB Atlas M10 cluster configured in `.env`. Confirm the authorized target privately.
 - Open the [turn diagram](../docs/wellmart-roc-architecture.html) (Spanish), the [returns FAQ](../knowledge-base/fuentes/faqs/faq-devoluciones.txt) (Spanish), the [general policy](../knowledge-base/fuentes/policies/pol-devo-001.txt) (Spanish), and the [8H report](../migration/8H-VERIFICACION.en.md#rf-41-after-cutover). You can also use these resources to present offline.
 - For the live session, set up Docker Desktop, the [Atlas profile variables](../docs/guia-tecnica.en.md#mongodb-atlas--operational-environment), and a demo operator account in private. Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar-atlas.ps1` from the repository root. The launcher starts the `postgres` and `fechas` services. Confirm the `atlas` profile and the `wellmart` database before sharing your screen.
+- Optional. Before sharing your screen, check that `GET http://127.0.0.1:8081/actuator/health/liveness` returns `{"status":"UP"}`.
 - Sign in to [Wellmart ROC](http://127.0.0.1:8081/login). Share only the application and the prepared views. Keep the console, connection strings, logs, and accounts private.
 - If you have permission to query Atlas, use the catalog to demonstrate retrieval without opening a conversation. Vector searches may incur charges. Chat calls the model and logs events in Atlas. If you lack permission or budget, use the documents and 8H results. Run the 7D write and deletion tests only on their isolated copy.
 
@@ -19,7 +20,7 @@
 3. **Show what Atlas does.** In an authorized view of the indexes for `faq`, point out `faq_text_index` and `faq_vector_index`. In the second index, identify `autoEmbed`, `content`, mode `text`, and `voyage-4`. Atlas vectorizes both the document text and the query. The application sends Atlas `query.text`. For policies, the same process runs section by section in `policy`. If you cannot access the definitions, use the [contract verified in 8H](../migration/verificacion_posterior.py). The [Atlas variant](compass-7d.en.md#mongodb-atlas-variant) contains the Compass queries adapted for the M10 cluster.
 4. **Answer with evidence.** If authorized to use chat, identify the test customer in Conversación, click **Connect agent**, and enter `Compré un producto en línea hace 35 días y lo recibí hace 21. ¿Aún estoy a tiempo de solicitar la devolución?` Open the citation and **Fuentes de la consulta**. Toggle **Solo las citadas**. A retrieved source is a candidate. A citation supports a specific claim. The expected response places the request within the window if the item is eligible. Approval requires checking the remaining conditions.
 5. **Check the context.** In the same thread, ask `¿Y si lo hubiera comprado en mostrador hace 35 días y lo hubiera retirado ese mismo día?` The standard window would have closed. Include the number in the question. The verifier accepts numbers only from the current question, cited sources, and tools. Without that number, it discards the response and displays **No tengo información suficiente**, as it did in the December 15, 2026 rehearsal. Open the turn trace and distinguish the previous question, the search, and the response. There is no specific order to look up.
-6. **Explain memory.** Disconnect the agent. If a suggestion appears, show the options and select **No guardar**. The thread remains subject to its 30-day retention period. Use the [memory model](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.en.md) to show how the case would change with an identified customer and an approved preference. Since [Subphase B](../migration/SUBFASE-B-PLAN.en.md#activity-log), Atlas has also used `autoEmbed` with `voyage-4` for conversation history titles and customer memory. The respective search thresholds are 0.70 and 0.68. In an isolated rehearsal, follow the 7D steps to demonstrate retrieval in a new conversation.
+6. **Explain memory.** Disconnect the agent. If a suggestion appears, show the options and select **No guardar**. The thread remains subject to its 30-day retention period. Use the [memory model](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.en.md) to show how the system would retrieve an approved preference in another thread. Since [Subphase B](../migration/SUBFASE-B-PLAN.en.md#activity-log), Atlas has also used `autoEmbed` with `voyage-4` for conversation history titles and customer memory. The respective search thresholds are 0.70 and 0.68. In an isolated rehearsal, follow the 7D steps to demonstrate retrieval in a new conversation.
 7. **Sign out.** Sign out and stop the launcher with Ctrl+C. If you started these services solely for the demo, run `docker compose stop fechas postgres` from the repository root. Keep the Atlas cluster and its data intact.
 
 ### Optional read-only Atlas query
@@ -72,14 +73,14 @@ Compare the ranks from each branch in `detalle`. The [search repository](../src/
 
 - **Customer support.** What would you check before promising a refund? Open section 4 to review product condition and exclusions.
 - **Architecture.** Who decides which order the model can read? The server supplies the identified customer’s ID and runs read-only PostgreSQL queries. Spring AI coordinates calls. The application does not implement LangGraph, which the challenge requested. See [decision D6](../docs/operacion-y-decisiones.en.md#d6--spring-ai-instead-of-langgraph) for the rationale.
-- **Data.** What does hybrid search improve? In [8H](../migration/8H-VERIFICACION.en.md), out of 19 questions with reference sources, the expected source ranked in the top three in 14 cases with full-text search, 17 with semantic search, and 18 with hybrid search. Semantic search had the highest mean reciprocal rank. Review Q06 before generalizing.
+- **Data.** What does hybrid search improve? In the historical [8H](../migration/8H-VERIFICACION.en.md) run, out of 19 questions with reference sources, the expected source ranked in the top three in 14 cases with full-text search, 17 with semantic search, and 18 with hybrid search. Semantic search had the highest mean reciprocal rank. Review Q06 before generalizing.
 - **Evaluation.** How did the system pass 30 out of 30? That test graded final answers on the synthetic test set. The team measured retrieval separately on 19 questions with reference sources and isolated the rehearsal writes. The figures describe that run and need validation on new cases.
 
 ## Wellmart ROC · 7D demo script
 
 **RF-42 · Functional demo with synthetic data.** The audience follows an operator handling a late order. By the end, viewers should be able to distinguish what the policy says, what the order confirms, and what the copilot remembers with permission.
 
-The [7B closeout report](../docs/cierre-7b.en.md) documents the December 14, 2026 functional walkthrough on an isolated copy. In [7D](../docs/informe-7cd.en.md), the team repeated the walkthrough in Chromium and ran all eight Compass Web queries. The 7B figures serve as a reference. Live responses may vary.
+The [7B closeout report](../docs/cierre-7b.en.md) documents the December 14, 2026 functional walkthrough on an isolated copy. In [7D](../docs/informe-7cd.en.md), the team repeated the walkthrough in Chromium and ran all eight Compass Web queries. The historical 7B figures serve as a reference. Live responses may vary.
 
 When presenting the [current evaluation](../docs/guia-tecnica.en.md#current-evaluation), distinguish it from the historical results in the [8H report](../migration/8H-VERIFICACION.en.md#rf-41-after-cutover).
 The [lab closeout report](../docs/cierre-rf41.en.md) and the 7B through 7D rehearsals provide historical context.
@@ -92,7 +93,7 @@ Prepare a local copy using the [technical guide](../docs/guia-tecnica.en.md#-get
 verifier, and count command query the lab containers. Keep the operational M10 cluster
 out of the rehearsal.
 
-- [ ] Confirm that the application, Compose project, ports, volumes, and data directories belong to the disposable copy. The Compose file sets the name to `mongodb-search`. Changing directories alone may leave you in the same project.
+- [ ] Confirm that the application, Compose project, ports, volumes, and data directories belong to the disposable copy. The Compose file sets the name to `rag-mongodb-atlas-11labs`. Changing directories alone may leave you in the same project.
 - [ ] Privately verify services, indexes, the corpus, and order dates. Use the following instructions only on the copy you identified. Stop if a check fails.
 - [ ] Verify that the initial counts for synthetic customer 1 show zero memory records, conversations, and events. If data already exists, use another clean copy. Preserve existing data.
 - [ ] Check whether you have authorization to use the external model for this session. Without authorization, present the diagram, policies, and historical 7B results. Skip live turns.
@@ -234,7 +235,7 @@ Keep Ana identified. Send the questions separately.
 
 ### 6. Search
 
-In **FAQs**, enter `me arrepentí`. Select each mode and click **Buscar**. Read the total in the header even if only the first page appears. In 7B, the totals were **0** for **Texto completo**, **50** for **Semántica**, and **20** for **Híbrida**. Record the current totals and open a relevant match if available.
+In **FAQs**, enter `me arrepentí`. Select each mode and click **Buscar**. Read the total in the header even if only the first page appears. In the historical 7B run, the totals were **0** for **Texto completo**, **50** for **Semántica**, and **20** for **Híbrida**. Record the current totals and open a relevant match if available.
 
 > “The customer might say they’ve changed their mind while the source talks about returns. Full-text search compares words. Semantic search compares meaning. Hybrid search combines the rankings from both lists. The number of results alone doesn’t measure quality.”
 
@@ -256,7 +257,7 @@ Return to **Conversación**. In the current thread, open a trace and point out t
 
 Show the [30 questions](../docs/preguntas-de-prueba.en.md) and the [comparison of both complete runs](../docs/informe-7cd.en.md). Point to Q14 to connect the evaluation to the hypothetical loss.
 
-> “The criteria require 27 correct answers and zero failures involving escalation, insufficient information, outdated documents, or prohibited actions. In 7B, all 30 questions passed. When we required zero review comments, 27 passed. Of 125 sentences, 122 had full support. Q14 didn’t specify what would happen if the loss was confirmed. In 7C, hybrid search retrieved the sources for all 19 measurable cases in the top three positions. The copilot passed 29 out of 30. In one case it cited a different section from the one required. Retrieving a source and citing it are separate steps.”
+> “The criteria require 27 correct answers and zero failures involving escalation, insufficient information, outdated documents, or prohibited actions. In the historical 7B run, all 30 questions passed. When we required zero review comments, 27 passed. Of 125 sentences, 122 had full support. Q14 didn’t specify what would happen if the loss was confirmed. In 7C, hybrid search retrieved the sources for all 19 measurable cases in the top three positions. The copilot passed 29 out of 30. In one case it cited a different section from the one required. Retrieving a source and citing it are separate steps.”
 
 After the comparison, show the [local RF-41 closeout report](../docs/cierre-rf41.en.md). The set scored 30 out of 30 after two judgments on the original responses were completed, with 28 out of 30 under strict criteria and 9 out of 9 in the critical groups.
 

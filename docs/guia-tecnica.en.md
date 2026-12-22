@@ -125,6 +125,7 @@ This is a design assumption. Moving orders to MongoDB as an operational data lay
 |:-:|---|---|---|
 | ☕ | Java | 25 | Application language |
 | 🍃 | Spring Boot | 4.2.1 | Web backend with embedded Tomcat 11.0.30 |
+| 🍃 | Spring Boot Actuator | 4.2.1 | `spring-boot-starter-parent` manages the version of `spring-boot-starter-actuator`. The `build-info` goal of `spring-boot-maven-plugin` generates the metadata for `/actuator/info`. |
 | 🤖 | Spring AI | 2.1.1 | Agent orchestration, tools, and memory. [Why Spring AI instead of LangGraph](operacion-y-decisiones.en.md#d6--spring-ai-instead-of-langgraph) |
 | 🖼 | Thymeleaf | 3.1.7 | Operator screens |
 | 📦 | Apache Maven | 3.10.3 | Build tool, pinned with Maven Wrapper |
@@ -136,6 +137,8 @@ This is a design assumption. Moving orders to MongoDB as an operational data lay
 | 🧭 | Voyage AI | `voyage-4` and `voyage-4-nano` | The former powers `autoEmbed` in Atlas (knowledge, titles, and memories). The latter generates local vectors in the lab |
 | 🦙 | llama.cpp | `server-b13151` | Runs `voyage-4-nano` in Docker without an API key |
 | 🐳 | Docker Compose | — | Local environment |
+
+The [Dockerfile](../Dockerfile) `HEALTHCHECK` runs `GET http://127.0.0.1:8081/actuator/health/liveness` inside the application container.
 
 ## 🗂 Repository layout
 
@@ -887,7 +890,7 @@ Open `http://127.0.0.1:8081/home`. Press **Ctrl+C** in that terminal to stop the
 
 ### 🔐 Access
 
-All application screens and routes require an active operator session except `/login` and static resources (`/css/**`, `/js/**`, and `/assets/**`).
+Business screens and `/actuator/info` require an active operator session. Public routes include `/login`, `POST /idioma` with CSRF, and static resources (`/css/**`, `/js/**`, and `/assets/**`). The application also allows public `GET` and `HEAD` requests to `/actuator/health` and `/actuator/health/**` without an HTTP session or internal details. Other methods on these routes return `403`.
 
 - 👤 **Authentication against `usuario`.** The `/login` screen validates credentials using Spring Security (form login and BCrypt with cost 12). The `wellmart_app` user has read access to the `usuario` collection. The server trims leading and trailing spaces from the username and converts it to lowercase. The desktop rail, or the 56 px bar below 1024 px, displays the operator's `displayName`, navigation for the five areas, and sign-out (`POST /logout` with CSRF). The `ES | EN` selector appears in `.home-topbar` on `/login`, in `.app-topbar` below `64rem`, and in the `.carril` rail from `64rem`, clear of `.app-nav` and `.cuenta`. `POST /idioma` stores the `wellmart_lang` cookie.
 - 🍪 **Sessions and temporary lockouts.** Signing in rotates the `JSESSIONID` identifier (`HttpOnly`, `SameSite=Lax`, and `Secure` with `wellmart.acceso.cookie-segura=true`). The session expires after **8 hours** of inactivity (`server.servlet.session.timeout: 8h`). Failed attempt tracking (`wellmart.acceso.intentos.*`) works at two levels. **5** consecutive failures for a `usuario normalizado + IP` pair lock that pair for **15 minutes**. A successful sign-in resets that pair. Nonexistent users count the same way. **20** failures from one IP within **15 minutes** block the entire IP for **15 minutes** (`/login?locked`). A successful sign-in does not reset this limit.
@@ -960,7 +963,7 @@ With an identified customer, the copilot remembers approved facts and preference
 
 ### Bilingual voice
 
-On `feat/elevenlabs-voice` at `5c0d6ae` the application adds two voice paths. Feature 1 is the hybrid ES/EN ElevenAgents copilot (`POST /voz/agente-sesion`, tools under `/api/elevenlabs/tools`, custom LLM `POST /api/elevenlabs/v1/chat/completions`, post-call webhook). Feature 2 is the three-moment pipeline: Listen (`POST /voz/scribe-token`), Review (human edit, 0 automatic submits), and Read aloud (`POST /voz/sintetizar` with millisecond evidence sync). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protects `/api/elevenlabs/**` at `@Order(0)`; `/voz/**` stays on the web chain at `@Order(2)`. Order lookup takes `clienteId` only from the opaque `sessionToken` (D1, RF-28). The custom LLM still runs [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). The webhook stores only a pending RF-04 proposal. Voice variable names are listed in [`.env.example`](../.env.example). The longer notes are in `docs/elevenlabs-voz.en.md`. Contracts are in [application contracts](contratos-aplicacion.en.md).
+On `feat/elevenlabs-voice` at `5c0d6ae` the application adds two voice paths. Feature 1 is the hybrid ES/EN ElevenAgents copilot (`POST /voz/agente-sesion`, tools under `/api/elevenlabs/tools`, custom LLM `POST /api/elevenlabs/v1/chat/completions`, post-call webhook). Feature 2 is the three-moment pipeline: Listen (`POST /voz/scribe-token`), Review (human edit, 0 automatic submits), and Read aloud (`POST /voz/sintetizar` with millisecond evidence sync). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protects `/api/elevenlabs/**` at `@Order(0)`; `/voz/**` stays on the web chain at `@Order(3)`. Order lookup takes `clienteId` only from the opaque `sessionToken` (D1, RF-28). The custom LLM still runs [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). The webhook stores only a pending RF-04 proposal. Voice variable names are listed in [`.env.example`](../.env.example). The longer notes are in `docs/elevenlabs-voz.en.md`. Contracts are in [application contracts](contratos-aplicacion.en.md).
 
 ### Operational audit without PII
 

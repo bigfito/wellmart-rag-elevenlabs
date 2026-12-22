@@ -160,6 +160,7 @@ posible y no cambia el flujo: cambia la herramienta del paso 5.
 |:-:|---|---|---|
 | ☕ | Java | 25 | Lenguaje de la aplicación |
 | 🍃 | Spring Boot | 4.2.1 | Backend web, con Tomcat 11.0.30 embebido |
+| 🍃 | Spring Boot Actuator | 4.2.1 | `spring-boot-starter-parent` gestiona la versión de `spring-boot-starter-actuator`. El objetivo `build-info` de `spring-boot-maven-plugin` genera los metadatos de `/actuator/info`. |
 | 🤖 | Spring AI | 2.1.1 | Orquestación del agente, herramientas y memoria. [Por qué no LangGraph](operacion-y-decisiones.md#d6--spring-ai-en-lugar-de-langgraph) |
 | 🖼 | Thymeleaf | 3.1.7 | Pantallas del operador |
 | 📦 | Apache Maven | 3.10.3 | Compilación, fijado con Maven Wrapper |
@@ -171,6 +172,8 @@ posible y no cambia el flujo: cambia la herramienta del paso 5.
 | 🧭 | Voyage AI | `voyage-4` y `voyage-4-nano` | El primero para `autoEmbed` en Atlas (conocimiento, títulos y memorias), el segundo para los vectores locales del laboratorio |
 | 🦙 | llama.cpp | `server-b13151` | Ejecuta `voyage-4-nano` en Docker, sin llave de API |
 | 🐳 | Docker Compose | — | Entorno local |
+
+El `HEALTHCHECK` del [Dockerfile](../Dockerfile) ejecuta `GET http://127.0.0.1:8081/actuator/health/liveness` dentro del contenedor de la aplicación.
 
 ## 🗂 Estructura del repositorio
 
@@ -1287,8 +1290,7 @@ de datos.
 
 ### 🔐 Acceso
 
-Todas las pantallas y rutas de la aplicación, salvo `/login` y los recursos estáticos
-(`/css/**`, `/js/**` y `/assets/**`), exigen una sesión activa de operador:
+Las pantallas de negocio y `/actuator/info` exigen una sesión activa de operador. Son públicos `/login`, `POST /idioma` con CSRF y los recursos estáticos (`/css/**`, `/js/**` y `/assets/**`). Las solicitudes `GET` y `HEAD` a `/actuator/health` y `/actuator/health/**` también son públicas, sin sesión HTTP ni detalles internos. Los demás métodos en esas rutas reciben `403`.
 
 - 👤 **Autenticación sobre `usuario`.** La pantalla `/login` valida credenciales con Spring
   Security (formulario y BCrypt con costo 12). El usuario `wellmart_app` tiene permiso
@@ -1500,7 +1502,7 @@ Los hilos antiguos sin cliente no acceden a esa colección.
 
 ### Voz bilingüe
 
-En `feat/elevenlabs-voice` y el commit `5c0d6ae` la aplicación añade dos recorridos de voz. La función 1 es el copiloto híbrido ES/EN de ElevenAgents (`POST /voz/agente-sesion`, herramientas bajo `/api/elevenlabs/tools`, LLM propio `POST /api/elevenlabs/v1/chat/completions` y webhook posterior a la llamada). La función 2 es el pipeline de tres momentos: Escuchar (`POST /voz/scribe-token`), Revisar (edición humana, 0 envíos automáticos) y Leer la respuesta (`POST /voz/sintetizar` con sincronía de evidencia al milisegundo). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protege `/api/elevenlabs/**` en `@Order(0)`; `/voz/**` permanece en la cadena web `@Order(2)`. La consulta de pedido toma `clienteId` solo del `sessionToken` opaco (D1, RF-28). El LLM propio sigue ejecutando [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). El webhook guarda solo una propuesta pendiente de RF-04. Los nombres de las variables de voz están en [`.env.example`](../.env.example). Las notas más largas están en `docs/elevenlabs-voz.md`. Los contratos están en [contratos de la aplicación](contratos-aplicacion.md).
+En `feat/elevenlabs-voice` y el commit `5c0d6ae` la aplicación añade dos recorridos de voz. La función 1 es el copiloto híbrido ES/EN de ElevenAgents (`POST /voz/agente-sesion`, herramientas bajo `/api/elevenlabs/tools`, LLM propio `POST /api/elevenlabs/v1/chat/completions` y webhook posterior a la llamada). La función 2 es el pipeline de tres momentos: Escuchar (`POST /voz/scribe-token`), Revisar (edición humana, 0 envíos automáticos) y Leer la respuesta (`POST /voz/sintetizar` con sincronía de evidencia al milisegundo). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protege `/api/elevenlabs/**` en `@Order(0)`; `/voz/**` permanece en la cadena web `@Order(3)`. La consulta de pedido toma `clienteId` solo del `sessionToken` opaco (D1, RF-28). El LLM propio sigue ejecutando [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). El webhook guarda solo una propuesta pendiente de RF-04. Los nombres de las variables de voz están en [`.env.example`](../.env.example). Las notas más largas están en `docs/elevenlabs-voz.md`. Los contratos están en [contratos de la aplicación](contratos-aplicacion.md).
 
 ### Auditoría operativa sin PII
 

@@ -45,7 +45,7 @@ Todas las mediciones se realizaron sobre datos sintéticos de la tienda de demos
 
 - **Calidad de respuestas y recuperación:** en la evaluación sobre un banco de 30 preguntas sintéticas, el copiloto obtuvo [**30/30 casos aprobados**](docs/guia-tecnica.md#evaluación-vigente) (`29/30` estrictos, `9/9` casos críticos, `0` citas no vigentes y `5/5` controles conversacionales; gasto total de LLM de `6.06 USD`). En las 19 preguntas documentales medibles, la [recuperación híbrida entre los 3 primeros](docs/guia-tecnica.md#recuperación-por-perfil) alcanzó **19/19** en laboratorio local y **18/19** en Atlas (frente a `14/19` textual y `17/19` semántica).
 - **Regresión automatizada en `v1.0.0` (`main`):**
-  - **Java (Surefire):** **1,828** pruebas en **129** clases con `0` fallos (`323` dedicadas a la bitácora de auditoría operativa sin PII).
+  - **Java (Surefire):** **1,839** pruebas en **130** clases con `0` fallos, errores u omisiones (`323` dedicadas a la bitácora de auditoría operativa sin PII).
   - **Node/JS:** **459** casos en **21** archivos (`138` pruebas de frontend en `6` archivos: `actividad-agente`, `agente-voz`, `chat`, `conexion-agente`, `evidencia` y `voz`).
   - **PowerShell y Python:** **133** comprobaciones de contratos PowerShell con dobles y **121** pruebas Python (`13` de corpus + `108` de migración), con paridad ES↔EN de **87/87** FAQs y **55/55** políticas (**227/227** secciones).
   - **Integración continua en este repositorio:** **6/6** trabajos en verde sobre `main` en el lanzamiento `v1.0.0` ([ejecución `50956745321`](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321)).

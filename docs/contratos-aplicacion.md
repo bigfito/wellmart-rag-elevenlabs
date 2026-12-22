@@ -17,8 +17,19 @@ Las [pruebas](../src/test/resources/config/application.properties) usan el labor
 
 RF-29, RF-36 y RF-39 se aplican en [SeguridadConfig](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java)
 y [LoginController](../src/main/java/cloud/bigfito/rag/controller/acceso/LoginController.java).
-El acceso inicial y los recursos bajo `/css/`, `/js/` y `/assets/` son públicos.
-El resto de las pantallas requiere autenticación. Los formularios POST incluyen el
+
+Spring Security aplica la primera cadena que coincide con la solicitud.
+
+| Orden | Cadena | Acceso |
+|---|---|---|
+| `@Order(0)` | `ElevenLabsSeguridadConfig.elevenLabsFilterChain` | `/api/elevenlabs/**` exige el secreto de integración y funciona sin sesión HTTP. |
+| `@Order(1)` | `recursosEstaticosFilterChain` | `/css/**`, `/js/**` y `/assets/**` son públicos. |
+| `@Order(2)` | `saludActuatorFilterChain` | `GET` y `HEAD` en `/actuator/health` y `/actuator/health/**` son públicos, sin sesión HTTP ni detalles internos. Los demás métodos reciben `403`. |
+| `@Order(3)` | `aplicacionFilterChain` | `/login` y `POST /idioma` son públicos. Las pantallas de negocio, `/voz/**` y el resto de `/actuator/**`, incluido `/actuator/info`, requieren autenticación. |
+
+Spring Boot Actuator 4.2.1 solo expone `health` e `info` por HTTP. Los demás endpoints siguen inaccesibles incluso con sesión.
+
+Los formularios POST incluyen el
 token CSRF. La sesión local viaja en la cookie `JSESSIONID` con `HttpOnly` y
 `SameSite=Lax`. Su identificador cambia al entrar y vence tras ocho horas de inactividad.
 El atributo `Secure` depende de la configuración y está desactivado por omisión en HTTP local.
@@ -163,7 +174,7 @@ y [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/histo
 
 ## Voz · `/api/elevenlabs/**` y `/voz/**`
 
-[`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) cubre `/api/elevenlabs/**` en `@Order(0)`: stateless, CSRF desactivado, comparación en tiempo constante de `Authorization: Bearer` o `X-ElevenLabs-Secret`, y 401 JSON si el secreto falta o es incorrecto. Las rutas del operador bajo `/voz/**` permanecen en la cadena web `@Order(2)` con `JSESSIONID` y CSRF. [`SeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java) conserva `@Order(1)` y `@Order(2)`.
+[`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) cubre `/api/elevenlabs/**` en `@Order(0)`: stateless, CSRF desactivado, comparación en tiempo constante de `Authorization: Bearer` o `X-ElevenLabs-Secret`, y 401 JSON si el secreto falta o es incorrecto. Las rutas del operador bajo `/voz/**` permanecen en la cadena web `@Order(3)` con `JSESSIONID` y CSRF.
 
 | Solicitud | Entradas | Resultado habitual |
 |---|---|---|

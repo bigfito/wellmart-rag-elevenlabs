@@ -84,6 +84,19 @@ El aislamiento de RF-47 es una condición operativa. El nombre configurable por 
 
 El [registro](../src/main/resources/application.yml) se escribe en `target/logs/rag-mongodb-atlas-11labs.log`. La bitácora de auditoría operativa va aparte, en `target/logs/auditoria-operativa.log`. Antes de una limpieza, conserva fuera del repositorio solo las evidencias necesarias, sin datos personales ni credenciales. Para comunicar un fallo usa la revisión, la hora, la etapa, la categoría de error y el resultado de la comprobación. No copies la pregunta del cliente ni el contenido del perfil de depuración.
 
+## Sondas de salud y metadatos (Spring Boot Actuator)
+
+[La configuración](../src/main/resources/application.yml) de Spring Boot Actuator 4.2.1 expone solo `health` e `info`. Con `probes.enabled: true` y `show-details: never`, las rutas de salud admiten `GET` y `HEAD` públicos sin crear sesión HTTP ni revelar detalles internos.
+
+| Ruta | Uso |
+|---|---|
+| `/actuator/health` | Consultar el estado general de la aplicación. |
+| `/actuator/health/liveness` | Comprobar si la aplicación sigue activa. El `HEALTHCHECK` de Docker consulta esta sonda. |
+| `/actuator/health/readiness` | Comprobar si la aplicación está lista para recibir tráfico. |
+| `/actuator/info` | Consultar los metadatos de compilación que genera `build-info`. Requiere una sesión autenticada. |
+
+Actuator no expone `env`, `beans`, `configprops`, `heapdump`, `mappings`, `loggers` ni `threaddump` por HTTP.
+
 ## Bitácora de auditoría operativa
 
 La auditoría es 100 % de servidor y no persiste eventos en MongoDB ni en PostgreSQL. [`logback-spring.xml`](../src/main/resources/logback-spring.xml) escribe el logger `wellmart.auditoria` en la consola y en el archivo rotativo `target/logs/auditoria-operativa.log`. `WELLMART_AUDIT_LOG_FILE` cambia la ruta. Si queda vacía, [`RutaArchivoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/RutaArchivoAuditoria.java) coloca el archivo junto al log principal.

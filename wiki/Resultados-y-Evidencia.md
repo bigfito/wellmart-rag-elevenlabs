@@ -8,7 +8,7 @@
 
 | Área | Evidencia |
 |---|---|
-| Java | 129 clases, **1,828 pruebas**, 0 fallos, errores u omisiones. **323** cubren la auditoría operativa sin PII |
+| Java | 130 clases, **1,839 pruebas**, 0 fallos, errores u omisiones. **323** cubren la auditoría operativa sin PII |
 | Node/JS | 21 archivos, **459 pruebas**, incluidas 138 de frontend en 6 archivos |
 | Python | 13 pruebas de corpus + 108 de migración = **121 pruebas** |
 | PowerShell | **133/133** comprobaciones de contratos con dobles de prueba |

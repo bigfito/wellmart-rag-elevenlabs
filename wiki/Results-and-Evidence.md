@@ -8,7 +8,7 @@
 
 | Area | Evidence |
 |---|---|
-| Java | 129 classes, **1,828 tests**, 0 failures, errors or skipped tests. **323** cover the operational audit without PII |
+| Java | 130 classes, **1,839 tests**, 0 failures, errors or skipped tests. **323** cover the operational audit without PII |
 | Node/JS | 21 files, **459 tests**, including 138 frontend tests in 6 files |
 | Python | 13 corpus tests + 108 migration tests = **121 tests** |
 | PowerShell | **133/133** contract checks with test doubles |

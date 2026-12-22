@@ -17,8 +17,19 @@ The [tests](../src/test/resources/config/application.properties) use the lab by 
 
 [SeguridadConfig](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java)
 and [LoginController](../src/main/java/cloud/bigfito/rag/controller/acceso/LoginController.java) implement RF-29, RF-36, and RF-39.
-The sign-in page and assets under `/css/`, `/js/`, and `/assets/` are public.
-All other screens require authentication. POST forms include the
+
+Spring Security applies the first chain that matches the request.
+
+| Order | Chain | Access |
+|---|---|---|
+| `@Order(0)` | `ElevenLabsSeguridadConfig.elevenLabsFilterChain` | `/api/elevenlabs/**` requires the integration secret and runs without an HTTP session. |
+| `@Order(1)` | `recursosEstaticosFilterChain` | `/css/**`, `/js/**`, and `/assets/**` are public. |
+| `@Order(2)` | `saludActuatorFilterChain` | `GET` and `HEAD` on `/actuator/health` and `/actuator/health/**` are public, with no HTTP session or internal details. Other methods return `403`. |
+| `@Order(3)` | `aplicacionFilterChain` | `/login` and `POST /idioma` are public. Business screens, `/voz/**`, and all remaining `/actuator/**` routes, including `/actuator/info`, require authentication. |
+
+Spring Boot Actuator 4.2.1 exposes only `health` and `info` over HTTP. Other endpoints remain unavailable even with an authenticated session.
+
+POST forms include the
 CSRF token. The local session uses the `JSESSIONID` cookie with `HttpOnly` and
 `SameSite=Lax`. The session ID changes at sign-in. The session expires after eight hours of inactivity.
 The `Secure` attribute is configurable and defaults to off for local HTTP.
@@ -163,7 +174,7 @@ and [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/his
 
 ## Voice · `/api/elevenlabs/**` and `/voz/**`
 
-[`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) owns `/api/elevenlabs/**` at `@Order(0)`: stateless, CSRF off, constant-time comparison of `Authorization: Bearer` or `X-ElevenLabs-Secret`, and 401 JSON when the secret is missing or wrong. Operator routes under `/voz/**` stay on the web chain at `@Order(2)` with `JSESSIONID` and CSRF. [`SeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/acceso/SeguridadConfig.java) keeps `@Order(1)` and `@Order(2)`.
+[`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) owns `/api/elevenlabs/**` at `@Order(0)`: stateless, CSRF off, constant-time comparison of `Authorization: Bearer` or `X-ElevenLabs-Secret`, and 401 JSON when the secret is missing or wrong. Operator routes under `/voz/**` stay on the web chain at `@Order(3)` with `JSESSIONID` and CSRF.
 
 | Request | Inputs | Typical result |
 |---|---|---|
