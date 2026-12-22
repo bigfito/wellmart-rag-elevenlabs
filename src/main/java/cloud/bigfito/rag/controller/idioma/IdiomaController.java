@@ -2,13 +2,19 @@ package cloud.bigfito.rag.controller.idioma;
 
 import java.net.URI;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import cloud.bigfito.rag.config.i18n.IdiomaLocaleResolver;
+import cloud.bigfito.rag.service.auditoria.AuditoriaOperativaService;
+import cloud.bigfito.rag.service.auditoria.EventoAuditoria;
+import cloud.bigfito.rag.service.auditoria.ResultadoAuditoria;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -26,9 +32,20 @@ public class IdiomaController {
     private static final Pattern RUTA_RELATIVA = Pattern.compile("^/(?!/).*");
 
     private final LocaleResolver localeResolver;
+    private final AuditoriaOperativaService auditoria;
 
     public IdiomaController(LocaleResolver localeResolver) {
+        this(localeResolver, new AuditoriaOperativaService());
+    }
+
+    @Autowired
+    IdiomaController(LocaleResolver localeResolver, ObjectProvider<AuditoriaOperativaService> auditoriaProvider) {
+        this(localeResolver, auditoriaProvider.getIfAvailable(AuditoriaOperativaService::new));
+    }
+
+    private IdiomaController(LocaleResolver localeResolver, AuditoriaOperativaService auditoria) {
         this.localeResolver = localeResolver;
+        this.auditoria = auditoria;
     }
 
     @PostMapping("/idioma")
@@ -41,6 +58,7 @@ public class IdiomaController {
     ) {
         String idioma = IdiomaLocaleResolver.normalizarIdioma(lang);
         localeResolver.setLocale(request, response, Locale.forLanguageTag(idioma));
+        auditoria.registrar(EventoAuditoria.IDIOMA_CAMBIADO, ResultadoAuditoria.OK, Map.of("idioma", idioma));
         String destino = esRutaInternaSegura(redirect) ? redirect : destinoPorOmision(authentication);
         log.debug("Idioma de interfaz actualizado a {}", idioma);
         return ResponseEntity.status(HttpStatus.SEE_OTHER).location(URI.create(destino)).build();

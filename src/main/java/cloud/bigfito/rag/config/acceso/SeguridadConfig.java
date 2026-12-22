@@ -2,8 +2,13 @@ package cloud.bigfito.rag.config.acceso;
 
 import java.time.Clock;
 import java.util.Locale;
+import java.util.Map;
 
 import cloud.bigfito.rag.service.acceso.ControlIntentosAccesoService;
+import cloud.bigfito.rag.service.auditoria.AuditoriaOperativaService;
+import cloud.bigfito.rag.service.auditoria.EventoAuditoria;
+import cloud.bigfito.rag.service.auditoria.ResultadoAuditoria;
+import cloud.bigfito.rag.service.auditoria.SanitizadorAuditoria;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -28,6 +33,8 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
+import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.session.InvalidSessionStrategy;
 import org.springframework.security.web.session.SimpleRedirectInvalidSessionStrategy;
@@ -85,16 +92,18 @@ public class SeguridadConfig {
             HttpSecurity http,
             AccesoProperties properties,
             ObjectProvider<ControlIntentosAccesoService> controlIntentosProvider,
-            ObjectProvider<Clock> clockProvider
+            ObjectProvider<Clock> clockProvider,
+            ObjectProvider<AuditoriaOperativaService> auditoriaProvider
     ) throws Exception {
         ControlIntentosAccesoService controlIntentos = controlIntentosProvider.getIfAvailable(
                 () -> new ControlIntentosAccesoService(properties, clockProvider.getIfAvailable(Clock::systemUTC))
         );
 
-        AuthenticationEntryPoint entryPointLogin = crearPuntoEntradaAutenticacion();
-        InvalidSessionStrategy estrategiaExpirada = crearEstrategiaSesionVencida();
-        AuthenticationSuccessHandler manejadorExito = crearManejadorExitoLogin(controlIntentos);
-        AuthenticationFailureHandler manejadorFallo = crearManejadorFalloLogin(controlIntentos);
+        AuditoriaOperativaService auditoria = auditoriaProvider.getIfAvailable(AuditoriaOperativaService::new);
+        AuthenticationEntryPoint entryPointLogin = crearPuntoEntradaAutenticacion(auditoria);
+        InvalidSessionStrategy estrategiaExpirada = crearEstrategiaSesionVencida(auditoria);
+        AuthenticationSuccessHandler manejadorExito = crearManejadorExitoLogin(controlIntentos, auditoria);
+        AuthenticationFailureHandler manejadorFallo = crearManejadorFalloLogin(controlIntentos, auditoria);
 
         http.authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
@@ -108,7 +117,7 @@ public class SeguridadConfig {
                         CsrfFilter.class
                 )
                 .addFilterBefore(
-                        new FiltroBloqueoIntentosLogin(controlIntentos),
+                        new FiltroBloqueoIntentosLogin(controlIntentos, auditoria),
                         UsernamePasswordAuthenticationFilter.class
                 )
                 .formLogin(form -> form
@@ -119,7 +128,7 @@ public class SeguridadConfig {
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl(RUTA_LOGIN_CERRADA)
+                        .logoutSuccessHandler(crearManejadorCierreSesion(auditoria))
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
                         .permitAll()
@@ -149,33 +158,55 @@ public class SeguridadConfig {
     }
 
     private static AuthenticationSuccessHandler crearManejadorExitoLogin(
-            ControlIntentosAccesoService controlIntentos
+            ControlIntentosAccesoService controlIntentos, AuditoriaOperativaService auditoria
     ) {
         SimpleUrlAuthenticationSuccessHandler delegate = new SimpleUrlAuthenticationSuccessHandler(RUTA_HOME);
         delegate.setAlwaysUseDefaultTargetUrl(true);
         return (request, response, authentication) -> {
             controlIntentos.registrarExito(authentication.getName(), request.getRemoteAddr());
+            auditoria.registrarConOperador(authentication.getName(), EventoAuditoria.LOGIN_OK, ResultadoAuditoria.OK,
+                    Map.of("ip", SanitizadorAuditoria.ofuscarIp(request.getRemoteAddr())));
             delegate.onAuthenticationSuccess(request, response, authentication);
         };
     }
 
     private static AuthenticationFailureHandler crearManejadorFalloLogin(
-            ControlIntentosAccesoService controlIntentos
+            ControlIntentosAccesoService controlIntentos, AuditoriaOperativaService auditoria
     ) {
         RedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         return (request, response, exception) -> {
             String username = request.getParameter("username");
             boolean bloqueado = controlIntentos.registrarFallo(username, request.getRemoteAddr());
+            auditoria.registrarConOperador(username,
+                    bloqueado ? EventoAuditoria.LOGIN_BLOQUEADO : EventoAuditoria.LOGIN_FAIL,
+                    bloqueado ? ResultadoAuditoria.BLOQUEADO : ResultadoAuditoria.RECHAZADO,
+                    Map.of("ip", SanitizadorAuditoria.ofuscarIp(request.getRemoteAddr()),
+                            "motivo", bloqueado ? "intentos_excedidos" : "credenciales_invalidas"));
             String destino = bloqueado ? RUTA_LOGIN_BLOQUEADA : RUTA_LOGIN_ERROR;
             redirectStrategy.sendRedirect(request, response, destino);
         };
     }
 
-    private static AuthenticationEntryPoint crearPuntoEntradaAutenticacion() {
+    private static LogoutSuccessHandler crearManejadorCierreSesion(AuditoriaOperativaService auditoria) {
+        SimpleUrlLogoutSuccessHandler delegate = new SimpleUrlLogoutSuccessHandler();
+        delegate.setDefaultTargetUrl(RUTA_LOGIN_CERRADA);
+        return (request, response, authentication) -> {
+            String operador = authentication != null ? authentication.getName() : SanitizadorAuditoria.SIN_VALOR;
+            auditoria.registrarConOperador(operador, EventoAuditoria.LOGOUT_OK, ResultadoAuditoria.OK,
+                    Map.of("ip", SanitizadorAuditoria.ofuscarIp(request.getRemoteAddr())));
+            delegate.onLogoutSuccess(request, response, authentication);
+        };
+    }
+
+    private static AuthenticationEntryPoint crearPuntoEntradaAutenticacion(AuditoriaOperativaService auditoria) {
         LoginUrlAuthenticationEntryPoint loginEntryPoint = new LoginUrlAuthenticationEntryPoint(RUTA_LOGIN);
         loginEntryPoint.setFavorRelativeUris(true);
         return (request, response, authException) -> {
-            if (esPeticionSegundoPlano(request)) {
+            boolean segundoPlano = esPeticionSegundoPlano(request);
+            auditoria.registrarConOperador(SanitizadorAuditoria.SIN_VALOR, EventoAuditoria.ACCESO_NO_AUTENTICADO,
+                    ResultadoAuditoria.RECHAZADO, Map.of("ip", SanitizadorAuditoria.ofuscarIp(request.getRemoteAddr()),
+                            "ruta", request.getRequestURI(), "modo", segundoPlano ? "segundo_plano" : "navegacion"));
+            if (segundoPlano) {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
@@ -183,7 +214,7 @@ public class SeguridadConfig {
         };
     }
 
-    private static InvalidSessionStrategy crearEstrategiaSesionVencida() {
+    private static InvalidSessionStrategy crearEstrategiaSesionVencida(AuditoriaOperativaService auditoria) {
         SimpleRedirectInvalidSessionStrategy redirectExpired =
                 new SimpleRedirectInvalidSessionStrategy(RUTA_LOGIN_EXPIRADA);
         redirectExpired.setCreateNewSession(true);
@@ -194,6 +225,9 @@ public class SeguridadConfig {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN);
                 return;
             }
+            auditoria.registrarConOperador(SanitizadorAuditoria.SIN_VALOR, EventoAuditoria.SESION_EXPIRADA,
+                    ResultadoAuditoria.RECHAZADO, Map.of("ip", SanitizadorAuditoria.ofuscarIp(request.getRemoteAddr()),
+                            "ruta", request.getRequestURI()));
             if (esPeticionSegundoPlano(request)) {
                 request.getSession(true);
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED);

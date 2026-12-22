@@ -26,6 +26,7 @@ import cloud.bigfito.rag.model.conversacion.VistaTurno;
 import cloud.bigfito.rag.model.copiloto.EstadoRespuestaCopiloto;
 import cloud.bigfito.rag.model.copiloto.RespuestaCopiloto;
 import cloud.bigfito.rag.model.embeddings.ExcepcionEmbeddings;
+import cloud.bigfito.rag.service.auditoria.MdcAuditoria;
 import cloud.bigfito.rag.service.copiloto.CopilotoService;
 import cloud.bigfito.rag.service.memoria.ControlConcurrenciaConversacion;
 import cloud.bigfito.rag.service.memoria.ConversacionMemoriaService;
@@ -151,9 +152,9 @@ public class ServicioEjecucionAgente {
             return registrada.arranqueRepetido();
         }
         try {
-            // Solo transferir el idioma, nunca la petición ni la sesión al hilo reutilizable.
+            // Transferir idioma y MDC, nunca la petición ni la sesión al hilo reutilizable.
             var idioma = Mensajes.idioma();
-            executor.execute(() -> {
+            executor.execute(MdcAuditoria.envolver(() -> {
                 var anterior = LocaleContextHolder.getLocaleContext();
                 try {
                     LocaleContextHolder.setLocale(idioma);
@@ -161,7 +162,7 @@ public class ServicioEjecucionAgente {
                 } finally {
                     LocaleContextHolder.setLocaleContext(anterior);
                 }
-            });
+            }));
         } catch (RuntimeException ex) {
             retirar(ejecucion);
             if (!yaReservado) {

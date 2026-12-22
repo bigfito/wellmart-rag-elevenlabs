@@ -1,8 +1,13 @@
 package cloud.bigfito.rag.config.acceso;
 
 import java.io.IOException;
+import java.util.Map;
 
 import cloud.bigfito.rag.service.acceso.ControlIntentosAccesoService;
+import cloud.bigfito.rag.service.auditoria.AuditoriaOperativaService;
+import cloud.bigfito.rag.service.auditoria.EventoAuditoria;
+import cloud.bigfito.rag.service.auditoria.ResultadoAuditoria;
+import cloud.bigfito.rag.service.auditoria.SanitizadorAuditoria;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,10 +29,16 @@ public class FiltroBloqueoIntentosLogin extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(FiltroBloqueoIntentosLogin.class);
 
     private final ControlIntentosAccesoService controlIntentos;
+    private final AuditoriaOperativaService auditoria;
     private final RedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
 
     public FiltroBloqueoIntentosLogin(ControlIntentosAccesoService controlIntentos) {
+        this(controlIntentos, new AuditoriaOperativaService());
+    }
+
+    FiltroBloqueoIntentosLogin(ControlIntentosAccesoService controlIntentos, AuditoriaOperativaService auditoria) {
         this.controlIntentos = controlIntentos;
+        this.auditoria = auditoria;
     }
 
     @Override
@@ -50,7 +61,10 @@ public class FiltroBloqueoIntentosLogin extends OncePerRequestFilter {
         String ip = request.getRemoteAddr();
 
         if (controlIntentos.estaBloqueado(username, ip)) {
-            log.warn("Intento de autenticación rechazado por bloqueo temporal vigente (ip={}).", ip);
+            String ipValidada = SanitizadorAuditoria.ofuscarIp(ip);
+            auditoria.registrarConOperador(username, EventoAuditoria.LOGIN_BLOQUEADO, ResultadoAuditoria.BLOQUEADO,
+                    Map.of("ip", ipValidada, "motivo", "bloqueo_vigente"));
+            log.warn("Intento de autenticación rechazado por bloqueo temporal vigente (ip={}).", ipValidada);
             redirectStrategy.sendRedirect(request, response, SeguridadConfig.RUTA_LOGIN_BLOQUEADA);
             return;
         }
