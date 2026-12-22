@@ -13,7 +13,7 @@
 
     <groupId>cloud.bigfito</groupId>
     <artifactId>rag-mongodb-atlas-11labs</artifactId>
-    <version>0.1.0</version>
+    <version>1.0.0</version>
     <name>rag-mongodb-atlas-11labs</name>
     <description>Wellmart Retail Operations Copilot (ROC): copiloto RAG para atención a clientes</description>
 

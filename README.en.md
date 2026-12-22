@@ -2,7 +2,7 @@
 
 [Español (México)](README.md) · **English (US)**
 
-[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Version v0.1.0](https://img.shields.io/badge/version-v0.1.0-294F72)](pom.xml)
+[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Version v1.0.0](https://img.shields.io/badge/version-v1.0.0-294F72)](pom.xml)
 
 **Bought 35 days ago. Delivered 21 days ago. Can I still request a return?** Yes. The 30 calendar days start at delivery. Eligibility still depends on the item and its condition.
 

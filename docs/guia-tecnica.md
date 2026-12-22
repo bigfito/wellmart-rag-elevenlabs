@@ -2,7 +2,7 @@
 
 **Español (México)** · [English (US)](guia-tecnica.en.md)
 
-[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Versión v0.1.0](https://img.shields.io/badge/versi%C3%B3n-v0.1.0-294F72)](../pom.xml)
+[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Versión v1.0.0](https://img.shields.io/badge/versi%C3%B3n-v1.0.0-294F72)](../pom.xml)
 
 [Portada del proyecto](../README.md) · [Índice](#-contenido)
 

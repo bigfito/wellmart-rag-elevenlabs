@@ -221,7 +221,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: rag-mongodb-atlas-11labs:${APP_VERSION:-0.1.0}
+    image: rag-mongodb-atlas-11labs:${APP_VERSION:-1.0.0}
     hostname: app
     depends_on:
       postgres:

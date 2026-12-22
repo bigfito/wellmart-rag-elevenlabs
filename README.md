@@ -2,7 +2,7 @@
 
 **Español (México)** · [English (US)](README.en.md)
 
-[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Versión v0.1.0](https://img.shields.io/badge/versi%C3%B3n-v0.1.0-294F72)](pom.xml)
+[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Versión v1.0.0](https://img.shields.io/badge/versi%C3%B3n-v1.0.0-294F72)](pom.xml)
 
 **Compré hace 35 días y recibí el pedido hace 21. ¿Aún puedo pedir la devolución?** Sí. Los 30 días naturales cuentan desde la entrega. La aceptación depende del producto y de su estado.
 
