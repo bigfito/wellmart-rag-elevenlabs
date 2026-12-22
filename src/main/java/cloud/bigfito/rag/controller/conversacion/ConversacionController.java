@@ -1069,7 +1069,8 @@ public class ConversacionController {
                     return responderContextoDesactualizado(consulta, modalidad, vistaId, clienteId, model, response);
                 }
                 if (envioPrevio == null && previa.terminal()) {
-                    envioPrevio = previa.resultado() != null ? previa.resultado() : turnoGuardado(previa);
+                    VistaTurno resultadoPrevio = previa.resultado();
+                    envioPrevio = resultadoPrevio != null ? resultadoPrevio : turnoGuardado(previa);
                 }
                 if (envioPrevio == null) {
                     auditarTurno(ResultadoAuditoria.RECHAZADO, clienteId, conversacionId, modalidad, TURNO_EN_CURSO);
@@ -1366,8 +1367,9 @@ public class ConversacionController {
             }
             return ResponseEntity.ok(cuerpo);
         }
-        if (ejecucion.resultado() != null) {
-            cuerpo.put("turno", ejecucion.resultado().paraInterfaz(zonaHoraria));
+        VistaTurno resultadoEjecucion = ejecucion.resultado();
+        if (resultadoEjecucion != null) {
+            cuerpo.put("turno", resultadoEjecucion.paraInterfaz(zonaHoraria));
         } else if (guardada != null) {
             cuerpo.put("turno", guardada.paraInterfaz(zonaHoraria));
         }
@@ -1885,10 +1887,11 @@ public class ConversacionController {
             }
             if (envio.referencia() != null && ejecuciones != null && envio.vista() == null) {
                 var ejecucion = ejecuciones.buscar(envio.referencia().executionId());
-                if (ejecucion != null && turnId.equals(ejecucion.turnId())
+                VistaTurno resultado = ejecucion == null ? null : ejecucion.resultado();
+                if (resultado != null && turnId.equals(ejecucion.turnId())
                         && conversacionId.equals(ejecucion.conversationId()) && operador.equals(ejecucion.operador())
                         && Objects.equals(clienteId, ejecucion.clienteId())) {
-                    model.addAttribute("fuentesRecarga", ejecucion.resultado().paraInterfaz(zonaHoraria));
+                    model.addAttribute("fuentesRecarga", resultado.paraInterfaz(zonaHoraria));
                     return;
                 }
             }

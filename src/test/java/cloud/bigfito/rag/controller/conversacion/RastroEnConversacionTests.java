@@ -1,20 +1,27 @@
 package cloud.bigfito.rag.controller.conversacion;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
+import cloud.bigfito.rag.model.busqueda.ResultadosBusqueda;
+import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.conversacion.VistaFrase;
 import cloud.bigfito.rag.model.conversacion.VistaTurno;
 import cloud.bigfito.rag.model.conversacion.rastro.EstadoPaso;
 import cloud.bigfito.rag.model.conversacion.rastro.VistaPaso;
 import cloud.bigfito.rag.model.conversacion.rastro.VistaRastro;
 import cloud.bigfito.rag.model.copiloto.EstadoRespuestaCopiloto;
+import cloud.bigfito.rag.model.copiloto.FraseRespuesta;
 import cloud.bigfito.rag.model.copiloto.RespuestaCopiloto;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
+import cloud.bigfito.rag.service.actividad.ServicioEjecucionAgente;
 import cloud.bigfito.rag.controller.cliente.ClienteController;
 import cloud.bigfito.rag.model.cliente.ClientePerfil;
 import cloud.bigfito.rag.service.cliente.ClienteService;
@@ -44,7 +51,9 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -155,6 +164,104 @@ class RastroEnConversacionTests {
                 .contains("consulta con fuentes")
                 .contains("consulta fallida")
                 .doesNotContain("Cómo se obtuvo la respuesta");
+    }
+
+    @Test
+    void regresarAHomeTrasExpirarRetencionDeEjecucionSseNoLanzaNpe() throws Exception {
+        AtomicReference<Instant> ahora = new AtomicReference<>(Instant.parse("2026-12-22T15:09:25Z"));
+        Clock reloj = new Clock() {
+            @Override
+            public ZoneId getZone() {
+                return ZONA;
+            }
+
+            @Override
+            public Clock withZone(ZoneId zone) {
+                return this;
+            }
+
+            @Override
+            public Instant instant() {
+                return ahora.get();
+            }
+        };
+        ServicioEjecucionAgente servicioEjecucion = new ServicioEjecucionAgente(
+                copilotoService, new ControlConcurrenciaConversacion(), reloj, ZONA, memoria);
+        Object ejecucionesPrevias = ReflectionTestUtils.getField(controller, "ejecuciones");
+        ReflectionTestUtils.setField(controller, "ejecuciones", servicioEjecucion);
+        try {
+            when(clienteService.revalidar(7L)).thenReturn(Optional.of(
+                    new ClientePerfil(7L, "Ana", "Pérez", "ana@example.test", "0000000", 1L)));
+            RespuestaCopiloto respuesta = new RespuestaCopiloto(
+                    EstadoRespuestaCopiloto.CON_FUENTES,
+                    "¿Puedo devolver mi pedido?",
+                    TipoBusqueda.HIBRIDA,
+                    ahora.get(),
+                    List.of(FraseRespuesta.enlace("Sí, dentro de los 30 días naturales.")),
+                    List.of(),
+                    List.of(),
+                    null,
+                    null,
+                    List.of(),
+                    List.of(),
+                    new ResultadosBusqueda("¿Puedo devolver mi pedido?", TipoBusqueda.HIBRIDA, List.of(), List.of()),
+                    null,
+                    null,
+                    null,
+                    List.of()
+            );
+            when(copilotoService.responder(eq("¿Puedo devolver mi pedido?"), eq(TipoBusqueda.HIBRIDA),
+                    eq(7L), eq(CONVERSACION))).thenReturn(respuesta);
+
+            MockHttpSession sesion = new MockHttpSession();
+            sesion.setAttribute(ClienteController.CLIENTE_SESION, 7L);
+            sesion.setAttribute(ConversacionMemoriaService.CONVERSACION_SESION, CONVERSACION);
+
+            String respuestaArranque = mockMvc.perform(post("/home/ejecuciones")
+                            .session(sesion)
+                            .with(csrf())
+                            .param("consulta", "¿Puedo devolver mi pedido?")
+                            .param("modo", "hibrida")
+                            .param("conversacionId", CONVERSACION)
+                            .param("envioId", "11111111-1111-1111-1111-111111111111"))
+                    .andExpect(status().isAccepted())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString(StandardCharsets.UTF_8);
+
+            String executionId = respuestaArranque.replaceAll(".*\"executionId\"\\s*:\\s*\"([^\"]+)\".*", "$1");
+            ServicioEjecucionAgente.Ejecucion ejecucion = servicioEjecucion.buscar(executionId);
+            assertThat(ejecucion).isNotNull();
+            long limite = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+            while (!ejecucion.terminal() && System.nanoTime() < limite) {
+                Thread.sleep(10);
+            }
+            assertThat(ejecucion.terminal()).isTrue();
+            assertThat(ejecucion.resultado()).isNotNull();
+
+            LinkedHashMap<String, VistaTurno> vistas = new LinkedHashMap<>();
+            vistas.put(ejecucion.turnId(), turno(EstadoRespuestaCopiloto.CON_FUENTES,
+                    "¿Puedo devolver mi pedido?", null, null));
+            when(memoria.vistasPorTurno(eq(CONVERSACION), any())).thenReturn(vistas);
+            when(historial.rastros(eq(CONVERSACION), eq(1))).thenReturn(List.of(rastro("rastro-sse")));
+
+            // Dentro de la ventana de retención (3 min), fuentesRecarga se publica normalmente.
+            var dentroDeRetencion = mockMvc.perform(get("/home").session(sesion))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            assertThat(dentroDeRetencion.getModelAndView().getModel()).containsKey("fuentesRecarga");
+
+            // Al superar RETENCION (4 min después), depurarEventos() limpia resultado() a null.
+            ahora.set(ahora.get().plus(ServicioEjecucionAgente.RETENCION).plusSeconds(60));
+            var trasExpirar = mockMvc.perform(get("/home").session(sesion))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            assertThat(trasExpirar.getModelAndView().getModel()).doesNotContainKey("fuentesRecarga");
+            assertThat(trasExpirar.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                    .contains("¿Puedo devolver mi pedido?");
+        } finally {
+            ReflectionTestUtils.setField(controller, "ejecuciones", ejecucionesPrevias);
+        }
     }
 
     private String pagina() throws Exception {
