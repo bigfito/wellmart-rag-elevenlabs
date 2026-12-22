@@ -22,6 +22,8 @@ Wellmart Care Stores es una tienda ficticia. Adolfo Orozco creó este proyecto d
 
 La aplicación integra **23 vistas operativas v2** y **voz bilingüe**. Cambia entre español e inglés durante la conversación y abre el **Hilo de Evidencia** para comprobar una cita. Por defecto, `/home` muestra un solo agente con **Escuchar**, **Revisar** y **Leer la respuesta**. La sesión híbrida de ElevenAgents es opcional y se habilita con `WELLMART_VOZ_AGENTE_CONVERSACIONAL_HABILITADO=true`. La [suite de navegador real](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) cubre 257 casos sin modelo o 278 en modo completo, incluido M9 de voz.
 
+El servidor también escribe una **bitácora de auditoría operativa sin PII** en `wellmart.auditoria` y en `target/logs/auditoria-operativa.log`. Cada línea registra el evento, el resultado y la correlación de la petición, sin consultas, respuestas del modelo ni datos personales del cliente.
+
 **Evaluación histórica · `v1.3.0`** — `RF-41` aprobó **30/30** preguntas, incluidos **9/9** casos críticos, con cero citas no vigentes. El consumo del modelo para la evaluación, el rejuicio y la conversación separada costó 6.06 USD, sin alojamiento.
 
 [Ejemplo de una política de devolución citada](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/img/demo-01-plazo-politica.png) · [Caso de estudio](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) · [Guía técnica](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md)

@@ -177,3 +177,29 @@ and [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/his
 | `POST /api/elevenlabs/webhooks/post-call` | Conversation id, session token, summary | Atomically revokes the `sessionToken`. Privacy uses `MemoriaClienteService.motivoDeRechazoDelResumen`. Stores only a pending RF-04 proposal (`guardadaEnMemoria: false`) and makes 0 calls to `guardarAprobada`. |
 
 See [`ElevenAgentsToolsController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java), [`CustomLlmController`](../src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java), [`VozAgenteSesionController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java), [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java), and [`ElevenLabsWebhookController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java). The longer notes are in `docs/elevenlabs-voz.en.md`.
+
+## Operational audit without PII
+
+[`AuditoriaOperativaService`](../src/main/java/cloud/bigfito/rag/service/auditoria/AuditoriaOperativaService.java) writes one event per line to the `wellmart.auditoria` logger. [`logback-spring.xml`](../src/main/resources/logback-spring.xml) prefixes `fecha` and keeps the message on a single line. The fixed order is `fecha`, `evento`, `categoria`, `resultado`, `operador`, `reqId`, `sessionHash`, `clienteId`, and `conversacionId`. Extra attributes follow in alphabetical order. A missing value is written as `-`.
+
+| Field | Source |
+|---|---|
+| `fecha` | ISO-8601 timestamp with milliseconds in `wellmart.zona-horaria` (`America/Mexico_City` by default). |
+| `evento` | Name from [`EventoAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/EventoAuditoria.java). |
+| `categoria` | [`CategoriaAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/CategoriaAuditoria.java): `ACCESO`, `IDIOMA`, `CLIENTE`, `CONVERSACION`, `VOZ`, `MEMORIA`, `PEDIDOS`, `CATALOGOS`, or `HISTORIAL`. |
+| `resultado` | [`ResultadoAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/ResultadoAuditoria.java): `OK`, `RECHAZADO`, `BLOQUEADO`, or `ERROR`. |
+| `operador` | Authenticated name, or the operator forced on anonymous access. |
+| `reqId` | 8 hexadecimal characters per request, assigned by [`FiltroContextoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/FiltroContextoAuditoria.java). |
+| `sessionHash` | SHA-256 of the session id, truncated to 12 hex characters. The raw `JSESSIONID` is not logged. |
+| `clienteId` / `conversacionId` | Technical session identifiers, when present. |
+
+| Category | Events |
+|---|---|
+| Access and language (`AUD-02`) | `LOGIN_OK`, `LOGIN_FAIL`, `LOGIN_BLOQUEADO`, `LOGOUT_OK`, `ACCESO_NO_AUTENTICADO`, `SESION_EXPIRADA`, `IDIOMA_CAMBIADO` |
+| Customer (`AUD-03`) | `CLIENTE_BUSCADO`, `CLIENTE_IDENTIFICADO`, `CLIENTE_SELECCIONADO`, `CLIENTE_CAMBIADO`, `CLIENTE_QUITADO` |
+| Agent and conversation (`AUD-04`) | `AGENTE_CONECTADO`, `AGENTE_CONEXION_RECHAZADA_SIN_CLIENTE`, `AGENTE_DESCONECTADO`, `TURNO_INICIADO`, `TURNO_CANCELADO`, `TURNO_RECUPERADO` |
+| Voice (`AUD-05`) | `VOZ_SCRIBE_TOKEN`, `VOZ_TTS_SINTETIZADO`, `VOZ_AGENTE_SESION_INICIADA`, `VOZ_AGENTE_SESION_RECHAZADA`, `VOZ_WEBHOOK_PROCESADO`, `VOZ_TOOL_EJECUTADA` |
+| Memory (`AUD-06`) | `MEMORIA_APROBADA`, `MEMORIA_DESCARTADA`. `MEMORIA_ELIMINADA` is reserved on the enum. Deleting `customer_memory` has no web endpoint: it lives in the RF-33 operational script and in TTL expiry. |
+| Orders, history, and catalogs (`AUD-07`) | `PEDIDOS_LISTADOS`, `PEDIDO_DETALLE_CONSULTADO`, `HISTORIAL_BUSCADO`, `HISTORIAL_CONVERSACION_ABIERTA`, `CATALOGO_FAQ_CONSULTADO`, `CATALOGO_POLITICA_CONSULTADA` |
+
+Without a valid customer, orders, history, the chat turn, and `POST /voz/agente-sesion` record `motivo=cliente_requerido`. [`SanitizadorAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/SanitizadorAuditoria.java) rejects sensitive keys and redacts emails, secrets, and long numeric sequences. The log does not include passwords, the raw `JSESSIONID`, customer names, emails, phones, or addresses, query or search text, model answers, RAG snippets, memory phrases or summaries, Scribe tokens, `signedUrl`, `sessionToken`, Base64 audio, or ElevenLabs headers or signatures.

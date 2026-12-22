@@ -82,7 +82,15 @@ El aislamiento de RF-47 es una condición operativa. El nombre configurable por 
 | Fallan clientes o pedidos | Estado de PostgreSQL y permisos sobre las seis vistas. La cuenta del copiloto es de lectura. | Repetir la consulta con un cliente sintético y confirmar que se mantiene el contexto. |
 | Se interrumpen los eventos | Consultar la ejecución existente según [RF-63](rf-63-actividad-agente.md). Evitar enviar dos veces el turno. | Recuperar el resultado una vez y comprobar que no hay duplicados. |
 
-El [registro](../src/main/resources/application.yml) se escribe en `target/logs/rag-mongodb-atlas-11labs.log`. Antes de una limpieza, conserva fuera del repositorio solo las evidencias necesarias, sin datos personales ni credenciales. Para comunicar un fallo usa la revisión, la hora, la etapa, la categoría de error y el resultado de la comprobación. No copies la pregunta del cliente ni el contenido del perfil de depuración.
+El [registro](../src/main/resources/application.yml) se escribe en `target/logs/rag-mongodb-atlas-11labs.log`. La bitácora de auditoría operativa va aparte, en `target/logs/auditoria-operativa.log`. Antes de una limpieza, conserva fuera del repositorio solo las evidencias necesarias, sin datos personales ni credenciales. Para comunicar un fallo usa la revisión, la hora, la etapa, la categoría de error y el resultado de la comprobación. No copies la pregunta del cliente ni el contenido del perfil de depuración.
+
+## Bitácora de auditoría operativa
+
+La auditoría es 100 % de servidor y no persiste eventos en MongoDB ni en PostgreSQL. [`logback-spring.xml`](../src/main/resources/logback-spring.xml) escribe el logger `wellmart.auditoria` en la consola y en el archivo rotativo `target/logs/auditoria-operativa.log`. `WELLMART_AUDIT_LOG_FILE` cambia la ruta. Si queda vacía, [`RutaArchivoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/RutaArchivoAuditoria.java) coloca el archivo junto al log principal.
+
+La rotación combina tamaño y día: cada archivo llega a `10MB`, se conservan `14` días y el tope total es `100MB`. Los archivos rotados usan el patrón `auditoria-operativa.log.%d{yyyy-MM-dd}.%i.gz`. El log principal de la aplicación conserva su propia retención de 7 días en `application.yml`.
+
+Cada línea usa `clave=valor`. [`SanitizadorAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/SanitizadorAuditoria.java) conserva una dirección IP solo si es IPv4 o IPv6 sintácticamente válida (`ofuscarIp`) y redacta el resto de valores sensibles. No copies de la bitácora nombres, correos, teléfonos, consultas, respuestas del modelo, tokens ni URL firmadas: esos datos no deben aparecer. El contrato de campos y eventos está en [contratos de la aplicación](contratos-aplicacion.md#auditoría-operativa-sin-pii).
 
 Para detener la aplicación usa la consola o la configuración de ejecución que la inició. En una copia de uso exclusivo ejecuta `docker compose down` desde su raíz, sin borrar volúmenes. Confirma con `docker compose ps -a` y comprueba que se liberó el puerto de la aplicación. Mantén los directorios de datos y el volumen de secretos para la siguiente sesión.
 

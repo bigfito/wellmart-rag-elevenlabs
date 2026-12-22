@@ -26,6 +26,10 @@ Las herramientas de pedidos excluyen nombres, correos, teléfonos, domicilios y 
 
 Las cuentas de operadores están en `usuario`. Las contraseñas se almacenan como hashes BCrypt. Cinco fallos consecutivos bloquean la pareja de usuario e IP durante 15 minutos. Veinte fallos desde una IP en 15 minutos bloquean esa IP durante 15 minutos. La sesión web caduca tras 8 horas de inactividad.
 
+## ¿Qué registra la bitácora de auditoría?
+
+El servidor escribe eventos operativos en `wellmart.auditoria` y en `target/logs/auditoria-operativa.log`. Cada línea lleva el evento, la categoría, el resultado, el operador, un `reqId` y un `sessionHash`. El `JSESSIONID` crudo no se registra. `SanitizadorAuditoria` rechaza claves sensibles y redacta correos, secretos y números largos. La bitácora no incluye contraseñas, nombres, correos, teléfonos, el texto de la consulta, la respuesta del modelo, tokens de voz, `signedUrl` ni audio. Una IP se conserva solo si es sintácticamente válida.
+
 ## ¿Quién controla la memoria y el borrado?
 
 - El historial caduca 30 días después del último mensaje.

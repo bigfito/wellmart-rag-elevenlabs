@@ -17,6 +17,7 @@ Related pages: [project overview](../README.en.md), [technical guide](guia-tecni
 - [Configuration](#configuration)
 - [Live demo over an HTTPS tunnel](#live-demo-over-an-https-tunnel)
 - [Offline M9 suite](#offline-m9-suite)
+- [Voice audit without PII](#voice-audit-without-pii)
 
 ## Architecture of the two features
 
@@ -106,4 +107,8 @@ A live call consumes provider credits. Prefer the offline M9 suite unless a sepa
 
 In the earlier run on `5c0d6ae`, M9 closed **8/8 PASA** in a real browser (Chromium Headless Shell 159 / Playwright 1.66.1) at `1440x900` and `390x844`, with 0 console or network errors. The preparer expands **257** cases in `--sin-llm` (249 for M1–M8 + 8 for M9) and **278** in `--completo` (269 for M1–M8 + 9 for M9). See the [E2E guide](../e2e-agent/README.en.md).
 
-On `main` (`a9446c9`), Java passed **1,505** tests in **117** classes and Node passed **459** cases in **21** files, with zero failures. The **138** tests in six frontend files include the playback slider and automatic close behavior in `voz.js`. Python passed **121** tests (13 corpus and 108 migration) and PowerShell completed **133** checks (2/2 contracts).
+On `feat/auditoria-operativa-sin-pii` (`4b43ed1`), Java passed **1,828** tests in **129** classes and Node passed **459** cases in **21** files, with zero failures. The **138** tests in six frontend files include the playback slider and automatic close behavior in `voz.js`. Python passed **121** tests (13 corpus and 108 migration) and PowerShell completed **133** checks (2/2 contracts).
+
+## Voice audit without PII
+
+The six `AUD-05` events go to `wellmart.auditoria`: `VOZ_SCRIBE_TOKEN`, `VOZ_TTS_SINTETIZADO`, `VOZ_AGENTE_SESION_INICIADA`, `VOZ_AGENTE_SESION_RECHAZADA`, `VOZ_WEBHOOK_PROCESADO`, and `VOZ_TOOL_EJECUTADA`. Without a valid customer, `POST /voz/agente-sesion` records `VOZ_AGENTE_SESION_RECHAZADA` with `motivo=cliente_requerido`. The log stores no Scribe tokens, `signedUrl`, `sessionToken`, Base64 audio, post-call summaries, ElevenLabs headers, or signatures. The line format is in the [application contracts](contratos-aplicacion.en.md#operational-audit-without-pii).

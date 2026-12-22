@@ -177,3 +177,29 @@ y [HistorialControllerTests](../src/test/java/cloud/bigfito/rag/controller/histo
 | `POST /api/elevenlabs/webhooks/post-call` | Identificador de conversación, token de sesión y resumen | Revoca de forma atómica el `sessionToken`. La privacidad usa `MemoriaClienteService.motivoDeRechazoDelResumen`. Guarda solo una propuesta pendiente de RF-04 (`guardadaEnMemoria: false`) y hace 0 llamadas a `guardarAprobada`. |
 
 Véanse [`ElevenAgentsToolsController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenAgentsToolsController.java), [`CustomLlmController`](../src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java), [`VozAgenteSesionController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java), [`VozPipelineController`](../src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java) y [`ElevenLabsWebhookController`](../src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java). Las notas más largas están en `docs/elevenlabs-voz.md`.
+
+## Auditoría operativa sin PII
+
+[`AuditoriaOperativaService`](../src/main/java/cloud/bigfito/rag/service/auditoria/AuditoriaOperativaService.java) escribe un evento por línea en el logger `wellmart.auditoria`. [`logback-spring.xml`](../src/main/resources/logback-spring.xml) antepone `fecha` y deja el mensaje en una sola línea. El orden fijo es `fecha`, `evento`, `categoria`, `resultado`, `operador`, `reqId`, `sessionHash`, `clienteId` y `conversacionId`. Los atributos extra siguen en orden alfabético. Un valor ausente se escribe como `-`.
+
+| Campo | Origen |
+|---|---|
+| `fecha` | Marca ISO-8601 con milisegundos en `wellmart.zona-horaria` (`America/Mexico_City` por omisión). |
+| `evento` | Nombre de [`EventoAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/EventoAuditoria.java). |
+| `categoria` | [`CategoriaAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/CategoriaAuditoria.java): `ACCESO`, `IDIOMA`, `CLIENTE`, `CONVERSACION`, `VOZ`, `MEMORIA`, `PEDIDOS`, `CATALOGOS` o `HISTORIAL`. |
+| `resultado` | [`ResultadoAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/ResultadoAuditoria.java): `OK`, `RECHAZADO`, `BLOQUEADO` o `ERROR`. |
+| `operador` | Nombre autenticado, o el operador forzado en acceso anónimo. |
+| `reqId` | 8 caracteres hexadecimales por petición, asignados por [`FiltroContextoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/FiltroContextoAuditoria.java). |
+| `sessionHash` | SHA-256 del identificador de sesión, truncado a 12 hex. El `JSESSIONID` crudo no se registra. |
+| `clienteId` / `conversacionId` | Identificadores técnicos de la sesión, si existen. |
+
+| Categoría | Eventos |
+|---|---|
+| Acceso e idioma (`AUD-02`) | `LOGIN_OK`, `LOGIN_FAIL`, `LOGIN_BLOQUEADO`, `LOGOUT_OK`, `ACCESO_NO_AUTENTICADO`, `SESION_EXPIRADA`, `IDIOMA_CAMBIADO` |
+| Cliente (`AUD-03`) | `CLIENTE_BUSCADO`, `CLIENTE_IDENTIFICADO`, `CLIENTE_SELECCIONADO`, `CLIENTE_CAMBIADO`, `CLIENTE_QUITADO` |
+| Agente y conversación (`AUD-04`) | `AGENTE_CONECTADO`, `AGENTE_CONEXION_RECHAZADA_SIN_CLIENTE`, `AGENTE_DESCONECTADO`, `TURNO_INICIADO`, `TURNO_CANCELADO`, `TURNO_RECUPERADO` |
+| Voz (`AUD-05`) | `VOZ_SCRIBE_TOKEN`, `VOZ_TTS_SINTETIZADO`, `VOZ_AGENTE_SESION_INICIADA`, `VOZ_AGENTE_SESION_RECHAZADA`, `VOZ_WEBHOOK_PROCESADO`, `VOZ_TOOL_EJECUTADA` |
+| Memoria (`AUD-06`) | `MEMORIA_APROBADA`, `MEMORIA_DESCARTADA`. `MEMORIA_ELIMINADA` está reservado en el enumerado. El borrado de `customer_memory` no tiene endpoint web: reside en el script operativo RF-33 y en la caducidad TTL. |
+| Pedidos, historial y catálogos (`AUD-07`) | `PEDIDOS_LISTADOS`, `PEDIDO_DETALLE_CONSULTADO`, `HISTORIAL_BUSCADO`, `HISTORIAL_CONVERSACION_ABIERTA`, `CATALOGO_FAQ_CONSULTADO`, `CATALOGO_POLITICA_CONSULTADA` |
+
+Sin cliente válido, pedidos, historial, el turno de chat y `POST /voz/agente-sesion` registran `motivo=cliente_requerido`. [`SanitizadorAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/SanitizadorAuditoria.java) rechaza claves sensibles y redacta correos, secretos y secuencias numéricas largas. La bitácora no incluye contraseñas, el `JSESSIONID` crudo, nombres, correos, teléfonos ni direcciones de clientes, el texto de consultas o búsquedas, respuestas del modelo, fragmentos RAG, frases o resúmenes de memoria, tokens Scribe, `signedUrl`, `sessionToken`, audio en Base64 ni cabeceras o firmas de ElevenLabs.

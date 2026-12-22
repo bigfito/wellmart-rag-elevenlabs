@@ -60,11 +60,15 @@ Las búsquedas textual y vectorial recuperan políticas y preguntas frecuentes v
 - [Recuperación entre los 3 primeros](docs/guia-tecnica.md#recuperación-por-perfil) en 19 preguntas. Las búsquedas textual y semántica encontraron las fuentes esperadas en 14/19 y 17/19 en ambos perfiles. La híbrida alcanzó 19/19 en Community y 18/19 en Atlas.
 - **Calidad de las respuestas** · [30/30 evaluadas y aprobadas](docs/guia-tecnica.md#evaluación-vigente), 29/30 estrictas, 9/9 críticas (Q22–Q30), 0 citas no vigentes y 5/5 revisiones independientes. La conversación separada (23a–23e) superó 5/5 controles. El gasto total de LLM con conversación y rejuicio fue de 6,057800 USD.
 
-## Estado verificado actual en `main` · `a9446c9`
+## Bitácora de auditoría operativa sin PII
 
-El corte histórico de `v1.3.0` permanece en [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). Las cifras siguientes corresponden a la rama `main` en el commit `a9446c9`, sin un tag de release nuevo.
+La aplicación escribe eventos de acceso, cliente, conversación, voz, memoria, pedidos, historial y catálogos en el logger `wellmart.auditoria`. Cada línea usa `clave=valor` y llega a la consola y al archivo rotativo `target/logs/auditoria-operativa.log`. `FiltroContextoAuditoria` correlaciona `reqId`, el operador, un `sessionHash` y, si existen, `clienteId` y `conversacionId`. `SanitizadorAuditoria` descarta datos personales, secretos y saltos de línea. La bitácora vive solo en el servidor: no guarda telemetría del navegador ni documentos nuevos en MongoDB o PostgreSQL. El contrato está en [contratos de la aplicación](docs/contratos-aplicacion.md#auditoría-operativa-sin-pii).
 
-- **Java.** Surefire ejecutó **1 505** pruebas en **117** clases, con 0 fallos.
+## Estado verificado actual en `feat/auditoria-operativa-sin-pii` · `4b43ed1`
+
+El corte histórico de `v1.3.0` permanece en [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). Las cifras siguientes corresponden a la rama `feat/auditoria-operativa-sin-pii` en el commit `4b43ed1`, sin un tag de release nuevo.
+
+- **Java.** Surefire ejecutó **1 828** pruebas en **129** clases, con 0 fallos. De ellas, **323** cubren la auditoría operativa.
 - **Node/JS.** **459** casos en **21** archivos. Los **6** archivos de frontend suman **138** pruebas repartidas entre `actividad-agente`, `agente-voz`, `chat`, `conexion-agente`, `evidencia` y `voz`. El total incluye las pruebas de `e2e-agent/scripts/`.
 - **PowerShell.** **133** comprobaciones de contratos con dobles (2/2 contratos).
 - **Python.** **121** pruebas (**13** de corpus + **108** de migración) y paridad ES↔EN de **87/87** FAQs y **55/55** políticas (**227/227** secciones).

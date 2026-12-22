@@ -55,6 +55,7 @@ All command paths are relative to the repository root. In PowerShell, use `power
   - [Memory](#-memory-1)
   - [Customer memory](#-customer-memory)
   - [Bilingual voice](#bilingual-voice)
+  - [Operational audit without PII](#operational-audit-without-pii)
 - [Testing MongoDB Search](#-testing-mongodb-search)
 - [Test results](#-test-results)
   - [Evidence and limitations of the proposed release](#evidence-and-limitations-of-the-proposed-release)
@@ -82,6 +83,7 @@ The default **`atlas`** profile uses the M10 cluster for all six collections and
 </p>
 
 The server runs the queries and controls which results the model receives. Open the [full-size image](img/arquitectura.png) or see the [interactive diagram](wellmart-roc-architecture.html) (Spanish), its [editable source](diagramas/wellmart-roc.architecture.json), and the [diagram index](operacion-y-decisiones.en.md#editable-diagram-sources).
+The operational audit log runs on the same server and is described in [Operational audit without PII](#operational-audit-without-pii).
 
 ### 🧭 How a turn works
 
@@ -959,6 +961,18 @@ With an identified customer, the copilot remembers approved facts and preference
 ### Bilingual voice
 
 On `feat/elevenlabs-voice` at `5c0d6ae` the application adds two voice paths. Feature 1 is the hybrid ES/EN ElevenAgents copilot (`POST /voz/agente-sesion`, tools under `/api/elevenlabs/tools`, custom LLM `POST /api/elevenlabs/v1/chat/completions`, post-call webhook). Feature 2 is the three-moment pipeline: Listen (`POST /voz/scribe-token`), Review (human edit, 0 automatic submits), and Read aloud (`POST /voz/sintetizar` with millisecond evidence sync). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protects `/api/elevenlabs/**` at `@Order(0)`; `/voz/**` stays on the web chain at `@Order(2)`. Order lookup takes `clienteId` only from the opaque `sessionToken` (D1, RF-28). The custom LLM still runs [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). The webhook stores only a pending RF-04 proposal. Voice variable names are listed in [`.env.example`](../.env.example). The longer notes are in `docs/elevenlabs-voz.en.md`. Contracts are in [application contracts](contratos-aplicacion.en.md).
+
+### Operational audit without PII
+
+The log is entirely server-side. There is no browser click telemetry and no new collection or table.
+
+- [`FiltroContextoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/FiltroContextoAuditoria.java) runs after Spring Security, at order `Ordered.LOWEST_PRECEDENCE - 10`. [`AuditoriaWebConfig`](../src/main/java/cloud/bigfito/rag/config/auditoria/AuditoriaWebConfig.java) registers it on `/*`. The filter puts `reqId` (8 hex), `operador`, `sessionHash` (SHA-256 truncated to 12 hex), `clienteId`, and `conversacionId` in the MDC, then restores the previous context in `finally`. It only reads an existing session.
+- [`MdcAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/MdcAuditoria.java) names those keys and wraps asynchronous tasks. [`ServicioEjecucionAgente`](../src/main/java/cloud/bigfito/rag/service/actividad/ServicioEjecucionAgente.java) uses `MdcAuditoria.envolver(...)` to copy the MDC onto the turn thread and restore it when the task ends.
+- [`AuditoriaOperativaService`](../src/main/java/cloud/bigfito/rag/service/auditoria/AuditoriaOperativaService.java) writes one `key=value` line to `wellmart.auditoria`. A logging failure does not interrupt the business flow.
+- [`SanitizadorAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/SanitizadorAuditoria.java) rejects sensitive keys, redacts emails, secrets, and long numbers, keeps a syntactically valid IP, and neutralizes line breaks and control characters.
+- [`logback-spring.xml`](../src/main/resources/logback-spring.xml) sets `wellmart.auditoria` to `INFO` with `additivity="false"`. The logger writes to `CONSOLE` and `AUDITORIA_FILE`. The default file is `target/logs/auditoria-operativa.log`. `WELLMART_AUDIT_LOG_FILE` changes the path. [`RutaArchivoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/RutaArchivoAuditoria.java) places the file next to the main log when that variable is empty.
+
+The event catalog and the `key=value` format are in the [application contracts](contratos-aplicacion.en.md#operational-audit-without-pii). Rotation and retention are in the [operations guide](operacion-y-decisiones.en.md#operational-audit-log).
 
 ## 🔎 Testing MongoDB Search
 

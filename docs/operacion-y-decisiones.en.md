@@ -82,7 +82,15 @@ RF-47 requires operational isolation. A configurable name alone cannot guarantee
 | Customer or order lookups fail | PostgreSQL status and permissions on all six views. The copilot account has read-only access. | Repeat the query with a synthetic customer and confirm that the context persists. |
 | Events stop arriving | Check the existing execution as described in [RF-63](rf-63-actividad-agente.en.md). Avoid resubmitting the turn. | Retrieve the result once and verify that there are no duplicates. |
 
-The [log](../src/main/resources/application.yml) goes to `target/logs/rag-mongodb-atlas-11labs.log`. Before cleanup, keep only the evidence you need outside the repository, without personal information or credentials. When reporting a failure, include the revision, time, stage, error category, and verification result. Omit the customer’s question and debug profile contents.
+The [log](../src/main/resources/application.yml) goes to `target/logs/rag-mongodb-atlas-11labs.log`. The operational audit log is separate, in `target/logs/auditoria-operativa.log`. Before cleanup, keep only the evidence you need outside the repository, without personal information or credentials. When reporting a failure, include the revision, time, stage, error category, and verification result. Omit the customer’s question and debug profile contents.
+
+## Operational audit log
+
+The audit runs entirely on the server and does not persist events in MongoDB or PostgreSQL. [`logback-spring.xml`](../src/main/resources/logback-spring.xml) writes the `wellmart.auditoria` logger to the console and to the rotating file `target/logs/auditoria-operativa.log`. `WELLMART_AUDIT_LOG_FILE` changes the path. If it is empty, [`RutaArchivoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/RutaArchivoAuditoria.java) places the file next to the main log.
+
+Rotation combines size and day: each file reaches `10MB`, history lasts `14` days, and the total cap is `100MB`. Rotated files use the pattern `auditoria-operativa.log.%d{yyyy-MM-dd}.%i.gz`. The main application log keeps its own 7-day retention in `application.yml`.
+
+Each line uses `key=value`. [`SanitizadorAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/SanitizadorAuditoria.java) keeps an IP address only when it is a syntactically valid IPv4 or IPv6 value (`ofuscarIp`) and redacts other sensitive values. Do not copy names, emails, phones, queries, model answers, tokens, or signed URLs from the log: those values must not appear. The field and event contract is in [application contracts](contratos-aplicacion.en.md#operational-audit-without-pii).
 
 Stop the application from the console or run configuration that started it. In a dedicated copy, run `docker compose down` from its root without deleting volumes. Check with `docker compose ps -a` and confirm that the application port is free. Keep the data directories and secrets volume for the next session.
 

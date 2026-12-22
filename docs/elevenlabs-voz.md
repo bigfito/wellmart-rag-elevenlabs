@@ -17,6 +17,7 @@ Páginas relacionadas: [portada del proyecto](../README.md), [guía técnica](gu
 - [Configuración](#configuración)
 - [Demostración en vivo con un túnel HTTPS](#demostración-en-vivo-con-un-túnel-https)
 - [Suite M9 sin conexión al proveedor](#suite-m9-sin-conexión-al-proveedor)
+- [Auditoría de voz sin PII](#auditoría-de-voz-sin-pii)
 
 ## Arquitectura de las dos funciones
 
@@ -106,4 +107,8 @@ Una llamada en vivo consume créditos del proveedor. Prefiere la suite M9 sin co
 
 En la ejecución histórica de `5c0d6ae`, M9 cerró **8/8 PASA** en un navegador real (Chromium Headless Shell 159 / Playwright 1.66.1) a `1440x900` y `390x844`, con 0 errores de consola o de red. El preparador expande **257** casos en `--sin-llm` (249 de M1–M8 + 8 de M9) y **278** en `--completo` (269 de M1–M8 + 9 de M9). Consulta la [guía E2E](../e2e-agent/README.md).
 
-En `main` (`a9446c9`), Java pasó **1 505** pruebas en **117** clases y Node pasó **459** casos en **21** archivos, sin fallos. Las **138** pruebas de los seis archivos de frontend incluyen el deslizador y el cierre automático de `voz.js`. Python pasó **121** pruebas (13 de corpus y 108 de migración) y PowerShell completó **133** comprobaciones (2/2 contratos).
+En `feat/auditoria-operativa-sin-pii` (`4b43ed1`), Java pasó **1 828** pruebas en **129** clases y Node pasó **459** casos en **21** archivos, sin fallos. Las **138** pruebas de los seis archivos de frontend incluyen el deslizador y el cierre automático de `voz.js`. Python pasó **121** pruebas (13 de corpus y 108 de migración) y PowerShell completó **133** comprobaciones (2/2 contratos).
+
+## Auditoría de voz sin PII
+
+Los seis eventos `AUD-05` quedan en `wellmart.auditoria`: `VOZ_SCRIBE_TOKEN`, `VOZ_TTS_SINTETIZADO`, `VOZ_AGENTE_SESION_INICIADA`, `VOZ_AGENTE_SESION_RECHAZADA`, `VOZ_WEBHOOK_PROCESADO` y `VOZ_TOOL_EJECUTADA`. Sin cliente válido, `POST /voz/agente-sesion` registra `VOZ_AGENTE_SESION_RECHAZADA` con `motivo=cliente_requerido`. La bitácora no guarda tokens Scribe, `signedUrl`, `sessionToken`, audio en Base64, resúmenes posteriores a la llamada, cabeceras ni firmas de ElevenLabs. El detalle del formato está en los [contratos de la aplicación](contratos-aplicacion.md#auditoría-operativa-sin-pii).

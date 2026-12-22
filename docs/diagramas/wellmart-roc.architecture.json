@@ -30,7 +30,7 @@
     },
     "repository": {
       "url": "https://github.com/bigfito/wellmart-rag-elevenlabs.git",
-      "revision": "a9446c9ed6c8082c14774d0deec5c1905eec4d78"
+      "revision": "4b43ed1cc8fc6bd97b04e8c81977072795f80690"
     }
   },
   "layout": {
@@ -844,6 +844,120 @@
           "end_line": 27
         }
       ]
+    },
+    {
+      "id": "aud-filtro",
+      "type": "security",
+      "label": "FiltroContextoAuditoria",
+      "sublabel": "MDC · reqId · sessionHash",
+      "pos": [
+        56,
+        300
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/auditoria/FiltroContextoAuditoria.java",
+          "line": 37,
+          "end_line": 45
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/auditoria/AuditoriaWebConfig.java",
+          "line": 13,
+          "end_line": 21
+        }
+      ],
+      "detail": "Corre después de Spring Security. Inyecta reqId, operador, sessionHash, clienteId y conversacionId, y restaura el MDC en finally."
+    },
+    {
+      "id": "aud-servicio",
+      "type": "backend",
+      "label": "AuditoriaOperativaService",
+      "sublabel": "Sanitizador · clave=valor",
+      "pos": [
+        56,
+        400
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/auditoria/AuditoriaOperativaService.java",
+          "line": 26,
+          "end_line": 28
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/auditoria/SanitizadorAuditoria.java",
+          "line": 23,
+          "end_line": 33
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/auditoria/AuditoriaOperativaService.java",
+          "line": 90,
+          "end_line": 102
+        }
+      ],
+      "detail": "SanitizadorAuditoria limpia cada valor. El servicio escribe evento, categoria, resultado y la correlación del MDC. Un fallo al registrar no interrumpe el flujo de negocio."
+    },
+    {
+      "id": "aud-logger",
+      "type": "backend",
+      "label": "wellmart.auditoria",
+      "sublabel": "INFO · additivity=false",
+      "pos": [
+        56,
+        500
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/main/resources/logback-spring.xml",
+          "line": 33,
+          "end_line": 36
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/auditoria/AuditoriaOperativaService.java",
+          "line": 28,
+          "end_line": 28
+        }
+      ],
+      "detail": "El logger dedicado escribe en CONSOLE y en AUDITORIA_FILE. No se propaga al logger raíz."
+    },
+    {
+      "id": "aud-archivo",
+      "type": "database",
+      "label": "auditoria-operativa.log",
+      "sublabel": "10MB · 14 días · 100MB",
+      "pos": [
+        56,
+        600
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "tag": "solo servidor",
+      "sources": [
+        {
+          "path": "src/main/resources/logback-spring.xml",
+          "line": 18,
+          "end_line": 30
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/auditoria/RutaArchivoAuditoria.java",
+          "line": 14,
+          "end_line": 16
+        }
+      ],
+      "detail": "Por omisión queda en target/logs/auditoria-operativa.log. WELLMART_AUDIT_LOG_FILE cambia la ruta. No hay persistencia en MongoDB ni PostgreSQL."
     }
   ],
   "boundaries": [
@@ -906,6 +1020,16 @@
       "label": "Integración ElevenLabs · 401 si falta el secreto",
       "wraps": [
         "voz-seguridad"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Auditoría sin PII",
+      "wraps": [
+        "aud-filtro",
+        "aud-servicio",
+        "aud-logger",
+        "aud-archivo"
       ]
     }
   ],
@@ -1566,6 +1690,115 @@
           "end_line": 42
         }
       ]
+    },
+    {
+      "id": "aud-desde-operador",
+      "from": "operador",
+      "to": "aud-filtro",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "detail": "Cada petición web recibe reqId y, si hay sesión, sessionHash, clienteId y conversacionId.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/auditoria/FiltroContextoAuditoria.java",
+          "line": 48,
+          "end_line": 63
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/auditoria/AuditoriaWebConfig.java",
+          "line": 16,
+          "end_line": 21
+        }
+      ]
+    },
+    {
+      "id": "aud-desde-voz",
+      "from": "voz-web",
+      "to": "aud-servicio",
+      "label": "eventos de voz",
+      "variant": "dashed",
+      "detail": "Cubre /voz/** (VozPipelineController, VozAgenteSesionController) y /api/elevenlabs/** (ElevenLabsWebhookController, ElevenAgentsToolsController). El backend registra en AuditoriaOperativaService; el frontend no escribe el archivo.",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozPipelineController.java",
+          "line": 54,
+          "end_line": 54
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java",
+          "line": 108,
+          "end_line": 109
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/controller/voz/ElevenLabsWebhookController.java",
+          "line": 75,
+          "end_line": 75
+        }
+      ]
+    },
+    {
+      "id": "aud-filtro-servicio",
+      "from": "aud-filtro",
+      "to": "aud-servicio",
+      "label": "MDC",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/auditoria/AuditoriaOperativaService.java",
+          "line": 90,
+          "end_line": 98
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/actividad/ServicioEjecucionAgente.java",
+          "line": 157,
+          "end_line": 157
+        }
+      ]
+    },
+    {
+      "id": "aud-a-logger",
+      "from": "aud-servicio",
+      "to": "aud-logger",
+      "label": "una línea",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "citations": [
+        {
+          "path": "src/main/java/cloud/bigfito/rag/service/auditoria/AuditoriaOperativaService.java",
+          "line": 61,
+          "end_line": 64
+        },
+        {
+          "path": "src/main/resources/logback-spring.xml",
+          "line": 33,
+          "end_line": 36
+        }
+      ]
+    },
+    {
+      "id": "aud-a-archivo",
+      "from": "aud-logger",
+      "to": "aud-archivo",
+      "label": "archivo",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "citations": [
+        {
+          "path": "src/main/resources/logback-spring.xml",
+          "line": 18,
+          "end_line": 30
+        },
+        {
+          "path": "src/main/java/cloud/bigfito/rag/config/auditoria/RutaArchivoAuditoria.java",
+          "line": 29,
+          "end_line": 38
+        }
+      ]
     }
   ],
   "cards": [
@@ -1603,6 +1836,15 @@
         "El chat incluye dictado y lectura. ElevenAgents es opcional y su panel está oculto por defecto.",
         "Scribe recibe PCM16 mono a 16 kHz en vivo. Terminar y revisar envía también el último fragmento de audio.",
         "El deslizador verde muestra el tiempo y sincroniza la evidencia. La barra se cierra 1200 ms después del final sin interrumpir la escritura."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Auditoría operativa sin PII",
+      "items": [
+        "FiltroContextoAuditoria corre después de Spring Security y deja reqId, operador y sessionHash en el MDC.",
+        "AuditoriaOperativaService escribe clave=valor en wellmart.auditoria. SanitizadorAuditoria quita PII, secretos y saltos de línea.",
+        "El archivo rotativo es target/logs/auditoria-operativa.log. La bitácora no guarda consultas, respuestas del modelo ni tokens de voz."
       ]
     }
   ]

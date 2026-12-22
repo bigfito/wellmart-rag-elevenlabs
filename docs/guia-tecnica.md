@@ -61,6 +61,7 @@ cada cliente. Cuando explica una política o una FAQ, cita la fuente vigente.
   - [Memoria](#-memoria-1)
   - [Memoria del cliente](#-memoria-del-cliente)
   - [Voz bilingüe](#voz-bilingüe)
+  - [Auditoría operativa sin PII](#auditoría-operativa-sin-pii)
 - [Probar MongoDB Search](#-probar-mongodb-search)
 - [Resultados de pruebas](#-resultados-de-pruebas)
   - [Evidencia y límites de la versión propuesta](#evidencia-y-límites-de-la-versión-propuesta)
@@ -91,6 +92,7 @@ El servidor ejecuta las consultas y controla qué resultados recibe el modelo. A
 [diagrama interactivo](wellmart-roc-architecture.html), su
 [fuente editable](diagramas/wellmart-roc.architecture.json) y el
 [índice de diagramas](operacion-y-decisiones.md#fuentes-editables-de-los-diagramas).
+La bitácora de auditoría operativa corre en el mismo servidor y se describe en [Auditoría operativa sin PII](#auditoría-operativa-sin-pii).
 
 ### 🧭 El flujo de un turno
 
@@ -1499,6 +1501,18 @@ Los hilos antiguos sin cliente no acceden a esa colección.
 ### Voz bilingüe
 
 En `feat/elevenlabs-voice` y el commit `5c0d6ae` la aplicación añade dos recorridos de voz. La función 1 es el copiloto híbrido ES/EN de ElevenAgents (`POST /voz/agente-sesion`, herramientas bajo `/api/elevenlabs/tools`, LLM propio `POST /api/elevenlabs/v1/chat/completions` y webhook posterior a la llamada). La función 2 es el pipeline de tres momentos: Escuchar (`POST /voz/scribe-token`), Revisar (edición humana, 0 envíos automáticos) y Leer la respuesta (`POST /voz/sintetizar` con sincronía de evidencia al milisegundo). [`ElevenLabsSeguridadConfig`](../src/main/java/cloud/bigfito/rag/config/voz/ElevenLabsSeguridadConfig.java) protege `/api/elevenlabs/**` en `@Order(0)`; `/voz/**` permanece en la cadena web `@Order(2)`. La consulta de pedido toma `clienteId` solo del `sessionToken` opaco (D1, RF-28). El LLM propio sigue ejecutando [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java) (RF-08). El webhook guarda solo una propuesta pendiente de RF-04. Los nombres de las variables de voz están en [`.env.example`](../.env.example). Las notas más largas están en `docs/elevenlabs-voz.md`. Los contratos están en [contratos de la aplicación](contratos-aplicacion.md).
+
+### Auditoría operativa sin PII
+
+La bitácora es 100 % de servidor. No hay telemetría de clics del navegador ni una colección o tabla nueva.
+
+- [`FiltroContextoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/FiltroContextoAuditoria.java) corre después de Spring Security, con orden `Ordered.LOWEST_PRECEDENCE - 10`. [`AuditoriaWebConfig`](../src/main/java/cloud/bigfito/rag/config/auditoria/AuditoriaWebConfig.java) lo registra en `/*`. El filtro inyecta en el MDC `reqId` (8 hex), `operador`, `sessionHash` (SHA-256 truncado a 12 hex), `clienteId` y `conversacionId`, y restaura el contexto previo en `finally`. Solo lee una sesión existente.
+- [`MdcAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/MdcAuditoria.java) nombra esas claves y envuelve tareas asíncronas. [`ServicioEjecucionAgente`](../src/main/java/cloud/bigfito/rag/service/actividad/ServicioEjecucionAgente.java) usa `MdcAuditoria.envolver(...)` para copiar el MDC al hilo del turno y restaurarlo al terminar.
+- [`AuditoriaOperativaService`](../src/main/java/cloud/bigfito/rag/service/auditoria/AuditoriaOperativaService.java) escribe una línea `clave=valor` en `wellmart.auditoria`. Un fallo al registrar no interrumpe el flujo de negocio.
+- [`SanitizadorAuditoria`](../src/main/java/cloud/bigfito/rag/service/auditoria/SanitizadorAuditoria.java) rechaza claves sensibles, redacta correos, secretos y números largos, conserva una IP sintácticamente válida y neutraliza saltos de línea y caracteres de control.
+- [`logback-spring.xml`](../src/main/resources/logback-spring.xml) deja `wellmart.auditoria` en `INFO` con `additivity="false"`. El logger escribe en `CONSOLE` y en `AUDITORIA_FILE`. El archivo por omisión es `target/logs/auditoria-operativa.log`. `WELLMART_AUDIT_LOG_FILE` cambia la ruta. [`RutaArchivoAuditoria`](../src/main/java/cloud/bigfito/rag/config/auditoria/RutaArchivoAuditoria.java) coloca el archivo junto al log principal si esa variable está vacía.
+
+El catálogo de eventos y el formato `clave=valor` están en los [contratos de la aplicación](contratos-aplicacion.md#auditoría-operativa-sin-pii). La rotación y la retención están en la [guía operativa](operacion-y-decisiones.md#bitácora-de-auditoría-operativa).
 
 ## 🔎 Probar MongoDB Search
 

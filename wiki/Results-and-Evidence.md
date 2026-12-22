@@ -2,13 +2,13 @@
 
 # Results and Evidence
 
-**What did the tests measure?** The current checks cover the software, the bilingual interface and bilingual voice. The earlier `RF-41` evaluation measured answer quality on a fixed set of synthetic questions. Neither measures resolution times or sales in a live store.
+**What did the tests measure?** The current checks cover the software, the bilingual interface, bilingual voice, and the operational audit log without PII. The earlier `RF-41` evaluation measured answer quality on a fixed set of synthetic questions. Neither measures resolution times or sales in a live store.
 
-## Current checks · `main` · `a9446c9`
+## Current checks · `feat/auditoria-operativa-sin-pii` · `4b43ed1`
 
 | Area | Evidence |
 |---|---|
-| Java | 117 classes, **1,505 tests**, 0 failures, errors or skipped tests |
+| Java | 129 classes, **1,828 tests**, 0 failures, errors or skipped tests. **323** cover the operational audit without PII |
 | Node/JS | 21 files, **459 tests**, including 138 frontend tests in 6 files |
 | Python | 13 corpus tests + 108 migration tests = **121 tests** |
 | PowerShell | **133/133** contract checks with test doubles |

@@ -60,11 +60,15 @@ Text and vector search bring back current policies and FAQs. The operator can op
 - [Top 3 retrieval](docs/guia-tecnica.en.md#retrieval-by-profile) on 19 questions. Text and semantic search found the expected sources in 14/19 and 17/19 on both profiles. Hybrid search reached 19/19 on Community and 18/19 on Atlas.
 - **Answer quality** · [30/30 evaluated and passed](docs/guia-tecnica.en.md#current-evaluation), 29/30 strict, 9/9 critical (Q22–Q30), 0 outdated citations and 5/5 independent reviews. Separate conversation checks (23a–23e) passed 5/5. Total LLM spend including the conversation and rejudging was 6.057800 USD.
 
-## Current verified state on `main` · `a9446c9`
+## Operational audit log without PII
 
-The historical `v1.3.0` cut remains in [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). The figures below belong to branch `main` at commit `a9446c9`. No new release tag is claimed.
+The application writes access, customer, conversation, voice, memory, order, history, and catalog events to the `wellmart.auditoria` logger. Each line uses `key=value` and goes to the console and the rotating file `target/logs/auditoria-operativa.log`. `FiltroContextoAuditoria` correlates `reqId`, the operator, a `sessionHash`, and, when present, `clienteId` and `conversacionId`. `SanitizadorAuditoria` drops personal data, secrets, and line breaks. The log stays on the server: it stores no browser click telemetry and no new MongoDB or PostgreSQL documents. The contract is in [application contracts](docs/contratos-aplicacion.en.md#operational-audit-without-pii).
 
-- **Java.** Surefire ran **1,505** tests in **117** classes, with 0 failures.
+## Current verified state on `feat/auditoria-operativa-sin-pii` · `4b43ed1`
+
+The historical `v1.3.0` cut remains in [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). The figures below belong to branch `feat/auditoria-operativa-sin-pii` at commit `4b43ed1`. No new release tag is claimed.
+
+- **Java.** Surefire ran **1,828** tests in **129** classes, with 0 failures. Of those, **323** cover the operational audit.
 - **Node/JS.** **459** cases in **21** files. The **6** frontend files cover **138** tests across `actividad-agente`, `agente-voz`, `chat`, `conexion-agente`, `evidencia` and `voz`. The total includes tests in `e2e-agent/scripts/`.
 - **PowerShell.** **133** contract checks with test doubles (2/2 contracts).
 - **Python.** **121** tests (**13** corpus + **108** migration) and ES↔EN parity of **87/87** FAQs and **55/55** policies (**227/227** sections).

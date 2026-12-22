@@ -26,6 +26,10 @@ Order tools exclude names, email addresses, phone numbers, street addresses and 
 
 Operator accounts live in `usuario`. Passwords are hashed with BCrypt. Five consecutive failures lock a username and IP pair for 15 minutes. Twenty failures from one IP in 15 minutes block that IP for 15 minutes. Web sessions expire after 8 hours of inactivity.
 
+## What does the audit log record?
+
+The server writes operational events to `wellmart.auditoria` and `target/logs/auditoria-operativa.log`. Each line carries the event, category, result, operator, a `reqId`, and a `sessionHash`. The raw `JSESSIONID` is not logged. `SanitizadorAuditoria` rejects sensitive keys and redacts emails, secrets, and long numbers. The log does not include passwords, names, emails, phones, query text, the model answer, voice tokens, `signedUrl`, or audio. An IP is kept only when it is syntactically valid.
+
 ## Who controls memory and deletion?
 
 - Conversation history expires 30 days after the last message.

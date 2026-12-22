@@ -12,7 +12,11 @@
 
 [Ver el diagrama de arquitectura](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/img/arquitectura.png) · [Explorar la guía de diseño v2](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/branding/BRANDING.md)
 
-La página interactiva de arquitectura está en `docs/wellmart-roc-architecture.html` del repositorio e incluye ahora la capa de voz ElevenLabs debajo del turno existente.
+La página interactiva de arquitectura está en `docs/wellmart-roc-architecture.html` del repositorio e incluye la capa de voz ElevenLabs y la bitácora de auditoría operativa sin PII debajo del turno existente.
+
+## Cómo queda rastro de la operación
+
+Después de Spring Security, `FiltroContextoAuditoria` deja en el MDC un `reqId`, el operador, un `sessionHash` y, si existen, el cliente y la conversación. `AuditoriaOperativaService` escribe una línea `clave=valor` en `wellmart.auditoria`. `SanitizadorAuditoria` quita datos personales, secretos y saltos de línea. El archivo rotativo es `target/logs/auditoria-operativa.log`. La bitácora no guarda el texto de la consulta ni la respuesta del copiloto.
 
 ## Cómo elige el idioma la aplicación
 
