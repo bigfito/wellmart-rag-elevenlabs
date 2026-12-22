@@ -172,6 +172,8 @@ server:
         secure: ${wellmart.acceso.cookie-segura}
 
 logging:
+  # logback-spring.xml añade la bitácora de auditoría sin datos personales en un archivo aparte, junto a
+  # este log: target/logs/auditoria-operativa.log. WELLMART_AUDIT_LOG_FILE cambia su ruta.
   file:
     # Además de la consola, escribe en este archivo (relativo a la carpeta de arranque).
     # Queda dentro de target/: git lo ignora y `mvnw clean` lo borra.
