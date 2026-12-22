@@ -5,8 +5,12 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import cloud.bigfito.rag.model.Mensajes;
+import cloud.bigfito.rag.service.auditoria.AuditoriaOperativaService;
+import cloud.bigfito.rag.service.auditoria.EventoAuditoria;
+import cloud.bigfito.rag.service.auditoria.ResultadoAuditoria;
 import cloud.bigfito.rag.model.busqueda.TipoBusqueda;
 import cloud.bigfito.rag.model.catalogo.CriteriosPolitica;
 import cloud.bigfito.rag.model.catalogo.DireccionCatalogo;
@@ -21,6 +25,8 @@ import cloud.bigfito.rag.service.catalogo.CatalogoPoliticaService.Hit;
 import cloud.bigfito.rag.service.catalogo.CatalogoPoliticaService.Lectura;
 import cloud.bigfito.rag.service.catalogo.CatalogoPoliticaService.Resultado;
 import cloud.bigfito.rag.service.catalogo.CatalogoPoliticaService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,10 +52,17 @@ public class PoliticasController {
 
     private final CatalogoPoliticaService catalogo;
     private final Clock reloj;
+    private AuditoriaOperativaService auditoria = new AuditoriaOperativaService();
 
     public PoliticasController(CatalogoPoliticaService catalogo, Clock reloj) {
         this.catalogo = catalogo;
         this.reloj = reloj;
+    }
+
+    /** Mantiene los constructores existentes y las pruebas de rebanada sin un bean de auditoría. */
+    @Autowired
+    void configurarAuditoria(ObjectProvider<AuditoriaOperativaService> proveedor) {
+        auditoria = proveedor.getIfAvailable(AuditoriaOperativaService::new);
     }
 
     @GetMapping("/politicas")
@@ -63,7 +76,14 @@ public class PoliticasController {
             Model model
     ) {
         CriteriosPolitica criterios = CriteriosPolitica.interpretar(consulta, tipo, orden, direccion, tamano, pagina);
-        model.addAttribute("vista", vista(criterios, catalogo.consultar(criterios)));
+        Resultado resultado = catalogo.consultar(criterios);
+        int cantidad = resultado.catalogo() != null ? resultado.catalogo().filas().size()
+                : resultado.busqueda() != null ? resultado.busqueda().size() : 0;
+        auditoria.registrar(EventoAuditoria.CATALOGO_POLITICA_CONSULTADA,
+                resultado.fallo() == null ? ResultadoAuditoria.OK : ResultadoAuditoria.ERROR, Map.of(
+                        "accion", criterios.buscando() ? "buscar" : "listar",
+                        "pagina", criterios.pagina(), "cantidad", cantidad));
+        model.addAttribute("vista", vista(criterios, resultado));
         return "politicas";
     }
 
@@ -77,7 +97,12 @@ public class PoliticasController {
                           @RequestParam(name = "pagina", required = false) String pagina,
                           Model model) {
         CriteriosPolitica criterios = CriteriosPolitica.interpretar(consulta, tipo, orden, direccion, tamano, pagina);
-        model.addAttribute("vista", detalle(criterios, catalogo.leer(id), id));
+        Lectura lectura = catalogo.leer(id);
+        ResultadoAuditoria resultado = lectura instanceof Lectura.Ok ? ResultadoAuditoria.OK
+                : lectura instanceof Lectura.Fallo ? ResultadoAuditoria.ERROR : ResultadoAuditoria.RECHAZADO;
+        auditoria.registrar(EventoAuditoria.CATALOGO_POLITICA_CONSULTADA, resultado,
+                Map.of("accion", "detalle", "politicaId", id));
+        model.addAttribute("vista", detalle(criterios, lectura, id));
         return "politica-detalle";
     }
 
