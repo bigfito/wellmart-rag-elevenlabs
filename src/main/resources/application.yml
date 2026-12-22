@@ -171,6 +171,20 @@ server:
         same-site: lax
         secure: ${wellmart.acceso.cookie-segura}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        # Solo se exponen salud (con sondas liveness/readiness) y metadatos de compilación;
+        # ningún endpoint sensible (env, beans, configprops, heapdump, mappings) queda expuesto.
+        include: health,info
+  endpoint:
+    health:
+      # No expone detalles internos de MongoDB, PostgreSQL ni rutas del servidor.
+      show-details: never
+      probes:
+        enabled: true
+
 logging:
   # logback-spring.xml añade la bitácora de auditoría sin datos personales en un archivo aparte, junto a
   # este log: target/logs/auditoria-operativa.log. WELLMART_AUDIT_LOG_FILE cambia su ruta.

@@ -57,8 +57,8 @@ RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod 0555 /app/entrypoint.sh
 EXPOSE 8081
 USER 10001:10001
 
-# Comprueba un recurso estático sin crear sesiones HTTP (SeguridadConfig excluye /css/**)
+# Comprueba la sonda de liveness de Spring Boot Actuator sin crear sesiones HTTP ni exponer detalles
 HEALTHCHECK --interval=10s --timeout=3s --start-period=25s --retries=6 \
-    CMD wget -q -T 3 --spider http://127.0.0.1:8081/css/wellmart.css || exit 1
+    CMD wget -q -T 3 -O /dev/null http://127.0.0.1:8081/actuator/health/liveness || exit 1
 
 ENTRYPOINT ["/app/entrypoint.sh"]

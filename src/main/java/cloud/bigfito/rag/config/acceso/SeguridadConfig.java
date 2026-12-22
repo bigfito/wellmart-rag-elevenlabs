@@ -43,7 +43,8 @@ import org.springframework.security.web.session.SimpleRedirectInvalidSessionStra
  * Configuración central de seguridad web de Wellmart ROC (RF-29, RF-36, RF-37 y RF-39).
  * <p>
  * Protege todas las rutas de negocio exigiendo una sesión autenticada, mantiene públicos
- * únicamente {@code /login} y los recursos estáticos ({@code /css/**}, {@code /js/**},
+ * únicamente {@code /login}, las sondas de salud sin detalles de Actuator
+ * ({@code /actuator/health/**}) y los recursos estáticos ({@code /css/**}, {@code /js/**},
  * {@code /assets/**}), rota el identificador de sesión al iniciar sesión, devuelve
  * {@code 401} a peticiones en segundo plano sin sesión válida, redirige las páginas con
  * sesión vencida a {@code /login?expired} y aplica el bloqueo temporal de intentos fallidos.
@@ -84,10 +85,32 @@ public class SeguridadConfig {
     }
 
     /**
-     * Cadena principal de seguridad para las pantallas y acciones de la aplicación.
+     * Cadena liviana y sin estado para las sondas de salud de Spring Boot Actuator
+     * ({@code /actuator/health}, {@code /actuator/health/liveness} y {@code /actuator/health/readiness}):
+     * solo permite lectura ({@code GET}/{@code HEAD}) sin crear sesiones HTTP ni exponer detalles
+     * internos; el resto de endpoints de Actuator (como {@code /actuator/info}) exige sesión autenticada.
      */
     @Bean
     @Order(2)
+    public SecurityFilterChain saludActuatorFilterChain(HttpSecurity http) throws Exception {
+        http.securityMatcher("/actuator/health", "/actuator/health/**")
+                .csrf(AbstractHttpConfigurer::disable)
+                .requestCache(AbstractHttpConfigurer::disable)
+                .securityContext(AbstractHttpConfigurer::disable)
+                .sessionManagement(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/actuator/health", "/actuator/health/**").permitAll()
+                        .anyRequest().denyAll()
+                );
+        return http.build();
+    }
+
+    /**
+     * Cadena principal de seguridad para las pantallas y acciones de la aplicación.
+     */
+    @Bean
+    @Order(3)
     public SecurityFilterChain aplicacionFilterChain(
             HttpSecurity http,
             AccesoProperties properties,
