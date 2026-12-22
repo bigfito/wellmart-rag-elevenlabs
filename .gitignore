@@ -41,5 +41,8 @@ data/*/*
 # Coordinación local de la iniciativa ElevenLabs (ProjectMentor Multi-Agente): no se publica.
 /elevenlabs-voice/
 
+# Coordinación local de la iniciativa Bitácora de Auditoría Operativa sin PII (ProjectMentor Multi-Agente): no se publica.
+/auditoria-operativa/
+
 # Utilidades locales de verificación MCP: no se publican.
 /tools/
