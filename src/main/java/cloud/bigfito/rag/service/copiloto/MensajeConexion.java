@@ -123,8 +123,8 @@ public enum MensajeConexion {
             for (JsonNode frase : lista) {
                 JsonNode texto = frase.path("texto");
                 JsonNode tipo = frase.path("tipo");
-                if (!tipo.isTextual() || !"ENLACE".equals(tipo.asString())
-                        || !texto.isTextual() || texto.asString().isBlank()) {
+                if (!tipo.isString() || !"ENLACE".equals(tipo.asString())
+                        || !texto.isString() || texto.asString().isBlank()) {
                     return "";
                 }
                 frases.add(texto.asString().strip());

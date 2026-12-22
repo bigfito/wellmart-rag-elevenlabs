@@ -215,13 +215,13 @@ class EsquemaRespuestaTests {
                 }
             }
         }
-        return tipo.isTextual() && "object".equals(tipo.asString());
+        return tipo.isString() && "object".equals(tipo.asString());
     }
 
     private static Set<String> valoresTexto(JsonNode valores) {
         Set<String> resultado = new HashSet<>();
         valores.forEach(valor -> {
-            if (valor.isTextual()) {
+            if (valor.isString()) {
                 resultado.add(valor.asString());
             }
         });
