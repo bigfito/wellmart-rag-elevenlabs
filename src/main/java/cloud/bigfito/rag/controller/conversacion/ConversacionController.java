@@ -7,6 +7,7 @@ import java.time.ZoneId;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -34,6 +35,9 @@ import cloud.bigfito.rag.model.memoriacliente.VistaPanelMemorias;
 import cloud.bigfito.rag.service.acceso.OperadorAutenticadoService;
 import cloud.bigfito.rag.service.actividad.ServicioEjecucionAgente.Referencia;
 import cloud.bigfito.rag.service.actividad.ServicioEjecucionAgente;
+import cloud.bigfito.rag.service.auditoria.AuditoriaOperativaService;
+import cloud.bigfito.rag.service.auditoria.EventoAuditoria;
+import cloud.bigfito.rag.service.auditoria.ResultadoAuditoria;
 import cloud.bigfito.rag.service.cliente.ClienteService;
 import cloud.bigfito.rag.service.copiloto.CopilotoService;
 import cloud.bigfito.rag.service.historial.HistorialService;
@@ -122,7 +126,21 @@ public class ConversacionController {
     private final @Nullable HistorialService historialService;
     private final @Nullable ServicioEjecucionAgente ejecuciones;
 
+    private static final String CLAVE_RESUMEN = "resumen_conversacion";
+    private static final String MODO_CLASICO = "clasico";
+    private static final String MODO_SSE = "sse";
+    private static final String SIN_DATOS = "datos_no_disponibles";
+    private static final String CONTEXTO_DESACTUALIZADO = "contexto_desactualizado";
+    private static final String TURNO_EN_CURSO = "turno_en_curso";
+
+    private AuditoriaOperativaService auditoria = new AuditoriaOperativaService();
     private boolean mostrarAgenteVoz;
+
+    /** Las pruebas {@code @WebMvcTest} no cargan servicios: sin bean se usa una instancia propia. */
+    @Autowired
+    void configurarAuditoria(ObjectProvider<AuditoriaOperativaService> proveedor) {
+        auditoria = proveedor.getIfAvailable(AuditoriaOperativaService::new);
+    }
 
     @Autowired
     void configurarVoz(ObjectProvider<ElevenLabsProperties> proveedor) {
@@ -290,7 +308,7 @@ public class ConversacionController {
             // falló el cierre, cerrar sin redactar ni pedir otra decisión. Versión previa al cierre.
             long versionPrevia = memoriaService.versionDeEventos(conversacionId);
             if (resumenYaGuardado(session, conversacionId, versionPrevia)) {
-                if (cerrarDefinitivamente(session, conversacionId, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
+                if (cerrarYAuditar(session, conversacionId, true)) {
                     limpiarResumenGuardado(session, conversacionId);
                     redireccion.addFlashAttribute(PropuestaMemoriaController.AVISO_MEMORIA,
                             Mensajes.texto("cierre.guardado"));
@@ -343,11 +361,13 @@ public class ConversacionController {
             long version = pendiente != null ? pendiente.versionEventos()
                     : (memoriaService != null && idCerrar != null ? memoriaService.versionDeEventos(idCerrar) : 0L);
             if (!resumenYaGuardado(session, idCerrar, version)) {
-                cierreService.guardarResumen(pendiente, conversacionId, resolverOperadorActual(), clienteDeSesion(session));
+                String memoriaId = cierreService.guardarResumen(
+                        pendiente, conversacionId, resolverOperadorActual(), clienteDeSesion(session));
                 marcarResumenGuardado(session, idCerrar, version);
+                auditarResumenGuardado(session, idCerrar, memoriaId);
             }
             retirarPropuestaProcesada(session, idCerrar);
-            if (!cerrarDefinitivamente(session, idCerrar, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
+            if (!cerrarYAuditar(session, idCerrar, true)) {
                 redireccion.addFlashAttribute(ERROR_CONEXION,
                         Mensajes.texto("cierre.errorTrasGuardar"));
                 return "redirect:/home";
@@ -358,6 +378,7 @@ public class ConversacionController {
             return "redirect:/home";
         } catch (ExcepcionMemoriaCliente ex) {
             log.warn("No se guardó el resumen de la conversación ({}): {}", ex.codigo(), ex.getMessage());
+            auditarResumenRechazado(session, conversacionId, ex);
             redireccion.addFlashAttribute(PropuestaMemoriaController.ERROR_MEMORIA, ex.mensajeOperador());
             if (ex.codigo() == ExcepcionMemoriaCliente.Codigo.VECTOR_NO_DISPONIBLE) {
                 return "redirect:/home?cierre=1";
@@ -366,6 +387,8 @@ public class ConversacionController {
             return "redirect:/home";
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo guardar el resumen de la conversación: {}", ex.getClass().getSimpleName());
+            auditar(EventoAuditoria.MEMORIA_APROBADA, ResultadoAuditoria.ERROR, clienteAuditado(session), conversacionId,
+                    "clave", CLAVE_RESUMEN, "motivo", SIN_DATOS);
             redireccion.addFlashAttribute("errorSistema", Mensajes.texto("chat.errorTerminar"));
             return "redirect:/home";
         } finally {
@@ -388,9 +411,13 @@ public class ConversacionController {
             return responderTurnoEnCurso(conversacionId, model, session, response);
         }
         try {
-            if (!cerrarDefinitivamente(session, conversacionId, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
+            boolean habiaResumen = hayResumenPendiente(session, conversacionId);
+            if (!cerrarYAuditar(session, conversacionId, false)) {
                 redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 return "redirect:/home";
+            }
+            if (habiaResumen) {
+                auditarResumenDescartado(session, conversacionId);
             }
             log.info("Conversación terminada por el operador sin guardar resumen.");
             redireccion.addFlashAttribute(PropuestaMemoriaController.AVISO_MEMORIA,
@@ -425,6 +452,8 @@ public class ConversacionController {
             synchronized (mutex) {
                 session.removeAttribute(CONVERSACION_SESION);
             }
+            auditar(EventoAuditoria.AGENTE_CONEXION_RECHAZADA_SIN_CLIENTE, ResultadoAuditoria.RECHAZADO, null, null,
+                    "motivo", "cliente_requerido");
             return vistaDesconectado(model, Mensajes.texto("chat.requiereCliente"));
         }
         String reservada;
@@ -444,6 +473,8 @@ public class ConversacionController {
         } catch (RuntimeException ex) {
             log.warn("Fallo el saludo del agente al conectar ({}). Se sigue desconectado.", ex.getClass().getSimpleName());
             liberarReserva(session, mutex, reservada);
+            auditar(EventoAuditoria.AGENTE_CONECTADO, ResultadoAuditoria.ERROR, clienteId, null,
+                    "motivo", "saludo_no_disponible");
             return vistaDesconectado(model, Mensajes.texto("chat.errorConexion"));
         }
         // No revivir el contexto si cambió el cliente o la reserva mientras se esperaba al modelo.
@@ -452,6 +483,8 @@ public class ConversacionController {
             if (!reservada.equals(session.getAttribute(RESERVA_CONEXION_SESION))
                     || !java.util.Objects.equals(clienteId, clienteActual)) {
                 liberarReserva(session, mutex, reservada);
+                auditar(EventoAuditoria.AGENTE_CONECTADO, ResultadoAuditoria.RECHAZADO, clienteId, null,
+                        "motivo", CONTEXTO_DESACTUALIZADO);
                 return "redirect:/home";
             }
         }
@@ -461,6 +494,7 @@ public class ConversacionController {
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo crear la conversación al conectar: {}", ex.getClass().getSimpleName());
             liberarReserva(session, mutex, reservada);
+            auditar(EventoAuditoria.AGENTE_CONECTADO, ResultadoAuditoria.ERROR, clienteId, null, "motivo", SIN_DATOS);
             return vistaDesconectado(model, Mensajes.texto("chat.errorConsulta"));
         }
         try {
@@ -470,6 +504,7 @@ public class ConversacionController {
             // No confirmar éxito si no se pudo guardar el saludo: se libera la reserva y se permite reintentar.
             log.warn("No se pudo guardar el saludo del agente: {}", ex.getClass().getSimpleName());
             liberarReserva(session, mutex, reservada);
+            auditar(EventoAuditoria.AGENTE_CONECTADO, ResultadoAuditoria.ERROR, clienteId, sesion.id(), "motivo", SIN_DATOS);
             return vistaDesconectado(model, Mensajes.texto("chat.errorConexion"));
         }
         synchronized (mutex) {
@@ -477,6 +512,8 @@ public class ConversacionController {
             if (!reservada.equals(session.getAttribute(RESERVA_CONEXION_SESION))
                     || !java.util.Objects.equals(clienteId, clienteActual)) {
                 liberarReserva(session, mutex, reservada);
+                auditar(EventoAuditoria.AGENTE_CONECTADO, ResultadoAuditoria.RECHAZADO, clienteId, null,
+                        "motivo", CONTEXTO_DESACTUALIZADO);
                 return "redirect:/home";
             }
             session.setAttribute(CONVERSACION_SESION, sesion.id());
@@ -484,6 +521,7 @@ public class ConversacionController {
             session.removeAttribute(CONVERSACION_FINALIZADA_SESION);
             session.removeAttribute(CierrePendiente.ATRIBUTO_SESION);
         }
+        auditar(EventoAuditoria.AGENTE_CONECTADO, ResultadoAuditoria.OK, clienteId, sesion.id());
         model.addAttribute("saludoAgente", saludo);
         model.addAttribute("conexionEstado", "conectado");
         model.addAttribute("formulario", FormularioConsulta.vacio());
@@ -508,24 +546,131 @@ public class ConversacionController {
         return "home";
     }
 
+    /** Resultado del cierre. Uno repetido no vuelve a escribir la despedida ni a contar en la auditoría. */
+    private enum Cierre { NUEVO, REPETIDO, FALLIDO }
+
+    /** Cierra con la despedida fija y lo audita. Devuelve {@code false} si no se pudo guardar. */
+    private boolean cerrarYAuditar(HttpSession session, @Nullable String conversacionId, boolean conResumen) {
+        Cierre cierre = cerrarDefinitivamente(
+                session, conversacionId, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()));
+        auditarCierre(session, conversacionId, cierre, conResumen);
+        return cierre != Cierre.FALLIDO;
+    }
+
+    private void auditarCierre(HttpSession session, @Nullable String conversacionId, Cierre cierre, boolean conResumen) {
+        if (cierre == Cierre.NUEVO) {
+            auditar(EventoAuditoria.AGENTE_DESCONECTADO, ResultadoAuditoria.OK, clienteAuditado(session), conversacionId,
+                    "conResumen", String.valueOf(conResumen));
+        } else if (cierre == Cierre.FALLIDO && conversacionId != null) {
+            auditar(EventoAuditoria.AGENTE_DESCONECTADO, ResultadoAuditoria.ERROR, clienteAuditado(session), conversacionId,
+                    "motivo", SIN_DATOS);
+        }
+    }
+
+    private boolean hayResumenPendiente(HttpSession session, @Nullable String conversacionId) {
+        return session.getAttribute(CierrePendiente.ATRIBUTO_SESION) instanceof CierrePendiente pendiente
+                && pendiente.conversacionId().equals(conversacionId) && !pendiente.esConsultaGeneral();
+    }
+
+    private void auditarResumenGuardado(HttpSession session, String conversacionId, @Nullable String memoriaId) {
+        auditar(EventoAuditoria.MEMORIA_APROBADA, ResultadoAuditoria.OK, clienteAuditado(session), conversacionId,
+                "clave", CLAVE_RESUMEN, "memoriaId", memoriaId);
+    }
+
+    private void auditarResumenDescartado(HttpSession session, String conversacionId) {
+        auditar(EventoAuditoria.MEMORIA_DESCARTADA, ResultadoAuditoria.OK, clienteAuditado(session), conversacionId,
+                "clave", CLAVE_RESUMEN);
+    }
+
+    private void auditarResumenRechazado(HttpSession session, @Nullable String conversacionId, ExcepcionMemoriaCliente ex) {
+        auditar(EventoAuditoria.MEMORIA_APROBADA, ex.codigo() == ExcepcionMemoriaCliente.Codigo.VECTOR_NO_DISPONIBLE
+                        ? ResultadoAuditoria.ERROR : ResultadoAuditoria.RECHAZADO,
+                clienteAuditado(session), conversacionId,
+                "clave", CLAVE_RESUMEN, "motivo", ex.codigo().name().toLowerCase(Locale.ROOT));
+    }
+
+    private void auditarTurno(ResultadoAuditoria resultado, @Nullable Long clienteId, @Nullable String conversacionId,
+                              TipoBusqueda modalidad, @Nullable String motivo) {
+        auditar(EventoAuditoria.TURNO_INICIADO, resultado, clienteId, conversacionId,
+                "modalidad", modalidad.codigo(), "modo", MODO_CLASICO, "motivo", motivo);
+    }
+
+    /** Traduce la respuesta del canal en vivo: la bitácora dice lo mismo que recibió el navegador. */
+    private void auditarCanal(EventoAuditoria evento, ResponseEntity<Map<String, Object>> respuesta,
+                              @Nullable Long clienteId, @Nullable String conversacionId, @Nullable String... pares) {
+        Object motivo = respuesta.getBody() == null ? null : respuesta.getBody().get("error");
+        ResultadoAuditoria resultado = respuesta.getStatusCode().is2xxSuccessful() ? ResultadoAuditoria.OK
+                : respuesta.getStatusCode().is5xxServerError() || "cancelacion_no_confirmada".equals(motivo)
+                        ? ResultadoAuditoria.ERROR : ResultadoAuditoria.RECHAZADO;
+        String[] todos = java.util.Arrays.copyOf(pares, pares.length + 2);
+        todos[pares.length] = "motivo";
+        todos[pares.length + 1] = motivo == null ? null : motivo.toString();
+        auditar(evento, resultado, clienteId, conversacionId, todos);
+    }
+
+    /**
+     * Registra el evento con parejas clave y valor. Omite las que no tienen valor. Cliente y conversación
+     * se indican siempre, también vacíos: la acción puede haberlos cambiado desde que empezó la petición.
+     */
+    private void auditar(EventoAuditoria evento, ResultadoAuditoria resultado, @Nullable Long clienteId,
+                         @Nullable String conversacionId, @Nullable String... pares) {
+        Map<String, Object> atributos = new LinkedHashMap<>();
+        atributos.put("clienteId", clienteId);
+        atributos.put("conversacionId", conversacionId);
+        for (int i = 0; i < pares.length; i += 2) {
+            if (pares[i + 1] != null) {
+                atributos.put(pares[i], pares[i + 1]);
+            }
+        }
+        auditoria.registrar(evento, resultado, atributos);
+    }
+
+    /** Otra petición puede cerrar la sesión a la vez: la auditoría sigue sin ese dato en vez de fallar. */
+    private @Nullable Long clienteAuditado(HttpSession session) {
+        try {
+            return clienteDeSesion(session);
+        } catch (IllegalStateException ex) {
+            return null;
+        }
+    }
+
+    private static @Nullable String conversacionAuditada(HttpSession session) {
+        try {
+            return conversacionDeSesion(session);
+        } catch (IllegalStateException ex) {
+            return null;
+        }
+    }
+
+    /** El identificador llega en la URL: solo se registra si tiene la forma de los que crea el servidor. */
+    private static String ejecucionParaAuditoria(String executionId) {
+        try {
+            return UUID.fromString(executionId).toString();
+        } catch (IllegalArgumentException ex) {
+            return "no_valido";
+        }
+    }
+
     /**
      * RF-53: cierre definitivo idempotente. Registra un único {@code AGENT_DISCONNECTED} (si aún no está
      * cerrada) y deja la conversación de solo lectura, sin reabrirla. Lo usan las rutas nuevas y antiguas.
      */
-    private boolean cerrarDefinitivamente(HttpSession session, @Nullable String conversacionId, String despedida) {
+    private Cierre cerrarDefinitivamente(HttpSession session, @Nullable String conversacionId, String despedida) {
         if (conversacionId == null) {
-            return false;
+            return Cierre.FALLIDO;
         }
+        boolean nuevo = true;
         if (memoriaService != null) {
             try {
-                if (!memoriaService.estaCerrada(conversacionId)) {
+                nuevo = !memoriaService.estaCerrada(conversacionId);
+                if (nuevo) {
                     memoriaService.registrarEventoConexionAgente(
                             conversacionId, ConversacionMemoriaService.EVENTO_AGENT_DISCONNECTED, despedida);
                 }
             } catch (DataAccessException | MongoException ex) {
                 // Si falla la escritura no se finge el cierre: se informa y se permite reintentar.
                 log.warn("No se pudo guardar la despedida del agente: {}", ex.getClass().getSimpleName());
-                return false;
+                return Cierre.FALLIDO;
             }
         }
         synchronized (WebUtils.getSessionMutex(session)) {
@@ -540,7 +685,7 @@ public class ConversacionController {
                 session.removeAttribute(CierrePendiente.ATRIBUTO_SESION);
             }
         }
-        return true;
+        return nuevo ? Cierre.NUEVO : Cierre.REPETIDO;
     }
 
     /**
@@ -577,6 +722,8 @@ public class ConversacionController {
         if (controlConcurrencia != null && !controlConcurrencia.intentarAdquirir(conversacionId)) {
             return responderTurnoEnCurso(conversacionId, model, session, response);
         }
+        Cierre cierre = Cierre.REPETIDO;
+        boolean conResumen = false;
         try {
             Long clienteId = clienteDeSesion(session);
             if (memoriaService != null) {
@@ -595,11 +742,11 @@ public class ConversacionController {
             // Leer la versión antes del evento de cierre para la regla de reintento por conversación y versión.
             long versionAntes = memoriaService != null ? memoriaService.versionDeEventos(conversacionId) : 0L;
             String despedida = yaCerrada ? MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()) : copilotoService.generarDespedida(Mensajes.idioma());
-            if (!cerrarDefinitivamente(session, conversacionId, despedida)) {
+            cierre = cerrarDefinitivamente(session, conversacionId, despedida);
+            if (cierre == Cierre.FALLIDO) {
                 redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 return "redirect:/home";
             }
-            boolean conResumen = false;
             // Si el resumen de esta versión ya se guardó y solo falló el cierre, reintentar únicamente la despedida.
             boolean yaGuardado = resumenYaGuardado(session, conversacionId, versionAntes);
             if (yaGuardado) {
@@ -637,6 +784,8 @@ public class ConversacionController {
             if (controlConcurrencia != null) {
                 controlConcurrencia.liberar(conversacionId);
             }
+            // Aquí ya se sabe si se propuso un resumen, y el cierre se anota aunque falle esa propuesta.
+            auditarCierre(session, conversacionId, cierre, conResumen);
         }
     }
 
@@ -671,11 +820,13 @@ public class ConversacionController {
             }
             long version = actual.versionEventos();
             if (!resumenYaGuardado(session, conversacionId, version)) {
-                cierreService.guardarResumen(actual, conversacionId, resolverOperadorActual(), clienteDeSesion(session));
+                String memoriaId = cierreService.guardarResumen(
+                        actual, conversacionId, resolverOperadorActual(), clienteDeSesion(session));
                 marcarResumenGuardado(session, conversacionId, version);
+                auditarResumenGuardado(session, conversacionId, memoriaId);
             }
             retirarPropuestaProcesada(session, conversacionId);
-            if (!cerrarDefinitivamente(session, conversacionId, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
+            if (!cerrarYAuditar(session, conversacionId, true)) {
                 redireccion.addFlashAttribute(ERROR_CONEXION,
                         Mensajes.texto("cierre.errorTrasGuardar"));
                 return "redirect:/home";
@@ -686,11 +837,14 @@ public class ConversacionController {
             return "redirect:/home";
         } catch (ExcepcionMemoriaCliente ex) {
             log.warn("No se guardó el resumen tras desconectar ({}): {}", ex.codigo(), ex.getMessage());
+            auditarResumenRechazado(session, conversacionId, ex);
             redireccion.addFlashAttribute(PropuestaMemoriaController.ERROR_MEMORIA, ex.mensajeOperador());
             retirarPropuestaProcesada(session, conversacionId);
             return "redirect:/home";
         } catch (DataAccessException | MongoException ex) {
             log.error("No se pudo guardar el resumen tras desconectar: {}", ex.getClass().getSimpleName());
+            auditar(EventoAuditoria.MEMORIA_APROBADA, ResultadoAuditoria.ERROR, clienteAuditado(session), conversacionId,
+                    "clave", CLAVE_RESUMEN, "motivo", SIN_DATOS);
             redireccion.addFlashAttribute("errorSistema", Mensajes.texto("chat.errorTerminar"));
             return "redirect:/home";
         } finally {
@@ -718,10 +872,11 @@ public class ConversacionController {
                 return "redirect:/home";
             }
             // Consumir la propuesta válida aunque la conversación ya esté cerrada; el evento es idempotente.
-            if (!cerrarDefinitivamente(session, conversacionIdParam, MensajeConexion.DESPEDIDA.respaldo(Mensajes.idioma()))) {
+            if (!cerrarYAuditar(session, conversacionIdParam, false)) {
                 redireccion.addFlashAttribute(ERROR_CONEXION, Mensajes.texto("cierre.error"));
                 return "redirect:/home";
             }
+            auditarResumenDescartado(session, conversacionIdParam);
             redireccion.addFlashAttribute(PropuestaMemoriaController.AVISO_MEMORIA,
                     Mensajes.texto("cierre.finalizado"));
             return "redirect:/home";
@@ -804,10 +959,12 @@ public class ConversacionController {
         if (memoriaService != null && controlConcurrencia != null) {
             if (clienteId == null) {
                 session.removeAttribute(CONVERSACION_SESION);
+                auditarTurno(ResultadoAuditoria.RECHAZADO, null, activaId, modalidad, "cliente_requerido");
                 return vistaDesconectado(model, Mensajes.texto("chat.requiereCliente"));
             }
             boolean contextoCambiado = activaId == null ? vistaId != null : !activaId.equals(vistaId);
             if (contextoCambiado) {
+                auditarTurno(ResultadoAuditoria.RECHAZADO, clienteId, activaId, modalidad, CONTEXTO_DESACTUALIZADO);
                 return responderContextoDesactualizado(consulta, modalidad, vistaId, clienteId, model, response);
             }
             boolean abierta;
@@ -819,11 +976,13 @@ public class ConversacionController {
                 cerrada = propia && memoriaService.estaCerrada(activaId);
                 abierta = propia && !cerrada;
             } catch (DataAccessException | MongoException ex) {
+                auditarTurno(ResultadoAuditoria.ERROR, clienteId, activaId, modalidad, SIN_DATOS);
                 publicarFalloDeConocimiento(model, consulta, modalidad, activaId, ex);
                 return "home";
             }
             synchronized (WebUtils.getSessionMutex(session)) {
                 if (!contextoDeSesionCoincide(session, vistaId, clienteId)) {
+                    auditarTurno(ResultadoAuditoria.RECHAZADO, clienteId, activaId, modalidad, CONTEXTO_DESACTUALIZADO);
                     return responderContextoDesactualizado(consulta, modalidad, vistaId, clienteId, model, response);
                 }
                 if (!abierta) {
@@ -834,6 +993,7 @@ public class ConversacionController {
                 }
             }
             if (!abierta) {
+                auditarTurno(ResultadoAuditoria.RECHAZADO, clienteId, activaId, modalidad, "desconectado");
                 cargarTurnosConversacionActiva(model, session, clienteId);
                 model.addAttribute("formulario", new FormularioConsulta(consulta == null ? "" : consulta, modalidad.codigo()));
                 model.addAttribute(ERROR_CONEXION, Mensajes.texto("chat.avisoDesconectado"));
@@ -842,6 +1002,7 @@ public class ConversacionController {
             }
         }
         if (consulta == null || consulta.isBlank()) {
+            auditarTurno(ResultadoAuditoria.RECHAZADO, clienteId, activaId, modalidad, "consulta_vacia");
             cargarTurnosConversacionActiva(model, session, clienteId);
             model.addAttribute("formulario", new FormularioConsulta(consulta == null ? "" : consulta, modalidad.codigo()));
             model.addAttribute("errorValidacion", Mensajes.texto("chat.vacia"));
@@ -850,6 +1011,7 @@ public class ConversacionController {
 
         String consultaLimpia = consulta.trim();
         if (memoriaService == null || controlConcurrencia == null) {
+            auditarTurno(ResultadoAuditoria.OK, clienteId, null, modalidad, null);
             ejecutarTurnoSinMemoria(consulta, consultaLimpia, modalidad, clienteId, model);
             return "home";
         }
@@ -861,6 +1023,7 @@ public class ConversacionController {
 
         if (!controlConcurrencia.intentarAdquirir(conversacionId)) {
             log.info("Turno concurrente rechazado con 409 sobre la conversación activa {}", conversacionId);
+            auditarTurno(ResultadoAuditoria.RECHAZADO, clienteId, conversacionId, modalidad, TURNO_EN_CURSO);
             response.setStatus(HttpStatus.CONFLICT.value());
             List<VistaTurno> turnosPrevios = memoriaService.listarTurnosDeConversacion(conversacionId, zonaHoraria);
             publicarTurnosEnModelo(model, turnosPrevios, null, conversacionId);
@@ -871,6 +1034,7 @@ public class ConversacionController {
             return "home";
         }
 
+        boolean iniciado = false;
         try {
             boolean propia;
             boolean cerrada;
@@ -879,6 +1043,7 @@ public class ConversacionController {
                         vistaId, operador, clienteId).isPresent();
                 cerrada = propia && memoriaService.estaCerrada(vistaId);
             } catch (DataAccessException | MongoException ex) {
+                auditarTurno(ResultadoAuditoria.ERROR, clienteId, conversacionId, modalidad, SIN_DATOS);
                 publicarFalloDeConocimiento(model, consulta, modalidad, vistaId, ex);
                 return "home";
             }
@@ -887,6 +1052,7 @@ public class ConversacionController {
             EnvioReciente reciente;
             synchronized (WebUtils.getSessionMutex(session)) {
                 if (!propia || cerrada || !contextoDeSesionCoincide(session, vistaId, clienteId)) {
+                    auditarTurno(ResultadoAuditoria.RECHAZADO, clienteId, activaId, modalidad, CONTEXTO_DESACTUALIZADO);
                     return responderContextoDesactualizado(consulta, modalidad, vistaId, clienteId, model, response);
                 }
                 reciente = recuperarEnvio(session, clave);
@@ -899,12 +1065,14 @@ public class ConversacionController {
             ServicioEjecucionAgente.Ejecucion previa = ejecucionPrevia(clave, reciente);
             if (previa != null) {
                 if (!operador.equals(previa.operador()) || !Objects.equals(clienteId, previa.clienteId())) {
+                    auditarTurno(ResultadoAuditoria.RECHAZADO, clienteId, activaId, modalidad, CONTEXTO_DESACTUALIZADO);
                     return responderContextoDesactualizado(consulta, modalidad, vistaId, clienteId, model, response);
                 }
                 if (envioPrevio == null && previa.terminal()) {
                     envioPrevio = previa.resultado() != null ? previa.resultado() : turnoGuardado(previa);
                 }
                 if (envioPrevio == null) {
+                    auditarTurno(ResultadoAuditoria.RECHAZADO, clienteId, conversacionId, modalidad, TURNO_EN_CURSO);
                     response.setStatus(HttpStatus.CONFLICT.value());
                     model.addAttribute("avisoConcurrencia", Mensajes.texto("chat.concurrente"));
                     model.addAttribute("formulario", new FormularioConsulta(consulta, modalidad.codigo()));
@@ -928,6 +1096,8 @@ public class ConversacionController {
             var sesionActiva = memoriaService.asegurarConversacionConIdReservado(conversacionId, operador, clienteId);
             memoriaService.asignarTituloSiFalta(sesionActiva.id(), consultaLimpia);
 
+            auditarTurno(ResultadoAuditoria.OK, clienteId, conversacionId, modalidad, null);
+            iniciado = true;
             String turnId = UUID.randomUUID().toString();
             java.util.concurrent.atomic.AtomicReference<RespuestaCopiloto> respuestaRef = new java.util.concurrent.atomic.AtomicReference<>();
             cloud.bigfito.rag.service.actividad.ActividadTurno.ejecutar(
@@ -953,6 +1123,9 @@ public class ConversacionController {
             model.addAttribute("formulario", new FormularioConsulta(textoEnCaja, modalidad.codigo()));
             model.addAttribute("envioId", UUID.randomUUID().toString());
         } catch (RuntimeException ex) {
+            if (!iniciado) {
+                auditarTurno(ResultadoAuditoria.ERROR, clienteId, conversacionId, modalidad, SIN_DATOS);
+            }
             publicarFalloDeConocimiento(model, consulta, modalidad, conversacionId, ex);
         } finally {
             controlConcurrencia.liberar(conversacionId);
@@ -972,6 +1145,26 @@ public class ConversacionController {
             @RequestParam(name = "conversacionId", required = false) String conversacionVistaId,
             @RequestParam(name = "envioId", required = false) String envioIdParam,
             HttpSession session
+    ) {
+        // Antes de procesar: un rechazo puede retirar la conversación de la sesión.
+        Long clienteId = clienteAuditado(session);
+        String conversacionId = conversacionAuditada(session);
+        ResponseEntity<Map<String, Object>> respuesta =
+                iniciarTurnoEnVivo(consulta, modo, conversacionVistaId, envioIdParam, session);
+        Map<String, Object> cuerpo = respuesta.getBody();
+        // Un reenvío devuelve la ejecución existente: no inicia otro turno.
+        if (cuerpo == null || !Boolean.TRUE.equals(cuerpo.get("repetido"))) {
+            Object executionId = cuerpo == null ? null : cuerpo.get("executionId");
+            auditarCanal(EventoAuditoria.TURNO_INICIADO, respuesta, clienteId, conversacionId,
+                    "modalidad", resolverModalidadSegura(modo).codigo(), "modo", MODO_SSE,
+                    "executionId", executionId == null ? null : executionId.toString());
+        }
+        return respuesta;
+    }
+
+    private ResponseEntity<Map<String, Object>> iniciarTurnoEnVivo(
+            @Nullable String consulta, @Nullable String modo, @Nullable String conversacionVistaId,
+            @Nullable String envioIdParam, HttpSession session
     ) {
         if (consulta == null || consulta.isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("error", "consulta_vacia"));
@@ -1081,6 +1274,15 @@ public class ConversacionController {
             @RequestParam(name = "conversacionId", required = false) String conversacionVistaId,
             HttpSession session
     ) {
+        ResponseEntity<Map<String, Object>> respuesta = cancelarTurnoEnVivo(executionId, conversacionVistaId, session);
+        auditarCanal(EventoAuditoria.TURNO_CANCELADO, respuesta, clienteAuditado(session), conversacionAuditada(session),
+                "executionId", ejecucionParaAuditoria(executionId));
+        return respuesta;
+    }
+
+    private ResponseEntity<Map<String, Object>> cancelarTurnoEnVivo(
+            String executionId, @Nullable String conversacionVistaId, HttpSession session
+    ) {
         ServicioEjecucionAgente.Ejecucion ejecucion = ejecucionPropia(executionId, session);
         if (ejecucion == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "no_encontrada"));
@@ -1123,6 +1325,16 @@ public class ConversacionController {
             @PathVariable String executionId,
             @RequestParam(name = "conversacionId", required = false) String conversacionVistaId,
             HttpSession session
+    ) {
+        ResponseEntity<Map<String, Object>> respuesta = recuperarTurnoEnVivo(executionId, conversacionVistaId, session);
+        Object estado = respuesta.getBody() == null ? null : respuesta.getBody().get("estado");
+        auditarCanal(EventoAuditoria.TURNO_RECUPERADO, respuesta, clienteAuditado(session), conversacionAuditada(session),
+                "executionId", ejecucionParaAuditoria(executionId), "estado", estado == null ? null : estado.toString());
+        return respuesta;
+    }
+
+    private ResponseEntity<Map<String, Object>> recuperarTurnoEnVivo(
+            String executionId, @Nullable String conversacionVistaId, HttpSession session
     ) {
         ServicioEjecucionAgente.Ejecucion ejecucion = ejecucionPropia(executionId, session);
         if (ejecucion == null) {
