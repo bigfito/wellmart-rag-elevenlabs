@@ -235,7 +235,7 @@ Abre `http://127.0.0.1:8081/login` e inicia sesión con tu cuenta de operador.
 - **Umbrales ya calibrados para Atlas:** `application-atlas.yml` ya define los umbrales de `voyage-4` (`0,667` conocimiento, `0,70` historial, `0,68` memoria). No copies los umbrales locales de Community (`0,66` / `0,69` / `0,66`) hacia Atlas.
 - **Caducidad automática TTL en sesiones restauradas:** `session` y `session_event` tienen índice TTL de 30 días sobre `expires_at`, y `customer_memory` vence a los 12 meses. Como las conversaciones de ejemplo conservan la fecha del snapshot, el monitor TTL de Atlas las eliminará automáticamente pasados 30 días; es comportamiento esperado, no pérdida de datos.
 - **Sin índice Search en `session_event` ni en `usuario`:** es intencional por privacidad e higiene del modelo.
-- **Respaldos y recuperación:** para un entorno académico, los respaldos continuos en la nube son opcionales. Si borras o pausas el clúster, conserva los archivos de `data-backup/` para reconstruirlo rápidamente en cualquier momento.
+- **Respaldos y recuperación:** para un entorno de demostración, los respaldos continuos en la nube son opcionales. Si borras o pausas el clúster, conserva los archivos de `data-backup/` para reconstruirlo rápidamente en cualquier momento.
 
 ## 6. Solución rápida de problemas
 

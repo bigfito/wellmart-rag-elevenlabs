@@ -4,7 +4,7 @@
 
 Dos videos en español diseñados para verse en silencio. No tienen pista de audio, narración humana ni sintética, música ni efectos. Adolfo Orozco no participa de forma oral. Se entienden por lo que ocurre en pantalla, por rótulos breves en español y por la guía textual accesible de cada pieza.
 
-Wellmart ROC es el copiloto académico de una tienda ficticia. Los clientes, los pedidos y las respuestas de ejemplo son sintéticos. Los dos archivos maestros MP4 se entregan verificados fuera de Git. Esta ficha incluye las guías y capturas depuradas de ambos videos.
+Wellmart ROC es un copiloto de demostración para una tienda ficticia. Los clientes, los pedidos y las respuestas de ejemplo son sintéticos. Los dos archivos maestros MP4 se entregan verificados fuera de Git. Esta ficha incluye las guías y capturas depuradas de ambos videos.
 
 | Pieza | Archivo maestro (entrega fuera de Git) | Formato y pistas de audio | Duración real | Huella SHA-256 | Guía textual accesible |
 |---|---|---|---:|---|---|

@@ -6,7 +6,7 @@ This directory contains the public demo materials for **Wellmart ROC** (`RF-42`)
 
 [Back to the project overview](../README.en.md)
 
-Both silent MP4 videos (Spanish) (`117 s` and `592 s`, `H.264 / 1920×1080 / 30 fps`, **`0` audio tracks**) are distributed outside Git in the [public `v1.3.0` release](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0). The [demo overview](demos.en.md) lists their verified SHA-256 hashes.
+Both silent MP4 videos (Spanish) (`117 s` and `592 s`, `H.264 / 1920×1080 / 30 fps`, **`0` audio tracks**) are distributed separately outside Git. The [demo overview](demos.en.md) lists their verified SHA-256 hashes. The official repository release is [`v1.0.0`](https://github.com/bigfito/wellmart-rag-elevenlabs/releases/tag/v1.0.0).
 
 ## Contents
 

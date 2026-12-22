@@ -15,7 +15,7 @@ PostgreSQL. Recuerda la conversación en curso y lo que un operador aprobó guar
 cada cliente. Cuando explica una política o una FAQ, cita la fuente vigente.
 
 > [!NOTE]
-> Wellmart Care Stores es una empresa ficticia. Este proyecto académico usa datos sintéticos. La aplicación y PostgreSQL se ejecutan localmente. MongoDB Atlas es el destino operativo desde el [corte de la ola 8](../migration/8H-VERIFICACION.md#resultado-del-corte). El acceso desde otros entornos (RF-40) es opcional y no está previsto implementarlo.
+> Wellmart Care Stores es una empresa ficticia. Este proyecto de demostración usa datos sintéticos. La aplicación y PostgreSQL se ejecutan localmente. MongoDB Atlas es el destino operativo desde el [corte de la ola 8](../migration/8H-VERIFICACION.md#resultado-del-corte). El acceso desde otros entornos (RF-40) es opcional y no está previsto implementarlo.
 > Consulta los [resultados de pruebas](#-resultados-de-pruebas) y el
 > [estado del proyecto](#-estado-del-proyecto).
 
@@ -1536,7 +1536,7 @@ Las pruebas y evaluaciones con las [propiedades de prueba](../src/test/resources
 
 ### Evidencia y límites de la versión propuesta
 
-**v1.3.0 en preparación.** Las observaciones siguientes identifican el entorno y la revisión que se probaron. Un cambio de código, suites o datos exige volver a comprobar las mediciones afectadas.
+**Línea base de evaluación y versión vigente (`v1.0.0` · `main`).** Las observaciones siguientes identifican el entorno y la revisión que se probaron. Un cambio de código, suites o datos exige volver a comprobar las mediciones afectadas.
 
 | Evidencia | Qué se comprobó | Límite |
 |---|---|---|
@@ -1544,7 +1544,7 @@ Las pruebas y evaluaciones con las [propiedades de prueba](../src/test/resources
 | E03 · instalación | M10 de ensayo, siete índices, sesión de aplicación y PostgreSQL. 32 pasos, 7 permisos y 50 reglas SQL. | Sin LLM. Se retiraron los accesos. Hubo lectura independiente de la guía, sin segunda instalación. |
 | E04 · especificación | [v0.61](wellmart-mongodb-rag-v1.docx) con 90 páginas tanto en DOCX como en PDF. | Versión documental independiente del software. |
 | E05 · instantánea C del 16 dic 2026 | **1 747 pruebas locales** = 1 177 unitarias Java + 133 de integración + 319 Node + 118 Python. | **133 comprobaciones PowerShell aparte**, con dobles. Las dos de RF-45 ya cuentan en integración. |
-| E06 · [validación remota](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) | **6/6** trabajos de CI en `b5b01e749a7517a574f7767229fe81c640d0d164`. | Ejecución histórica en la rama de validación ya retirada. La insignia del encabezado ahora sigue la rama `main`, donde CI cierra 6/6 en verde. |
+| E06 · [validación CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321) | **6/6** trabajos de CI en `main` (`v1.0.0`). | Ejecución automática en este repositorio oficial (`bigfito/wellmart-rag-elevenlabs`), reflejada por la insignia del encabezado. |
 | E07 · RF-33 | [Borrado por cliente](#-eliminar-los-datos-de-un-cliente) en Community y Atlas aislados. Community 58/58 y 17 eliminados (3 + 4 + 10). Atlas 14 (2 + 3 + 9), paso 12 con 58 sondeos en 120,5 s. Operadores en `usuario` de MongoDB. | La cuenta de operador y los pedidos quedan fuera del borrado. |
 
 La instantánea C tiene 977 entradas y SHA-256 `04b4d27f153547a9565e7a8b2407fb92a4b6af7a3b66e41280815f9cb9d56166`. Se excluyen el primer intento de C, la revalidación IT-401 con inventario distinto, la CI remota y las comprobaciones de enlaces. No se atribuye el total a otra revisión.
@@ -1613,7 +1613,7 @@ de la versión estable se conservan en la tabla siguiente.
 ### Versión estable v1.2.0
 
 El 15 de diciembre de 2026 se repitió la regresión de la [Subfase B](../migration/SUBFASE-B-PLAN.md#registro)
-en una copia aislada de [`9015e5f`](https://github.com/bigfito/wellmart-roc/commit/9015e5f7c7e62ed6658eff4b593d66505c0a482b).
+en una copia aislada de `9015e5f`.
 Las pruebas de integración usaron el laboratorio local con MongoDB Community, PostgreSQL y vectores locales.
 
 | Suite | Pruebas aprobadas | Alcance |

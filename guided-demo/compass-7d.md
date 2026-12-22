@@ -227,7 +227,7 @@ Si Compass no admite la agregación, revisa la pestaña **Memoria** de la aplica
 
 **Solo lectura en la base `wellmart` del M10.** El 15 de diciembre de 2026 se ejecutaron las ocho consultas contra Atlas después del ensayo técnico del guion. C01, C04, C07 y C08 funcionan sin cambios. C02, C03, C05 y C06 necesitan las versiones de este apartado, porque en Atlas los documentos no guardan vectores: los índices `autoEmbed` los generan con `voyage-4` a partir del texto.
 
-El M10 actual es `cluster-gcp-mx`. Los ejemplos bilingües usan los filtros actuales y hasta 100 resultados por rama híbrida. El ensayo histórico conserva sus mediciones originales.
+Usa el clúster M10 de Atlas configurado en `.env`. Los ejemplos bilingües usan los filtros actuales y hasta 100 resultados por rama híbrida. El ensayo histórico conserva sus mediciones originales.
 
 Ejecuta las consultas con una cuenta de lectura y mantén las precauciones de la [preparación privada](#preparación-privada). Las búsquedas vectoriales envían el texto de la consulta a Atlas para vectorizarlo. Usa solo consultas sintéticas.
 

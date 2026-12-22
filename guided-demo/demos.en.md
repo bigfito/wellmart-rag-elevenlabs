@@ -4,7 +4,7 @@
 
 These two Spanish-language videos are designed for silent viewing. Neither has an audio track, human or synthetic narration, music, or sound effects. Adolfo Orozco does not speak in either video. You can follow the action on screen, read the short Spanish captions, or use the accessible text guide for each video.
 
-Wellmart ROC is an academic project that provides a copilot for a fictional retailer. The customers, orders, and sample responses are synthetic. Both verified MP4 masters are distributed outside Git. This overview includes links to the guides and sanitized screenshots.
+Wellmart ROC is a demonstration copilot for a fictional retailer. The customers, orders, and sample responses are synthetic. Both verified MP4 masters are distributed outside Git. This overview includes links to the guides and sanitized screenshots.
 
 | Video | Master file (distributed outside Git) | Format and audio tracks | Measured duration | SHA-256 hash | Accessible text guide |
 |---|---|---|---:|---|---|

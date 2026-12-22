@@ -4,7 +4,7 @@
 
 **¿Qué midieron las pruebas?** Los controles actuales cubren el software, la interfaz bilingüe, la voz bilingüe y la bitácora de auditoría operativa sin PII. La evaluación anterior de `RF-41` midió la calidad de las respuestas con un banco fijo de preguntas sintéticas. Ninguna prueba mide tiempos de resolución ni ventas en una tienda real.
 
-## Controles actuales · `feat/auditoria-operativa-sin-pii` · `4b43ed1`
+## Controles actuales · `v1.0.0` · `main`
 
 | Área | Evidencia |
 |---|---|
@@ -17,9 +17,9 @@
 
 La [suite de navegador](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.md) cubre acceso, identificación, pedidos, preguntas frecuentes, políticas, historial, conversación, idioma y voz. Ambos planes comparten casos. Las pruebas en vivo usaron Claude Opus 5.5 para la conversación (M7) y los turnos bilingües (M8). M8 aprobó **21/21** sin modelo y **26/26** en modo completo. M9 cubre la sesión de ElevenAgents, el flujo Escuchar / Revisar / Leer la respuesta y los contratos de `/api/elevenlabs`. El M9 sin conexión usa simuladores locales y **0 créditos**. El humo en vivo es opcional, requiere autorización aparte y queda fuera del camino predeterminado `--sin-llm`. El texto de la suite está en `e2e-agent/suites/M9-voz-elevenlabs.md`.
 
-**Entorno de pruebas.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) y PostgreSQL 18.7. MongoDB Atlas M10 ejecuta MongoDB 8.0 con `voyage-4` mediante `autoEmbed` en `cluster-gcp-mx.dehxap.mongodb.net`. El laboratorio local usa Community 9.0.8, `mongot` 1.79.1 y `voyage-4-nano`. La voz usa ElevenLabs con el modelo `eleven_flash_v2_5`.
+**Entorno de pruebas.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) y PostgreSQL 18.7. MongoDB Atlas M10 ejecuta MongoDB 8.0 con `voyage-4` mediante `autoEmbed`. El laboratorio local usa Community 9.0.8, `mongot` 1.79.1 y `voyage-4-nano`. La voz usa ElevenLabs con el modelo `eleven_flash_v2_5`.
 
-## Línea base histórica · `v1.3.0`
+## Línea base de evaluación
 
 | Medición | Resultado con los datos congelados |
 |---|---|

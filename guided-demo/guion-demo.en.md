@@ -6,7 +6,7 @@
 
 ## Prepare the Atlas demo
 
-- The [wellmart-rag-elevenlabs repository](https://github.com/bigfito/wellmart-rag-elevenlabs) uses the `cluster-gcp-mx` M10. Confirm the authorized target privately.
+- The [wellmart-rag-elevenlabs repository](https://github.com/bigfito/wellmart-rag-elevenlabs) connects to the MongoDB Atlas M10 cluster configured in `.env`. Confirm the authorized target privately.
 - Open the [turn diagram](../docs/wellmart-roc-architecture.html) (Spanish), the [returns FAQ](../knowledge-base/fuentes/faqs/faq-devoluciones.txt) (Spanish), the [general policy](../knowledge-base/fuentes/policies/pol-devo-001.txt) (Spanish), and the [8H report](../migration/8H-VERIFICACION.en.md#rf-41-after-cutover). You can also use these resources to present offline.
 - For the live session, set up Docker Desktop, the [Atlas profile variables](../docs/guia-tecnica.en.md#mongodb-atlas--operational-environment), and a demo operator account in private. Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar-atlas.ps1` from the repository root. The launcher starts the `postgres` and `fechas` services. Confirm the `atlas` profile and the `wellmart` database before sharing your screen.
 - Sign in to [Wellmart ROC](http://127.0.0.1:8081/login). Share only the application and the prepared views. Keep the console, connection strings, logs, and accounts private.
@@ -268,7 +268,7 @@ Show the historical RF-42 result from 7B. The rehearsal copy held two memory rec
 
 > “Ana can report the delay. A confirmed loss would change her options. The operator can check both rules and decide what to remember. An administrator can remove the customer’s memory records and conversations in one transaction. The original order stays in PostgreSQL.”
 
-Explain that Wellmart is a fictional company and the academic lab runs locally. Turns with Claude use an external service. Remote access (RF-40) is optional and outside the project scope. In long threads, the summary of earlier turns may omit details.
+Explain that Wellmart is a fictional company and the demonstration lab runs locally. Turns with Claude use an external service. Remote access (RF-40) is optional and outside the project scope. In long threads, the summary of earlier turns may omit details.
 
 ## Troubleshooting
 

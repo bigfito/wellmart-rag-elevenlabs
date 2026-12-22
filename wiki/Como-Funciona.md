@@ -30,7 +30,7 @@ La voz está implementada en español e inglés. El operador permanece en la mis
 
 En `/home`, identificar al cliente habilita los botones de conexión de chat y voz disponibles. El operador elige cuándo pulsarlos. Los hilos antiguos sin cliente se consultan en modo de solo lectura. **Conectar agente** inicia la conversación con Spring AI y Claude Opus 5.5. El operador puede dictar, revisar y enviar la consulta, y pedir **Leer la respuesta** en cada turno verificado. El panel de ElevenAgents y su script solo se cargan si `wellmart.voz.habilitado` y `wellmart.voz.agente-conversacional.habilitado` están activos. El segundo vale `false` por defecto. Ocultar el panel conserva los endpoints de integración.
 
-**Sesión híbrida de ElevenAgents.** `Iniciar agente` / `Start agent` envía `POST /voz/agente-sesion` con la sesión web del operador y CSRF. El servidor emite un `sessionToken` opaco y una URL firmada. ElevenAgents llama después a las herramientas de servidor `politicas`, `pedido` y `precio`, y al Custom LLM en `/api/elevenlabs/v1/chat/completions`, que transmite por SSE las frases verificadas del copiloto. El webhook posterior a la llamada solo guarda una propuesta pendiente de `RF-04`. El identificador de agente configurado es `agent_7801mabftmemff2se2rhv8tzqjnz`.
+**Sesión híbrida de ElevenAgents.** `Iniciar agente` / `Start agent` envía `POST /voz/agente-sesion` con la sesión web del operador y CSRF. El servidor emite un `sessionToken` opaco y una URL firmada. ElevenAgents llama después a las herramientas de servidor `politicas`, `pedido` y `precio`, y al Custom LLM en `/api/elevenlabs/v1/chat/completions`, que transmite por SSE las frases verificadas del copiloto. El webhook posterior a la llamada solo guarda una propuesta pendiente de `RF-04`. El identificador del agente se define en `ELEVENLABS_AGENT_ID` dentro del archivo privado `.env`.
 
 **Flujo de tres momentos.** **Escuchar** / **Listen** abre Scribe v3 Live con cierre manual. El navegador abre el WebSocket con `audio_format=pcm_16000` y envía mensajes `input_audio_chunk` con audio mono PCM16 little-endian en Base64, `sample_rate: 16000` y `commit: false`. **Terminar y revisar** reúne el audio PCM pendiente (menos de 128 ms), detiene el micrófono y envía ese audio en el último `input_audio_chunk` con `commit: true`. El campo `audio_base_64` queda vacío solo si no quedan muestras.
 
@@ -40,7 +40,7 @@ La consulta de pedidos en las herramientas de voz usa el `sessionToken` opaco. U
 
 ## Dónde se guarda la evidencia
 
-La base `wellmart` de MongoDB tiene **seis colecciones** y **15 índices regulares y TTL propios** (21 con los seis índices `_id_`). Los siete índices de Search y Vector Search de Atlas se cuentan aparte. El host de Atlas sigue siendo `cluster-gcp-mx.dehxap.mongodb.net`.
+La base `wellmart` de MongoDB tiene **seis colecciones** y **15 índices regulares y TTL propios** (21 con los seis índices `_id_`). Los siete índices de Search y Vector Search de Atlas se cuentan aparte, sobre el clúster Atlas configurado en `.env`.
 
 | Colecciones | Contenido | Índices de Search y Vector Search |
 |---|---|---|

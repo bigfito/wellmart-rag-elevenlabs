@@ -30,7 +30,7 @@ Voice is implemented in Spanish and English. The operator stays in the same v2 c
 
 On `/home`, identifying a customer enables the available chat and voice connection buttons. The operator chooses when to click them. Legacy threads without a customer remain read-only. **Connect agent** starts the conversation with Spring AI and Claude Opus 5.5. The operator can dictate, review and send a query, then choose **Read aloud** on each verified turn. The ElevenAgents panel and its script load only when both `wellmart.voz.habilitado` and `wellmart.voz.agente-conversacional.habilitado` are enabled. The latter defaults to `false`. Hiding the panel leaves the integration endpoints available.
 
-**ElevenAgents hybrid session.** `Start agent` / `Iniciar agente` posts `POST /voz/agente-sesion` with the operator web session and CSRF. The server issues an opaque `sessionToken` and a signed URL. ElevenAgents then calls server tools `politicas`, `pedido` and `precio`, plus the Custom LLM at `/api/elevenlabs/v1/chat/completions`, which streams verified copilot sentences as SSE. The post-call webhook stores only a pending `RF-04` proposal. The configured agent id is `agent_7801mabftmemff2se2rhv8tzqjnz`.
+**ElevenAgents hybrid session.** `Start agent` / `Iniciar agente` posts `POST /voz/agente-sesion` with the operator web session and CSRF. The server issues an opaque `sessionToken` and a signed URL. ElevenAgents then calls server tools `politicas`, `pedido` and `precio`, plus the Custom LLM at `/api/elevenlabs/v1/chat/completions`, which streams verified copilot sentences as SSE. The post-call webhook stores only a pending `RF-04` proposal. The agent ID is configured via `ELEVENLABS_AGENT_ID` in the private `.env` file.
 
 **Three-moment pipeline.** **Listen** / **Escuchar** opens Scribe v3 Live with a manual commit. The browser opens the WebSocket with `audio_format=pcm_16000` and sends `input_audio_chunk` messages with Base64-encoded mono PCM16 little-endian audio, `sample_rate: 16000` and `commit: false`. **Finish and review** collects any pending PCM audio (less than 128 ms), stops the microphone and sends that audio in the final `input_audio_chunk` with `commit: true`. The `audio_base_64` field is empty only when no samples remain.
 
@@ -40,7 +40,7 @@ Order lookup on the voice tools uses the opaque `sessionToken`. A free `customer
 
 ## Where the evidence lives
 
-MongoDB's `wellmart` database has **six collections** and **15 application-defined regular and TTL indexes** (21 including the six `_id_` indexes). The seven Atlas Search and Vector Search indexes are separate. The Atlas host remains `cluster-gcp-mx.dehxap.mongodb.net`.
+MongoDB's `wellmart` database has **six collections** and **15 application-defined regular and TTL indexes** (21 including the six `_id_` indexes). The seven Atlas Search and Vector Search indexes are separate, hosted on the Atlas cluster configured in `.env`.
 
 | Collections | Contents | Search and Vector Search indexes |
 |---|---|---|

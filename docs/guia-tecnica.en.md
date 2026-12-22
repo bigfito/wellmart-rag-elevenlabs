@@ -11,7 +11,7 @@ All command paths are relative to the repository root. In PowerShell, use `power
 **Wellmart ROC** (*Retail Operations Copilot*) is an AI copilot for Wellmart support agents. It searches MongoDB for **policies and frequently asked questions** using text search, semantic search, or both. It looks up **orders and products** in PostgreSQL. It remembers the current conversation and any information an operator approved for storage about each customer. When explaining a policy or FAQ, it cites the current source.
 
 > [!NOTE]
-> Wellmart Care Stores is a fictional company. This academic project uses synthetic data. The application and PostgreSQL run locally. MongoDB Atlas has been the operational environment since the [Wave 8 cutover](../migration/8H-VERIFICACION.en.md#cutover-results). Access from other environments (RF-40) is optional. There are no plans to implement it. See [test results](#-test-results) and [project status](#-project-status).
+> Wellmart Care Stores is a fictional company. This demonstration project uses synthetic data. The application and PostgreSQL run locally. MongoDB Atlas has been the operational environment since the [Wave 8 cutover](../migration/8H-VERIFICACION.en.md#cutover-results). Access from other environments (RF-40) is optional. There are no plans to implement it. See [test results](#-test-results) and [project status](#-project-status).
 
 ## 📑 Contents
 - [Architecture](#-architecture)
@@ -994,7 +994,7 @@ Tests and evaluations that use the [test properties](../src/test/resources/confi
 
 ### Evidence and limitations of the proposed release
 
-**v1.3.0 in preparation.** The following observations identify the environment and revision tested. Changes to code, test suites, or data require repeating the affected measurements.
+**Evaluation baseline and current release (`v1.0.0` · `main`).** The following observations identify the environment and revision tested. Changes to code, test suites, or data require repeating the affected measurements.
 
 | Evidence | What was verified | Limitation |
 |---|---|---|
@@ -1002,7 +1002,7 @@ Tests and evaluations that use the [test properties](../src/test/resources/confi
 | E03 · installation | Trial M10, seven indexes, application session, and PostgreSQL. 32 steps, 7 permissions, and 50 SQL rules. | No LLM. Access was removed. An independent reviewer read the guide without performing a second installation. |
 | E04 · specification | [v0.61](wellmart-mongodb-rag-v1.docx) (Spanish) with 90 pages in both DOCX and PDF. | Document versioning is independent of the software version. |
 | E05 · snapshot C, December 16, 2026 | **1 747 local tests** = 1 177 Java unit tests + 133 integration tests + 319 Node tests + 118 Python tests. | **133 separate PowerShell checks** with test doubles. The integration count already includes the two RF-45 tests. |
-| E06 · [remote validation](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) | **6/6** CI jobs on `b5b01e749a7517a574f7767229fe81c640d0d164`. | Historical run on the retired validation branch. The header badge now tracks `main`, where CI runs 6/6 green. |
+| E06 · [CI validation](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321) | **6/6** CI jobs on `main` (`v1.0.0`). | Automated run on this official repository (`bigfito/wellmart-rag-elevenlabs`), tracked by the header badge. |
 | E07 · RF-33 | [Per-customer deletion](#-deleting-a-customers-data) in isolated Community and Atlas environments. Community recorded 58/58 and 17 deletions (3 + 4 + 10). Atlas recorded 14 (2 + 3 + 9), and step 12 took 58 polls over 120.5 s. Operator accounts reside in MongoDB's `usuario` collection. | Deletion excludes the operator account and orders. |
 
 Snapshot C has 977 entries and SHA-256 `04b4d27f153547a9565e7a8b2407fb92a4b6af7a3b66e41280815f9cb9d56166`. The total excludes the first attempt at C, the IT-401 revalidation with a different inventory, remote CI, and link checks. It applies only to this revision.
@@ -1061,7 +1061,7 @@ On December 15, 2026, **1153/1153** Java unit and web tests across 96 classes pa
 
 ### Stable release v1.2.0
 
-On December 15, 2026, the [Subphase B](../migration/SUBFASE-B-PLAN.en.md#activity-log) regression suite ran again in an isolated copy of [`9015e5f`](https://github.com/bigfito/wellmart-roc/commit/9015e5f7c7e62ed6658eff4b593d66505c0a482b). Integration tests used the local lab with MongoDB Community, PostgreSQL, and local vectors.
+On December 15, 2026, the [Subphase B](../migration/SUBFASE-B-PLAN.en.md#activity-log) regression suite ran again in an isolated copy of `9015e5f`. Integration tests used the local lab with MongoDB Community, PostgreSQL, and local vectors.
 
 | Suite | Tests passed | Scope |
 |---|---:|---|

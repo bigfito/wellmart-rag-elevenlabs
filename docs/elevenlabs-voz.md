@@ -2,7 +2,7 @@
 
 **Español (México)** · [English (US)](elevenlabs-voz.en.md)
 
-Esta guía describe la interfaz de voz bilingüe de Wellmart ROC. El repositorio público es [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). El clúster operativo de Atlas es `cluster-gcp-mx.dehxap.mongodb.net` (`voyage-4` autoEmbed, colección `usuario`).
+Esta guía describe la interfaz de voz bilingüe de Wellmart ROC. El repositorio público es [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). La aplicación usa un clúster operativo de MongoDB Atlas (`<tu-cluster>.mongodb.net`, `voyage-4` autoEmbed, colección `usuario`) configurado en `.env`.
 
 Páginas relacionadas: [portada del proyecto](../README.md), [guía técnica](guia-tecnica.md), [contratos de la aplicación](contratos-aplicacion.md), [suite M9](../e2e-agent/suites/M9-voz-elevenlabs.md), [plantilla de entorno](../.env.example) y la [arquitectura interactiva](wellmart-roc-architecture.html).
 
@@ -29,7 +29,7 @@ En `/home`, identificar al cliente habilita los botones de conexión de chat y v
 
 ### Función 1 · ElevenAgents híbrido ES/EN
 
-El agente aprovisionado es **Wellmart ROC Voice Copilot**, id `agent_7801mabftmemff2se2rhv8tzqjnz`. Usa `eleven_flash_v2_5`, parte del español y puede cambiar a inglés en cada turno. Las voces premade son `EXAVITQu4vr4xnSDxMaL` (Sarah, ES) y `XrExE9yKIg1WjnnlVkGX` (Matilda, EN, afinada para `eleven_v2_5_flash`). Consumen 0 cupos de voz.
+El agente conversacional se configura mediante `ELEVENLABS_AGENT_ID` (ejemplo en `.env.example`: `agent_xxxxxxxxxxxxxxxxxxxxxxxxxxxx`). Usa `eleven_flash_v2_5`, parte del español y puede cambiar a inglés en cada turno. Las voces premade de ejemplo son `EXAVITQu4vr4xnSDxMaL` (Sarah, ES) y `XrExE9yKIg1WjnnlVkGX` (Matilda, EN, afinada para `eleven_v2_5_flash`). Consumen 0 cupos de voz.
 
 1. El operador autenticado inicia la sesión con [`POST /voz/agente-sesion`](../src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java). La cadena web (`@Order(2)`) exige `JSESSIONID` y CSRF. Si el servidor no puede confirmar al cliente de la sesión, devuelve 409 `cliente_requerido` sin solicitar una URL firmada ni emitir sesión. El navegador permanece desconectado. En caso de éxito el JSON es `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}`. No incluye un `clienteId` en claro, PII ni secretos.
 2. ElevenAgents llama al LLM propio en [`POST /api/elevenlabs/v1/chat/completions`](../src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java). El flujo predeterminado es SSE al estilo OpenAI: `Content-Type: text/event-stream; charset=UTF-8`, `X-Accel-Buffering: no`, `data: {json}\n\n` y cierre `data: [DONE]\n\n`. El turno pasa por [`CopilotoService`](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) y [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java).
@@ -81,7 +81,7 @@ Copia los nombres desde [`.env.example`](../.env.example). No versiones valores 
 | `ELEVENLABS_APIKEY` | Clave de la API saliente de ElevenLabs. |
 | `ELEVENLABS_WEBHOOK_SECRET` | Secreto compartido de `/api/elevenlabs/**`. |
 | `ELEVENLABS_BASE_URL` | URL base del proveedor. El valor de la plantilla es `https://api.elevenlabs.io`. |
-| `ELEVENLABS_AGENT_ID` | Identificador del agente. Para el agente aprovisionado usa `agent_7801mabftmemff2se2rhv8tzqjnz`. |
+| `ELEVENLABS_AGENT_ID` | Identificador del agente en tu cuenta de ElevenLabs (ver `.env.example`). |
 | `ELEVENLABS_TTS_MODEL` | `eleven_flash_v2_5` por omisión; también se admite `eleven_v4_turbo`. |
 | `ELEVENLABS_VOICE_ID_ES` | Identificador de la voz en español. La voz premade aprovisionada es `EXAVITQu4vr4xnSDxMaL`. |
 | `ELEVENLABS_VOICE_ID_EN` | Identificador de la voz en inglés. La voz premade aprovisionada es `XrExE9yKIg1WjnnlVkGX`. |
@@ -95,7 +95,7 @@ Sin clave de API, las llamadas salientes permanecen bloqueadas. Sin secreto de w
 ElevenLabs debe alcanzar la aplicación local por HTTPS. Un túnel temporal de `cloudflared` o `ngrok` puede exponer `127.0.0.1:8081`. Úsalo solo en una instancia de prueba desechable.
 
 1. Arranca la aplicación en loopback como indica la [guía técnica](guia-tecnica.md#-cómo-arrancar-la-aplicación). Confirma `http://127.0.0.1:8081/login`.
-2. Asigna `ELEVENLABS_AGENT_ID` a `agent_7801mabftmemff2se2rhv8tzqjnz` y el resto de variables de voz desde el archivo de entorno privado. Nunca versiones secretos, URL firmadas ni nombres de túnel que incrusten credenciales.
+2. Define `ELEVENLABS_AGENT_ID` y el resto de variables de voz en tu archivo de entorno privado `.env` (siguiendo `.env.example`). Nunca versiones secretos, identificadores privados, URL firmadas ni nombres de túnel que incrusten credenciales.
 3. Abre un túnel HTTPS de corta duración hacia `127.0.0.1:8081`, por ejemplo `cloudflared tunnel --url http://127.0.0.1:8081` o `ngrok http 8081`. Apunta el LLM propio, las herramientas y el webhook posterior a la llamada de ese origen HTTPS más las rutas de los [contratos de la aplicación](contratos-aplicacion.md).
 4. Detén el túnel y la aplicación al terminar. No dejes una URL pública unida a un laboratorio con sesiones de operador.
 
@@ -107,7 +107,7 @@ Una llamada en vivo consume créditos del proveedor. Prefiere la suite M9 sin co
 
 En la ejecución histórica de `5c0d6ae`, M9 cerró **8/8 PASA** en un navegador real (Chromium Headless Shell 159 / Playwright 1.66.1) a `1440x900` y `390x844`, con 0 errores de consola o de red. El preparador expande **257** casos en `--sin-llm` (249 de M1–M8 + 8 de M9) y **278** en `--completo` (269 de M1–M8 + 9 de M9). Consulta la [guía E2E](../e2e-agent/README.md).
 
-En `feat/auditoria-operativa-sin-pii` (`4b43ed1`), Java pasó **1 828** pruebas en **129** clases y Node pasó **459** casos en **21** archivos, sin fallos. Las **138** pruebas de los seis archivos de frontend incluyen el deslizador y el cierre automático de `voz.js`. Python pasó **121** pruebas (13 de corpus y 108 de migración) y PowerShell completó **133** comprobaciones (2/2 contratos).
+En `main` (`v1.0.0`), Java pasó **1 828** pruebas en **129** clases y Node pasó **459** casos en **21** archivos, sin fallos. Las **138** pruebas de los seis archivos de frontend incluyen el deslizador y el cierre automático de `voz.js`. Python pasó **121** pruebas (13 de corpus y 108 de migración) y PowerShell completó **133** comprobaciones (2/2 contratos).
 
 ## Auditoría de voz sin PII
 

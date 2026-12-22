@@ -4,7 +4,7 @@
 
 **Wellmart ROC** (*Retail Operations Copilot*) ayuda al personal de atención a responder preguntas como «¿Todavía puedo devolver este pedido?». El operador puede abrir el pasaje de la política, comprobar la fecha de entrega y decidir qué comunicar al cliente.
 
-Wellmart Care Stores es una tienda ficticia. Adolfo Orozco creó este proyecto de portafolio académico con **clientes, pedidos y conversaciones sintéticos**.
+Wellmart Care Stores es una tienda ficticia. Adolfo Orozco creó este proyecto de demostración con **clientes, pedidos y conversaciones sintéticos**.
 
 ## Elige tu recorrido
 
@@ -24,6 +24,6 @@ La aplicación integra **23 vistas operativas v2** y **voz bilingüe**. Cambia e
 
 El servidor también escribe una **bitácora de auditoría operativa sin PII** en `wellmart.auditoria` y en `target/logs/auditoria-operativa.log`. Cada línea registra el evento, el resultado y la correlación de la petición, sin consultas, respuestas del modelo ni datos personales del cliente.
 
-**Evaluación histórica · `v1.3.0`** — `RF-41` aprobó **30/30** preguntas, incluidos **9/9** casos críticos, con cero citas no vigentes. El consumo del modelo para la evaluación, el rejuicio y la conversación separada costó 6.06 USD, sin alojamiento.
+**Evaluación de línea base** — El banco sintético aprobó **30/30** preguntas, incluidos **9/9** casos críticos, con cero citas no vigentes. El consumo del modelo para la evaluación, el rejuicio y la conversación separada costó 6.06 USD, sin alojamiento.
 
 [Ejemplo de una política de devolución citada](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/img/demo-01-plazo-politica.png) · [Caso de estudio](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/case-study.md) · [Guía técnica](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md)

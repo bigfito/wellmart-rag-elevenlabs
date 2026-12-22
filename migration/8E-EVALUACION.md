@@ -2,7 +2,7 @@
 
 **Español (México)** · [English (US)](8E-EVALUACION.en.md)
 
-**14 de diciembre de 2026** · Rama `codex/roc8-atlas` · Revisión de la primera corrida [9466833](https://github.com/bigfito/wellmart-roc/commit/946683342717db3af4da1125243c7cc0ae321a28)
+**14 de diciembre de 2026** · Rama `codex/roc8-atlas` · Revisión de la primera corrida `9466833`
 
 ## Alcance
 

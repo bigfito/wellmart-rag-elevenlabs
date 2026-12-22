@@ -2,7 +2,7 @@
 
 [Español (México)](8E-EVALUACION.md) · **English (US)**
 
-**December 14, 2026** · Branch `codex/roc8-atlas` · Revision used for the first run [9466833](https://github.com/bigfito/wellmart-roc/commit/946683342717db3af4da1125243c7cc0ae321a28)
+**December 14, 2026** · Branch `codex/roc8-atlas` · Revision used for the first run `9466833`
 
 ## Scope
 

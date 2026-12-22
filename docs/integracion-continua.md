@@ -4,7 +4,7 @@
 
 Esta guía describe el workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). No usa secretos, archivos privados, Docker, Atlas ni el modelo real. Los perfiles Maven `integracion` y `evaluacion` quedan fuera: el primero necesita el laboratorio y el segundo, una corrida autorizada.
 
-El flujo se ejecuta automáticamente en `main` (6/6 trabajos en verde), tras la [validación histórica de la rama de prueba](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213). Las insignias de la portada y la guía técnica siguen a `main`:
+El flujo se ejecuta automáticamente en `main` (6/6 trabajos en verde en este repositorio oficial, por ejemplo la [ejecución `50956745321`](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321) en `v1.0.0`). Las insignias de la portada y la guía técnica siguen a `main`:
 
 ```markdown
 [![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml)
@@ -108,4 +108,4 @@ Si no hay ningún contrato ni marca de P07 y la declaración es correcta, el men
 
 El 16 de diciembre de 2026 (CDMX) se ejecutó el flujo por un push autorizado a `codex/validacion-c`. Para ese ensayo se incluyó expresamente la rama en el disparador de push. Se conservan para la entrega los eventos ordinarios de `main`, las propuestas de cambio y el lanzamiento manual. La verificación de la revisión de salida tendrá su propio registro.
 
-La [ejecución 49963038213](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) corresponde al commit `b5b01e749a7517a574f7767229fe81c640d0d164` de la rama de validación. Java ejecutó 1 177 pruebas de 98 clases. Node ejecutó 149 casos de 11 archivos en Linux y 170 de 2 archivos en Windows. Python ejecutó 11 pruebas de carga y 107 de migración. El verificador revisó 80 documentos. Windows acreditó además los dos contratos de PowerShell con 100 y 33 comprobaciones. El perfil Maven de integración se verifica por separado en un laboratorio local.
+En este repositorio oficial (`bigfito/wellmart-rag-elevenlabs`), la [ejecución `50956745321`](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321) validó `main` en `v1.0.0` (`2c3ec3c`) con **6/6 trabajos en verde** (Java, Node Linux, Python, Documentación pública, Windows PowerShell/Node y Resumen). El perfil Maven de integración se verifica por separado en un laboratorio local.

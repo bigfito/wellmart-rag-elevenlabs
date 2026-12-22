@@ -22,11 +22,11 @@ Las maquetas, el acceso local, los catálogos, los pedidos y la búsqueda local 
 
 **¿Qué significa 30/30?**
 
-Es el resultado histórico de `RF-41` en `v1.3.0`, incluidos 9/9 casos críticos. La ejecución, el rejuicio y la conversación separada costaron 6.057800 USD en consumo del modelo. Para la cobertura actual (257 o 278 casos de navegador, incluido M9), consulta [Resultados y evidencia](Resultados-y-Evidencia.md).
+Es el resultado de la evaluación de línea base sobre 30 preguntas sintéticas, incluidos 9/9 casos críticos. La ejecución, el rejuicio y la conversación separada costaron 6.057800 USD en consumo del modelo. Para la cobertura actual (257 o 278 casos de navegador, incluido M9), consulta [Resultados y evidencia](Resultados-y-Evidencia.md).
 
 **¿Por qué dos bases de datos?**
 
-PostgreSQL expone los registros comerciales mediante vistas de solo lectura. MongoDB guarda fuentes consultables, cuentas de operadores, historial y memorias aprobadas. El host de Atlas sigue siendo `cluster-gcp-mx.dehxap.mongodb.net`. Consulta la [guía técnica](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md).
+PostgreSQL expone los registros comerciales mediante vistas de solo lectura. MongoDB guarda fuentes consultables, cuentas de operadores, historial y memorias aprobadas (en el clúster de Atlas configurado en `.env` o en el perfil local). Consulta la [guía técnica](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.md).
 
 **¿La voz omite la comprobación de citas?**
 

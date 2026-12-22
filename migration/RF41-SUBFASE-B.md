@@ -2,7 +2,7 @@
 
 **Español (México)** · [English (US)](RF41-SUBFASE-B.en.md)
 
-**15 de diciembre de 2026** · Código base [`59b392f`](https://github.com/bigfito/wellmart-roc/commit/59b392f7424ec10163607f5b6fafeb5b3a0955ba) y cambios del evaluador en esta revisión.
+**15 de diciembre de 2026** · Código base `59b392f` y cambios del evaluador en esta revisión.
 
 **Q20 y Q21 recuperaron y citaron las memorias esperadas. La ejecución de 30 preguntas quedó incompleta.** El [desglose por caso](rf41-subfase-b.csv) separa el intento inicial del único reintento. Los dos informes originales conservaron sus resultados.
 

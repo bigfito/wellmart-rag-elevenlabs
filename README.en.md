@@ -2,11 +2,16 @@
 
 [Español (México)](README.md) · **English (US)**
 
-[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Version v1.0.0](https://img.shields.io/badge/version-v1.0.0-294F72)](pom.xml)
+[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Version v1.0.0](https://img.shields.io/badge/version-v1.0.0-294F72)](https://github.com/bigfito/wellmart-rag-elevenlabs/releases/tag/v1.0.0)
 
-**Bought 35 days ago. Delivered 21 days ago. Can I still request a return?** Yes. The 30 calendar days start at delivery. Eligibility still depends on the item and its condition.
+> **"Bought 35 days ago. Delivered 21 days ago. Can I still request a return?"**
+> Yes. The 30 calendar days start at delivery, not purchase. Final eligibility still depends on the item and its condition.
 
-Wellmart ROC (Retail Operations Copilot) helps support staff at a fictional retailer check the policy and the order. **Adolfo Orozco chose PostgreSQL for orders (D1)**. The application restricts each lookup to the customer in the session. MongoDB supplies the current policy. On synthetic data, **30/30 cases passed** after the judge reassessed the original answers once.
+## The problem
+
+In retail customer support, an operator has to cross-check three separate sources in seconds to give a reliable answer: current store policies, up-to-date FAQs, and the customer's actual orders. When those live in separate tools, two risks show up quickly: citing an outdated rule or exposing another customer's order data by mistake.
+
+**Wellmart ROC** (*Retail Operations Copilot*) is a **demonstration copilot** built for a fictional retailer with synthetic data that brings that workflow into a single screen. It combines hybrid document retrieval, read-only transactional lookups, automated citation checks, optional bilingual voice, and a PII-free operational audit log.
 
 [Case study](docs/case-study.en.md) · [Wiki (Non-technical guide)](https://github.com/bigfito/wellmart-rag-elevenlabs/wiki/Home-EN) · [Executive demo](guided-demo/demos.en.md#video-1--executive-demo-117-s) · [Technical demo](guided-demo/demos.en.md#video-2--technical-demo-592-s--9-min-52-s) · [Quick start](#quick-start) · [Language ES / EN](#language-es--en) · [E2E tests](e2e-agent/README.en.md)
 
@@ -14,9 +19,42 @@ Wellmart ROC (Retail Operations Copilot) helps support staff at a fictional reta
 
 ![The cited passage starts the return window at delivery](guided-demo/img/demo-01-plazo-politica.png)
 
+## How an answer is built
+
+1. **Mandatory customer identification.** The operator searches for and selects the customer before connecting the agent. The server binds that customer to the session and never lets a chat message query another customer's orders.
+2. **Hybrid search over current policies and FAQs.** MongoDB Atlas combines lexical and semantic search (`voyage-4` with `autoEmbed`), filtering by language and effective date so superseded documents are excluded.
+3. **Server-controlled order and product lookups.** When a question needs order or price details, the model requests a tool, but the application executes fixed read-only SQL over six PostgreSQL views strictly scoped to the session customer.
+4. **Verified drafting with literal citations.** Spring AI with Claude Opus 5.5 drafts the reply and a deterministic verifier checks every citation and figure before showing it to the operator, who can inspect the exact source passage in the **Evidence Thread**.
+5. **Approved memory, voice, and PII-free audit trail.** Any long-term customer preference requires explicit operator approval. The operator can dictate and listen to replies in Spanish or English with ElevenLabs, and the server records all operations in a structured log free of personal data.
+
+[![Architecture of a support request](docs/img/arquitectura.png)](docs/img/arquitectura.png)
+
+[Open the full diagram](docs/img/arquitectura.png) · [Read the technical steps](docs/guia-tecnica.en.md#-how-a-turn-works)
+
+### Key architecture choices
+
+- **PostgreSQL for orders and products:** the model never connects to the database; the application controls the read-only queries and customer isolation ([details](docs/operacion-y-decisiones.en.md#d1--postgresql-as-an-agent-tool)).
+- **Spring AI on Java 25 and Spring Boot:** orchestrates each turn and its tools in a single typed application without adding unnecessary multi-agent graph overhead ([details](docs/operacion-y-decisiones.en.md#d6--spring-ai-instead-of-langgraph)).
+- **MongoDB Atlas for knowledge and memory:** keeps policies, FAQs, conversation history, approved memories, and text/vector indexes in one store, with a local Community profile for lab runs ([details](docs/operacion-y-decisiones.en.md#d7--mongodb-atlas-for-memory-and-knowledge)).
+
+<a name="-modelo-de-datos-en-mongodb"></a><a name="-el-flujo-de-un-turno"></a>[Walk through a turn](docs/guia-tecnica.en.md#-how-a-turn-works) · [Knowledge (Spanish)](data-models/mongodb-model/modelo-documental.html) · [Memory (Spanish)](data-models/mongodb-model/modelo-memoria.html) · [Orders (Spanish)](data-models/postgresql-model/modelo-relacional.html) · [Requirements matrix](docs/matriz-trazabilidad.en.md) · [MongoDB data model](docs/guia-tecnica.en.md#-mongodb-data-model)
+
+## What was measured (`v1.0.0` · `main`)
+
+All measurements were collected on synthetic data from the demonstration store (not live retail traffic):
+
+- **Answer quality and retrieval:** on a synthetic 30-question evaluation bank, the copilot reached [**30/30 passed cases**](docs/guia-tecnica.en.md#current-evaluation) (`29/30` strict, `9/9` critical cases, `0` outdated citations, and `5/5` conversation checks; total LLM spend of `6.06 USD`). On the 19 measurable document questions, [top-3 hybrid retrieval](docs/guia-tecnica.en.md#retrieval-by-profile) reached **19/19** in the local lab and **18/19** on Atlas (compared to `14/19` lexical and `17/19` semantic).
+- **Automated regression on `v1.0.0` (`main`):**
+  - **Java (Surefire):** **1,828** tests across **129** classes with `0` failures (`323` covering the PII-free operational audit log).
+  - **Node/JS:** **459** cases across **21** files (`138` frontend tests across `6` files: `actividad-agente`, `agente-voz`, `chat`, `conexion-agente`, `evidencia`, and `voz`).
+  - **PowerShell and Python:** **133** PowerShell contract checks with test doubles and **121** Python tests (`13` corpus + `108` migration), verifying ES↔EN parity across **87/87** FAQs and **55/55** policies (**227/227** sections).
+  - **Continuous integration in this repository:** **6/6** green jobs on `main` for release `v1.0.0` ([run `50956745321`](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321)).
+- **Real-browser E2E suite:** [M1–M9](e2e-agent/README.en.md) covers **257** cases in `--sin-llm` and **278** in `--completo` with `claude-opus-5-5` (M8 passed `21/21` offline and `26/26` full; voice suite M9 passed `8/8` offline with `0` credits). The [portable skill](.agents/skills/wellmart-e2e-browser/SKILL.md) can drive the same run from Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio.
+- **Operations and customer data deletion:** <a name="️-eliminar-los-datos-de-un-cliente"></a>the [customer data deletion procedure](docs/guia-tecnica.en.md#-deleting-a-customers-data) was verified in isolated Community and Atlas environments while preserving operator accounts, PostgreSQL orders, and other customers' records. The Atlas M10 setup trial covered 32 steps, 7 permission checks, and 50 SQL rules; the full 90-page specification is available in [DOCX](docs/wellmart-mongodb-rag-v1.docx) and [PDF](docs/wellmart-mongodb-rag-v1.pdf) (Spanish), and the prior documentation audit snapshot is preserved under [docs/historico/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md).
+
 ## Demos in Spanish
 
-2 silent MP4s with Spanish captions and 0 audio tracks. The [demo page](guided-demo/demos.en.md) includes stills and checksums. The videos are distributed separately.
+2 silent MP4s with Spanish captions and 0 audio tracks. The [demo page](guided-demo/demos.en.md) includes stills and verified checksums. The videos are distributed separately.
 
 [Executive text guide · 117 s](guided-demo/guia-textual-ejecutiva.en.md) · [Technical text guide · 592 s](guided-demo/guia-textual-tecnica.en.md)
 
@@ -31,50 +69,9 @@ Wellmart ROC (Retail Operations Copilot) helps support staff at a fictional reta
 
 [Mobile view](docs/img/rf-66-movil.png) · [How sources are selected](docs/rf-66-fuentes-consulta.en.md)
 
-## How an answer is built
-
-Text and vector search bring back current policies and FAQs. The operator can open the cited passage and inspect other matches. The application asks for operator approval before storing long-term customer memory.
-
-[![Architecture of a support request](docs/img/arquitectura.png)](docs/img/arquitectura.png)
-
-[Open the full diagram](docs/img/arquitectura.png) · [Read the steps](docs/guia-tecnica.en.md#-how-a-turn-works)
-
-**Adolfo Orozco** made three architecture decisions.
-
-- [D1 · PostgreSQL](docs/operacion-y-decisiones.en.md#d1--postgresql-as-an-agent-tool) keeps orders and products in relational tables. The model can request a tool. The application controls the SQL and customer scope.
-- [D6 · Spring AI](docs/operacion-y-decisiones.en.md#d6--spring-ai-instead-of-langgraph) integrates the tool loop into Java and Spring Boot. This workflow did not require multi-agent coordination with LangGraph.
-- [D7 · MongoDB Atlas](docs/operacion-y-decisiones.en.md#d7--mongodb-atlas-for-memory-and-knowledge) stores documents and conversation context alongside text and vector indexes. The local lab uses its own embedding service.
-
-<a name="-modelo-de-datos-en-mongodb"></a><a name="-el-flujo-de-un-turno"></a>[Walk through a turn](docs/guia-tecnica.en.md#-how-a-turn-works) · [Knowledge (Spanish)](data-models/mongodb-model/modelo-documental.html) · [Memory (Spanish)](data-models/mongodb-model/modelo-memoria.html) · [Orders (Spanish)](data-models/postgresql-model/modelo-relacional.html) · [68 requirements](docs/matriz-trazabilidad.en.md) · [MongoDB data model](docs/guia-tecnica.en.md#-mongodb-data-model)
-
-[Documentation audit (Spanish)](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md)
-
-## Evidence for the v1.3.0 release
-
-- **Time display** converts timestamps to the configured time zone and preserves date-only values.
-- **The setup trial** covered an isolated M10 installation without an LLM. The 32 steps included 7 permission checks and 50 SQL rules. Temporary access was removed.
-- [Specification v0.61 (Spanish)](docs/wellmart-mongodb-rag-v1.docx), 90 pages in DOCX and [PDF (Spanish)](docs/wellmart-mongodb-rag-v1.pdf). [68 requirements](docs/matriz-trazabilidad.en.md) = 64 closed + 2 merged + 2 approved as optional. The audit matched 311 forward and 311 reverse edges across an inventory of 413 paths.
-- **The regression suite** recorded **1,747 local tests** on the frozen test snapshot. Another **133 PowerShell checks** used test doubles and are counted separately.
-- **Continuous integration** recorded the historical [6/6 validation run](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) on `b5b01e7`. The badge now tracks `main`, where CI passes 6/6.
-- <a name="️-eliminar-los-datos-de-un-cliente"></a>**[Customer data deletion](docs/guia-tecnica.en.md#-deleting-a-customers-data)** covered deletion in isolated Community and Atlas environments. Operator accounts in MongoDB's `usuario` collection and orders in PostgreSQL are outside its scope. Commercial access is read-only through 6 SQL views. Deleting one customer’s memory preserved the other customer’s records.
-- [Top 3 retrieval](docs/guia-tecnica.en.md#retrieval-by-profile) on 19 questions. Text and semantic search found the expected sources in 14/19 and 17/19 on both profiles. Hybrid search reached 19/19 on Community and 18/19 on Atlas.
-- **Answer quality** · [30/30 evaluated and passed](docs/guia-tecnica.en.md#current-evaluation), 29/30 strict, 9/9 critical (Q22–Q30), 0 outdated citations and 5/5 independent reviews. Separate conversation checks (23a–23e) passed 5/5. Total LLM spend including the conversation and rejudging was 6.057800 USD.
-
 ## Operational audit log without PII
 
-The application writes access, customer, conversation, voice, memory, order, history, and catalog events to the `wellmart.auditoria` logger. Each line uses `key=value` and goes to the console and the rotating file `target/logs/auditoria-operativa.log`. `FiltroContextoAuditoria` correlates `reqId`, the operator, a `sessionHash`, and, when present, `clienteId` and `conversacionId`. `SanitizadorAuditoria` drops personal data, secrets, and line breaks. The log stays on the server: it stores no browser click telemetry and no new MongoDB or PostgreSQL documents. The contract is in [application contracts](docs/contratos-aplicacion.en.md#operational-audit-without-pii).
-
-## Current verified state on `feat/auditoria-operativa-sin-pii` · `4b43ed1`
-
-The historical `v1.3.0` cut remains in [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). The figures below belong to branch `feat/auditoria-operativa-sin-pii` at commit `4b43ed1`. No new release tag is claimed.
-
-- **Java.** Surefire ran **1,828** tests in **129** classes, with 0 failures. Of those, **323** cover the operational audit.
-- **Node/JS.** **459** cases in **21** files. The **6** frontend files cover **138** tests across `actividad-agente`, `agente-voz`, `chat`, `conexion-agente`, `evidencia` and `voz`. The total includes tests in `e2e-agent/scripts/`.
-- **PowerShell.** **133** contract checks with test doubles (2/2 contracts).
-- **Python.** **121** tests (**13** corpus + **108** migration) and ES↔EN parity of **87/87** FAQs and **55/55** policies (**227/227** sections).
-- **E2E suite.** [M1–M9](e2e-agent/README.en.md) ran in a real browser. M8 closed **21/21** in `--sin-llm` and **26/26** in `--completo` with the configured model `claude-opus-5-5` (Claude Opus 5.5). M9 closed **8/8** in `--sin-llm` with 0 ElevenLabs or Anthropic credits. The preparer expands 257 cases in `--sin-llm` and 278 in `--completo`.
-
-The [portable skill](.agents/skills/wellmart-e2e-browser/SKILL.md) can drive the same run from Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio.
+The application writes access, customer, conversation, voice, memory, order, history, and catalog events to the `wellmart.auditoria` logger. Each line uses `key=value` and goes to the console and the rotating file `target/logs/auditoria-operativa.log`. `FiltroContextoAuditoria` correlates `reqId`, the operator, a `sessionHash`, and, when present, `clienteId` and `conversacionId`. `SanitizadorAuditoria` drops personal data, secrets, and line breaks. The log stays on the server: it stores no browser click telemetry and no new MongoDB or PostgreSQL documents. The full contract is in [application contracts](docs/contratos-aplicacion.en.md#operational-audit-without-pii).
 
 ## Language ES / EN
 
@@ -90,7 +87,7 @@ The interface, catalogs, copilot, and corpus run in Spanish or English.
 
 ## Bilingual voice
 
-On `/home`, identify the customer and click **Connect agent**. The Spring AI chat with Claude Opus 5.5 supports dictation, review and reading answers aloud. The ElevenAgents panel is hidden by default (`wellmart.voz.agente-conversacional.habilitado=false`). `/api/elevenlabs/**` uses a dedicated `@Order(0)` chain. `/voz/**` stays on the web session. Order tools take the customer only from the opaque voice `sessionToken` (D1, RF-28). Answers still pass RF-08, and a post-call summary becomes only a pending RF-04 proposal. The longer notes are in `docs/elevenlabs-voz.en.md`. Offline M9 uses the local simulators and spends 0 credits.
+On `/home`, after identifying the customer and clicking **Connect agent**, the Spring AI chat with Claude Opus 5.5 supports live dictation, review before sending, and reading verified answers aloud with an interactive progress bar. The ElevenAgents conversational panel is hidden by default (`wellmart.voz.agente-conversacional.habilitado=false`). The `/api/elevenlabs/**` endpoints use a dedicated `@Order(0)` security chain, while `/voz/**` stays on the operator web session. Order tools resolve the customer solely from an opaque voice `sessionToken`, answers still pass citation verification, and any post-call summary remains a pending proposal awaiting operator approval. Technical details live in [docs/elevenlabs-voz.en.md](docs/elevenlabs-voz.en.md).
 
 ## Quick start
 

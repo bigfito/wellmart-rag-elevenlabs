@@ -2,7 +2,7 @@
 
 [Español (México)](RF41-SUBFASE-B.md) · **English (US)**
 
-**December 15, 2026** · Based on [`59b392f`](https://github.com/bigfito/wellmart-roc/commit/59b392f7424ec10163607f5b6fafeb5b3a0955ba) with the evaluator changes in this revision.
+**December 15, 2026** · Based on `59b392f` with the evaluator changes in this revision.
 
 **Q20 and Q21 retrieved and cited the expected memories. The 30-question run was incomplete.** The [case-by-case breakdown](rf41-subfase-b.csv) lists the initial attempt and the single retry separately. Both original reports retain their results.
 

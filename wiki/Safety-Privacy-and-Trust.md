@@ -38,7 +38,7 @@ The server writes operational events to `wellmart.auditoria` and `target/logs/au
 
 ## What happens if an Atlas secondary degrades?
 
-[DiagnosticoEsperasAtlas](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/src/main/java/cloud/bigfito/rag/config/DiagnosticoEsperasAtlas.java) (`57d546e`) distinguishes timeouts from connection failures. It limits repeated monitor connection warnings per node for one minute. A successful heartbeat resets only that node. These diagnostics omit server names and document contents. The Atlas host remains `cluster-gcp-mx.dehxap.mongodb.net`.
+[DiagnosticoEsperasAtlas](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/src/main/java/cloud/bigfito/rag/config/DiagnosticoEsperasAtlas.java) (`57d546e`) distinguishes timeouts from connection failures. It limits repeated monitor connection warnings per node for one minute. A successful heartbeat resets only that node. These diagnostics omit server names and document contents.
 
 [Technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.en.md) · [Bilingual browser tests](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.en.md)
 

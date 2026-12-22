@@ -235,7 +235,7 @@ Open `http://127.0.0.1:8081/login` and sign in with your operator account.
 - **Pre-calibrated Atlas thresholds:** `application-atlas.yml` already sets Atlas-specific `voyage-4` thresholds (`0.667` knowledge, `0.70` history, `0.68` memory). Do not copy Community thresholds (`0.66` / `0.69` / `0.66`) into Atlas.
 - **Automatic TTL expiration on restored sample chats:** `session` and `session_event` carry a 30-day TTL index on `expires_at`, and `customer_memory` expires after 12 months. Because the restored sample sessions keep their original timestamps, Atlas's TTL monitor will naturally remove them once they pass 30 days—this is expected, not data loss.
 - **No Search index on `session_event` or `usuario`:** Keep it that way by design. Messages and operator records are excluded from Atlas Search for privacy and schema hygiene.
-- **Backups & snapshot hygiene:** Continuous Cloud Backups are optional for an academic sandbox. If you delete or pause the cluster, keep your local `data-backup/` snapshots so you can rebuild quickly anytime.
+- **Backups & snapshot hygiene:** Continuous Cloud Backups are optional for a demonstration sandbox. If you delete or pause the cluster, keep your local `data-backup/` snapshots so you can rebuild quickly anytime.
 
 ## 6. Quick Troubleshooting
 

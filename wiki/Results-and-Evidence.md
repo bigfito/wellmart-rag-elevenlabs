@@ -4,7 +4,7 @@
 
 **What did the tests measure?** The current checks cover the software, the bilingual interface, bilingual voice, and the operational audit log without PII. The earlier `RF-41` evaluation measured answer quality on a fixed set of synthetic questions. Neither measures resolution times or sales in a live store.
 
-## Current checks · `feat/auditoria-operativa-sin-pii` · `4b43ed1`
+## Current checks · `v1.0.0` · `main`
 
 | Area | Evidence |
 |---|---|
@@ -17,9 +17,9 @@
 
 The [browser suite](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/e2e-agent/README.en.md) covers sign-in, customer identification, orders, FAQs, policies, history, conversation, language switching and voice. The two plans overlap. Live tests used Claude Opus 5.5 for conversation (M7) and bilingual turns (M8). M8 passed **21/21** without the model and **26/26** in full mode. M9 covers the ElevenAgents session, the Listen / Review / Read aloud pipeline and the `/api/elevenlabs` contracts. Offline M9 uses local simulators and **0 credits**. The live smoke case is optional, needs separate authorization and stays out of the default `--sin-llm` path. The suite text is in `e2e-agent/suites/M9-voz-elevenlabs.md`.
 
-**Test environment.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) and PostgreSQL 18.7. MongoDB Atlas M10 runs MongoDB 8.0 with `voyage-4` via `autoEmbed` on `cluster-gcp-mx.dehxap.mongodb.net`. The local lab uses Community 9.0.8, `mongot` 1.79.1 and `voyage-4-nano`. Voice uses ElevenLabs with model `eleven_flash_v2_5`.
+**Test environment.** Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Claude Opus 5.5 (`claude-opus-5-5`) and PostgreSQL 18.7. MongoDB Atlas M10 runs MongoDB 8.0 with `voyage-4` via `autoEmbed`. The local lab uses Community 9.0.8, `mongot` 1.79.1 and `voyage-4-nano`. Voice uses ElevenLabs with model `eleven_flash_v2_5`.
 
-## Historical baseline · `v1.3.0`
+## Evaluation baseline
 
 | Measure | Result on the frozen dataset |
 |---|---|

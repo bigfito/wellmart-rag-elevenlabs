@@ -2,11 +2,16 @@
 
 **Español (México)** · [English (US)](README.en.md)
 
-[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Versión v1.0.0](https://img.shields.io/badge/versi%C3%B3n-v1.0.0-294F72)](pom.xml)
+[![CI](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/workflows/ci.yml) [![Versión v1.0.0](https://img.shields.io/badge/versi%C3%B3n-v1.0.0-294F72)](https://github.com/bigfito/wellmart-rag-elevenlabs/releases/tag/v1.0.0)
 
-**Compré hace 35 días y recibí el pedido hace 21. ¿Aún puedo pedir la devolución?** Sí. Los 30 días naturales cuentan desde la entrega. La aceptación depende del producto y de su estado.
+> **«Compré hace 35 días y recibí el pedido hace 21. ¿Aún puedo pedir la devolución?»**
+> Sí. Los 30 días naturales cuentan desde la entrega, no desde la compra. La aceptación final depende del producto y de su estado.
 
-Wellmart ROC (Retail Operations Copilot) ayuda al personal de una tienda ficticia a comprobar la política y el pedido. **Adolfo Orozco eligió PostgreSQL para los pedidos (D1)**. La aplicación limita cada consulta al cliente de la sesión. MongoDB aporta la política vigente. Con datos sintéticos, **30/30 casos aprobados** tras un único rejuicio de las respuestas originales.
+## El problema
+
+En atención a clientes de retail, un operador necesita cruzar en segundos tres fuentes distintas para responder con precisión: las políticas vigentes, las preguntas frecuentes actualizadas y los pedidos reales del cliente. Cuando esa información vive separada, aparecen dos riesgos frecuentes: citar una regla desactualizada o exponer por error datos de otro cliente.
+
+**Wellmart ROC** (*Retail Operations Copilot*) es un **copiloto de demostración** construido sobre una tienda ficticia con datos sintéticos que resuelve ese flujo en una sola pantalla. Reúne búsqueda documental, consulta transaccional de solo lectura, verificación automática de citas, voz bilingüe opcional y bitácora de auditoría sin datos personales.
 
 [Caso de estudio](docs/case-study.md) · [Wiki (Guía no técnica)](https://github.com/bigfito/wellmart-rag-elevenlabs/wiki/Home) · [Demo ejecutiva](guided-demo/demos.md#pieza-1--ejecutiva-117-s) · [Demo técnica](guided-demo/demos.md#pieza-2--técnica-592-s--9-min-52-s) · [Arranque rápido](#arranque-rápido) · [Idioma ES / EN](#idioma-es--en) · [Pruebas E2E](e2e-agent/README.md)
 
@@ -14,9 +19,42 @@ Wellmart ROC (Retail Operations Copilot) ayuda al personal de una tienda fictici
 
 ![El pasaje citado sitúa el inicio del plazo en la entrega](guided-demo/img/demo-01-plazo-politica.png)
 
+## Cómo se arma una respuesta
+
+1. **Identificación obligatoria del cliente.** El operador busca y selecciona al cliente antes de conectar al agente. El servidor fija ese contexto en la sesión y nunca permite que un mensaje del chat consulte pedidos de otro cliente.
+2. **Búsqueda híbrida de políticas y FAQs vigentes.** MongoDB Atlas combina coincidencia textual y similitud semántica (`voyage-4` con `autoEmbed`), filtrando por idioma y vigencia para descartar documentos sustituidos.
+3. **Consulta controlada de pedidos y productos.** Cuando la pregunta requiere datos de un pedido o precio, el modelo solicita una herramienta, pero la aplicación ejecuta SQL fijo de solo lectura sobre seis vistas en PostgreSQL restringidas al cliente de la sesión.
+4. **Redacción verificada con citas literales.** Spring AI con Claude Opus 5.5 redacta la respuesta y un verificador determinista comprueba cada cita y cada cifra antes de mostrarla al operador, quien puede inspeccionar el pasaje exacto en el **Hilo de Evidencia**.
+5. **Memoria aprobada, voz y auditoría sin PII.** Cualquier preferencia de largo plazo requiere aprobación explícita del operador. El operador puede dictar y escuchar respuestas en español o inglés con ElevenLabs, y el servidor registra toda la operación en una bitácora estructurada libre de datos personales.
+
+[![Arquitectura de una consulta de soporte](docs/img/arquitectura.png)](docs/img/arquitectura.png)
+
+[Abrir el diagrama completo](docs/img/arquitectura.png) · [Leer los pasos técnicos](docs/guia-tecnica.md#-el-flujo-de-un-turno)
+
+### Decisiones clave de arquitectura
+
+- **PostgreSQL para pedidos y productos:** el modelo nunca se conecta a la base de datos; la aplicación controla las consultas de solo lectura y el aislamiento por cliente ([detalle](docs/operacion-y-decisiones.md#d1--postgresql-como-herramienta-del-agente)).
+- **Spring AI en Java 25 y Spring Boot:** orquesta el turno y las herramientas en una sola aplicación tipada, sin introducir un grafo multiagente innecesario ([detalle](docs/operacion-y-decisiones.md#d6--spring-ai-en-lugar-de-langgraph)).
+- **MongoDB Atlas para conocimiento y memoria:** concentra políticas, FAQs, historial conversacional, memorias aprobadas e índices textuales y vectoriales en un mismo almacén, con perfil local en Community para laboratorio ([detalle](docs/operacion-y-decisiones.md#d7--mongodb-atlas-para-la-memoria-y-el-conocimiento)).
+
+<a name="-modelo-de-datos-en-mongodb"></a><a name="-el-flujo-de-un-turno"></a>[Flujo de un turno](docs/guia-tecnica.md#-el-flujo-de-un-turno) · [Conocimiento](data-models/mongodb-model/modelo-documental.html) · [Memoria](data-models/mongodb-model/modelo-memoria.html) · [Pedidos](data-models/postgresql-model/modelo-relacional.html) · [Matriz de trazabilidad](docs/matriz-trazabilidad.md) · [Modelo de datos en MongoDB](docs/guia-tecnica.md#-modelo-de-datos-en-mongodb)
+
+## Qué se midió (`v1.0.0` · `main`)
+
+Todas las mediciones se realizaron sobre datos sintéticos de la tienda de demostración (no sobre tráfico de una tienda real):
+
+- **Calidad de respuestas y recuperación:** en la evaluación sobre un banco de 30 preguntas sintéticas, el copiloto obtuvo [**30/30 casos aprobados**](docs/guia-tecnica.md#evaluación-vigente) (`29/30` estrictos, `9/9` casos críticos, `0` citas no vigentes y `5/5` controles conversacionales; gasto total de LLM de `6.06 USD`). En las 19 preguntas documentales medibles, la [recuperación híbrida entre los 3 primeros](docs/guia-tecnica.md#recuperación-por-perfil) alcanzó **19/19** en laboratorio local y **18/19** en Atlas (frente a `14/19` textual y `17/19` semántica).
+- **Regresión automatizada en `v1.0.0` (`main`):**
+  - **Java (Surefire):** **1,828** pruebas en **129** clases con `0` fallos (`323` dedicadas a la bitácora de auditoría operativa sin PII).
+  - **Node/JS:** **459** casos en **21** archivos (`138` pruebas de frontend en `6` archivos: `actividad-agente`, `agente-voz`, `chat`, `conexion-agente`, `evidencia` y `voz`).
+  - **PowerShell y Python:** **133** comprobaciones de contratos PowerShell con dobles y **121** pruebas Python (`13` de corpus + `108` de migración), con paridad ES↔EN de **87/87** FAQs y **55/55** políticas (**227/227** secciones).
+  - **Integración continua en este repositorio:** **6/6** trabajos en verde sobre `main` en el lanzamiento `v1.0.0` ([ejecución `50956745321`](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321)).
+- **Suite E2E en navegador real:** [M1–M9](e2e-agent/README.md) cubre **257** casos en `--sin-llm` y **278** en `--completo` con `claude-opus-5-5` (M8 cerró `21/21` sin LLM y `26/26` completo; M9 de voz cerró `8/8` sin conexión y `0` créditos). Puede dirigirse con la [skill portátil](.agents/skills/wellmart-e2e-browser/SKILL.md) desde Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio.
+- **Operación y borrado de datos:** <a name="️-eliminar-los-datos-de-un-cliente"></a>el [procedimiento de borrado por cliente](docs/guia-tecnica.md#-eliminar-los-datos-de-un-cliente) se probó en entornos aislados de Community y Atlas preservando cuentas de operadores, pedidos en PostgreSQL y registros de otros clientes. La instalación en Atlas M10 cubrió 32 pasos, 7 permisos y 50 reglas SQL; la especificación completa de 90 páginas está en [DOCX](docs/wellmart-mongodb-rag-v1.docx) y [PDF](docs/wellmart-mongodb-rag-v1.pdf), y la auditoría documental del corte previo se conserva en [docs/historico/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md).
+
 ## Demostraciones en español
 
-2 MP4 silenciosos con rótulos en español y 0 pistas de audio. La [ficha](guided-demo/demos.md) incluye capturas y huellas. Los videos se distribuyen por separado.
+2 MP4 silenciosos con rótulos en español y 0 pistas de audio. La [ficha](guided-demo/demos.md) incluye capturas y huellas verificadas. Los videos se distribuyen por separado.
 
 [Guía textual ejecutiva · 117 s](guided-demo/guia-textual-ejecutiva.md) · [Guía textual técnica · 592 s](guided-demo/guia-textual-tecnica.md)
 
@@ -31,50 +69,9 @@ Wellmart ROC (Retail Operations Copilot) ayuda al personal de una tienda fictici
 
 [Vista móvil](docs/img/rf-66-movil.png) · [Cómo se seleccionan las fuentes](docs/rf-66-fuentes-consulta.md)
 
-## Cómo se construye una respuesta
-
-Las búsquedas textual y vectorial recuperan políticas y preguntas frecuentes vigentes. El operador puede abrir el pasaje citado y revisar otras coincidencias. La aplicación pide su aprobación antes de guardar una memoria de largo plazo del cliente.
-
-[![Arquitectura de una consulta de soporte](docs/img/arquitectura.png)](docs/img/arquitectura.png)
-
-[Abrir el diagrama completo](docs/img/arquitectura.png) · [Leer los pasos](docs/guia-tecnica.md#-el-flujo-de-un-turno)
-
-**Adolfo Orozco** tomó tres decisiones de arquitectura.
-
-- [D1 · PostgreSQL](docs/operacion-y-decisiones.md#d1--postgresql-como-herramienta-del-agente) conserva pedidos y productos en tablas relacionales. El modelo puede solicitar una herramienta. La aplicación controla el SQL y el alcance por cliente.
-- [D6 · Spring AI](docs/operacion-y-decisiones.md#d6--spring-ai-en-lugar-de-langgraph) integra el ciclo de herramientas en Java y Spring Boot. El flujo no requería coordinación de varios agentes con LangGraph.
-- [D7 · MongoDB Atlas](docs/operacion-y-decisiones.md#d7--mongodb-atlas-para-la-memoria-y-el-conocimiento) reúne documentos, contexto de conversación e índices textuales y vectoriales. El laboratorio local usa su propio servicio de vectores.
-
-<a name="-modelo-de-datos-en-mongodb"></a><a name="-el-flujo-de-un-turno"></a>[Flujo de un turno](docs/guia-tecnica.md#-el-flujo-de-un-turno) · [Conocimiento](data-models/mongodb-model/modelo-documental.html) · [Memoria](data-models/mongodb-model/modelo-memoria.html) · [Pedidos](data-models/postgresql-model/modelo-relacional.html) · [68 requerimientos](docs/matriz-trazabilidad.md) · [Modelo de datos en MongoDB](docs/guia-tecnica.md#-modelo-de-datos-en-mongodb)
-
-[Auditoría documental](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md)
-
-## Evidencia de la versión v1.3.0
-
-- **La aplicación** convierte los instantes a la zona horaria configurada y conserva las fechas sin hora.
-- **El ensayo** cubrió una instalación en un M10 aislado sin LLM. Los 32 pasos incluyeron 7 comprobaciones de permisos y 50 reglas SQL. Se retiraron los accesos temporales.
-- [Especificación v0.61](docs/wellmart-mongodb-rag-v1.docx), 90 páginas en DOCX y [PDF](docs/wellmart-mongodb-rag-v1.pdf). [68 requerimientos](docs/matriz-trazabilidad.md) = 64 cerrados + 2 unidos + 2 aprobados opcionales. La auditoría cotejó 311 aristas directas y 311 inversas sobre un inventario de 413 rutas.
-- **La regresión** registró **1 747 pruebas locales** en la versión de pruebas congelada. Otras **133 comprobaciones PowerShell** usaron dobles y se cuentan aparte.
-- **La integración continua** registró la [validación histórica 6/6](https://github.com/bigfito/wellmart-roc/actions/runs/49963038213) en `b5b01e7`. La insignia ahora sigue la rama `main`, donde CI cierra 6/6 en verde.
-- <a name="️-eliminar-los-datos-de-un-cliente"></a>**[El procedimiento](docs/guia-tecnica.md#-eliminar-los-datos-de-un-cliente)** cubrió el borrado en Community y Atlas aislados. Las cuentas de operadores en la colección `usuario` de MongoDB y los pedidos en PostgreSQL quedan fuera de su alcance. El acceso comercial es de solo lectura en 6 vistas SQL. Borrar la memoria de un cliente preservó los registros del otro.
-- [Recuperación entre los 3 primeros](docs/guia-tecnica.md#recuperación-por-perfil) en 19 preguntas. Las búsquedas textual y semántica encontraron las fuentes esperadas en 14/19 y 17/19 en ambos perfiles. La híbrida alcanzó 19/19 en Community y 18/19 en Atlas.
-- **Calidad de las respuestas** · [30/30 evaluadas y aprobadas](docs/guia-tecnica.md#evaluación-vigente), 29/30 estrictas, 9/9 críticas (Q22–Q30), 0 citas no vigentes y 5/5 revisiones independientes. La conversación separada (23a–23e) superó 5/5 controles. El gasto total de LLM con conversación y rejuicio fue de 6,057800 USD.
-
 ## Bitácora de auditoría operativa sin PII
 
-La aplicación escribe eventos de acceso, cliente, conversación, voz, memoria, pedidos, historial y catálogos en el logger `wellmart.auditoria`. Cada línea usa `clave=valor` y llega a la consola y al archivo rotativo `target/logs/auditoria-operativa.log`. `FiltroContextoAuditoria` correlaciona `reqId`, el operador, un `sessionHash` y, si existen, `clienteId` y `conversacionId`. `SanitizadorAuditoria` descarta datos personales, secretos y saltos de línea. La bitácora vive solo en el servidor: no guarda telemetría del navegador ni documentos nuevos en MongoDB o PostgreSQL. El contrato está en [contratos de la aplicación](docs/contratos-aplicacion.md#auditoría-operativa-sin-pii).
-
-## Estado verificado actual en `feat/auditoria-operativa-sin-pii` · `4b43ed1`
-
-El corte histórico de `v1.3.0` permanece en [docs/auditoria-documental/v1.3.0/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md). Las cifras siguientes corresponden a la rama `feat/auditoria-operativa-sin-pii` en el commit `4b43ed1`, sin un tag de release nuevo.
-
-- **Java.** Surefire ejecutó **1 828** pruebas en **129** clases, con 0 fallos. De ellas, **323** cubren la auditoría operativa.
-- **Node/JS.** **459** casos en **21** archivos. Los **6** archivos de frontend suman **138** pruebas repartidas entre `actividad-agente`, `agente-voz`, `chat`, `conexion-agente`, `evidencia` y `voz`. El total incluye las pruebas de `e2e-agent/scripts/`.
-- **PowerShell.** **133** comprobaciones de contratos con dobles (2/2 contratos).
-- **Python.** **121** pruebas (**13** de corpus + **108** de migración) y paridad ES↔EN de **87/87** FAQs y **55/55** políticas (**227/227** secciones).
-- **Suite E2E.** [M1–M9](e2e-agent/README.md) se ejecutó en navegador real. M8 cerró **21/21** en `--sin-llm` y **26/26** en `--completo` con el modelo configurado `claude-opus-5-5` (Claude Opus 5.5). M9 cerró **8/8** en `--sin-llm` con 0 créditos de ElevenLabs o Anthropic. El preparador expande 257 casos en `--sin-llm` y 278 en `--completo`.
-
-La [skill portátil](.agents/skills/wellmart-e2e-browser/SKILL.md) puede dirigir la misma corrida desde Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio.
+La aplicación escribe eventos de acceso, cliente, conversación, voz, memoria, pedidos, historial y catálogos en el logger `wellmart.auditoria`. Cada línea usa `clave=valor` y llega a la consola y al archivo rotativo `target/logs/auditoria-operativa.log`. `FiltroContextoAuditoria` correlaciona `reqId`, el operador, un `sessionHash` y, si existen, `clienteId` y `conversacionId`. `SanitizadorAuditoria` descarta datos personales, secretos y saltos de línea. La bitácora vive solo en el servidor: no guarda telemetría del navegador ni documentos nuevos en MongoDB o PostgreSQL. El contrato completo está en [contratos de la aplicación](docs/contratos-aplicacion.md#auditoría-operativa-sin-pii).
 
 ## Idioma ES / EN
 
@@ -90,7 +87,7 @@ La interfaz, los catálogos, el copiloto y el corpus operan en español o en ing
 
 ## Voz bilingüe
 
-En `/home`, identifica al cliente y pulsa **Conectar agente**. El chat de Spring AI con Claude Opus 5.5 permite dictar, revisar y escuchar las respuestas. El panel de ElevenAgents está oculto por defecto (`wellmart.voz.agente-conversacional.habilitado=false`). `/api/elevenlabs/**` usa una cadena `@Order(0)` propia. `/voz/**` permanece en la sesión web. Las herramientas de pedido toman al cliente solo del `sessionToken` opaco de voz (D1, RF-28). Las respuestas siguen pasando RF-08, y un resumen posterior a la llamada queda solo como propuesta pendiente de RF-04. Las notas más largas están en `docs/elevenlabs-voz.md`. M9 sin conexión usa los simuladores locales y gasta 0 créditos.
+En `/home`, tras identificar al cliente y pulsar **Conectar agente**, el chat de Spring AI con Claude Opus 5.5 permite dictar consultas en vivo, revisarlas antes de enviar y escuchar cada respuesta verificada con barra interactiva de progreso. El panel conversacional de ElevenAgents permanece oculto por defecto (`wellmart.voz.agente-conversacional.habilitado=false`). Los endpoints `/api/elevenlabs/**` usan una cadena de seguridad `@Order(0)` dedicada, mientras `/voz/**` permanece en la sesión web del operador. Las herramientas de pedido resuelven al cliente únicamente mediante un `sessionToken` opaco, las respuestas siguen pasando la verificación de citas y cualquier resumen posterior a la llamada queda como propuesta pendiente de aprobación. El detalle técnico está en [docs/elevenlabs-voz.md](docs/elevenlabs-voz.md).
 
 ## Arranque rápido
 

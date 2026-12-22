@@ -6,7 +6,7 @@ Este directorio reúne los materiales públicos de la demostración de **Wellmar
 
 [Volver a la portada del proyecto](../README.md)
 
-Los dos videos MP4 sin audio (`117 s` y `592 s`, `H.264 / 1920×1080 / 30 fps`, **`0` pistas de audio**) se distribuyen fuera de Git en la [versión pública `v1.3.0`](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0), con sus huellas SHA-256 verificadas en [demos.md](demos.md).
+Los dos videos MP4 sin audio (`117 s` y `592 s`, `H.264 / 1920×1080 / 30 fps`, **`0` pistas de audio**) se distribuyen por separado fuera de Git, con sus huellas SHA-256 verificadas en [demos.md](demos.md). El lanzamiento oficial del repositorio está en [`v1.0.0`](https://github.com/bigfito/wellmart-rag-elevenlabs/releases/tag/v1.0.0).
 
 ## Contenido
 

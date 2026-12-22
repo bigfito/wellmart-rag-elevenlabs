@@ -6,7 +6,7 @@
 
 ## Preparar la demostración con Atlas
 
-- Repositorio [wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). El M10 actual es `cluster-gcp-mx`. Confirma en privado el destino autorizado.
+- Repositorio [wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs), conectado al clúster M10 de MongoDB Atlas configurado en `.env`. Confirma en privado el destino autorizado.
 - Abre el [diagrama del turno](../docs/wellmart-roc-architecture.html), la [FAQ de devoluciones](../knowledge-base/fuentes/faqs/faq-devoluciones.txt), la [política general](../knowledge-base/fuentes/policies/pol-devo-001.txt) y el [informe de 8H](../migration/8H-VERIFICACION.md#rf-41-después-del-corte). Sirven también para presentar sin conexión.
 - Para la sesión en vivo, prepara en privado Docker Desktop, las [variables del perfil Atlas](../docs/guia-tecnica.md#mongodb-atlas--entorno-operativo) y una cuenta de operador de demostración. Desde la raíz ejecuta `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar-atlas.ps1`. El lanzador inicia los servicios `postgres` y `fechas`. Confirma el perfil `atlas` y la base `wellmart` antes de compartir pantalla.
 - Inicia sesión en [Wellmart ROC](http://127.0.0.1:8081/login). Comparte solo la aplicación y las vistas preparadas. Mantén en privado la consola, las cadenas de conexión, los registros y las cuentas.
@@ -268,7 +268,7 @@ Muestra el resultado histórico de RF-42 en 7B. La copia de aquel ensayo tenía 
 
 > «Ana puede reportar el retraso. Una pérdida confirmada cambiaría las opciones. La operadora puede comprobar ambas reglas y decidir qué recordar. Un administrador puede retirar las memorias y las conversaciones del cliente en una transacción. El pedido original permanece en PostgreSQL».
 
-Aclara que Wellmart es una empresa ficticia y que el laboratorio académico se ejecuta en local. Los turnos con Claude usan un servicio externo. El acceso remoto (RF-40) es opcional y queda fuera del alcance del proyecto. En conversaciones largas, el resumen de turnos anteriores puede omitir detalles.
+Aclara que Wellmart es una empresa ficticia y que el laboratorio de demostración se ejecuta en local. Los turnos con Claude usan un servicio externo. El acceso remoto (RF-40) es opcional y queda fuera del alcance del proyecto. En conversaciones largas, el resumen de turnos anteriores puede omitir detalles.
 
 ## Si algo falla
 

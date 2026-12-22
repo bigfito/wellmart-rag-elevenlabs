@@ -22,11 +22,11 @@ The mockups, local sign-in, catalog, orders and local search need no paid AI cal
 
 **What does 30/30 mean?**
 
-It is the historical `v1.3.0` score for `RF-41`, including 9/9 critical cases. The run, reassessment and separate conversation cost USD 6.057800 in model usage. For current coverage (257 or 278 browser cases, including M9), see [Results and Evidence](Results-and-Evidence.md).
+It is the baseline evaluation score on 30 synthetic questions, including 9/9 critical cases. The run, reassessment and separate conversation cost USD 6.057800 in model usage. For current coverage (257 or 278 browser cases, including M9), see [Results and Evidence](Results-and-Evidence.md).
 
 **Why two databases?**
 
-PostgreSQL exposes commercial records through read-only views. MongoDB stores searchable sources, operator accounts, conversation history and approved memories. The Atlas host remains `cluster-gcp-mx.dehxap.mongodb.net`. See the [technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.en.md).
+PostgreSQL exposes commercial records through read-only views. MongoDB stores searchable sources, operator accounts, conversation history and approved memories (on the Atlas cluster configured in `.env` or in the local profile). See the [technical guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/guia-tecnica.en.md).
 
 **Does voice skip the citation check?**
 

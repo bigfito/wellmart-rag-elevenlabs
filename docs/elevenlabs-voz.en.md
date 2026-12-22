@@ -2,7 +2,7 @@
 
 [Español (México)](elevenlabs-voz.md) · **English (US)**
 
-This guide describes the bilingual voice interface in Wellmart ROC. The public repository is [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). The operational Atlas cluster is `cluster-gcp-mx.dehxap.mongodb.net` (`voyage-4` autoEmbed, collection `usuario`).
+This guide describes the bilingual voice interface in Wellmart ROC. The public repository is [https://github.com/bigfito/wellmart-rag-elevenlabs](https://github.com/bigfito/wellmart-rag-elevenlabs). The application uses a MongoDB Atlas cluster (`<your-cluster>.mongodb.net`, `voyage-4` autoEmbed, collection `usuario`) configured in `.env`.
 
 Related pages: [project overview](../README.en.md), [technical guide](guia-tecnica.en.md), [application contracts](contratos-aplicacion.en.md), [M9 suite](../e2e-agent/suites/M9-voz-elevenlabs.md), [environment template](../.env.example), and the [interactive architecture](wellmart-roc-architecture.html) (Spanish).
 
@@ -29,7 +29,7 @@ On `/home`, identifying a customer enables the available chat and voice connecti
 
 ### Feature 1 · ElevenAgents hybrid ES/EN
 
-The provisioned agent is **Wellmart ROC Voice Copilot**, id `agent_7801mabftmemff2se2rhv8tzqjnz`. It uses `eleven_flash_v2_5`, starts in Spanish, and can switch to English on each turn. Premade voices are `EXAVITQu4vr4xnSDxMaL` (Sarah, ES) and `XrExE9yKIg1WjnnlVkGX` (Matilda, EN, fine-tuned for `eleven_v2_5_flash`). They consume 0 voice slots.
+The conversational agent is configured via `ELEVENLABS_AGENT_ID` (placeholder in `.env.example`: `agent_xxxxxxxxxxxxxxxxxxxxxxxxxxxx`). It uses `eleven_flash_v2_5`, starts in Spanish, and can switch to English on each turn. Example premade voices are `EXAVITQu4vr4xnSDxMaL` (Sarah, ES) and `XrExE9yKIg1WjnnlVkGX` (Matilda, EN, fine-tuned for `eleven_v2_5_flash`). They consume 0 voice slots.
 
 1. The signed-in operator starts a session with [`POST /voz/agente-sesion`](../src/main/java/cloud/bigfito/rag/controller/voz/VozAgenteSesionController.java). The web chain (`@Order(2)`) requires `JSESSIONID` and CSRF. If the server cannot verify the session customer, it returns 409 `cliente_requerido` without requesting a signed URL or issuing a session. The browser stays disconnected. On success the JSON body is `{signedUrl, locale, dynamicVariables:{session_token, locale, has_customer}}`. It does not include a raw `clienteId`, PII, or secrets.
 2. ElevenAgents calls the custom LLM at [`POST /api/elevenlabs/v1/chat/completions`](../src/main/java/cloud/bigfito/rag/controller/voz/CustomLlmController.java). The default stream is OpenAI-style SSE: `Content-Type: text/event-stream; charset=UTF-8`, `X-Accel-Buffering: no`, `data: {json}\n\n`, then `data: [DONE]\n\n`. The turn runs through [`CopilotoService`](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java) and [`VerificadorRespuesta`](../src/main/java/cloud/bigfito/rag/service/copiloto/VerificadorRespuesta.java).
@@ -81,7 +81,7 @@ Copy names from [`.env.example`](../.env.example). Do not commit real values. Ke
 | `ELEVENLABS_APIKEY` | Outbound ElevenLabs API key. |
 | `ELEVENLABS_WEBHOOK_SECRET` | Shared secret for `/api/elevenlabs/**`. |
 | `ELEVENLABS_BASE_URL` | Provider base URL. The template default is `https://api.elevenlabs.io`. |
-| `ELEVENLABS_AGENT_ID` | Agent id. For the provisioned agent use `agent_7801mabftmemff2se2rhv8tzqjnz`. |
+| `ELEVENLABS_AGENT_ID` | Agent ID from your ElevenLabs account (see `.env.example`). |
 | `ELEVENLABS_TTS_MODEL` | `eleven_flash_v2_5` by default; `eleven_v4_turbo` is also accepted. |
 | `ELEVENLABS_VOICE_ID_ES` | Spanish voice id. The provisioned premade voice is `EXAVITQu4vr4xnSDxMaL`. |
 | `ELEVENLABS_VOICE_ID_EN` | English voice id. The provisioned premade voice is `XrExE9yKIg1WjnnlVkGX`. |
@@ -95,7 +95,7 @@ Without an API key, outbound calls stay blocked. Without a webhook secret, inbou
 ElevenLabs must reach the local application over HTTPS. A temporary `cloudflared` or `ngrok` tunnel can expose `127.0.0.1:8081`. Use this only on a disposable test instance.
 
 1. Start the application on loopback as in the [technical guide](guia-tecnica.en.md#-starting-the-application). Confirm `http://127.0.0.1:8081/login`.
-2. Set `ELEVENLABS_AGENT_ID` to `agent_7801mabftmemff2se2rhv8tzqjnz` and the other voice variables from the private environment file. Never commit secrets, signed URLs, or tunnel hostnames that embed credentials.
+2. Set `ELEVENLABS_AGENT_ID` and the other voice variables in your private `.env` file (following `.env.example`). Never commit secrets, environment-specific IDs, signed URLs, or tunnel hostnames that embed credentials.
 3. Open a short-lived HTTPS tunnel to `127.0.0.1:8081`, for example `cloudflared tunnel --url http://127.0.0.1:8081` or `ngrok http 8081`. Point the agent's custom LLM, tools, and post-call webhook at that HTTPS origin plus the paths in [application contracts](contratos-aplicacion.en.md).
 4. Stop the tunnel and the application when the demo ends. Do not leave a public URL attached to a lab that holds operator sessions.
 
@@ -107,7 +107,7 @@ A live call consumes provider credits. Prefer the offline M9 suite unless a sepa
 
 In the earlier run on `5c0d6ae`, M9 closed **8/8 PASA** in a real browser (Chromium Headless Shell 159 / Playwright 1.66.1) at `1440x900` and `390x844`, with 0 console or network errors. The preparer expands **257** cases in `--sin-llm` (249 for M1–M8 + 8 for M9) and **278** in `--completo` (269 for M1–M8 + 9 for M9). See the [E2E guide](../e2e-agent/README.en.md).
 
-On `feat/auditoria-operativa-sin-pii` (`4b43ed1`), Java passed **1,828** tests in **129** classes and Node passed **459** cases in **21** files, with zero failures. The **138** tests in six frontend files include the playback slider and automatic close behavior in `voz.js`. Python passed **121** tests (13 corpus and 108 migration) and PowerShell completed **133** checks (2/2 contracts).
+On `main` (`v1.0.0`), Java passed **1,828** tests in **129** classes and Node passed **459** cases in **21** files, with zero failures. The **138** tests in six frontend files include the playback slider and automatic close behavior in `voz.js`. Python passed **121** tests (13 corpus and 108 migration) and PowerShell completed **133** checks (2/2 contracts).
 
 ## Voice audit without PII
 

@@ -39,6 +39,6 @@ Follow the [E2E guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/m
 
 ## Try Atlas
 
-Follow the [Atlas migration guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/ATLAS-MIGRATION-GUIDE.en.md) for an M10 cluster, roles, network access and `autoEmbed`. The Atlas host remains `cluster-gcp-mx.dehxap.mongodb.net`. PostgreSQL stays local.
+Follow the [Atlas migration guide](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/data-backup/ATLAS-MIGRATION-GUIDE.en.md) for an M10 cluster, roles, network access and `autoEmbed` in your private `.env` file. PostgreSQL stays local.
 
 [Next · FAQ and Glossary →](FAQ-and-Glossary.md)

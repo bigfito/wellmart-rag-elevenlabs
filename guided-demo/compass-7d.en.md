@@ -227,7 +227,7 @@ If Compass does not support the aggregation, check the **Memoria** tab in the ap
 
 **Read-only access to the `wellmart` database on M10.** On December 15, 2026, the team ran all eight queries against Atlas after the technical rehearsal of the script. C01, C04, C07, and C08 work unchanged. Use the versions of C02, C03, C05, and C06 in this section because Atlas documents do not store vectors. The `autoEmbed` indexes generate vectors from text using `voyage-4`.
 
-The current M10 is `cluster-gcp-mx`. The bilingual examples use current filters and up to 100 results per hybrid branch. The historical rehearsal retains its original measurements.
+Use the Atlas M10 cluster configured in `.env`. The bilingual examples use current filters and up to 100 results per hybrid branch. The historical rehearsal retains its original measurements.
 
 Run the queries with a read-only account and follow the precautions in [Private setup](#private-setup). Vector searches send query text to Atlas for vectorization. Use only synthetic queries.
 

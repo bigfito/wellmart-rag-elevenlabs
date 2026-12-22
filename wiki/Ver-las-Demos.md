@@ -12,9 +12,9 @@ Las **23 vistas operativas** están integradas en `src/main/resources/` (`53fc46
 
 El [catálogo estático](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/README.md) usa respuestas de ejemplo y bloquea el envío de formularios. Las maquetas anteriores de `v1/` se conservan en el historial de Git. Para cambiar de idioma en un chat real, consulta [Pruébalo tú mismo](Pruebalo-Tu-Mismo.md).
 
-## Ver los videos históricos · `v1.3.0`
+## Videos silenciosos de demostración
 
-[Descarga ambos MP4 de la versión v1.3.0](https://github.com/bigfito/wellmart-roc/releases/tag/v1.3.0). Ambos tienen rótulos en español y cero pistas de audio. Muestran la interfaz de esa versión, anterior a v2 y al selector bilingüe.
+Los dos archivos maestros MP4 se distribuyen por separado fuera de Git, con sus huellas SHA-256 verificadas en [guided-demo/demos.md](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/guided-demo/demos.md). Ambos tienen rótulos en español y cero pistas de audio, y muestran una versión anterior a la interfaz v2 y al selector bilingüe.
 
 | Video | En qué fijarte | Recursos |
 |---|---|---|
