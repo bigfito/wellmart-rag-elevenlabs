@@ -25,7 +25,7 @@ En atención a clientes de retail, un operador necesita cruzar en segundos tres 
 2. **Búsqueda híbrida de políticas y FAQs vigentes.** MongoDB Atlas combina coincidencia textual y similitud semántica (`voyage-4` con `autoEmbed`), filtrando por idioma y vigencia para descartar documentos sustituidos.
 3. **Consulta controlada de pedidos y productos.** Cuando la pregunta requiere datos de un pedido o precio, el modelo solicita una herramienta, pero la aplicación ejecuta SQL fijo de solo lectura sobre seis vistas en PostgreSQL restringidas al cliente de la sesión.
 4. **Redacción verificada con citas literales.** Spring AI con Claude Opus 5.5 redacta la respuesta y un verificador determinista comprueba cada cita y cada cifra antes de mostrarla al operador, quien puede inspeccionar el pasaje exacto en el **Hilo de Evidencia**.
-5. **Memoria aprobada, voz y auditoría sin PII.** Cualquier preferencia de largo plazo requiere aprobación explícita del operador. El operador puede dictar y escuchar respuestas en español o inglés con ElevenLabs, y el servidor registra toda la operación en una bitácora estructurada libre de datos personales.
+5. **Memoria aprobada, voz y auditoría sin PII.** Cualquier preferencia de largo plazo requiere aprobación explícita del operador. El operador puede dictar en vivo con **ElevenLabs Scribe v3 Live** y escuchar respuestas verificadas con **ElevenLabs Text-to-Speech** (con sincronía al milisegundo sobre la evidencia y soporte opcional de **ElevenAgents**), y el servidor registra toda la operación en una bitácora estructurada libre de datos personales.
 
 [![Arquitectura de una consulta de soporte](docs/img/arquitectura.png)](docs/img/arquitectura.png)
 
@@ -85,9 +85,15 @@ La interfaz, los catálogos, el copiloto y el corpus operan en español o en ing
 
 **Carga y reindexación.** En local, `python knowledge-base\carga\cargar_base_conocimiento.py` lee los TXT de ambos idiomas, aplica `01-colecciones-e-indices.js` y deja 174 FAQs y 454 secciones. En Atlas vacío la misma carga usa `CARGA_EMBEDDINGS=atlas_autoembed` y solo admite `faq` y `policy` vacías. Si `wellmart` ya tiene los 628 documentos, verifica con `--skip-repeat`. Si solo conserva el corpus en español, la ampliación inserta las traducciones `@en` sin vaciar las colecciones. El detalle está en [knowledge-base/README.md](knowledge-base/README.md). El modelo documental está en [MODELO-DATOS-MONGODB.md](data-models/mongodb-model/MODELO-DATOS-MONGODB.md) y el relacional en [MODELO-DATOS-POSTGRESQL.md](data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.md).
 
-## Voz bilingüe
+## Voz bilingüe (ElevenLabs)
 
-En `/home`, tras identificar al cliente y pulsar **Conectar agente**, el chat de Spring AI con Claude Opus 5.5 permite dictar consultas en vivo, revisarlas antes de enviar y escuchar cada respuesta verificada con barra interactiva de progreso. El panel conversacional de ElevenAgents permanece oculto por defecto (`wellmart.voz.agente-conversacional.habilitado=false`). Los endpoints `/api/elevenlabs/**` usan una cadena de seguridad `@Order(0)` dedicada, mientras `/voz/**` permanece en la sesión web del operador. Las herramientas de pedido resuelven al cliente únicamente mediante un `sessionToken` opaco, las respuestas siguen pasando la verificación de citas y cualquier resumen posterior a la llamada queda como propuesta pendiente de aprobación. El detalle técnico está en [docs/elevenlabs-voz.md](docs/elevenlabs-voz.md).
+En `/home`, tras identificar al cliente y pulsar **Conectar agente**, la aplicación integra tres servicios de **ElevenLabs** en español e inglés sobre el copiloto verificado:
+
+- **ElevenLabs Scribe v3 Live (STT en tiempo real):** dictado en vivo con cierre manual y *keyterms* dinámicos ES/EN sin PII (`POST /voz/scribe-token`, modelo `scribe_v3_live`), permitiendo al operador revisar el texto antes de enviarlo al copiloto.
+- **ElevenLabs Text-to-Speech con marcas de tiempo:** lectura en voz alta de cada respuesta verificada (`POST /voz/sintetizar`, modelo `eleven_flash_v2_5` o alternativa `eleven_v4_turbo` y diccionarios de pronunciación W3C PLS 1.0 ES/EN) con barra interactiva sincronizada al milisegundo con el **Hilo de Evidencia**.
+- **ElevenAgents (agente conversacional opcional):** integración híbrida ES/EN con *Custom LLM* (`POST /api/elevenlabs/v1/chat/completions`), herramientas de servidor (`/api/elevenlabs/tools/*`) y *webhook* posterior a la llamada (`/api/elevenlabs/webhooks/post-call`). Su panel permanece oculto por defecto (`wellmart.voz.agente-conversacional.habilitado=false`).
+
+Los endpoints `/api/elevenlabs/**` usan una cadena de seguridad `@Order(0)` dedicada, mientras `/voz/**` permanece en la sesión web del operador. Las herramientas de pedido resuelven al cliente únicamente mediante un `sessionToken` opaco, las respuestas siguen pasando la verificación de citas y cualquier resumen posterior a la llamada queda como propuesta pendiente de aprobación. El detalle técnico está en [docs/elevenlabs-voz.md](docs/elevenlabs-voz.md).
 
 ## Arranque rápido
 
