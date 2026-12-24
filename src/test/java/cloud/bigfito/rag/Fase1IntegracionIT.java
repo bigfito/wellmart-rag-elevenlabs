@@ -427,10 +427,12 @@ class Fase1IntegracionIT {
         verify(chatModel, never()).call(any(Prompt.class));
     }
 
-    /** RF-52: precondition de agente conectado con una conversación activa real del operador de prueba. */
+    /** RF-52 y RF-67: precondición de agente conectado con cliente identificado y conversación activa real. */
     private org.springframework.mock.web.MockHttpSession sesionConectada() {
-        org.springframework.ai.session.Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR_PRUEBA, null);
+        long clienteId = 2L;
+        org.springframework.ai.session.Session sesion = conversaciones.asegurarConversacionActiva(null, OPERADOR_PRUEBA, clienteId);
         org.springframework.mock.web.MockHttpSession http = new org.springframework.mock.web.MockHttpSession();
+        http.setAttribute(cloud.bigfito.rag.controller.cliente.ClienteController.CLIENTE_SESION, clienteId);
         http.setAttribute(cloud.bigfito.rag.service.memoria.ConversacionMemoriaService.CONVERSACION_SESION, sesion.id());
         return http;
     }

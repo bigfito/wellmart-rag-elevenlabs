@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [int]$PuertoVectores = 0,
     [string]$IndiceExtra = "",
@@ -268,14 +268,14 @@ SELECT 'PERMISOS_REVISADOS';
     "Solo SELECT sobre vistas y transacciones de solo lectura."
 } -correccion "Revisa 03-rol-solo-lectura.sql; no concedas privilegios sobre tablas."
 
-Etapa -nombre "4C. PostgreSQL: 50 reglas de pedidos" {
+Etapa -nombre "4C. PostgreSQL: 56 reglas de pedidos" {
     $comando = 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -X -q -A -t -f ' + $tempPostgres + '/05-verificar-datos.sql'
-    $resultado = Nativo "50 reglas" @("compose", "exec", "-T", "postgres", "sh", "-c", $comando)
+    $resultado = Nativo "56 reglas" @("compose", "exec", "-T", "postgres", "sh", "-c", $comando)
     $reglas = @($resultado -split "\r?\n" | Where-Object { $_ -match '\|\s*\d+\s*$' })
-    if ($reglas.Count -ne 50) { throw "Se leyeron $($reglas.Count) reglas; se esperaban 50." }
+    if ($reglas.Count -ne 56) { throw "Se leyeron $($reglas.Count) reglas; se esperaban 56." }
     $malas = @($reglas | Where-Object { [int](($_ -split '\|')[-1].Trim()) -ne 0 })
     if ($malas.Count -gt 0) { throw "Reglas con violaciones: $($malas -join '; ')." }
-    "Las 50 reglas devuelven 0 violaciones."
+    "Las 56 reglas devuelven 0 violaciones."
 } -correccion "Revisa el detalle de cada regla en 05-verificar-datos.sql con el dueño de la base."
 } finally {
     try {

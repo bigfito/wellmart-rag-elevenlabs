@@ -15,7 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Las 50 reglas de pedidos y una violación revertida (RF-45). */
+/** Las 56 reglas de pedidos y catálogo bilingüe con una violación revertida (RF-45). */
 @SpringBootTest
 class ReglasPedidosRf45IT {
 
@@ -29,7 +29,7 @@ class ReglasPedidosRf45IT {
     private String password;
 
     @Test
-    void lasCincuentaReglasDanCeroConElDueno() throws Exception {
+    void lasReglasDeIntegridadDanCeroConElDueno() throws Exception {
         try (Connection conexion = abrirConexion()) {
             assertThat(ejecutarReglas(conexion)).allMatch(violacion -> violacion == 0);
         }
@@ -63,19 +63,20 @@ class ReglasPedidosRf45IT {
         List<Long> violaciones = new ArrayList<>();
         try (Statement consulta = conexion.createStatement()) {
             boolean hayResultados = consulta.execute(sql);
-            while (!hayResultados) {
-                if (consulta.getUpdateCount() == -1) {
-                    throw new IllegalStateException("El script no devolvió reglas.");
+            while (true) {
+                if (hayResultados) {
+                    try (ResultSet rs = consulta.getResultSet()) {
+                        while (rs.next()) {
+                            violaciones.add(rs.getLong("violaciones"));
+                        }
+                    }
+                } else if (consulta.getUpdateCount() == -1) {
+                    break;
                 }
                 hayResultados = consulta.getMoreResults();
             }
-            try (ResultSet rs = consulta.getResultSet()) {
-                while (rs.next()) {
-                    violaciones.add(rs.getLong("violaciones"));
-                }
-            }
         }
-        assertThat(violaciones).hasSize(50);
+        assertThat(violaciones).hasSize(56);
         return violaciones;
     }
 }
