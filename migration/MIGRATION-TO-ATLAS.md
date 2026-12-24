@@ -8,7 +8,7 @@
 
 **Documentos de referencia:**
 - [MONGODB-ATLAS.md](MONGODB-ATLAS.md) — capacidades, límites, métricas y guías oficiales de MongoDB Vector Search y Automated Embedding.
-- [rf-64-mongodb-atlas.md](../docs/rf-64-mongodb-atlas.md) y [wellmart-mongodb-rag-v1.docx](../docs/wellmart-mongodb-rag-v1.docx) — definición, criterios de aceptación y dependencias de `RF-64`.
+- [rf-64-mongodb-atlas.md](../docs/rf-64-mongodb-atlas.md) y [wellmart-mongodb-rag-v1.pdf](../docs/wellmart-mongodb-rag-v1.pdf) — definición, criterios de aceptación y dependencias de `RF-64`.
 - [MODELO-DATOS-MONGODB.md](../data-models/mongodb-model/MODELO-DATOS-MONGODB.md) · [modelo-documental.html](../data-models/mongodb-model/modelo-documental.html) — base de conocimiento (`faq`, `policy`).
 - [MODELO-MEMORIA-MONGODB.md](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.md) · [modelo-memoria.html](../data-models/mongodb-model/modelo-memoria.html) — memoria conversacional, memoria de cliente e historial (`session`, `session_event`, `customer_memory`).
 - [MODELO-OPERADORES-MONGODB.md](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.md) — operadores de la aplicación (`usuario`).
@@ -36,7 +36,7 @@ El responsable autorizó `voyage-4`. Confirmó que el escalado automático del a
 
 ## 1. Línea base local y requisitos previos
 
-La ola 8 toma como referencia técnica la [estabilización local v1.0.2](../docs/historico/estabilizacion-v1.0.2/README.md). La [última evaluación con Claude real](../docs/cierre-rf41.md) pertenece al cierre de `v1.0.1`. Antes de aprovisionar recursos, conservar la configuración, el corpus y las mediciones para poder repetir la comparación.
+La ola 8 toma como referencia técnica la estabilización local v1.0.2. La [última evaluación con Claude real](../docs/cierre-rf41.md) pertenece al cierre de `v1.0.1`. Antes de aprovisionar recursos, conservar la configuración, el corpus y las mediciones para poder repetir la comparación.
 
 ### 1.1 Evidencia requerida en la línea base local
 
@@ -47,7 +47,7 @@ La ola 8 toma como referencia técnica la [estabilización local v1.0.2](../docs
 | Control | Comando / Fuente de verificación | Criterio mínimo de entrada |
 |---|---|---|
 | Entorno local completo | [scripts/verificar-entorno.ps1](../scripts/verificar-entorno.ps1) | 15 comprobaciones satisfactorias con Docker Compose operativo. |
-| Pruebas de humo de MongoDB | `03-prueba-indices.js` (36), `06-prueba-memoria.js` (66) y `09-prueba-operadores.js` (20) | Repetir con el usuario `wellmart_pruebas`. El [caso S05 de 7A](../docs/historico/pruebas-7a/progreso/informe-7A-b5e9204-01.md) ya confirmó las 66 comprobaciones de `06` para RF-09. |
+| Pruebas de humo de MongoDB | `03-prueba-indices.js` (36), `06-prueba-memoria.js` (66) y `09-prueba-operadores.js` (20) | Repetir con el usuario `wellmart_pruebas`. El caso S05 de 7A ya confirmó las 66 comprobaciones de `06` para RF-09. |
 | Carga y verificación del corpus en copia desechable | `python knowledge-base/carga/verificar_mongodb.py --json-report <ruta>` | Comprobaciones `a` a `k` en verde: 87 FAQs (85 `activo`, 2 no vigentes), 227 secciones de 55 políticas (215 `active`, 12 no vigentes), simetría `source_refs` ↔ `related_faq_ids`, 0 fugas no vigentes, repetibilidad 100 %. |
 | Conjunto de pruebas automatizadas de Maven (`RF-45`) | `.\mvnw.cmd -Pintegracion verify` en entorno aislado | 0 errores en las 50 reglas SQL de pedidos, ≥ 9/10 en semántica e híbrida, pruebas de seguridad (`RF-07`, `RF-36`, `RF-44`) y manejo de fallos (`RF-49`). |
 | Recorrido de demostración (`RF-42`) | Flujo completo UI `/home`, catálogos (`RF-59`, `RF-61`) y fuentes (`RF-66`) | Validado sin incidencias abiertas en la versión congelada. |
@@ -444,7 +444,7 @@ El [ensayo de 8F](8F-REVERSION.md) comprobó la vuelta a Community con las dos b
 El [informe de avance](OLA-8-AVANCE.md#8e-evaluación-integral) recoge la ejecución de 8E. Las comprobaciones en el motor y los recorridos en la aplicación se registran por separado.
 
 ### Preparación del piloto y arquitectura
-- [x] Referencia [v1.0.2](../docs/historico/estabilizacion-v1.0.2/README.md) fijada en `cbe104e`, con RF-45, RF-09, verificación del corpus y RF-41 en simulación. Se conserva el [ensayo técnico de RF-42](../docs/informe-7cd.md) y la [referencia con Claude](../docs/cierre-rf41.md).
+- [x] Referencia v1.0.2 fijada en `cbe104e`, con RF-45, RF-09, verificación del corpus y RF-41 en simulación. Se conserva el [ensayo técnico de RF-42](../docs/informe-7cd.md) y la [referencia con Claude](../docs/cierre-rf41.md).
 - [x] En [8A](OLA-8-AVANCE.md) se documentaron la región, el M10 existente, el escalado de almacenamiento, el modelo `voyage-4`, el tratamiento de textos y el presupuesto estimado antes de cargar.
 - [x] PostgreSQL local con `wellmart_copilot`, eventos sin índice de búsqueda y operadores sin vectorizar. Solo se indexó texto para `autoEmbed`. Véanse [8C](OLA-8-AVANCE.md#8c-carga-y-verificación-en-atlas) y [8D](OLA-8-AVANCE.md#8d-roles-y-datos-operativos).
 - [x] Se verificaron en [8D](OLA-8-AVANCE.md#8d-roles-y-datos-operativos) los privilegios mínimos de `wellmart_app`, `wellmart_alta` y `wellmart_pruebas` sin guardar credenciales en el repositorio. Las cuentas del piloto se retiraron.

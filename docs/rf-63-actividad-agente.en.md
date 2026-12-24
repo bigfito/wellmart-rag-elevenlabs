@@ -4,7 +4,7 @@
 
 **Closed · Optional · High priority · Wave 6**
 
-[Base document, section 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.en.md)
+[Base document, section 7 (Spanish)](wellmart-mongodb-rag-v1.pdf) · [Traceability matrix](matriz-trazabilidad.en.md)
 
 The support operator can follow each turn in the chat. The full answer appears once it passes RF-08. RF-63 was approved on December 13, 2026, and enabled as an optional feature in Wave 6.
 
@@ -16,11 +16,11 @@ RF-02, RF-03, RF-07, RF-08, RF-10, RF-24, RF-28, RF-36, RF-44, RF-49, RF-51, RF-
 
 | View | What to check |
 |---|---|
-| [Working (Spanish)](../frontend-mockups/v2/home-actividad-trabajando.html) | The compact view shows the current activity. |
-| [Expanded (Spanish)](../frontend-mockups/v2/home-actividad-expandido.html) | The view distinguishes completed steps, the step in progress, and the pending check. |
-| [Failed activity (Spanish)](../frontend-mockups/v2/home-actividad-fallida.html) | A recoverable failure stays flagged as the turn continues. |
-| [Canceled (Spanish)](../frontend-mockups/v2/home-actividad-cancelado.html) | The question retains its cancellation marker. The operator can type again. |
-| [Reconnecting (Spanish)](../frontend-mockups/v2/home-actividad-reconectando.html) | The last confirmed state remains visible while the connection recovers. |
+| Working (Spanish) | The compact view shows the current activity. |
+| Expanded (Spanish) | The view distinguishes completed steps, the step in progress, and the pending check. |
+| Failed activity (Spanish) | A recoverable failure stays flagged as the turn continues. |
+| Canceled (Spanish) | The question retains its cancellation marker. The operator can type again. |
+| Reconnecting (Spanish) | The last confirmed state remains visible while the connection recovers. |
 
 These views are static examples with local controls. The sample order number appears only in the operator's message. No activity includes the order number.
 
@@ -34,7 +34,7 @@ These views are static examples with local controls. The sample order number app
 
 The component has two views. The default **compact** view shows only the current activity. The **expanded** view shows all activities and their statuses. Switching views does not interrupt the agent.
 
-For example, the operator asks «¿Dónde está el pedido WM-0016 y qué puede hacer si ya se retrasó?». The [expanded view (Spanish)](../frontend-mockups/v2/home-actividad-expandido.html) shows that the order lookup is complete while the agent drafts the answer. Validation is still pending.
+For example, the operator asks «¿Dónde está el pedido WM-0016 y qué puede hacer si ya se retrasó?». The expanded view (Spanish) shows that the order lookup is complete while the agent drafts the answer. Validation is still pending.
 
 ## Activities
 
@@ -90,7 +90,7 @@ When a search requires vectors and the service fails, the status GET returns `es
 
 ## Acceptance criteria
 
-The check marks indicate local checks with a simulated model. The [7A progress log](historico/pruebas-7a/progreso/INDICE.en.md) covers workflows with the real model.
+The check marks indicate local checks with a simulated model. The 7A progress log covers workflows with the real model.
 
 - [x] The indicator appears on submission, before the server responds.
 - [x] Each activity corresponds to an actual operation. The interface never simulates activities or invents durations.

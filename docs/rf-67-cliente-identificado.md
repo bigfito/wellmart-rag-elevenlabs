@@ -4,7 +4,7 @@
 
 **Cerrado · Aprobado el 13 de diciembre de 2026 · Ola 7 · Propuesta B**
 
-[Documento base, secciones 6.2 y 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.md) · [Línea del cliente en v2](../frontend-mockups/v2/home.html)
+[Documento base, secciones 6.2 y 7](wellmart-mongodb-rag-v1.pdf) · [Matriz de trazabilidad](matriz-trazabilidad.md) · Línea del cliente en v2
 
 ## Objetivo
 
@@ -27,4 +27,4 @@ Se probaron en Chromium las vistas generadas por el controlador y Thymeleaf con 
 
 Capturas de la implementación con un nombre de 100 caracteres en [escritorio](img/rf-67-escritorio.png) y [móvil](img/rf-67-movil.png).
 
-El [cierre de 7A](historico/pruebas-7a/progreso/INDICE.md) complementa la verificación anterior. Los [casos de prueba](historico/pruebas-7a/CASOS.md) B03, B10, C06 y C07 incluyen RF-67 en sus recorridos.
+El cierre de 7A complementa la verificación anterior. Los casos de prueba B03, B10, C06 y C07 incluyen RF-67 en sus recorridos.

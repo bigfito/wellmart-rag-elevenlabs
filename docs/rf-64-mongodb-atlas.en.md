@@ -4,13 +4,13 @@
 
 **Wave 8 · Mandatory functional requirement · Approved December 14, 2026 · Closed**
 
-[Base document, section 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.en.md) · [Migration plan](../migration/MIGRATION-TO-ATLAS.en.md)
+[Base document, section 7 (Spanish)](wellmart-mongodb-rag-v1.pdf) · [Traceability matrix](matriz-trazabilidad.en.md) · [Migration plan](../migration/MIGRATION-TO-ATLAS.en.md)
 
 ## Objective and baseline
 
 Migrate all six collections from MongoDB Community Server to Atlas and run full-text, semantic, and hybrid searches there. Keep PostgreSQL 18 and the application running locally. Wave 8 is independent of RF-63.
 
-The technical baseline is the [local v1.0.2 stabilization release](historico/estabilizacion-v1.0.2/README.en.md). The [RF-41 closeout report with Claude](cierre-rf41.en.md) and the [RF-42 trial](informe-7cd.en.md) remain available as historical evidence from the previous release. Retain that release's corpus, queries, and metrics to repeat the comparison.
+The technical baseline is the local v1.0.2 stabilization release. The [RF-41 closeout report with Claude](cierre-rf41.en.md) and the [RF-42 trial](informe-7cd.en.md) remain available as historical evidence from the previous release. Retain that release's corpus, queries, and metrics to repeat the comparison.
 
 ## Confirmed target
 

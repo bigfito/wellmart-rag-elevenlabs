@@ -4,13 +4,13 @@
 
 **Ola 8 · Requerimiento funcional obligatorio · Aprobado el 14 de diciembre de 2026 · Cerrado**
 
-[Documento base, sección 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.md) · [Plan de migración](../migration/MIGRATION-TO-ATLAS.md)
+[Documento base, sección 7](wellmart-mongodb-rag-v1.pdf) · [Matriz de trazabilidad](matriz-trazabilidad.md) · [Plan de migración](../migration/MIGRATION-TO-ATLAS.md)
 
 ## Objetivo y punto de partida
 
 Migrar las seis colecciones de MongoDB Community Server a Atlas y resolver allí las búsquedas de texto completo, semántica e híbrida. Mantener PostgreSQL 18 y la aplicación en el entorno local. La ola 8 es independiente de RF-63.
 
-La referencia técnica es la [estabilización local v1.0.2](historico/estabilizacion-v1.0.2/README.md). El [cierre de RF-41 con Claude](cierre-rf41.md) y el [ensayo de RF-42](informe-7cd.md) se conservan como evidencia histórica de la versión anterior. Conservar el corpus, las consultas y las métricas de esa versión para repetir la comparación.
+La referencia técnica es la estabilización local v1.0.2. El [cierre de RF-41 con Claude](cierre-rf41.md) y el [ensayo de RF-42](informe-7cd.md) se conservan como evidencia histórica de la versión anterior. Conservar el corpus, las consultas y las métricas de esa versión para repetir la comparación.
 
 ## Destino confirmado
 

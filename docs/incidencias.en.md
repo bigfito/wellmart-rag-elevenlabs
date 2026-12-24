@@ -116,7 +116,7 @@ The isolated run passed 1,015 Surefire tests, 9 integration tests, and 36 JavaSc
 
 ## Stage 7A findings
 
-[Report 7A-b5e9204-01](historico/pruebas-7a/progreso/informe-7A-b5e9204-01.en.md) · December 14, 2026 · `main` on `b5e9204` · Chromium 159 with JavaScript · isolated application on 18081 with synthetic data. Evidence paths refer to the results package. Frequencies reflect attempts observed in this version.
+Report 7A-b5e9204-01 · December 14, 2026 · `main` on `b5e9204` · Chromium 159 with JavaScript · isolated application on 18081 with synthetic data. Evidence paths refer to the results package. Frequencies reflect attempts observed in this version.
 
 ### INC-004 · The agent reports a search it skipped
 
@@ -150,4 +150,4 @@ On December 14, 2026, the three 7A subagents implemented the fixes and the coord
 - **INC-005** · Chat validates a single copy of the answer separately from the summary copy. Chromium reproduced the earlier failure and displayed the corrected escalation without reloading. After a deliberate change to the answer text, the verifier rejected the card and a retry recovered the turn without resubmitting the query.
 - **INC-006** · Status recovery distinguishes unavailable embeddings. With an induced embedding failure on the isolated server, the operator could choose text search and receive a sourced answer without changing customers or conversations. The subsequent draft and hybrid mode remained intact.
 
-**Follow-up verification with the live model.** On December 14, 2026, A05, B07, and S04 passed with the local fixes and Claude Opus 5.5 enabled. The capabilities answer remained local as A05 requires. The team verified persistence after reload and hybrid retrieval after restoring embeddings. See [report 7A.1-real-01](historico/pruebas-7a/progreso/informe-7A.1-real-01.en.md). The regular instance continues to use the version it had when testing started.
+**Follow-up verification with the live model.** On December 14, 2026, A05, B07, and S04 passed with the local fixes and Claude Opus 5.5 enabled. The capabilities answer remained local as A05 requires. The team verified persistence after reload and hybrid retrieval after restoring embeddings. See report 7A.1-real-01. The regular instance continues to use the version it had when testing started.

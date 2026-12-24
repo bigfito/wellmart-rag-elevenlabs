@@ -4,7 +4,7 @@
 
 **Closed · Approved December 13, 2026 · Wave 7**
 
-[Base document, sections 6.2 and 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.en.md) · [v2 mockup (Spanish)](../frontend-mockups/v2/home.html)
+[Base document, sections 6.2 and 7 (Spanish)](wellmart-mongodb-rag-v1.pdf) · [Traceability matrix](matriz-trazabilidad.en.md) · v2 mockup (Spanish)
 
 ## Objective
 
@@ -33,4 +33,4 @@ Reloading the page reuses the view from the last authorized turn in the active c
 
 Screenshots of the implementation with test data on [desktop](img/rf-66-escritorio.png) and [mobile](img/rf-66-movil.png).
 
-The [7A closeout report](historico/pruebas-7a/progreso/INDICE.en.md) supplements these checks. [Test cases](historico/pruebas-7a/CASOS.en.md) A04, A05, A08, C07, S03, and S04 cover RF-66.
+The 7A closeout report supplements these checks. Test cases A04, A05, A08, C07, S03, and S04 cover RF-66.

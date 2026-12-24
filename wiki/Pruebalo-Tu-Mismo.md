@@ -4,7 +4,7 @@
 
 ## Explora las pantallas sin cuenta
 
-Abre [frontend-mockups/v2/index.html](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/v2/index.html) desde una copia local del proyecto. Elige cualquiera de las 23 vistas v2. La [guía de maquetas](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/README.md) explica qué interacciones funcionan sin conexión.
+Las 23 vistas operativas v2 están integradas en `src/main/resources/` y pueden explorarse en ejecución local o generarse bajo demanda con el perfil Maven `exportar-mockups`.
 
 ## Ejecuta la aplicación bilingüe en local
 
@@ -28,7 +28,7 @@ docker compose up -d --wait
 
 Abre `http://127.0.0.1:8081/login`. Cambia de idioma, abre el catálogo de preguntas frecuentes y consulta un pedido del cliente seleccionado. Estos pasos y la búsqueda vectorial local funcionan sin claves externas. Las respuestas generativas en vivo requieren una `ANTHROPIC_API_KEY` autorizada y pueden generar cargos. La voz en vivo requiere credenciales autorizadas de ElevenLabs y puede generar cargos. Al terminar, usa `docker compose stop` en tu laboratorio dedicado.
 
-Los archivos de configuración local están en [docker/mongod.conf](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docker/mongod.conf) y [docker/mongot.conf](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docker/mongot.conf). La evidencia anterior, incluida la [auditoría de v1.3.0](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md), está en `docs/historico/`.
+Los archivos de configuración local están en [docker/mongod.conf](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docker/mongod.conf) y [docker/mongot.conf](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/docker/mongot.conf). La evidencia histórica de cortes anteriores permanece en el historial de Git.
 
 ## Prueba en un navegador real
 

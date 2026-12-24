@@ -4,13 +4,13 @@
 
 ## Explora la interfaz v2 actual
 
-Las **23 vistas operativas** están integradas en `src/main/resources/` (`53fc465`) y siguen la [guía de marca v1.4](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/branding/BRANDING.md). Para explorarlas sin servidor, abre [frontend-mockups/v2/index.html](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/v2/index.html) en una copia local del repositorio. Conserva junto al archivo sus carpetas de CSS y JavaScript.
+Las **23 vistas operativas** están integradas en `src/main/resources/` (`53fc465`) y siguen la [guía de marca v1.4](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/branding/BRANDING.md). También pueden exportarse a HTML estático bajo demanda con el perfil Maven `exportar-mockups`.
 
 1. Abre la conversación y selecciona una cita para seguir el Hilo de Evidencia hasta el pasaje citado.
 2. Compara el detalle de un pedido con la pantalla de un pedido ajeno. Explora los estados de trabajo, cancelación y reconexión.
-3. Abre el [concepto de voz](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/v2/concepto-voz.html). Es un diseño futuro sin micrófono, audio ni backend.
+3. La experiencia de voz bilingüe en vivo está documentada en la guía de voz ElevenLabs y disponible en `/home` al iniciar sesión.
 
-El [catálogo estático](https://github.com/bigfito/wellmart-rag-elevenlabs/blob/main/frontend-mockups/README.md) usa respuestas de ejemplo y bloquea el envío de formularios. Las maquetas anteriores de `v1/` se conservan en el historial de Git. Para cambiar de idioma en un chat real, consulta [Pruébalo tú mismo](Pruebalo-Tu-Mismo.md).
+Las maquetas estáticas anteriores se conservan en el historial de Git. Para cambiar de idioma en un chat real, consulta [Pruébalo tú mismo](Pruebalo-Tu-Mismo.md).
 
 ## Videos silenciosos de demostración
 

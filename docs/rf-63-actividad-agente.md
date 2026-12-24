@@ -4,7 +4,7 @@
 
 **Cerrado · Opcional · Prioridad alta · Ola 6**
 
-[Documento base, sección 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.md)
+[Documento base, sección 7](wellmart-mongodb-rag-v1.pdf) · [Matriz de trazabilidad](matriz-trazabilidad.md)
 
 El operador de soporte puede seguir el turno en el chat. La respuesta aparece completa tras superar RF-08. RF-63 se aprobó el 13 de diciembre de 2026 y se activó como opcional en la ola 6.
 
@@ -16,11 +16,11 @@ RF-02, RF-03, RF-07, RF-08, RF-10, RF-24, RF-28, RF-36, RF-44, RF-49, RF-51, RF-
 
 | Vista | Qué se puede comprobar |
 |---|---|
-| [Trabajando](../frontend-mockups/v2/home-actividad-trabajando.html) | La vista compacta muestra la actividad actual. |
-| [Expandido](../frontend-mockups/v2/home-actividad-expandido.html) | Se distingue lo que terminó, el paso en curso y la comprobación pendiente. |
-| [Actividad fallida](../frontend-mockups/v2/home-actividad-fallida.html) | Un fallo recuperable queda marcado mientras el turno continúa. |
-| [Cancelado](../frontend-mockups/v2/home-actividad-cancelado.html) | La pregunta conserva su marca. Se puede volver a escribir. |
-| [Reconectando](../frontend-mockups/v2/home-actividad-reconectando.html) | Se conserva el último estado confirmado mientras se recupera el canal. |
+| Trabajando | La vista compacta muestra la actividad actual. |
+| Expandido | Se distingue lo que terminó, el paso en curso y la comprobación pendiente. |
+| Actividad fallida | Un fallo recuperable queda marcado mientras el turno continúa. |
+| Cancelado | La pregunta conserva su marca. Se puede volver a escribir. |
+| Reconectando | Se conserva el último estado confirmado mientras se recupera el canal. |
 
 Las vistas son ejemplos estáticos con controles locales. El folio del ejemplo solo aparece en el mensaje del operador. Ninguna actividad incluye el folio.
 
@@ -34,7 +34,7 @@ Las vistas son ejemplos estáticos con controles locales. El folio del ejemplo s
 
 El componente tiene dos vistas. La vista **compacta** es la predeterminada y muestra solo la actividad actual. La **expandida** muestra todas con su estado. Cambiar de vista no interrumpe al agente.
 
-Por ejemplo, el operador pregunta «¿Dónde está el pedido WM-0016 y qué puede hacer si ya se retrasó?». En la [vista expandida](../frontend-mockups/v2/home-actividad-expandido.html) se ve la consulta del pedido terminada mientras se redacta la respuesta. La comprobación aún está pendiente.
+Por ejemplo, el operador pregunta «¿Dónde está el pedido WM-0016 y qué puede hacer si ya se retrasó?». En la vista expandida se ve la consulta del pedido terminada mientras se redacta la respuesta. La comprobación aún está pendiente.
 
 ## Actividades
 
@@ -106,7 +106,7 @@ búsqueda por texto no activan esta alternativa.
 
 ## Criterios de aceptación
 
-Las marcas indican comprobaciones locales con modelo simulado. El [seguimiento de 7A](historico/pruebas-7a/progreso/INDICE.md) recoge los recorridos con el modelo real.
+Las marcas indican comprobaciones locales con modelo simulado. El seguimiento de 7A recoge los recorridos con el modelo real.
 
 - [x] El indicador aparece al enviar, antes de que responda el servidor.
 - [x] Cada actividad corresponde a una operación ejecutada. No hay actividades simuladas ni con tiempos inventados.

@@ -3,12 +3,12 @@
 **Español (México)** · [English (US)](matriz-trazabilidad.en.md)
 
 Relaciona cada requerimiento con su código, su prueba y su avance (RF-48). Los requerimientos
-completos están en [`wellmart-mongodb-rag-v1.docx`](wellmart-mongodb-rag-v1.docx).
+completos están en [`wellmart-mongodb-rag-v1.pdf`](wellmart-mongodb-rag-v1.pdf).
 
 Consulta los [contratos de la aplicación](contratos-aplicacion.md), la
 [guía operativa](operacion-y-decisiones.md), el
-[informe de auditoría de v1.1.0](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md)
-y la [trazabilidad de la auditoría anterior](historico/auditoria-documental/DOCUMENTATION_TRACEABILITY.md).
+informe de auditoría de v1.1.0
+y la trazabilidad de la auditoría anterior.
 Los cortes de las olas anteriores conservan la versión y los resultados de cada corrida.
 
 ## RF-41 y RF-64 tras la Subfase B y la validación de cierre
@@ -25,14 +25,14 @@ Una sesión sintética separada (`0,826472 USD`) acreditó 5/5 comprobaciones co
 
 ## Estabilización local previa a la migración a Atlas
 
-La [evidencia de v1.0.2](historico/estabilizacion-v1.0.2/README.md) reúne las comprobaciones sobre
+La evidencia de v1.0.2 reúne las comprobaciones sobre
 `d4242f7` de datos y permisos antes y después de RF-47, las pruebas de RF-45 y la
 referencia de rendimiento para la ola 8 (RF-64).
 La medición local de RF-41 se separa de la última corrida con el proveedor real.
 
 ## Cierre del alcance local · 14 de diciembre de 2026
 
-El [balance de 7A](historico/pruebas-7a/progreso/INDICE.md) reúne los 37 casos aplicables y las correcciones de INC-001 a INC-006. El [informe de 7B](cierre-7b.md) registra la evaluación con Claude real, el ensayo de demostración y la revisión de identidad visual.
+El balance de 7A reúne los 37 casos aplicables y las correcciones de INC-001 a INC-006. El [informe de 7B](cierre-7b.md) registra la evaluación con Claude real, el ensayo de demostración y la revisión de identidad visual.
 
 El [informe de 7C y 7D](informe-7cd.md) distingue la evaluación completa de las repeticiones dirigidas y documenta el ensayo funcional y las consultas en Compass. RF-42 permanece cerrado con la verificación funcional de 7D.
 
@@ -56,7 +56,7 @@ Los tres frentes se unieron sin conflictos en `codex/roc6-integracion`, con base
   de Thymeleaf y respuestas de MockMvc con modelo simulado. Las pruebas de red reprodujeron
   cortes, conflictos, reconexiones y reenvíos. Se verificaron la recuperación de fuentes,
   el borrador, las cancelaciones, la precisión de las marcas de tiempo y el envío sin JavaScript.
-- **Alcance.** RF-63 mantiene su carácter opcional. El [seguimiento de 7A](historico/pruebas-7a/progreso/INDICE.md)
+- **Alcance.** RF-63 mantiene su carácter opcional. El seguimiento de 7A
   recoge los recorridos con el modelo real.
 
 ## Integración de la ola 5 · 13 de diciembre de 2026
@@ -117,7 +117,7 @@ Ninguna entrega se sube sin pasar estos pasos, en este orden:
 
 - **Avance.** *En curso* indica implementación parcial en revisión. *Diseñado*: está en el documento base, sin código. *Construido*: el código está
   unido, pero falta comprobar algún criterio. *Probado*: sus criterios se comprobaron.
-- **Estado.** Es el del documento base [`wellmart-mongodb-rag-v1.docx`](wellmart-mongodb-rag-v1.docx), versión 0.61 (90 páginas).
+- **Estado.** Es el del documento base [`wellmart-mongodb-rag-v1.pdf`](wellmart-mongodb-rag-v1.pdf), versión 0.61 (90 páginas).
   Un requisito pasa a *Cerrado* solo cuando se comprobaron sus criterios vigentes.
   RF-41 y RF-64 figuran como *Cerrado* tras acreditar por separado la instalación aislada sin modelo,
   la recuperación y los umbrales por perfil con el banco vigente, la evaluación aprobada de 30 casos
@@ -185,8 +185,8 @@ Ninguna entrega se sube sin pasar estos pasos, en este orden:
 | RF-44 | Aislar los datos de cada cliente e ignorar lo caducado | [`IdentificadorCliente`](../src/main/java/cloud/bigfito/rag/model/memoriacliente/IdentificadorCliente.java)<br>[`MongoMemoriaClienteRepository`](../src/main/java/cloud/bigfito/rag/repository/memoriacliente/MongoMemoriaClienteRepository.java) | [`MemoriaClienteRepositoryIT`](../src/test/java/cloud/bigfito/rag/repository/memoriacliente/MemoriaClienteRepositoryIT.java)<br>[`IdentificadorClienteTests`](../src/test/java/cloud/bigfito/rag/model/memoriacliente/IdentificadorClienteTests.java)<br>[`MongoMemoriaClienteAutoEmbedTests`](../src/test/java/cloud/bigfito/rag/repository/memoriacliente/MongoMemoriaClienteAutoEmbedTests.java) | Probado | Cerrado | Memorias aisladas por cliente y caducidad comprobadas. La lectura estática verificó que `MongoMemoriaClienteAutoEmbedTests` exige `metadata.customer_id` y `metadata.expires_at` tanto en `$vectorSearch` como en `$match`, y en Atlas aislado se comprobaron con vectores reales los umbrales B-109 y el aislamiento entre clientes en los controles conversacionales `23b–23e`. |
 | RF-45 | Comprobar la aplicación con pruebas automáticas | [`pom.xml`](../pom.xml) | [`ReglasPedidosRf45IT`](../src/test/java/cloud/bigfito/rag/ReglasPedidosRf45IT.java)<br>[`SeguridadRf09IT`](../src/test/java/cloud/bigfito/rag/SeguridadRf09IT.java) | Probado | Cerrado | Serie histórica conservada: 616 unitarias y 126 de integración en la matriz del 12 dic; la ficha 0.61 (p. 67) registra 614 unitarias, sin causa demostrada. Instantánea C (16 dic 2026, `04b4d27f1535`, 977 entradas): **1 747 pruebas locales = 1 177 unitarias y web Java + 133 de integración Java + 319 Node + 118 Python (11 de carga y 107 de migración)**; las **133 comprobaciones PowerShell con dobles (100 + 33) van aparte**, las dos de `ReglasPedidosRf45IT` ya están dentro de las 133 de integración y la revalidación aislada de `IT-401` no se suma. Referencia documental: `docs/evidencia-cierre/regresion.md` (§7). La validación remota en integración continua acreditó **6/6 trabajos** en `b5b01e7` como control separado. |
 | RF-46 | Construir una sola aplicación, con responsabilidades separadas | [`CopilotoService`](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java)<br>[`MemoriaClienteService`](../src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java) | [`CopilotoServiceTests`](../src/test/java/cloud/bigfito/rag/service/copiloto/CopilotoServiceTests.java)<br>[`Fase1IntegracionIT`](../src/test/java/cloud/bigfito/rag/Fase1IntegracionIT.java) | Probado | Cerrado | Sin dependencias cruzadas entre paquetes. Solo tres clases usan el cliente de Claude. |
-| RF-47 | Comprobar el entorno con un solo comando | [`verificar-entorno.ps1`](../scripts/verificar-entorno.ps1) | [P02 y S06](historico/pruebas-7a/CASOS.md) y [cierre de 7A](historico/pruebas-7a/progreso/INDICE.md) | Probado | Cerrado | Aclaración aprobada el 14 dic 2026. Preservar los datos de la aplicación. Las pruebas 03, 06 y 09 solo pueden crear y borrar datos en una base desechable exclusiva. [Precauciones](operacion-y-decisiones.md). |
-| RF-48 | Aceptar cada entrega de código con la misma lista de comprobación | [`matriz-trazabilidad.md`](../docs/matriz-trazabilidad.md) | [S06](historico/pruebas-7a/CASOS.md) y [registro de cierre](historico/pruebas-7a/progreso/INDICE.md) | Probado | Cerrado | Esta tabla. La lista de arriba se aplicó en cada entrega de las olas 2 y 3. |
+| RF-47 | Comprobar el entorno con un solo comando | [`verificar-entorno.ps1`](../scripts/verificar-entorno.ps1) | P02 y S06 y cierre de 7A | Probado | Cerrado | Aclaración aprobada el 14 dic 2026. Preservar los datos de la aplicación. Las pruebas 03, 06 y 09 solo pueden crear y borrar datos en una base desechable exclusiva. [Precauciones](operacion-y-decisiones.md). |
+| RF-48 | Aceptar cada entrega de código con la misma lista de comprobación | [`matriz-trazabilidad.md`](../docs/matriz-trazabilidad.md) | S06 y registro de cierre | Probado | Cerrado | Esta tabla. La lista de arriba se aplicó en cada entrega de las olas 2 y 3. |
 | RF-49 | Avisar con claridad cuando un servicio falla | [`TiemposMongo`](../src/main/java/cloud/bigfito/rag/config/TiemposMongo.java)<br>[`ConversacionController`](../src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java)<br>[`error.html`](../src/main/resources/templates/error.html) | [`FallosServicioTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/FallosServicioTests.java) | Probado | Cerrado | Se cortó la conexión real con MongoDB, PostgreSQL y el servicio de vectores. |
 | RF-50 | Recuperar del historial de la conversación activa lo que ya salió de la vista del modelo. Opcional | — | — | Diseñado | Unido | Su objetivo quedó en RF-55. No habrá búsqueda sobre los mensajes de la conversación. |
 | RF-51 | Conversar con el agente de IA como en un chat tradicional | [`ConversacionController`](../src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java)<br>[`home.html`](../src/main/resources/templates/home.html)<br>[`chat.js`](../src/main/resources/static/js/chat.js)<br>[`conversacion.css`](../src/main/resources/static/css/conversacion.css) | [`ConversacionControllerTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ConversacionControllerTests.java)<br>[`FallosServicioTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/FallosServicioTests.java)<br>[`chat.test.js`](../src/test/js/chat.test.js) | Probado | Cerrado | Se verificaron el envío progresivo, el POST sin JavaScript, el desplazamiento interno y el reintento sin duplicar turnos. La pantalla muestra «De esta conversación» al recibir un recuerdo verificado. |
@@ -244,7 +244,7 @@ eventos de actividad y el chat muestra el resultado completo tras la verificaci�
 La [ficha de RF-63](rf-63-actividad-agente.md) documenta la recuperación de un turno
 y la diferencia entre el canal temporal y el rastro guardado de RF-10.
 
-[Trabajando](../frontend-mockups/v2/home-actividad-trabajando.html) · [Vista expandida](../frontend-mockups/v2/home-actividad-expandido.html) · [Actividad fallida](../frontend-mockups/v2/home-actividad-fallida.html) · [Turno cancelado](../frontend-mockups/v2/home-actividad-cancelado.html) · [Reconectando](../frontend-mockups/v2/home-actividad-reconectando.html)
+Trabajando · Vista expandida · Actividad fallida · Turno cancelado · Reconectando
 
 ## Ola 7 · Fuentes y cliente identificado
 
@@ -272,7 +272,7 @@ Los bloques siguientes no añaden requerimientos al documento base. Relacionan e
 |---|---|---|
 | Vistas y fragmentos v2 | [`home.html`](../src/main/resources/templates/home.html)<br>[`login.html`](../src/main/resources/templates/login.html)<br>[`faqs.html`](../src/main/resources/templates/faqs.html)<br>[`politicas.html`](../src/main/resources/templates/politicas.html)<br>[`pedidos.html`](../src/main/resources/templates/pedidos.html)<br>[`historial.html`](../src/main/resources/templates/historial.html)<br>[`navigation.html`](../src/main/resources/templates/fragments/navigation.html)<br>[`header.html`](../src/main/resources/templates/fragments/header.html) | [`AccesoPantallaYNavegacionTests`](../src/test/java/cloud/bigfito/rag/controller/acceso/AccesoPantallaYNavegacionTests.java)<br>[`ConversacionControllerTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ConversacionControllerTests.java) |
 | Estilos y scripts de interfaz | [`base.css`](../src/main/resources/static/css/base.css)<br>[`wellmart.css`](../src/main/resources/static/css/wellmart.css)<br>[`conversacion.css`](../src/main/resources/static/css/conversacion.css)<br>[`acceso.css`](../src/main/resources/static/css/acceso.css)<br>[`paginas.css`](../src/main/resources/static/css/paginas.css)<br>[`pedido.css`](../src/main/resources/static/css/pedido.css)<br>[`interfaz.js`](../src/main/resources/static/js/interfaz.js)<br>[`iconos.js`](../src/main/resources/static/js/iconos.js)<br>[`evidencia.js`](../src/main/resources/static/js/evidencia.js) | [`ColoresChatTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ColoresChatTests.java)<br>[`MargenesFuentesTests`](../src/test/java/cloud/bigfito/rag/controller/fuentes/MargenesFuentesTests.java)<br>[`evidencia.test.js`](../src/test/js/evidencia.test.js)<br>[`chat.test.js`](../src/test/js/chat.test.js) |
-| Referencia visual y guía de marca | [`BRANDING.md`](../branding/BRANDING.md) (versión vigente 1.4)<br>[`frontend-mockups/v2/README.md`](../frontend-mockups/v2/README.md) | [`AccesoPantallaYNavegacionTests`](../src/test/java/cloud/bigfito/rag/controller/acceso/AccesoPantallaYNavegacionTests.java)<br>[`ColoresChatTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ColoresChatTests.java) |
+| Referencia visual y guía de marca | [`BRANDING.md`](../branding/BRANDING.md) (versión vigente 1.4)<br>Frontend v2 integrado en `src/main/resources/` | [`AccesoPantallaYNavegacionTests`](../src/test/java/cloud/bigfito/rag/controller/acceso/AccesoPantallaYNavegacionTests.java)<br>[`ColoresChatTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ColoresChatTests.java) |
 
 ### Internacionalización completa ES/EN (`I18N`)
 
@@ -338,7 +338,7 @@ Este bloque no añade números RF al documento base. Relaciona la capa de bitác
 
 ## RF-68 Migración opcional a Cloud SQL
 
-El 14 de diciembre de 2026 se aprobó clasificar RF-68 como **OPCIONAL**. La ola 9 queda fuera del plan de ejecución. Se retiraron sus recursos de preparación. PostgreSQL 18 permanece en local. Los criterios de aceptación se conservan en el [documento base](wellmart-mongodb-rag-v1.docx) como referencia y quedan fuera del cierre obligatorio.
+El 14 de diciembre de 2026 se aprobó clasificar RF-68 como **OPCIONAL**. La ola 9 queda fuera del plan de ejecución. Se retiraron sus recursos de preparación. PostgreSQL 18 permanece en local. Los criterios de aceptación se conservan en el [documento base](wellmart-mongodb-rag-v1.pdf) como referencia y quedan fuera del cierre obligatorio.
 
 ## Fuera del cierre local
 

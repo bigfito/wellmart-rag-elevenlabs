@@ -4,7 +4,7 @@
 
 **Closed · Approved December 13, 2026 · Wave 6 · Priority to be determined**
 
-[Base document, section 7 (Spanish)](wellmart-mongodb-rag-v1.docx) · [Traceability matrix](matriz-trazabilidad.en.md)
+[Base document, section 7 (Spanish)](wellmart-mongodb-rag-v1.pdf) · [Traceability matrix](matriz-trazabilidad.en.md)
 
 ## Manual test observation
 
@@ -27,4 +27,4 @@ Under «Buscar por», display **Nombre**, **Correo**, **Número de cliente**, **
 
 All 18 combinations of viewport width and JavaScript settings passed in Chromium. With JavaScript enabled and disabled, all five criteria fit on one row at 768, 1024, 1279, 1280, 1281, 1422, and 1440 px. They occupied three rows at 375 px and four at 320 px. The checks covered how each option fit, the order of the options, the absence of overflow, field placement, focus, arrow-key selection, and clicks on each label. The entered value remained intact as the selection changed.
 
-The [7A closeout report](historico/pruebas-7a/progreso/INDICE.en.md) supplements these checks. [Test cases](historico/pruebas-7a/CASOS.en.md) B01, B02, and C06 cover RF-65.
+The 7A closeout report supplements these checks. Test cases B01, B02, and C06 cover RF-65.

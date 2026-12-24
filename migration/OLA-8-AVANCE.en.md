@@ -2,7 +2,7 @@
 
 [Español (México)](OLA-8-AVANCE.md) · **English (US)**
 
-**December 14, 2026.** Work on 8A and 8B began on `codex/roc8-atlas` at `4b03e76`. The [local v1.0.2 baseline](../docs/historico/estabilizacion-v1.0.2/README.en.md) still applies. The [RF-64 specification](../docs/rf-64-mongodb-atlas.en.md) defines the completion criteria.
+**December 14, 2026.** Work on 8A and 8B began on `codex/roc8-atlas` at `4b03e76`. The local v1.0.2 baseline still applies. The [RF-64 specification](../docs/rf-64-mongodb-atlas.en.md) defines the completion criteria.
 
 **Wave 8 complete.** The [8H cutover and verification](8H-VERIFICACION.en.md#cutover-results) reconciled 366 documents in Atlas. RF-41 improved from 28/30 in [8E](8E-EVALUACION.en.md) to 30/30 in 8H. The following sections record the status of each stage as of its respective date.
 
@@ -55,7 +55,7 @@ node --test data-models/mongodb-model/tests/conocimiento.test.cjs knowledge-base
 python -B -m unittest discover -s knowledge-base/carga/tests
 ```
 
-Checks that use services follow the [isolation procedure](../docs/historico/estabilizacion-v1.0.2/README.en.md#reproducing-the-run-on-a-disposable-copy). Java totals from different runs overlap.
+Checks that use services follow the isolation procedure. Java totals from different runs overlap.
 
 ## 8C Loading and verifying data in Atlas
 

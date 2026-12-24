@@ -2,7 +2,7 @@
 
 [Español (México)](cierre-7b.md) · **English (US)**
 
-**December 14, 2026 · Local environment · Passed.** RF-41 passed all 30 questions with Claude Opus 5.5. The team rehearsed the RF-42 workflows and corrected the use of the RF-24 color palette. The [7A summary](historico/pruebas-7a/progreso/INDICE.en.md) provides cumulative results for all 37 applicable cases.
+**December 14, 2026 · Local environment · Passed.** RF-41 passed all 30 questions with Claude Opus 5.5. The team rehearsed the RF-42 workflows and corrected the use of the RF-24 color palette. The 7A summary provides cumulative results for all 37 applicable cases.
 
 ## RF-41 · Answer quality
 
@@ -71,4 +71,4 @@ All 84 requests received HTTP 200. The counter includes tools, judging, and conv
 
 After the CSS change, 1,022 Java tests, 131 integration tests, and 42 JavaScript tests passed. The operator registration test that generates credential files remained excluded. Tests used independent databases and preserved the regular instance on port 8081.
 
-The [specification](wellmart-mongodb-rag-v1.docx) (Spanish) and [traceability matrix](matriz-trazabilidad.en.md) distinguish 63 closed requirements, two merged into others, RF-40 outside the local deployment, and optional RF-64 on hold. This decision covers the local scope. Migration and deployment elsewhere require later decisions.
+The [specification](wellmart-mongodb-rag-v1.pdf) (Spanish) and [traceability matrix](matriz-trazabilidad.en.md) distinguish 63 closed requirements, two merged into others, RF-40 outside the local deployment, and optional RF-64 on hold. This decision covers the local scope. Migration and deployment elsewhere require later decisions.

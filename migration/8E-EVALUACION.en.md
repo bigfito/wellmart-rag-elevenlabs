@@ -8,7 +8,7 @@
 
 The evaluation used Wellmart’s M10 cluster, the `atlas` profile, a local PostgreSQL instance, and the application account. The corpus contained 87 FAQs and 227 sections. The initial inventory confirmed that Atlas contained no operators, sessions, events, or customer memories. The local vector service was off during catalog tests and retrieval benchmarking. We started it for history and customer memory before running the conversation tests. We used MockMvc to simulate operators in the catalog tests.
 
-The [retrieval baseline](../docs/historico/estabilizacion-v1.0.2/README.en.md#quality-and-retrieval) comes from v1.0.2. The RF-41 questions and configuration match that release. The [most recent comparison with Claude](../docs/cierre-rf41.en.md) comes from an earlier run, and its consolidated result includes reviews of the judge’s verdicts.
+The retrieval baseline comes from v1.0.2. The RF-41 questions and configuration match that release. The [most recent comparison with Claude](../docs/cierre-rf41.en.md) comes from an earlier run, and its consolidated result includes reviews of the judge’s verdicts.
 
 ## Document retrieval
 

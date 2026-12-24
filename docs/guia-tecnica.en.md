@@ -149,12 +149,11 @@ The [Dockerfile](../Dockerfile) `HEALTHCHECK` runs `GET http://127.0.0.1:8081/ac
 ├── 🔑 Plantilla de entorno    configuración de ejemplo para la copia privada
 ├── 📦 pom.xml · mvnw          proyecto Maven con wrapper
 ├── 📜 scripts/                arranque de Atlas, inicio de mongod, verificación y borrado en Community y Atlas aislados
-├── 📘 docs/                   requerimientos, reglas, arquitectura e histórico (`historico/`)
-├── 🎬 guided-demo/            guion de demostración, vistas de Compass Web, ficha, guías textuales y capturas
-├── 🗄 data-models/            modelos de datos de PostgreSQL y de MongoDB
-├── 📦 data-backup/            snapshots verificados (PostgreSQL y MongoDB) y guía de migración a Atlas
-├── 📚 knowledge-base/         hechos, textos fuente y generador del corpus
-├── 🧪 frontend-mockups/       maquetas estáticas de la dirección visual vigente (`v2/`)
+├── 📘 docs/                   requirements, rules, contracts, and architecture
+├── 🎬 guided-demo/            demo script, Compass Web views, fact sheets, written guides, and screenshots
+├── 🗄 data-models/            PostgreSQL and MongoDB data models
+├── 📦 data-backup/            verified snapshots (PostgreSQL and MongoDB) and Atlas migration guide
+├── 📚 knowledge-base/         fact sheets, source texts, and corpus generator
 ├── 🧪 e2e-agent/              portable frontend v2 E2E suite (M1–M9)
 ├── ☁ migration/              plan, herramientas, pruebas y resultados de la migración a Atlas
 ├── 🎨 branding/               guía de imagen corporativa
@@ -164,19 +163,18 @@ The [Dockerfile](../Dockerfile) `HEALTHCHECK` runs `GET http://127.0.0.1:8081/ac
 
 | Directory | Main contents |
 |---|---|
-| 📘 [`docs/`](./) | [Base document](wellmart-mongodb-rag-v1.docx) (Spanish) covering requirements RF-01 through RF-68, [FAQ rules](reglas-faqs.en.md), [policy rules](reglas-politicas.en.md), the architecture diagram, and the [traceability matrix](matriz-trazabilidad.en.md) |
+| 📘 [`docs/`](./) | [Base document](wellmart-mongodb-rag-v1.pdf) (Spanish) covering requirements RF-01 through RF-68, [FAQ rules](reglas-faqs.en.md), [policy rules](reglas-politicas.en.md), the architecture diagram, and the [traceability matrix](matriz-trazabilidad.en.md) |
 | 🎬 [`guided-demo/`](../guided-demo/README.en.md) | [Demos](../guided-demo/demos.en.md), [demo script](../guided-demo/guion-demo.en.md), [written guides](../guided-demo/guia-textual-ejecutiva.en.md) ([technical guide](../guided-demo/guia-textual-tecnica.en.md)), [Compass Web views](../guided-demo/compass-7d.en.md), and screenshots |
 | 🐘 [`data-models/postgresql-model/`](../data-models/postgresql-model/) | The `retail` schema, synthetic data, read-only role, copilot queries, verification, and automatic date updates, all documented in [MODELO-DATOS-POSTGRESQL.en.md](../data-models/postgresql-model/MODELO-DATOS-POSTGRESQL.en.md) |
 | 🥬 [`data-models/mongodb-model/`](../data-models/mongodb-model/) | Collections, validators, indexes, queries, and tests for the [knowledge base](../data-models/mongodb-model/MODELO-DATOS-MONGODB.en.md), [memory](../data-models/mongodb-model/MODELO-MEMORIA-MONGODB.en.md), and [operators](../data-models/mongodb-model/MODELO-OPERADORES-MONGODB.en.md) |
 | 📦 [`data-backup/`](../data-backup/README.en.md) | Verified snapshots for PostgreSQL 18 and MongoDB Community, restore guides, and the [beginner Atlas migration guide](../data-backup/ATLAS-MIGRATION-GUIDE.en.md) |
-| 🧪 [`frontend-mockups/`](../frontend-mockups/README.en.md) | Static screen catalog (`v2/`, including the voice concept). The application uses the v2 frontend integrated in `src/main/resources/` |
 | 🧪 [`e2e-agent/`](../e2e-agent/README.en.md) | Portable E2E suite with a real browser (`M1`–`M9`). The [preparer](../e2e-agent/scripts/preparar-corrida.mjs) expands 257 cases in `--sin-llm` or 278 in `--completo`. The [skill](../.agents/skills/wellmart-e2e-browser/SKILL.md) runs from Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio |
 | 📚 [`knowledge-base/`](../knowledge-base/README.en.md) | [Fact sheet](../knowledge-base/hechos-wellmart.en.md), product sheets, source texts, and scripts that generate and verify the PDFs |
 | 🎨 [`branding/`](../branding/) | [BRANDING.en.md](../branding/BRANDING.en.md) covers colors, typography, components, and CSS variables |
 | ☕ [`src/main/resources/`](../src/main/resources/) | Shared configuration, `atlas` and `local` profiles, 55 PDFs in `policies/`, and 5 PDFs in `faqs/` |
 | ☕ [`src/main/java/`](../src/main/java/cloud/bigfito/rag/) | The `cloud.bigfito.rag` package, organized into layers (`config`, `controller`, `service`, `repository`, and `model`) |
 
-See the [operations and decisions guide](operacion-y-decisiones.en.md) to identify the environment, diagnose failures, and shut down the lab. The [v1.1.0 documentation audit](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md) (Spanish) distinguishes rerun tests from historical results. The [v1.2.0 audit](historico/auditoria-documental/v1.2.0/DOCUMENTATION_AUDIT_REPORT.md) (Spanish) reviews the documentation after Subphase B.
+See the [operations and decisions guide](operacion-y-decisiones.en.md) to identify the environment, diagnose failures, and shut down the lab. The v1.1.0 documentation audit (Spanish) distinguishes rerun tests from historical results. The v1.2.0 audit (Spanish) reviews the documentation after Subphase B.
 
 ## 🚀 Getting started
 
@@ -313,7 +311,7 @@ The additional security and consistency tests are `SeguridadRf09IT`, `CatalogoRf
 
 ### 🗑 Deleting a customer's data
 
-**RF-33 deletion procedure.** First check the [deletion guide](rf-33-borrado.en.md) and [evidence index](historico/evidencia-cierre/rf33/README.en.md). Customers and orders reside in PostgreSQL (read-only through 6 SQL views); operator accounts reside in MongoDB's `usuario` collection and stay outside deletion scope.
+**RF-33 deletion procedure.** First check the [deletion guide](rf-33-borrado.en.md) and evidence index. Customers and orders reside in PostgreSQL (read-only through 6 SQL views); operator accounts reside in MongoDB's `usuario` collection and stay outside deletion scope.
 
 Explicitly choose `-Perfil local` or `-Perfil atlas`. The Spring profile does not select the script's target. Review the host, database, customer, and permissions before confirming. For local use, check the Docker Desktop installation and its executable in `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin`. The customer ID must be a positive integer. Verify the count before making any changes. In a copy containing the revised procedure, inspect the parameters from the root with `Get-Help .\scripts\eliminar-datos-cliente.ps1 -Full`. Stop if the profile or identity is missing.
 
@@ -1003,7 +1001,7 @@ Tests and evaluations that use the [test properties](../src/test/resources/confi
 |---|---|---|
 | E01 · RF-22 | Conversion of timestamps to the configured time zone, which defaults to `America/Mexico_City`. Dates without times retain their calendar day. | The propagation test uses a different zone to detect hard-coded values. |
 | E03 · installation | Trial M10, seven indexes, application session, and PostgreSQL. 32 steps, 7 permissions, and 50 SQL rules. | No LLM. Access was removed. An independent reviewer read the guide without performing a second installation. |
-| E04 · specification | [v0.61](wellmart-mongodb-rag-v1.docx) (Spanish) with 90 pages in both DOCX and PDF. | Document versioning is independent of the software version. |
+| E04 · specification | [v0.61](wellmart-mongodb-rag-v1.pdf) (Spanish) with 90 pages in both DOCX and PDF. | Document versioning is independent of the software version. |
 | E05 · snapshot C, December 16, 2026 | **1 747 local tests** = 1 177 Java unit tests + 133 integration tests + 319 Node tests + 118 Python tests. | **133 separate PowerShell checks** with test doubles. The integration count already includes the two RF-45 tests. |
 | E06 · [CI validation](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321) | **6/6** CI jobs on `main` (`v1.0.0`). | Automated run on this official repository (`bigfito/wellmart-rag-elevenlabs`), tracked by the header badge. |
 | E07 · RF-33 | [Per-customer deletion](#-deleting-a-customers-data) in isolated Community and Atlas environments. Community recorded 58/58 and 17 deletions (3 + 4 + 10). Atlas recorded 14 (2 + 3 + 9), and step 12 took 58 polls over 120.5 s. Operator accounts reside in MongoDB's `usuario` collection. | Deletion excludes the operator account and orders. |
@@ -1069,7 +1067,7 @@ On December 15, 2026, the [Subphase B](../migration/SUBFASE-B-PLAN.en.md#activit
 | Suite | Tests passed | Scope |
 |---|---:|---|
 | Java unit and web tests | **1128/1128** | 94 classes in Surefire |
-| Java integration tests | **132/132** | 18 classes in Failsafe using the [lab protocol](historico/estabilizacion-v1.0.2/README.en.md#reproducing-the-run-on-a-disposable-copy) |
+| Java integration tests | **132/132** | 18 classes in Failsafe using the lab protocol |
 | JavaScript with Node | **67/67** | 29 activity, 13 chat, 8 knowledge, 9 memory, and 8 loading tests |
 | Python | **118/118** | 107 migration and 11 loading tests |
 
@@ -1077,7 +1075,7 @@ Both Java counts come from the same Maven run with the `integracion` profile. Th
 
 ### Stable release v1.1.0
 
-The [v1.1.0 regression suite](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md#16-resultados-de-validación) (Spanish) ran in an isolated copy of `16b89d3` without an environment file. Passing results included **1101/1101** Java tests across 93 classes, **58/58** JavaScript tests, **11/11** loading tests, and **97/97** Python migration tests. PDFBox verified all **60 PDFs** in the corpus without errors. The Atlas and Claude results below come from the Wave 8 trials.
+The v1.1.0 regression suite (Spanish) ran in an isolated copy of `16b89d3` without an environment file. Passing results included **1101/1101** Java tests across 93 classes, **58/58** JavaScript tests, **11/11** loading tests, and **97/97** Python migration tests. PDFBox verified all **60 PDFs** in the corpus without errors. The Atlas and Claude results below come from the Wave 8 trials.
 
 ### Wave 8 · December 14, 2026
 
@@ -1093,18 +1091,18 @@ Counts from different environments overlap. The [earlier RF-41 evaluation on Atl
 
 ### Local baseline v1.0.2
 
-The [local stabilization of **v1.0.2**](historico/estabilizacion-v1.0.2/README.en.md) on **December 14, 2026** is the baseline for migration to MongoDB Atlas. Each row shows how many of the tests or checks run in that environment passed.
+The local stabilization of **v1.0.2** on **December 14, 2026** is the baseline for migration to MongoDB Atlas. Each row shows how many of the tests or checks run in that environment passed.
 
 | Tests | Result | Scope |
 |---|---:|---|
 | Java · unit and web layer | **1037/1037** | 86 classes in Surefire |
 | Java · local integration | **131/131** | 17 classes in Failsafe with MongoDB, PostgreSQL, and the vector service |
 | JavaScript | **42/42** | [Chat and agent activity](../src/test/js/) with Node.js |
-| [Interface in Chromium](historico/estabilizacion-v1.0.2/interfaz.en.md) | **84/84** | 21 cases at 320 and 1440 px, with and without JavaScript. No horizontal overflow |
-| [Corpus](historico/estabilizacion-v1.0.2/datos.en.md) | **60/60 PDFs** | 55 policies and 5 FAQ documents |
-| [PostgreSQL rules](historico/estabilizacion-v1.0.2/datos.en.md) | **50/50** | Zero violations in the reference data |
+| Interface in Chromium | **84/84** | 21 cases at 320 and 1440 px, with and without JavaScript. No horizontal overflow |
+| Corpus | **60/60 PDFs** | 55 policies and 5 FAQ documents |
+| PostgreSQL rules | **50/50** | Zero violations in the reference data |
 
-The environment verifier (RF-47) preserved application data, indexes, and permissions. Repeating the load produced the same 87 FAQs and 227 policy sections. The [performance baseline](historico/estabilizacion-v1.0.2/README.en.md#local-performance) includes [270 HTTP measurements](historico/estabilizacion-v1.0.2/tiempos.csv) and [15 SQL plans](historico/estabilizacion-v1.0.2/planes.json).
+The environment verifier (RF-47) preserved application data, indexes, and permissions. Repeating the load produced the same 87 FAQs and 227 policy sections. The performance baseline includes 270 HTTP measurements and 15 SQL plans.
 
 ### Search and response quality
 
@@ -1112,7 +1110,7 @@ The environment verifier (RF-47) preserved application data, indexes, and permis
 
 The [8H evaluation](../migration/8H-VERIFICACION.en.md#rf-41-after-cutover) retrieved FAQs and policies from the M10 and isolated test writes on a local replica. **RF-41 in v1.0.2** completed **30/30 questions in simulation** with live source retrieval and no calls to Claude. In both evaluations, 19 questions have document references. Recall@3 requires a source from each expected group in the top three results. MRR gives greater weight to sources ranked higher.
 
-| Mode | [Local Recall@3](historico/estabilizacion-v1.0.2/README.en.md#quality-and-retrieval) | Local MRR | [Atlas Recall@3](../migration/8H-VERIFICACION.en.md#rf-41-after-cutover) | Atlas MRR |
+| Mode | Local Recall@3 | Local MRR | [Atlas Recall@3](../migration/8H-VERIFICACION.en.md#rf-41-after-cutover) | Atlas MRR |
 |---|---:|---:|---:|---:|
 | Text | 14/19 | 0.5132 | 14/19 | 0.5132 |
 | Semantic | 17/19 | 0.7412 | 17/19 | 0.7982 |
@@ -1152,7 +1150,7 @@ These commands preserve the lab's reference suites. See the [CI workflow](../.gi
 
 4. **Local integration.** Use an isolated copy with both databases, the corpus, roles, operators, and current dates. Confirm that the Spring profile and connections do not point to the operational M10. Run one integration suite at a time. The `integracion` Maven profile also runs the Java tests from step 1. When updating the table, use the totals for tests executed as reported by Surefire and Failsafe in the same run. Keep the date, version, and link to the supporting evidence.
 
-   To reproduce the integration test selection in the table, follow the [v1.0.2 protocol](historico/estabilizacion-v1.0.2/README.en.md#reproducing-the-run-on-a-disposable-copy). To run the full profile in a disposable environment, use the following commands.
+   To reproduce the integration test selection in the table, follow the v1.0.2 protocol. To run the full profile in a disposable environment, use the following commands.
 
    ```powershell
    docker compose up -d --wait mongod mongot postgres fechas embeddings
@@ -1170,7 +1168,7 @@ RF-40 (remote access) and [RF-68](matriz-trazabilidad.en.md#rf-68-optional-migra
 | | Deliverable | Status |
 |:-:|---|---|
 | · | Local Docker Compose environment | Available |
-| · | [Base document](wellmart-mongodb-rag-v1.docx) (Spanish) and requirements RF-01 through RF-68 | v0.61 · 90 pages |
+| · | [Base document](wellmart-mongodb-rag-v1.pdf) (Spanish) and requirements RF-01 through RF-68 | v0.61 · 90 pages |
 | · | Architecture diagram | Available |
 | · | PostgreSQL relational model and data | Available |
 | · | MongoDB data model for the knowledge base, memory, and operators | Available |
@@ -1181,7 +1179,7 @@ RF-40 (remote access) and [RF-68](matriz-trazabilidad.en.md#rf-68-optional-migra
 | · | All three search modes in the application | Available |
 | · | Agent rules, conversation memory, and customer memory | Available |
 | · | Operator interface with traces, escalation, and failure notices | Available |
-| · | Conversation, connection, closing, identity, memory, and customer identification (RF-51 through RF-57). [7A verification](historico/pruebas-7a/progreso/INDICE.en.md) | Available |
+| · | Conversation, connection, closing, identity, memory, and customer identification (RF-51 through RF-57). 7A verification | Available |
 | · | Menu, catalogs, and links between detail pages (RF-58 through RF-62). [Traceability matrix](matriz-trazabilidad.en.md) | Available |
 | · | RF-41 with Claude on [Atlas](../migration/8H-VERIFICACION.en.md#rf-41-after-cutover) and in the [lab](cierre-rf41.en.md) | Historical results. [RF-41 closeout](#current-evaluation) |
 | · | [Demo script](../guided-demo/guion-demo.en.md) and [traceability matrix](matriz-trazabilidad.en.md) | Available |
@@ -1215,4 +1213,4 @@ Check the [launcher](../scripts/iniciar-atlas.ps1) from the root only on an auth
 | Service failure | Check Docker and the status of `postgres` and `fechas`. Preserve the volumes. |
 | Empty input or error exit | Use the protected prompt only when both startup conditions hold. Check the exit code and target before retrying. |
 
-See the [v1.3.0 audit](historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md) (Spanish).
+See the v1.3.0 audit (Spanish).

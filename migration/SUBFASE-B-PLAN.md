@@ -110,7 +110,7 @@ Vectorizar `session_event`, cambiar el modelo `voyage-4` o modificar el perfil `
   | Consultas del código en Atlas | Con el conector, sobre `wellmart_prueba`, se ejecutaron las consultas que generan `pipelineSemanticaTexto`, `pipelineHibridaTexto` y `pipelineRelevantesTexto`. Devuelven solo documentos vigentes del cliente consultado. Los documentos no tenían vector local. |
   | Híbrida del historial | `$rankFusion` entrega el puntaje semántico de la rama `autoEmbed` en `scoreDetails` (0,789 y 0,821). El filtro de 0,72 descarta los resultados que solo llegan por significado con puntaje menor. |
 
-  **Sin ejecutar.** La integración local con `-Pintegracion` exige una instancia exclusiva y desechable con el laboratorio completo ([protocolo de v1.0.2](../docs/historico/estabilizacion-v1.0.2/README.md#repetición-en-una-copia-desechable)). No se preparó. En Docker hay un contenedor de PostgreSQL de otro proyecto, que no se tocó. La ruta de ejecución `local` no cambió y las pruebas unitarias la cubren.
+  **Sin ejecutar.** La integración local con `-Pintegracion` exige una instancia exclusiva y desechable con el laboratorio completo (protocolo de v1.0.2). No se preparó. En Docker hay un contenedor de PostgreSQL de otro proyecto, que no se tocó. La ruta de ejecución `local` no cambió y las pruebas unitarias la cubren.
 
   **Sin cubrir.** La aplicación completa en modo `atlas-auto-embed` no se ha ejecutado contra Atlas, porque `ValidacionAtlas` solo admite la base `wellmart`. Se probaron las consultas, no los servicios en ejecución. La primera ejecución completa será en B8.
 

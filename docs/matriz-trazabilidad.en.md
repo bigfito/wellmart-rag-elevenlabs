@@ -3,12 +3,12 @@
 [Español (México)](matriz-trazabilidad.md) · **English (US)**
 
 This matrix links each requirement to its implementation, tests, and progress (RF-48).
-See [`wellmart-mongodb-rag-v1.docx`](wellmart-mongodb-rag-v1.docx) (Spanish) for the full requirements.
+See [`wellmart-mongodb-rag-v1.pdf`](wellmart-mongodb-rag-v1.pdf) (Spanish) for the full requirements.
 
 See the [application contracts](contratos-aplicacion.en.md),
 [operations guide](operacion-y-decisiones.en.md),
-[v1.1.0 audit report](historico/auditoria-documental/v1.1.0/DOCUMENTATION_AUDIT_REPORT.md) (Spanish),
-and [traceability record for the previous audit](historico/auditoria-documental/DOCUMENTATION_TRACEABILITY.md) (Spanish).
+v1.1.0 audit report (Spanish),
+and traceability record for the previous audit (Spanish).
 Earlier wave reports retain the version and results of each run.
 
 ## RF-41 and RF-64 after subphase B and final validation
@@ -25,14 +25,14 @@ A separate synthetic session (`0,826472 USD`) passed 5/5 conversation checks (`2
 
 ## Local stabilization before the Atlas migration
 
-The [v1.0.2 evidence](historico/estabilizacion-v1.0.2/README.en.md) covers checks
+The v1.0.2 evidence covers checks
 on `d4242f7` for data and permissions before and after RF-47, tests for RF-45, and the
 performance baseline for wave 8 (RF-64).
 The local RF-41 measurement is separate from the last live provider run.
 
 ## Closing the local scope · December 14, 2026
 
-The [7A summary](historico/pruebas-7a/progreso/INDICE.en.md) covers the 37 applicable cases and fixes for INC-001 through INC-006. The [7B report](cierre-7b.en.md) records the live Claude evaluation, demo rehearsal, and visual identity review.
+The 7A summary covers the 37 applicable cases and fixes for INC-001 through INC-006. The [7B report](cierre-7b.en.md) records the live Claude evaluation, demo rehearsal, and visual identity review.
 
 The [7C and 7D report](informe-7cd.en.md) distinguishes the full evaluation from targeted reruns and documents the functional trial and Compass queries. RF-42 remains closed based on the 7D functional check.
 
@@ -56,7 +56,7 @@ All three workstreams merged without conflicts into `codex/roc6-integracion`, ba
   Thymeleaf pages and MockMvc responses with a simulated model. The network tests reproduced
   outages, conflicts, reconnections, and resubmissions. They checked source recovery,
   draft preservation, cancellation, timestamp accuracy, and submission without JavaScript.
-- **Scope.** RF-63 remains optional. The [7A record](historico/pruebas-7a/progreso/INDICE.en.md)
+- **Scope.** RF-63 remains optional. The 7A record
   covers the walkthroughs with the live model.
 
 ## Wave 5 integration · December 13, 2026
@@ -117,7 +117,7 @@ Every delivery must pass these steps in order before upload.
 
 - **Progress.** *In progress* indicates a partial implementation under review. *Designed* means the specification covers it but no code exists. *Built* means the team has
   integrated the code and still needs to verify at least one criterion. *Tested* means the team has checked the criteria.
-- **Status.** The source is the specification [`wellmart-mongodb-rag-v1.docx`](wellmart-mongodb-rag-v1.docx) (Spanish), version 0.61 (90 pages).
+- **Status.** The source is the specification [`wellmart-mongodb-rag-v1.pdf`](wellmart-mongodb-rag-v1.pdf) (Spanish), version 0.61 (90 pages).
   A requirement is *Closed* only after verification of its current criteria.
   RF-41 and RF-64 are *Closed* following separate verification of the isolated installation without the model,
   retrieval and thresholds per profile against the current bank, a successful 30-case evaluation
@@ -185,8 +185,8 @@ Every delivery must pass these steps in order before upload.
 | RF-44 | Isolate each customer’s data and ignore expired records | [`IdentificadorCliente`](../src/main/java/cloud/bigfito/rag/model/memoriacliente/IdentificadorCliente.java)<br>[`MongoMemoriaClienteRepository`](../src/main/java/cloud/bigfito/rag/repository/memoriacliente/MongoMemoriaClienteRepository.java) | [`MemoriaClienteRepositoryIT`](../src/test/java/cloud/bigfito/rag/repository/memoriacliente/MemoriaClienteRepositoryIT.java)<br>[`IdentificadorClienteTests`](../src/test/java/cloud/bigfito/rag/model/memoriacliente/IdentificadorClienteTests.java)<br>[`MongoMemoriaClienteAutoEmbedTests`](../src/test/java/cloud/bigfito/rag/repository/memoriacliente/MongoMemoriaClienteAutoEmbedTests.java) | Tested | Closed | Verified customer isolation and memory expiration. Static inspection showed that `MongoMemoriaClienteAutoEmbedTests` requires `metadata.customer_id` and `metadata.expires_at` in both `$vectorSearch` and `$match`. In isolated Atlas, tests with real vectors verified B-109 thresholds and isolation between customers in conversation checks `23b–23e`. |
 | RF-45 | Test the application automatically | [`pom.xml`](../pom.xml) | [`ReglasPedidosRf45IT`](../src/test/java/cloud/bigfito/rag/ReglasPedidosRf45IT.java)<br>[`SeguridadRf09IT`](../src/test/java/cloud/bigfito/rag/SeguridadRf09IT.java) | Tested | Closed | Historical counts remain available. The December 12 matrix reports 616 unit tests and 126 integration tests. Specification 0.61 (p. 67) records 614 unit tests. The cause of the difference is unknown. Snapshot C (December 16, 2026, `04b4d27f1535`, 977 entries) recorded **1,747 local tests = 1,177 Java unit and web tests + 133 Java integration tests + 319 Node + 118 Python (11 loading and 107 migration)**. The **133 PowerShell checks with doubles (100 + 33) count separately**. The 133 integration tests already include both `ReglasPedidosRf45IT` tests. The isolated revalidation of `IT-401` adds nothing to the total. See `docs/evidencia-cierre/regresion.en.md` (section 7). The separate remote continuous integration check passed **6/6 jobs** on `b5b01e7`. |
 | RF-46 | Build one application with separate responsibilities | [`CopilotoService`](../src/main/java/cloud/bigfito/rag/service/copiloto/CopilotoService.java)<br>[`MemoriaClienteService`](../src/main/java/cloud/bigfito/rag/service/memoriacliente/MemoriaClienteService.java) | [`CopilotoServiceTests`](../src/test/java/cloud/bigfito/rag/service/copiloto/CopilotoServiceTests.java)<br>[`Fase1IntegracionIT`](../src/test/java/cloud/bigfito/rag/Fase1IntegracionIT.java) | Tested | Closed | No cross-package dependencies. Only three classes use the Claude client. |
-| RF-47 | Check the environment with one command | [`verificar-entorno.ps1`](../scripts/verificar-entorno.ps1) | [P02 and S06](historico/pruebas-7a/CASOS.en.md) and [7A results](historico/pruebas-7a/progreso/INDICE.en.md) | Tested | Closed | Clarification approved on December 14, 2026. Preserve application data. Tests 03, 06, and 09 may create and delete data only in a dedicated disposable database. [Precautions](operacion-y-decisiones.en.md). |
-| RF-48 | Use the same checklist to accept every code delivery | [`matriz-trazabilidad.en.md`](../docs/matriz-trazabilidad.en.md) | [S06](historico/pruebas-7a/CASOS.en.md) and [closing record](historico/pruebas-7a/progreso/INDICE.en.md) | Tested | Closed | This table records the results. Every delivery in waves 2 and 3 used the checklist above. |
+| RF-47 | Check the environment with one command | [`verificar-entorno.ps1`](../scripts/verificar-entorno.ps1) | P02 and S06 and 7A results | Tested | Closed | Clarification approved on December 14, 2026. Preserve application data. Tests 03, 06, and 09 may create and delete data only in a dedicated disposable database. [Precautions](operacion-y-decisiones.en.md). |
+| RF-48 | Use the same checklist to accept every code delivery | [`matriz-trazabilidad.en.md`](../docs/matriz-trazabilidad.en.md) | S06 and closing record | Tested | Closed | This table records the results. Every delivery in waves 2 and 3 used the checklist above. |
 | RF-49 | Clearly report service failures | [`TiemposMongo`](../src/main/java/cloud/bigfito/rag/config/TiemposMongo.java)<br>[`ConversacionController`](../src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java)<br>[`error.html`](../src/main/resources/templates/error.html) | [`FallosServicioTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/FallosServicioTests.java) | Tested | Closed | Tests interrupted real connections to MongoDB, PostgreSQL, and the embedding service. |
 | RF-50 | Retrieve active conversation history that has fallen outside the model’s context window. Optional | — | — | Designed | Merged | RF-55 covers the intended outcome. There are no plans to search conversation messages. |
 | RF-51 | Chat with the AI agent in a familiar messaging interface | [`ConversacionController`](../src/main/java/cloud/bigfito/rag/controller/conversacion/ConversacionController.java)<br>[`home.html`](../src/main/resources/templates/home.html)<br>[`chat.js`](../src/main/resources/static/js/chat.js)<br>[`conversacion.css`](../src/main/resources/static/css/conversacion.css) | [`ConversacionControllerTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ConversacionControllerTests.java)<br>[`FallosServicioTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/FallosServicioTests.java)<br>[`chat.test.js`](../src/test/js/chat.test.js) | Tested | Closed | Tests covered progressive submission, POST without JavaScript, internal scrolling, and retries without duplicate turns. The screen shows “De esta conversación” when it receives a verified memory. |
@@ -244,7 +244,7 @@ activity events and the chat displays the complete result after the RF-08 check.
 The [RF-63 page](rf-63-actividad-agente.en.md) documents turn recovery
 and the distinction between the temporary channel and the saved RF-10 trace.
 
-[Working](../frontend-mockups/v2/home-actividad-trabajando.html) · [Expanded view](../frontend-mockups/v2/home-actividad-expandido.html) · [Activity failed](../frontend-mockups/v2/home-actividad-fallida.html) · [Turn canceled](../frontend-mockups/v2/home-actividad-cancelado.html) · [Reconnecting](../frontend-mockups/v2/home-actividad-reconectando.html)
+Working · Expanded view · Activity failed · Turn canceled · Reconnecting
 
 ## Wave 7 · Sources and identified customer
 
@@ -272,7 +272,7 @@ The following blocks do not add requirements to the base document. They link the
 |---|---|---|
 | V2 views and fragments | [`home.html`](../src/main/resources/templates/home.html)<br>[`login.html`](../src/main/resources/templates/login.html)<br>[`faqs.html`](../src/main/resources/templates/faqs.html)<br>[`politicas.html`](../src/main/resources/templates/politicas.html)<br>[`pedidos.html`](../src/main/resources/templates/pedidos.html)<br>[`historial.html`](../src/main/resources/templates/historial.html)<br>[`navigation.html`](../src/main/resources/templates/fragments/navigation.html)<br>[`header.html`](../src/main/resources/templates/fragments/header.html) | [`AccesoPantallaYNavegacionTests`](../src/test/java/cloud/bigfito/rag/controller/acceso/AccesoPantallaYNavegacionTests.java)<br>[`ConversacionControllerTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ConversacionControllerTests.java) |
 | Styles and interface scripts | [`base.css`](../src/main/resources/static/css/base.css)<br>[`wellmart.css`](../src/main/resources/static/css/wellmart.css)<br>[`conversacion.css`](../src/main/resources/static/css/conversacion.css)<br>[`acceso.css`](../src/main/resources/static/css/acceso.css)<br>[`paginas.css`](../src/main/resources/static/css/paginas.css)<br>[`pedido.css`](../src/main/resources/static/css/pedido.css)<br>[`interfaz.js`](../src/main/resources/static/js/interfaz.js)<br>[`iconos.js`](../src/main/resources/static/js/iconos.js)<br>[`evidencia.js`](../src/main/resources/static/js/evidencia.js) | [`ColoresChatTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ColoresChatTests.java)<br>[`MargenesFuentesTests`](../src/test/java/cloud/bigfito/rag/controller/fuentes/MargenesFuentesTests.java)<br>[`evidencia.test.js`](../src/test/js/evidencia.test.js)<br>[`chat.test.js`](../src/test/js/chat.test.js) |
-| Visual reference and brand guide | [`BRANDING.en.md`](../branding/BRANDING.en.md) (current version 1.4)<br>[`frontend-mockups/v2/README.en.md`](../frontend-mockups/v2/README.en.md) | [`AccesoPantallaYNavegacionTests`](../src/test/java/cloud/bigfito/rag/controller/acceso/AccesoPantallaYNavegacionTests.java)<br>[`ColoresChatTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ColoresChatTests.java) |
+| Visual reference and brand guide | [`BRANDING.en.md`](../branding/BRANDING.en.md) (current version 1.4)<br>v2 frontend integrated in `src/main/resources/` | [`AccesoPantallaYNavegacionTests`](../src/test/java/cloud/bigfito/rag/controller/acceso/AccesoPantallaYNavegacionTests.java)<br>[`ColoresChatTests`](../src/test/java/cloud/bigfito/rag/controller/conversacion/ColoresChatTests.java) |
 
 ### Full ES/EN internationalization (`I18N`)
 
@@ -338,7 +338,7 @@ This block does not add RF numbers to the base document. It maps the log layer i
 
 ## RF-68 Optional migration to Cloud SQL
 
-On December 14, 2026, the team approved classifying RF-68 as **OPTIONAL**. The execution plan excludes wave 9. The team removed the preparatory resources. PostgreSQL 18 stays local. The [specification](wellmart-mongodb-rag-v1.docx) (Spanish) retains the acceptance criteria for reference, outside the mandatory scope.
+On December 14, 2026, the team approved classifying RF-68 as **OPTIONAL**. The execution plan excludes wave 9. The team removed the preparatory resources. PostgreSQL 18 stays local. The [specification](wellmart-mongodb-rag-v1.pdf) (Spanish) retains the acceptance criteria for reference, outside the mandatory scope.
 
 ## Outside the scope of local acceptance
 

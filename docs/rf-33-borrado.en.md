@@ -199,13 +199,13 @@ Keep the receipt private. It contains the customer number and captured IDs. The 
 
 ## Evidence
 
-[Closeout evidence in `docs/evidencia-cierre/rf33/`](historico/evidencia-cierre/rf33/README.en.md).
+Closeout evidence in `docs/evidencia-cierre/rf33/`.
 
 | Environment | Tests |
 |---|---|
 | Test doubles, no server | [`rf33.test.cjs`](../data-models/mongodb-model/tests/rf33.test.cjs), [`eliminar-datos-cliente.pruebas.ps1`](../scripts/tests/eliminar-datos-cliente.pruebas.ps1), [`rf33-laboratorio.pruebas.ps1`](../scripts/tests/rf33-laboratorio.pruebas.ps1), [`rf33-laboratorio.test.cjs`](../scripts/tests/rf33-laboratorio.test.cjs) (Atlas and local harness with simulated `mongosh --nodb`), and Java tests for the repositories and `ExclusionBorradoCliente` |
 | Isolated Community 9.0.8 + mongot 1.79.1 | [`rf33-laboratorio.ps1`](../scripts/tests/rf33-laboratorio.ps1) |
-| Disposable Atlas environment | Trial run by the project lead on December 16, 2026, on the M10 using the disposable database and synthetic customers. See the next section and the aggregate results in the [evidence index](historico/evidencia-cierre/rf33/README.en.md#atlas) |
+| Disposable Atlas environment | Trial run by the project lead on December 16, 2026, on the M10 using the disposable database and synthetic customers. See the next section and the aggregate results in the evidence index |
 
 The Community lab creates an internal network, volumes, and containers with a 128-bit run label. Before creating anything, it checks that none of the planned names exist. If any name exists, it stops without creating or deleting anything. Once creation is verified, the lab records each resource by its immutable ID. It also detects when `volume create` silently reuses an existing volume. At the end of the run, it removes only its own resources by ID after rechecking ownership. Anonymous volumes are removed with their containers. Any remaining anonymous volume is removed only if a container owned by the lab mounted it, the volume carries the anonymous label, and nobody still uses it. The lab never removes resources based on a name match or an inventory difference. It publishes no ports, bypasses the default Compose setup, and never reads user credentials.
 

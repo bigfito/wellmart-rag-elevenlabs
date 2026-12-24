@@ -2,7 +2,7 @@
 
 **Español (México)** · [English (US)](OLA-8-AVANCE.en.md)
 
-**14 de diciembre de 2026.** El trabajo de 8A y 8B comenzó en `codex/roc8-atlas` a partir de `4b03e76`. La [referencia local v1.0.2](../docs/historico/estabilizacion-v1.0.2/README.md) sigue vigente. La [ficha de RF-64](../docs/rf-64-mongodb-atlas.md) define los criterios de cierre.
+**14 de diciembre de 2026.** El trabajo de 8A y 8B comenzó en `codex/roc8-atlas` a partir de `4b03e76`. La referencia local v1.0.2 sigue vigente. La [ficha de RF-64](../docs/rf-64-mongodb-atlas.md) define los criterios de cierre.
 
 **Ola 8 cerrada.** El [corte y la verificación de 8H](8H-VERIFICACION.md#resultado-del-corte) conciliaron 366 documentos en Atlas. RF-41 pasó de 28/30 en [8E](8E-EVALUACION.md) a 30/30 en 8H. Los apartados siguientes documentan el estado de cada etapa en su fecha.
 
@@ -55,7 +55,7 @@ node --test data-models/mongodb-model/tests/conocimiento.test.cjs knowledge-base
 python -B -m unittest discover -s knowledge-base/carga/tests
 ```
 
-Para las comprobaciones con servicios se usa el [protocolo aislado](../docs/historico/estabilizacion-v1.0.2/README.md#repetición-en-una-copia-desechable). Los totales de Java de distintas ejecuciones se traslapan.
+Para las comprobaciones con servicios se usa el protocolo aislado. Los totales de Java de distintas ejecuciones se traslapan.
 
 ## 8C Carga y verificación en Atlas
 

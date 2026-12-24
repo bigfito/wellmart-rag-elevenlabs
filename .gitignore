@@ -1,6 +1,5 @@
 # Secretos: copia .env.example a .env
 .env
-atlas-credentials.env
 
 # Maven
 target/
@@ -9,11 +8,7 @@ target/
 .vscode/
 .idea/
 .codex/
-.qwen/
 .claude/settings.local.json
-
-# Salida de graphify: caché local que se regenera
-graphify-out/
 
 # Datos locales de MongoDB, mongot, PostgreSQL y embeddings (bind mounts). Se versiona solo cada carpeta vacía.
 data/*/*
@@ -23,26 +18,6 @@ data/*/*
 ~$*
 ~WRL*.tmp
 
-# Presentaciones locales del proyecto
-/presentation/
-
-# Artículos locales para LinkedIn y Medium
-/article/
-
-# Archify guarda los archivos de trabajo en local. Las fuentes editables están en docs/diagramas/.
-.archify/
 # Los recibos y resúmenes de generación pueden contener rutas locales.
 *.delivery.json
 *.finalize-summary.json
-
-# Plan local de integración con ElevenLabs: se conserva en local, no se publica.
-/11labs-plan/
-
-# Coordinación local de la iniciativa ElevenLabs (ProjectMentor Multi-Agente): no se publica.
-/elevenlabs-voice/
-
-# Coordinación local de la iniciativa Bitácora de Auditoría Operativa sin PII (ProjectMentor Multi-Agente): no se publica.
-/auditoria-operativa/
-
-# Utilidades locales de verificación MCP: no se publican.
-/tools/

@@ -4,7 +4,7 @@
 
 **Cerrado · Aprobado el 13 de diciembre de 2026 · Ola 6 · Prioridad por definir**
 
-[Documento base, sección 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.md)
+[Documento base, sección 7](wellmart-mongodb-rag-v1.pdf) · [Matriz de trazabilidad](matriz-trazabilidad.md)
 
 ## Observación de la prueba manual
 
@@ -39,4 +39,4 @@ tres filas y a 320 px, cuatro. Se comprobaron la distribución de cada opción, 
 de desbordamiento, la posición del campo, el foco, la selección con las teclas de dirección y el clic sobre cada
 etiqueta. El valor escrito se conservó durante los cambios.
 
-El [cierre de 7A](historico/pruebas-7a/progreso/INDICE.md) complementa la verificación anterior. Los [casos de prueba](historico/pruebas-7a/CASOS.md) B01, B02 y C06 incluyen RF-65 en sus recorridos.
+El cierre de 7A complementa la verificación anterior. Los casos de prueba B01, B02 y C06 incluyen RF-65 en sus recorridos.

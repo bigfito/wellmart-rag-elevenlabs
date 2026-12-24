@@ -15,7 +15,7 @@ In retail customer support, an operator has to cross-check three separate source
 
 [Case study](docs/case-study.en.md) · [Wiki (Non-technical guide)](https://github.com/bigfito/wellmart-rag-elevenlabs/wiki/Home-EN) · [Executive demo](guided-demo/demos.en.md#video-1--executive-demo-117-s) · [Technical demo](guided-demo/demos.en.md#video-2--technical-demo-592-s--9-min-52-s) · [Quick start](#quick-start) · [Language ES / EN](#language-es--en) · [E2E tests](e2e-agent/README.en.md)
 
-[Interactive architecture (Spanish)](docs/wellmart-roc-architecture.html) · [Technical guide](docs/guia-tecnica.en.md) · [Test results](docs/guia-tecnica.en.md#-test-results) · [Database snapshots](data-backup/README.en.md) · [UI mockups](frontend-mockups/README.en.md) · [Atlas setup](docs/guia-tecnica.en.md#setting-up-atlas-m10-from-scratch)
+[Interactive architecture (Spanish)](docs/wellmart-roc-architecture.html) · [Technical guide](docs/guia-tecnica.en.md) · [Test results](docs/guia-tecnica.en.md#-test-results) · [Database snapshots](data-backup/README.en.md) · [Atlas setup](docs/guia-tecnica.en.md#setting-up-atlas-m10-from-scratch)
 
 ![The cited passage starts the return window at delivery](guided-demo/img/demo-01-plazo-politica.png)
 
@@ -50,7 +50,7 @@ All measurements were collected on synthetic data from the demonstration store (
   - **PowerShell and Python:** **133** PowerShell contract checks with test doubles and **121** Python tests (`13` corpus + `108` migration), verifying ES↔EN parity across **87/87** FAQs and **55/55** policies (**227/227** sections).
   - **Continuous integration in this repository:** **6/6** green jobs on `main` for release `v1.0.0` ([run `50956745321`](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321)).
 - **Real-browser E2E suite:** [M1–M9](e2e-agent/README.en.md) covers **257** cases in `--sin-llm` and **278** in `--completo` with `claude-opus-5-5` (M8 passed `21/21` offline and `26/26` full; voice suite M9 passed `8/8` offline with `0` credits). The [portable skill](.agents/skills/wellmart-e2e-browser/SKILL.md) can drive the same run from Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build, or Visual Studio.
-- **Operations and customer data deletion:** <a name="️-eliminar-los-datos-de-un-cliente"></a>the [customer data deletion procedure](docs/guia-tecnica.en.md#-deleting-a-customers-data) was verified in isolated Community and Atlas environments while preserving operator accounts, PostgreSQL orders, and other customers' records. The Atlas M10 setup trial covered 32 steps, 7 permission checks, and 50 SQL rules; the full 90-page specification is available in [DOCX](docs/wellmart-mongodb-rag-v1.docx) and [PDF](docs/wellmart-mongodb-rag-v1.pdf) (Spanish), and the prior documentation audit snapshot is preserved under [docs/historico/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md).
+- **Operations and customer data deletion:** <a name="️-eliminar-los-datos-de-un-cliente"></a>the [customer data deletion procedure](docs/guia-tecnica.en.md#-deleting-a-customers-data) was verified in isolated Community and Atlas environments while preserving operator accounts, PostgreSQL orders, and other customers' records. The Atlas M10 setup trial covered 32 steps, 7 permission checks, and 56 SQL rules; the full 90-page specification is available in [PDF](docs/wellmart-mongodb-rag-v1.pdf) (Spanish).
 
 ## Demos in Spanish
 

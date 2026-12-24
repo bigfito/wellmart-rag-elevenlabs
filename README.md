@@ -15,7 +15,7 @@ En atención a clientes de retail, un operador necesita cruzar en segundos tres 
 
 [Caso de estudio](docs/case-study.md) · [Wiki (Guía no técnica)](https://github.com/bigfito/wellmart-rag-elevenlabs/wiki/Home) · [Demo ejecutiva](guided-demo/demos.md#pieza-1--ejecutiva-117-s) · [Demo técnica](guided-demo/demos.md#pieza-2--técnica-592-s--9-min-52-s) · [Arranque rápido](#arranque-rápido) · [Idioma ES / EN](#idioma-es--en) · [Pruebas E2E](e2e-agent/README.md)
 
-[Arquitectura interactiva](docs/wellmart-roc-architecture.html) · [Guía técnica](docs/guia-tecnica.md) · [Resultados de pruebas](docs/guia-tecnica.md#-resultados-de-pruebas) · [Snapshots de datos](data-backup/README.md) · [Maquetas UI](frontend-mockups/README.md) · [Instalación de Atlas](docs/guia-tecnica.md#atlas-m10-desde-cero)
+[Arquitectura interactiva](docs/wellmart-roc-architecture.html) · [Guía técnica](docs/guia-tecnica.md) · [Resultados de pruebas](docs/guia-tecnica.md#-resultados-de-pruebas) · [Snapshots de datos](data-backup/README.md) · [Instalación de Atlas](docs/guia-tecnica.md#atlas-m10-desde-cero)
 
 ![El pasaje citado sitúa el inicio del plazo en la entrega](guided-demo/img/demo-01-plazo-politica.png)
 
@@ -50,7 +50,7 @@ Todas las mediciones se realizaron sobre datos sintéticos de la tienda de demos
   - **PowerShell y Python:** **133** comprobaciones de contratos PowerShell con dobles y **121** pruebas Python (`13` de corpus + `108` de migración), con paridad ES↔EN de **87/87** FAQs y **55/55** políticas (**227/227** secciones).
   - **Integración continua en este repositorio:** **6/6** trabajos en verde sobre `main` en el lanzamiento `v1.0.0` ([ejecución `50956745321`](https://github.com/bigfito/wellmart-rag-elevenlabs/actions/runs/50956745321)).
 - **Suite E2E en navegador real:** [M1–M9](e2e-agent/README.md) cubre **257** casos en `--sin-llm` y **278** en `--completo` con `claude-opus-5-5` (M8 cerró `21/21` sin LLM y `26/26` completo; M9 de voz cerró `8/8` sin conexión y `0` créditos). Puede dirigirse con la [skill portátil](.agents/skills/wellmart-e2e-browser/SKILL.md) desde Google Antigravity, Codex, Claude Code, Kimi Code, Grok Build o Visual Studio.
-- **Operación y borrado de datos:** <a name="️-eliminar-los-datos-de-un-cliente"></a>el [procedimiento de borrado por cliente](docs/guia-tecnica.md#-eliminar-los-datos-de-un-cliente) se probó en entornos aislados de Community y Atlas preservando cuentas de operadores, pedidos en PostgreSQL y registros de otros clientes. La instalación en Atlas M10 cubrió 32 pasos, 7 permisos y 50 reglas SQL; la especificación completa de 90 páginas está en [DOCX](docs/wellmart-mongodb-rag-v1.docx) y [PDF](docs/wellmart-mongodb-rag-v1.pdf), y la auditoría documental del corte previo se conserva en [docs/historico/](docs/historico/auditoria-documental/v1.3.0/DOCUMENTATION_AUDIT_REPORT.md).
+- **Operación y borrado de datos:** <a name="️-eliminar-los-datos-de-un-cliente"></a>el [procedimiento de borrado por cliente](docs/guia-tecnica.md#-eliminar-los-datos-de-un-cliente) se probó en entornos aislados de Community y Atlas preservando cuentas de operadores, pedidos en PostgreSQL y registros de otros clientes. La instalación en Atlas M10 cubrió 32 pasos, 7 permisos y 56 reglas SQL; la especificación completa de 90 páginas está en [PDF](docs/wellmart-mongodb-rag-v1.pdf).
 
 ## Demostraciones en español
 

@@ -2,7 +2,7 @@
 
 **Español (México)** · [English (US)](cierre-7b.en.md)
 
-**14 de diciembre de 2026 · Entorno local · Resultado favorable.** RF-41 aprobó las 30 preguntas con Claude Opus 5.5. Se ensayaron los recorridos funcionales de RF-42 y se corrigió el uso de la paleta de RF-24. El [cierre de 7A](historico/pruebas-7a/progreso/INDICE.md) aporta los resultados acumulados de los 37 casos aplicables.
+**14 de diciembre de 2026 · Entorno local · Resultado favorable.** RF-41 aprobó las 30 preguntas con Claude Opus 5.5. Se ensayaron los recorridos funcionales de RF-42 y se corrigió el uso de la paleta de RF-24. El cierre de 7A aporta los resultados acumulados de los 37 casos aplicables.
 
 ## RF-41 · Calidad de las respuestas
 
@@ -71,4 +71,4 @@ Las 84 solicitudes recibieron HTTP 200. El contador incluye herramientas, juez y
 
 Después del cambio de CSS pasaron 1 022 pruebas de Java, 131 de integración y 42 de JavaScript. Las dos pruebas de paleta fallaron con las hojas anteriores. Se mantuvo la exclusión de la prueba de alta que genera archivos de credenciales. Se usaron bases independientes y se preservó la instancia habitual del puerto 8081.
 
-El [documento base](wellmart-mongodb-rag-v1.docx) y la [matriz de trazabilidad](matriz-trazabilidad.md) distinguen 63 requisitos cerrados, dos integrados en otros, RF-40 fuera del despliegue local y RF-64 opcional en pausa. El dictamen se refiere al alcance local. La migración y el despliegue en otro entorno requieren decisiones posteriores.
+El [documento base](wellmart-mongodb-rag-v1.pdf) y la [matriz de trazabilidad](matriz-trazabilidad.md) distinguen 63 requisitos cerrados, dos integrados en otros, RF-40 fuera del despliegue local y RF-64 opcional en pausa. El dictamen se refiere al alcance local. La migración y el despliegue en otro entorno requieren decisiones posteriores.

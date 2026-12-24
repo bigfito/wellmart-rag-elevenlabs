@@ -4,7 +4,7 @@
 
 **Cerrado · Aprobado el 13 de diciembre de 2026 · Ola 7**
 
-[Documento base, secciones 6.2 y 7](wellmart-mongodb-rag-v1.docx) · [Matriz de trazabilidad](matriz-trazabilidad.md) · [Maqueta v2](../frontend-mockups/v2/home.html)
+[Documento base, secciones 6.2 y 7](wellmart-mongodb-rag-v1.pdf) · [Matriz de trazabilidad](matriz-trazabilidad.md) · Maqueta v2
 
 ## Objetivo
 
@@ -33,4 +33,4 @@ La recarga reutiliza la vista del último turno autorizado de la conversación a
 
 Capturas de la implementación con datos de prueba en [escritorio](img/rf-66-escritorio.png) y [móvil](img/rf-66-movil.png).
 
-El [cierre de 7A](historico/pruebas-7a/progreso/INDICE.md) complementa la verificación anterior. Los [casos de prueba](historico/pruebas-7a/CASOS.md) A04, A05, A08, C07, S03 y S04 incluyen RF-66 en sus recorridos.
+El cierre de 7A complementa la verificación anterior. Los casos de prueba A04, A05, A08, C07, S03 y S04 incluyen RF-66 en sus recorridos.
